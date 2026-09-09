@@ -234,6 +234,13 @@ void ProfileWorld::enterRaceOverState()
     {
         auto kart = std::dynamic_pointer_cast<KartWithStats>(m_karts[i]);
 
+        // Expose the clocks in automatic race runs so integration (including
+        // countdown and animation intervals) can be checked beyond math tests.
+        const auto& relativity = kart->getRelativisticState();
+        Log::info("RelativityProfile", "kart=%u coordinate=%.6f proper=%.6f race=%.6f",
+                  (unsigned int)i, relativity.m_coordinate_time_s,
+                  relativity.m_proper_time_s, (double)getTime());
+
         max_t = std::max(max_t, kart->getFinishTime());
         min_t = std::min(min_t, kart->getFinishTime());
         av_t += kart->getFinishTime();

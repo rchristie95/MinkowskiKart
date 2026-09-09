@@ -1541,7 +1541,6 @@ void Kart::update(int ticks)
     // Update the locally maintained speed of the kart (m_speed), which
     // is used furthermore for engine power, camera distance etc
     updateSpeed();
-    updateRelativisticState(ticks);
     // Make the restitution depend on speed: this avoids collision issues,
     // otherwise a collision with high speed can see a kart being push
     // high up in the air (and out of control). So for higher speed we
@@ -2006,7 +2005,15 @@ bool Kart::isAnyPowerupActive() const
  */
 void Kart::updateRelativisticState(int ticks)
 {
-    const double dt = Relativity::isEnabled()
+    // Kart updates also run during setup and the ready/set countdown, while
+    // the world race clock deliberately does not advance. Finished and
+    // eliminated karts keep their final race-time diagnostics as well. Keep
+    // the instantaneous velocity diagnostics current in those phases, but
+    // pass zero dt so the accumulated race clocks do not advance.
+    World* world = World::getWorld();
+    const bool accumulate_time = world && world->isActiveRacePhase() &&
+                                 !isEliminated() && !hasFinishedRace();
+    const double dt = accumulate_time && Relativity::isEnabled()
         ? (double)stk_config->ticks2Time(ticks)
         : 0.0;
         
@@ -3700,6 +3707,20 @@ const Vec3& Kart::getRecentPreviousXYZ() const
     //irregular on some tracks whose roads are not smooth enough
     return m_previous_xyz[m_xyz_history_size/5];
 }   // getRecentPreviousXYZ
+
+// ------------------------------------------------------------------------
+void Kart::resetPositionHistoryAfterTeleport()
+{
+    // Teleportation has no swept trajectory through intervening wavefronts.
+    ProjectileManager::get()->resetTimeDilationWaveKartPosition(this);
+    const float now = World::getWorld()->getTime();
+    std::fill(m_previous_xyz.begin(), m_previous_xyz.end(), getXYZ());
+    std::fill(m_previous_xyz_times.begin(), m_previous_xyz_times.end(), now);
+    m_time_previous_counter = 0.0f;
+    // Item collection sweeps must not collect items along the teleport chord.
+    m_previous_physics_transform = getTrans();
+    Relativity::clearVisualMotionFilterForKart(getWorldKartId());
+}
 
 // ------------------------------------------------------------------------
 void Kart::playSound(SFXBuffer* buffer)

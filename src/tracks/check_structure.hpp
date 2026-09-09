@@ -109,6 +109,7 @@ public:
                 CheckStructure(const XMLNode &node, unsigned int index);
     virtual    ~CheckStructure() {};
     virtual void update(float dt);
+    void updateKartAtPosition(unsigned int kart_index, const Vec3& position);
     virtual void resetAfterKartMove(unsigned int kart_index) {}
     virtual void resetAfterRewind(unsigned int kart_index) {}
     virtual void changeDebugColor(bool is_active) {}

@@ -22,9 +22,26 @@ void GECullingTool::init(GEVulkanCameraSceneNode* cam)
 // ----------------------------------------------------------------------------
 bool GECullingTool::isCulled(const irr::core::vector3df& center, float radius)
 {
-    // Note: this overload (point lights) stays active even when
-    // m_disable_frustum_culling is set for warped geometry — disabling it
-    // overflows the per-frame light cap and makes lighting flicker.
+    // Point and spot lights are warped in the deferred-light shaders. Test a
+    // conservative bound around the warped light position so a light that is
+    // aberrated into view is not discarded using its raw world position.
+    // Keeping this as a bound (rather than disabling light culling) preserves
+    // the renderer's finite per-frame light budget.
+    if (m_camera)
+    {
+        const GEVulkanCameraUBO* ubo = m_camera->getUBOData();
+        if (ubo->m_relativity_params[0] > 0.5f)
+        {
+            const float non_negative_radius = std::max(radius, 0.0f);
+            const irr::core::vector3df padding(non_negative_radius,
+                                                non_negative_radius,
+                                                non_negative_radius);
+            const irr::core::aabbox3df bounds(center - padding,
+                                               center + padding);
+            return isWarpedStaticBoxCulled(bounds);
+        }
+    }
+
     for (int i = 0; i < 6; i++)
     {
         irr::core::quaternion q(center.X, center.Y, center.Z, 1.0f);

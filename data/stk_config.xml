@@ -590,7 +590,7 @@
       <capabilities name="real_addon_karts"/>
       <capabilities name="aes_gcm_128bit_tag"/>
       <capabilities name="command_messages"/>
-      <capabilities name="minkowski_rules_v1"/>
+      <capabilities name="minkowski_rules_v2"/>
   </network-capabilities>
 
   <!-- List of replay files that may be used for benchmarking

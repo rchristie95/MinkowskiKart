@@ -111,26 +111,32 @@ void CheckStructure::reset(const Track &track)
 void CheckStructure::update(float dt)
 {
     World *world = World::getWorld();
-    LinearWorld* lw = dynamic_cast<LinearWorld*>(World::getWorld());
     for(unsigned int i=0; i<world->getNumKarts(); i++)
     {
         const Vec3 &xyz = world->getKart(i)->getFrontXYZ();
         if(world->getKart(i)->getKartAnimation()) continue;
-        // Only check active checklines.
-        if(m_is_active[i] && isTriggered(m_previous_position[i], xyz, i))
-        {
-            if(UserConfigParams::m_check_debug)
-                Log::info("CheckStructure",
-                          "Check structure %d triggered for kart %s at %f.",
-                          m_index, world->getKart(i)->getIdent().c_str(),
-                          World::getWorld()->getTime());
-            trigger(i);
-            if (triggeringCheckline() && lw)
-                lw->updateCheckLinesServer(getIndex(), i);
-        }
-        m_previous_position[i] = xyz;
+        updateKartAtPosition(i, xyz);
     }   // for i<getNumKarts
 }   // update
+
+// ----------------------------------------------------------------------------
+// Also used to walk a teleported kart's logical route through checkpoints.
+void CheckStructure::updateKartAtPosition(unsigned int i, const Vec3& xyz)
+{
+    if (i >= m_is_active.size() || i >= m_previous_position.size())
+        return;
+    if (m_is_active[i] && isTriggered(m_previous_position[i], xyz, i))
+    {
+        if (UserConfigParams::m_check_debug && World::getWorld())
+            Log::info("CheckStructure", "Check structure %d triggered for kart %u at %f.",
+                      m_index, i, World::getWorld()->getTime());
+        trigger(i);
+        LinearWorld* lw = dynamic_cast<LinearWorld*>(World::getWorld());
+        if (triggeringCheckline() && lw)
+            lw->updateCheckLinesServer(getIndex(), i);
+    }
+    m_previous_position[i] = xyz;
+}
 
 // ----------------------------------------------------------------------------
 /** Changes the status (active/inactive) of all check structures contained

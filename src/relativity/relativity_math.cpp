@@ -35,6 +35,7 @@
 
 #include <cmath>
 #include <limits>
+#include <unordered_map>
 
 namespace
 {
@@ -51,18 +52,20 @@ const float APPARENT_NORMAL_SAMPLE_DISTANCE = 0.20f;
 
 unsigned int g_velocity_clamp_count = 0;
 
-// C-light ramp state. Kept at file scope so that resetCurrentCLight() can
-// clear it between races without the stale mid-ramp artefact described in
-// the bug report.
-bool   g_clight_initialized    = false;
-float  g_clight_ramp_start     = 0.0f;
-float  g_clight_last_target    = 0.0f;
-double g_clight_ramp_start_time = 0.0;
+// C-light ramp state. Each observer gets an independent ramp because a
+// split-screen local kart can be inside a different powerup effect.
+struct CLightRampState
+{
+    bool   initialized = false;
+    float  ramp_start = 0.0f;
+    float  last_target = 0.0f;
+    double ramp_start_time = 0.0;
+    int    cache_tick = -1;
+    float  cache_value = DEFAULT_NORMAL_C_LIGHT;
+};
 
-// Per-tick cache: avoids recomputing the ramp for every warped object in the
-// same render frame. Keyed by World tick; -1 forces recompute on first use.
-static int   g_clight_cache_tick  = -1;
-static float g_clight_cache_value = DEFAULT_NORMAL_C_LIGHT;
+std::unordered_map<unsigned int, CLightRampState> g_clight_ramps;
+CLightRampState g_global_clight_ramp;
 
 bool  g_network_rules_active = false;
 float g_network_normal_c_light = DEFAULT_NORMAL_C_LIGHT;
@@ -280,6 +283,22 @@ float getConfiguredNormalCLight()
     return getConfiguredNormalCLightValue();
 }
 
+static float getTargetCLightForObserver(const AbstractKart* observer_kart)
+{
+    const float baseline = getConfiguredNormalCLightValue();
+    if (!observer_kart)
+    {
+        const ActiveCLightTarget active_target =
+            getActiveLocalPlayerCLightTarget();
+        return active_target.m_active ? active_target.m_target_c_light : baseline;
+    }
+
+    const float target = observer_kart->getCLightTarget();
+    if (std::isfinite((double)target) && target > (float)MIN_C_LIGHT)
+        return target;
+    return baseline;
+}
+
 // ----------------------------------------------------------------------------
 float getConfiguredPowerupCLight()
 {
@@ -447,8 +466,50 @@ bool useWarpedTrackCollisionPhysics()
 }   // useWarpedTrackCollisionPhysics
 
 // ----------------------------------------------------------------------------
-// Compute the ramped c_light value without any caching or side effects.
-static float computeCurrentCLight()
+// Advance one observer's c_light ramp. Keeping the time/target transition
+// separate from kart lookup makes continuity and split-screen independence
+// explicit and testable.
+static float updateCLightRamp(float target_c_light, double now,
+                              CLightRampState& ramp)
+{
+    constexpr double kCLightRampSeconds = 1.0;
+    if (!ramp.initialized)
+    {
+        ramp.initialized = true;
+        ramp.ramp_start = target_c_light;
+        ramp.last_target = target_c_light;
+        ramp.ramp_start_time = now - kCLightRampSeconds;
+    }
+    else if (target_c_light != ramp.last_target)
+    {
+        // Begin a new ramp from wherever we currently are toward the new
+        // target. Computing the current interpolated value first means a
+        // mid-transition reversal doesn't pop.
+        const double prev_elapsed = now - ramp.ramp_start_time;
+        const double prev_t = prev_elapsed >= kCLightRampSeconds ? 1.0
+            : std::max(0.0, prev_elapsed / kCLightRampSeconds);
+        const double smooth_prev_t = prev_t * prev_t *
+            (3.0 - 2.0 * prev_t);
+        const float current = (float)((1.0 - smooth_prev_t) * ramp.ramp_start
+            + smooth_prev_t * ramp.last_target);
+        ramp.ramp_start = current;
+        ramp.last_target = target_c_light;
+        ramp.ramp_start_time = now;
+    }
+
+    const double elapsed = now - ramp.ramp_start_time;
+    const double t = elapsed >= kCLightRampSeconds ? 1.0
+        : std::max(0.0, elapsed / kCLightRampSeconds);
+    // Smoothstep for a gentler ease-in/ease-out.
+    const double smooth_t = t * t * (3.0 - 2.0 * t);
+    return (float)((1.0 - smooth_t) * ramp.ramp_start
+        + smooth_t * ramp.last_target);
+}   // updateCLightRamp
+
+// ----------------------------------------------------------------------------
+// Compute the ramped c_light value using the observer's cached ramp state.
+static float computeCurrentCLight(const AbstractKart* observer_kart,
+                                  CLightRampState& ramp)
 {
     // Relativity never turns "off" here: normal driving always uses the
     // configured baseline c_light, and active on-kart powerup effects only
@@ -457,43 +518,8 @@ static float computeCurrentCLight()
     // The transition between the two configured values is ramped over
     // kCLightRampSeconds of real time so that the Doppler / contraction visuals
     // don't snap abruptly when a powerup activates or ends.
-    constexpr double kCLightRampSeconds = 1.0;
-
-    const ActiveCLightTarget active_target = getActiveLocalPlayerCLightTarget();
-    const float target_c_light = active_target.m_active
-        ? active_target.m_target_c_light
-        : getConfiguredNormalCLightValue();
-
-    const double now = StkTime::getRealTime();
-    if (!g_clight_initialized)
-    {
-        g_clight_initialized    = true;
-        g_clight_ramp_start     = target_c_light;
-        g_clight_last_target    = target_c_light;
-        g_clight_ramp_start_time = now - kCLightRampSeconds;
-    }
-    else if (target_c_light != g_clight_last_target)
-    {
-        // Begin a new ramp from wherever we currently are toward the new
-        // target. Computing the current interpolated value first means a
-        // mid-transition reversal doesn't pop.
-        const double prev_elapsed = now - g_clight_ramp_start_time;
-        const double prev_t = prev_elapsed >= kCLightRampSeconds ? 1.0
-            : std::max(0.0, prev_elapsed / kCLightRampSeconds);
-        const float current = (float)((1.0 - prev_t) * g_clight_ramp_start
-            + prev_t * g_clight_last_target);
-        g_clight_ramp_start      = current;
-        g_clight_last_target     = target_c_light;
-        g_clight_ramp_start_time = now;
-    }
-
-    const double elapsed = now - g_clight_ramp_start_time;
-    const double t = elapsed >= kCLightRampSeconds ? 1.0
-        : std::max(0.0, elapsed / kCLightRampSeconds);
-    // Smoothstep for a gentler ease-in/ease-out.
-    const double smooth_t = t * t * (3.0 - 2.0 * t);
-    return (float)((1.0 - smooth_t) * g_clight_ramp_start
-        + smooth_t * g_clight_last_target);
+    const float target_c_light = getTargetCLightForObserver(observer_kart);
+    return updateCLightRamp(target_c_light, StkTime::getRealTime(), ramp);
 }   // computeCurrentCLight
 
 // ----------------------------------------------------------------------------
@@ -504,13 +530,31 @@ float getCurrentCLight()
     // poll kart targets on each call.
     const World* world = World::getWorld();
     const int tick = world ? world->getTicksSinceStart() : -1;
-    if (tick != g_clight_cache_tick || !g_clight_initialized)
+    if (tick != g_global_clight_ramp.cache_tick ||
+        !g_global_clight_ramp.initialized)
     {
-        const float c_light = computeCurrentCLight();
-        g_clight_cache_value = c_light;
-        g_clight_cache_tick  = tick;
+        const float c_light = computeCurrentCLight(NULL,
+            g_global_clight_ramp);
+        g_global_clight_ramp.cache_value = c_light;
+        g_global_clight_ramp.cache_tick  = tick;
     }
-    return g_clight_cache_value;
+    return g_global_clight_ramp.cache_value;
+}   // getCurrentCLight
+
+float getCurrentCLight(const AbstractKart* observer_kart)
+{
+    if (!observer_kart)
+        return getCurrentCLight();
+
+    CLightRampState& ramp = g_clight_ramps[observer_kart->getWorldKartId()];
+    const World* world = World::getWorld();
+    const int tick = world ? world->getTicksSinceStart() : -1;
+    if (tick != ramp.cache_tick || !ramp.initialized)
+    {
+        ramp.cache_value = computeCurrentCLight(observer_kart, ramp);
+        ramp.cache_tick = tick;
+    }
+    return ramp.cache_value;
 }   // getCurrentCLight
 
 // ----------------------------------------------------------------------------
@@ -520,8 +564,12 @@ void resetCurrentCLight()
     // the new race always starts from the configured baseline rather than from
     // wherever the previous race's ramp left off. Also invalidate the per-tick
     // cache so the first call after reset never serves a stale value.
-    g_clight_initialized = false;
-    g_clight_cache_tick  = -1;
+    g_clight_ramps.clear();
+    g_global_clight_ramp = CLightRampState();
+    // The observer snapshot cache contains the c_light used to build each
+    // camera UBO. Invalidate it together with the ramp so a settings or
+    // network-rule change is visible in the same simulation tick.
+    clearAllVisualMotionFilters();
 }   // resetCurrentCLight
 
 // ----------------------------------------------------------------------------
@@ -573,6 +621,11 @@ bool setCurrentCLight(float c_light,
     if (!std::isfinite((double)c_light))
         return false;
 
+    // The server's c_light is authoritative online. Keep local controls from
+    // silently changing a setting which cannot affect the active race.
+    if (g_network_rules_active)
+        return false;
+
     const float min_c_light = getMinimumAdjustableCLight();
     const float max_c_light = getMaximumAdjustableCLight();
     const float clamped_c_light = std::max(min_c_light,
@@ -587,18 +640,12 @@ bool setCurrentCLight(float c_light,
                         std::min((int)max_c_light, raw));
     };
 
-    const ActiveCLightTarget active_target = getActiveLocalPlayerCLightTarget();
-    if (active_target.m_active &&
-             active_target.m_kind == AbstractKart::C_LIGHT_TARGET_HALF_NORMAL)
-    {
-        const float normal_c_light = std::max(min_c_light,
-            std::min(max_c_light, clamped_c_light * 2.0f));
-        UserConfigParams::m_relativity_normal_c_light = snapToStep(normal_c_light);
-    }
-    else
-    {
-        UserConfigParams::m_relativity_normal_c_light = snapToStep(clamped_c_light);
-    }
+    // This is the user-configured baseline.  A warp-bubble or time-dilation
+    // effect changes the effective c_light seen by the current observer, but
+    // must not reinterpret a settings-spinner value as that temporary value.
+    const float baseline_c_light = clamped_c_light;
+    UserConfigParams::m_relativity_normal_c_light = snapToStep(
+        std::max(min_c_light, std::min(max_c_light, baseline_c_light)));
 
     resetCurrentCLight();
     const float current_c_light = getCurrentCLight();
@@ -614,8 +661,11 @@ bool scaleCurrentCLight(float factor,
     if (!std::isfinite((double)factor) || factor <= 0.0f)
         return false;
 
-    return setCurrentCLight(getCurrentCLight() * factor,
-                                     applied_c_light);
+    // Scale the configured baseline.  Scaling the ramped/effective value
+    // would make the result depend on where a powerup transition happened to
+    // be sampled and would double-apply the active powerup multiplier.
+    return setCurrentCLight(getConfiguredNormalCLightValue() * factor,
+                            applied_c_light);
 }   // scaleCurrentCLight
 
 // ----------------------------------------------------------------------------
@@ -973,18 +1023,72 @@ void unitTesting()
     {
         const float min_c_light = getMinimumAdjustableCLight();
         const float max_c_light = getMaximumAdjustableCLight();
-        const float original_c_light = getCurrentCLight();
+        const int original_baseline =
+            (int)UserConfigParams::m_relativity_normal_c_light;
         float adjusted_speed = 0.0f;
         (void)min_c_light;
         (void)max_c_light;
-        (void)original_c_light;
         (void)adjusted_speed;
         MK_CHECK(setCurrentCLight(0.5f, &adjusted_speed));
         MK_CHECK(std::fabs((double)adjusted_speed - min_c_light) < 0.0001);
         MK_CHECK(std::fabs((double)getCLightSliderFraction(min_c_light)) < 0.0001);
         MK_CHECK(std::fabs((double)getCLightSliderFraction(max_c_light) - 1.0)
                  < 0.0001);
-        MK_CHECK(setCurrentCLight(original_c_light));
+
+        // Settings and +/- controls operate on the configured baseline.  The
+        // active warp-bubble multiplier is applied later by the observer's
+        // effective target and must not be folded into the stored setting.
+        MK_CHECK(setCurrentCLight(40.0f, &adjusted_speed));
+        MK_CHECK((int)UserConfigParams::m_relativity_normal_c_light == 40);
+        MK_CHECK(scaleCurrentCLight(1.25f, &adjusted_speed));
+        MK_CHECK((int)UserConfigParams::m_relativity_normal_c_light == 50);
+
+        MK_CHECK(setCurrentCLight(35.0f, &adjusted_speed));
+        MK_CHECK((int)UserConfigParams::m_relativity_normal_c_light == 35);
+
+        // Prime the cached effective value at 10x baseline. Scaling must use
+        // the baseline, rather than this temporary effective value.
+        const World* test_world = World::getWorld();
+        g_global_clight_ramp.initialized = true;
+        g_global_clight_ramp.ramp_start = 350.0f;
+        g_global_clight_ramp.last_target = 350.0f;
+        g_global_clight_ramp.cache_tick = test_world ?
+            test_world->getTicksSinceStart() : -1;
+        g_global_clight_ramp.cache_value = 350.0f;
+        MK_CHECK(std::fabs((double)getCurrentCLight() - 350.0) < 0.0001);
+        MK_CHECK(scaleCurrentCLight(2.0f, &adjusted_speed));
+        MK_CHECK((int)UserConfigParams::m_relativity_normal_c_light == 70);
+
+        UserConfigParams::m_relativity_normal_c_light = original_baseline;
+        resetCurrentCLight();
+    }
+
+    // Two observer ramps must not share target or transition state. Reversing
+    // one observer mid-ramp also keeps its value continuous at the switch.
+    {
+        CLightRampState warp_ramp;
+        CLightRampState dilation_ramp;
+        const double start_time = 100.0;
+        MK_CHECK(std::fabs((double)updateCLightRamp(
+            35.0f, start_time, warp_ramp) - 35.0) < 0.0001);
+        MK_CHECK(std::fabs((double)updateCLightRamp(
+            35.0f, start_time, dilation_ramp) - 35.0) < 0.0001);
+
+        (void)updateCLightRamp(350.0f, start_time + 0.25, warp_ramp);
+        (void)updateCLightRamp(31.5f, start_time + 0.25, dilation_ramp);
+        const float warp_mid = updateCLightRamp(
+            350.0f, start_time + 0.75, warp_ramp);
+        const float dilation_mid = updateCLightRamp(
+            31.5f, start_time + 0.75, dilation_ramp);
+        MK_CHECK(warp_mid > 35.0f);
+        MK_CHECK(dilation_mid < 35.0f);
+        MK_CHECK(warp_mid > dilation_mid);
+
+        const float warp_before_reversal = warp_mid;
+        const float warp_after_reversal = updateCLightRamp(
+            35.0f, start_time + 0.75, warp_ramp);
+        MK_CHECK(std::fabs((double)warp_after_reversal -
+                           warp_before_reversal) < 0.0001);
     }
 
     ObserverVisualState test_observer;
@@ -1036,9 +1140,15 @@ void unitTesting()
 
         const double prev_coord_t = state.m_coordinate_time_s;
         const double prev_proper_t = state.m_proper_time_s;
-        updateState(&state, btVector3(0.0f, 0.0f, 0.0f), 0.0, -1.0, c_light);
+        updateState(&state,
+                    btVector3((float)(0.2 * c_light), 0.0f, 0.0f),
+                    0.2 * c_light, 0.0, c_light);
         MK_CHECK(std::fabs(state.m_coordinate_time_s - prev_coord_t) < 0.000001);
         MK_CHECK(std::fabs(state.m_proper_time_s - prev_proper_t) < 0.000001);
+        MK_CHECK(std::fabs(state.m_beta - 0.2) < 0.000001);
+        MK_CHECK(std::fabs(state.m_gamma - 1.020620726) < 0.00001);
+        MK_CHECK(std::fabs((double)state.m_coordinate_velocity.getX() -
+                           0.2 * c_light) < 0.01);
     }
 
     {

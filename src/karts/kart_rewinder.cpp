@@ -479,9 +479,14 @@ std::function<void()> KartRewinder::getLocalStateRestoreFunction()
     // Skidding local state
     float remaining_jump_time = m_skidding->m_remaining_jump_time;
 
+    // Relativistic diagnostics are accumulated locally rather than being part
+    // of the network state. Restore the snapshot taken at this tick when a
+    // client rewinds and re-simulates from an authoritative state.
+    Relativity::RelativisticState relativistic_state = m_relativistic_state;
+
     return [brake_ticks, min_nitro_ticks,
         steer_val_l, steer_val_r, current_fraction,
-        max_speed_fraction, remaining_jump_time, this]()
+        max_speed_fraction, remaining_jump_time, relativistic_state, this]()
     {
         m_brake_ticks = brake_ticks;
         m_min_nitro_ticks = min_nitro_ticks;
@@ -496,5 +501,6 @@ std::function<void()> KartRewinder::getLocalStateRestoreFunction()
         m_max_speed->m_speed_decrease[MaxSpeed::MS_DECREASE_TERRAIN]
             .m_max_speed_fraction = max_speed_fraction;
         m_skidding->m_remaining_jump_time = remaining_jump_time;
+        m_relativistic_state = relativistic_state;
     };
 }   // getLocalStateRestoreFunction

@@ -254,9 +254,15 @@ inline void AntiKarticle::updateGraphics(float dt)
 // ----------------------------------------------------------------------------
 inline bool AntiKarticle::hit(AbstractKart *kart, PhysicalObject *obj)
 {
+    if (hasHit())
+        return false;
     if (kart && !isOwnerImmunity(kart) && m_has_server_state &&
         !hasAnimation())
     {
+        // Consume the clone on its first kart contact, including a shield.
+        // The physics callback's return value alone does not delete flyables.
+        if (!Flyable::hit(kart, obj))
+            return false;
         if (kart->isShielded())
         {
             kart->decreaseShieldTime();

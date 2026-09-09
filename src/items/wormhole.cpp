@@ -33,11 +33,16 @@
 #include "modes/world.hpp"
 #include "network/network_string.hpp"
 #include "physics/triangle_mesh.hpp"
+#include "physics/btKart.hpp"
 #include "tracks/drive_graph.hpp"
+#include "tracks/check_manager.hpp"
+#include "tracks/check_line.hpp"
+#include "tracks/track_sector.hpp"
 #include "tracks/drive_node.hpp"
 #include "tracks/graph.hpp"
 #include "tracks/track.hpp"
 #include "utils/string_utils.hpp"
+#include "utils/log.hpp"
 
 #ifndef SERVER_ONLY
 #include <ICameraSceneNode.h>
@@ -48,6 +53,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 #include <sstream>
 
 float Wormhole::m_st_entry_distance = 20.0f;
@@ -330,6 +336,9 @@ void Wormhole::updateLensingAnchor() const
 // ----------------------------------------------------------------------------
 void Wormhole::teleportKart(AbstractKart *kart, int source_index)
 {
+    // Without a known road route, a linear race could bypass mandatory checks.
+    if (dynamic_cast<LinearWorld*>(World::getWorld()) && m_checkpoint_path.empty())
+        return;
     const int destination_index = 1 - source_index;
     const btTransform& source = m_endpoint_transforms[source_index];
     const btTransform& destination = m_endpoint_transforms[destination_index];
@@ -355,6 +364,13 @@ void Wormhole::teleportKart(AbstractKart *kart, int source_index)
     btVector3 angular_velocity =
         transformVectorBetween(source, destination, kart->getBody()->getAngularVelocity());
 
+    std::vector<Vec3> route;
+    route.push_back(kart->getFrontXYZ());
+    if (source_index == 0)
+        route.insert(route.end(), m_checkpoint_path.begin(), m_checkpoint_path.end());
+    else
+        route.insert(route.end(), m_checkpoint_path.rbegin(), m_checkpoint_path.rend());
+
     kart->getBody()->clearForces();
     kart->getBody()->setCenterOfMassTransform(new_transform);
     kart->getBody()->proceedToTransform(new_transform);
@@ -367,6 +383,15 @@ void Wormhole::teleportKart(AbstractKart *kart, int source_index)
     kart->setRotation(new_transform.getRotation());
     kart->setVelocity(linear_velocity);
     kart->setSpeed(linear_velocity.length());
+    kart->getVehicle()->updateAllWheelPositions();
+    kart->resetPositionHistoryAfterTeleport();
+
+    route.push_back(kart->getFrontXYZ());
+    CheckManager* checks = Track::getCurrentTrack()->getCheckManager();
+    checks->processTeleportRoute(kart, route);
+    checks->resetAfterKartMove(kart);
+    if (LinearWorld* world = dynamic_cast<LinearWorld*>(World::getWorld()))
+        world->updateTrackSectors();
 
     ensureCooldownCapacity();
     m_kart_cooldowns[kart->getWorldKartId()] =
@@ -376,6 +401,46 @@ void Wormhole::teleportKart(AbstractKart *kart, int source_index)
     playPortalSound(exit_position);
 #endif
 }   // teleportKart
+
+// ----------------------------------------------------------------------------
+// Rebuilt from the authoritative endpoint transforms after firing and rewind;
+// no additional projectile wire state is needed. Follow driveline bends, never
+// the straight chord between mouths (which may cross unrelated road sections).
+void Wormhole::rebuildCheckpointPath()
+{
+    m_checkpoint_path.clear();
+    DriveGraph* graph = DriveGraph::get();
+    if (!graph)
+        return;
+    int first = Graph::UNKNOWN_SECTOR;
+    int last = Graph::UNKNOWN_SECTOR;
+    graph->findRoadSector(Vec3(m_endpoint_transforms[0].getOrigin()), &first);
+    graph->findRoadSector(Vec3(m_endpoint_transforms[1].getOrigin()), &last);
+    if (first == Graph::UNKNOWN_SECTOR || last == Graph::UNKNOWN_SECTOR)
+        return;
+    m_checkpoint_path.push_back(Vec3(m_endpoint_transforms[0].getOrigin()));
+    int current = first;
+    float travelled = 0.0f;
+    for (unsigned int guard = 0; current != last && guard < graph->getNumNodes(); ++guard)
+    {
+        const DriveNode* node = graph->getNode(current);
+        if (node->getNumberOfSuccessors() == 0)
+            break;
+        current = node->getSuccessor(0);
+        if (current == last)
+            break;
+        const DriveNode* next = graph->getNode(current);
+        const Vec3 point(next->getCenter() + next->getNormal() * 0.3f);
+        travelled += (point - m_checkpoint_path.back()).length();
+        if (travelled > m_st_exit_distance * 3.0f || current == first)
+            break;
+        m_checkpoint_path.push_back(point);
+    }
+    if (current != last)
+        m_checkpoint_path.clear();
+    else
+        m_checkpoint_path.push_back(Vec3(m_endpoint_transforms[1].getOrigin()));
+}
 
 // ----------------------------------------------------------------------------
 void Wormhole::updateTeleporters()
@@ -391,7 +456,7 @@ void Wormhole::updateTeleporters()
     for (unsigned int i = 0; i < world->getNumKarts(); i++)
     {
         AbstractKart *kart = world->getKart(i);
-        if (!kart || kart->isGhostKart() || kart->isEliminated() ||
+        if (!kart || kart->isGhostKart() || kart->isEliminated() || kart->hasFinishedRace() ||
             kart->getKartAnimation() || m_kart_cooldowns[i] > now)
         {
             continue;
@@ -571,6 +636,40 @@ void Wormhole::unitTesting()
     const btVector3 rotated = transformVectorBetween(source, destination, velocity);
     assert(fabs(rotated.length() - velocity.length()) < 0.001f);
     assert(fabs(rotated.getX() - 42.0f) < 0.05f);
+
+    // A U-shaped route must cross its road checkpoint, not the unrelated
+    // checkpoint intersected by the straight entrance-to-exit chord.
+    class RouteCheck : public CheckLine
+    {
+    public:
+        int hits = 0;
+        RouteCheck(const XMLNode& xml, const Vec3& start) : CheckLine(xml, 0)
+        {
+            m_is_active.assign(1, true);
+            m_previous_position.push_back(start);
+        }
+        bool isTriggered(const Vec3& from, const Vec3& to, int) OVERRIDE
+        { return CheckLine::isTriggered(from, to, -1); }
+        void trigger(unsigned int i) OVERRIDE
+        { ++hits; m_is_active[i] = false; }
+    };
+    const Vec3 start(-10, 0, 0), end(10, 0, 0);
+    std::unique_ptr<XMLNode> phantom_xml(file_manager->createXMLTreeFromString(
+        "<check-line kind='lap' p1='0 -2' p2='0 2' min-height='0'/>"));
+    std::unique_ptr<XMLNode> road_xml(file_manager->createXMLTreeFromString(
+        "<check-line kind='lap' p1='0 18' p2='0 22' min-height='0'/>"));
+    RouteCheck phantom(*phantom_xml, start), road(*road_xml, start);
+    if (!phantom.isTriggered(start, end, -1))
+        Log::fatal("Wormhole", "Invalid checkpoint regression geometry");
+    for (const Vec3& point : {Vec3(-10, 0, 20), Vec3(10, 0, 20), end})
+    {
+        phantom.updateKartAtPosition(0, point);
+        road.updateKartAtPosition(0, point);
+    }
+    phantom.updateKartAtPosition(0, end);
+    road.updateKartAtPosition(0, end);
+    if (phantom.hits != 0 || road.hits != 1)
+        Log::fatal("Wormhole", "Teleport route crossed the wrong checkpoint");
 }   // unitTesting
 
 // ----------------------------------------------------------------------------
@@ -594,8 +693,11 @@ void Wormhole::onFireFlyable()
     getBody()->setAngularVelocity(btVector3(0.0f, 0.0f, 0.0f));
 
     m_endpoint_transforms[0] = buildEntryTransform();
+    sampleTrackPlacement(m_st_entry_distance, &m_endpoint_transforms[0]);
     if (!sampleTrackPlacement(m_st_exit_distance, &m_endpoint_transforms[1]))
         m_endpoint_transforms[1] = buildFallbackExitTransform();
+
+    rebuildCheckpointPath();
 
     alignBodyToEndpoints();
     m_have_endpoints = true;
@@ -714,6 +816,8 @@ void Wormhole::restoreState(BareNetworkString *buffer, int count)
     m_kart_cooldowns.assign(cooldown_count, 0);
     for (unsigned int i = 0; i < cooldown_count; i++)
         m_kart_cooldowns[i] = now + buffer->getUInt16();
+
+    rebuildCheckpointPath();
 
     alignBodyToEndpoints();
     if (m_node)

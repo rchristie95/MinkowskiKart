@@ -36,6 +36,7 @@ class AbstractKart;
 class Flyable;
 class HitEffect;
 class Rewinder;
+class TimeDilationWaveProjectile;
 class Track;
 class Vec3;
 
@@ -51,6 +52,10 @@ private:
      *  currently moving on the track. */
     std::map<std::string, std::shared_ptr<Flyable> > m_active_projectiles;
 
+    /** Deterministic expanding gameplay waves. */
+    std::map<std::string, std::shared_ptr<TimeDilationWaveProjectile> >
+        m_active_time_dilation_waves;
+
     /** All active hit effects, i.e. hit effects which are currently
      *  being shown or have a sfx playing. */
     HitEffects       m_active_hit_effects;
@@ -58,6 +63,7 @@ private:
     std::string      getUniqueIdentity(AbstractKart* kart,
                                        PowerupManager::PowerupType type);
     void             updateServer(int ticks);
+    void             updateTimeDilationWaves(int ticks);
 public:
     // ----------------------------------------------------------------------------------------
     static ProjectileManager* get();
@@ -92,6 +98,11 @@ public:
     // ------------------------------------------------------------------------
     std::shared_ptr<Flyable> newProjectile(AbstractKart *kart,
                                            PowerupManager::PowerupType type);
+    void             newTimeDilationWave(AbstractKart* kart,
+                                          const Vec3& origin,
+                                          const Vec3& velocity);
+    void             removeTimeDilationWave(const std::string& uid);
+    void             resetTimeDilationWaveKartPosition(AbstractKart* kart);
     // ------------------------------------------------------------------------
     std::vector<Vec3> getWormholePositions();
     // ------------------------------------------------------------------------
