@@ -42,6 +42,10 @@ void GEVulkanHiZDepth::prepare(GEVulkanCameraSceneNode* cam)
         cam->getUBOData()->m_viewport.LowerRightCorner.Y));
     if (m_hiz_size != hiz_size)
     {
+        // The other frame slot may still reference the old viewport's image,
+        // descriptors and pipeline. Retire it before replacing those objects.
+        if (m_hiz_depth)
+            m_vk->waitIdle();
         m_hiz_size = hiz_size;
         destroy();
         init();
