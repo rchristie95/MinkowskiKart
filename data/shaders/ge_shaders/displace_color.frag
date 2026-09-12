@@ -1297,7 +1297,12 @@ void main()
 
     // God rays are evaluated at the lens-warped source position so black
     // holes bend and smear the sun glow along with the rest of the scene.
-    col += godRays(src_px);
+    // Radial gathering must not composite background sun shafts onto opaque
+    // surfaces, even when that surface is beyond the finite source. Apply
+    // this at the destination, not just at the gather's intermediate taps.
+    float shaft_background = step(1.0,
+        texture(u_depth, src_px / u_camera.m_screensize).r);
+    col += godRays(src_px) * shaft_background;
     col += lensFlare(src_px);
     // Per-object glow outlines and volumetric light scattering, also at the
     // lens-warped position.

@@ -1112,7 +1112,11 @@ fragment ColorOut displace_color_main(
         }
     }
 
-    col += godRays(u_camera, u_depth, u_depth_s, src_px);
+    // Match Vulkan's destination mask: opaque geometry must not receive
+    // background sun shafts gathered from neighbouring pixels.
+    float shaft_background = step(1.0,
+        u_depth.sample(u_depth_s, src_px / u_camera.m_screensize).r);
+    col += godRays(u_camera, u_depth, u_depth_s, src_px) * shaft_background;
     col += lensFlare(u_camera, u_depth, u_depth_s, src_px);
     if (u_camera.m_postfx_flags2.x > 0.5)
         col = glowOutline(u_camera, u_glow, u_glow_s, col, src_px);
