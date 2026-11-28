@@ -20,7 +20,7 @@ sudo "$pacman" -S --needed --noconfirm switch-dev switch-cmake \
 export PATH="$DEVKITPRO/tools/bin:$PATH"
 cmake -S "$source_dir" -B "$build_dir" \
     -DCMAKE_TOOLCHAIN_FILE="$DEVKITPRO/cmake/Switch.cmake" \
-    -DCMAKE_BUILD_TYPE=Release -DUSE_SWITCH=ON -DNO_SHADERC=ON \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_STANDARD=11 -DUSE_SWITCH=ON -DNO_SHADERC=ON \
     -DCHECK_ASSETS=OFF -DSTK_RELEASE_VERSION="$version" -DCMAKE_INSTALL_PREFIX=/
 cmake --build "$build_dir" --parallel "${BUILD_JOBS:-4}"
 

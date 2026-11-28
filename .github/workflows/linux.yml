@@ -40,37 +40,23 @@ jobs:
         with:
           fetch-depth: 1
           submodules: true
-      - name: Configure packaging name for git master branch
-        if: ${{ matrix.build_type == 'Release' && matrix.server_only == 'OFF' &&
-            github.ref == 'refs/heads/master' }}
+      - name: Configure package version
+        if: matrix.compiler == 'gcc' && matrix.build_type == 'Release' && matrix.server_only == 'OFF'
+        shell: bash
         run: |
-          echo "release_tag=git`date +%Y%m%d`" >> $GITHUB_ENV
-          echo "release_name=preview" >> $GITHUB_ENV
-      - name: Configure packaging name for tag
-        if: ${{ matrix.build_type == 'Release' && matrix.server_only == 'OFF' &&
-            startsWith(github.ref, 'refs/tags/') }}
-        run: |
-          echo "release_tag=`basename $GITHUB_REF`" >> $GITHUB_ENV
-          echo "release_name=`basename $GITHUB_REF`" >> $GITHUB_ENV
-      - name: Configure packaging name for non-releasing branch
-        if: ${{ matrix.build_type != 'Release' || matrix.server_only != 'OFF' ||
-            !(github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/')) }}
-        run: |
-          echo "release_tag=" >> $GITHUB_ENV
-          echo "release_name=" >> $GITHUB_ENV
-      - name: Check for prerelease
-        if: ${{ github.ref == 'refs/heads/master' || contains(github.ref, 'rc') || contains(github.ref, 'beta') }}
-        run: |
-          echo "release_pre=true" >> $GITHUB_ENV
-      - name: Check for non-prerelease
-        if: ${{ github.ref != 'refs/heads/master' && !contains(github.ref, 'rc') && !contains(github.ref, 'beta') }}
-        run: |
-          echo "release_pre=false" >> $GITHUB_ENV
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag=${GITHUB_REF#refs/tags/}
+          else
+            tag=preview
+          fi
+          if [[ ! "$tag" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]; then
+            echo "Invalid package version" >&2
+            exit 1
+          fi
+          echo "release_tag=$tag" >> "$GITHUB_ENV"
       - name: Show packaging name
         run : |
           echo "${{ env.release_tag }}"
-          echo "${{ env.release_name }}"
-          echo "${{ env.release_pre }}"
       - name: Verify configuration defaults
         run: |
           set -euo pipefail
@@ -129,6 +115,7 @@ jobs:
         env:
           BUILD_TYPE: ${{ matrix.build_type }}
           SERVER_ONLY: ${{ matrix.server_only }}
+          PACKAGE_VERSION: ${{ env.release_tag }}
         run: |
           cmake --version
           $CXX --version
@@ -141,7 +128,7 @@ jobs:
           # Link shaderc statically so the release tarball stays self-contained: Debian's
           # libshaderc_combined.a still needs glslang and SPIRV-Tools resolved explicitly.
           SHADERC_LIBS="/usr/lib/x86_64-linux-gnu/libshaderc_combined.a;SPIRV-Tools-opt;SPIRV-Tools;glslang;SPIRV"
-          cmake .. -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DSERVER_ONLY=$SERVER_ONLY -DCHECK_ASSETS=off -DBUILD_RECORDER=off -DSHADERC_LIBRARY="$SHADERC_LIBS";
+          cmake .. -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DSERVER_ONLY=$SERVER_ONLY -DCHECK_ASSETS=off -DBUILD_RECORDER=off -DSHADERC_LIBRARY="$SHADERC_LIBS" -DSTK_RELEASE_VERSION="$PACKAGE_VERSION"
       - name: Configure bulid (macos)
         if: ${{ matrix.os == 'macos-latest' }}
         env:
@@ -183,55 +170,53 @@ jobs:
           # Bundle the full asset pack as a sibling of data/ (the file manager
           # probes root_dir + "../stk-assets"), then overlay the repository's
           # custom assets, mirroring the Windows packaging job.
-          wget -q https://github.com/supertuxkart/stk-assets-mobile/releases/download/git/stk-assets-full.zip
+          python3 tools/ci/download_verified.py stk-assets-full.zip
           unzip -q stk-assets-full.zip -d "$package/share/supertuxkart/stk-assets"
           rm stk-assets-full.zip
           cp -a stk-assets/. "$package/share/supertuxkart/stk-assets/"
+          cp COPYING ATTRIBUTION.md "$package/"
+          cp tools/run_game.sh "$package/"
+          chmod +x "$package/run_game.sh"
+          data="$package/share/supertuxkart/data"
+          if [[ "$release_tag" != git ]]; then
+            cp "$data/supertuxkart.git" "$data/supertuxkart.$release_tag"
+          fi
+          mkdir -p "$data/replay"
           # The package must be playable as shipped: require the custom track
           # and kart plus a stock track from the full asset pack.
           test -f "$package/share/supertuxkart/stk-assets/tracks/mobius_track/track.xml"
           test -f "$package/share/supertuxkart/stk-assets/karts/minkowski/kart.xml"
           test -f "$package/share/supertuxkart/stk-assets/tracks/lighthouse/track.xml"
           tar -czf "$package.tar.gz" "$package"
+          extract_dir=$(mktemp -d)
+          trap 'rm -rf -- "$extract_dir"' EXIT
+          tar -xzf "$package.tar.gz" -C "$extract_dir"
+          SUPERTUXKART_SAVEDIR="$extract_dir/profile" \
+            "$extract_dir/$package/run_game.sh" --no-graphics --no-sound --unit-testing 2>&1 | tee "$extract_dir/smoke.log"
+          if grep -E 'Not all assets found|Invalid parameter|\[fatal' "$extract_dir/smoke.log"; then
+            exit 1
+          fi
       - name: Upload Linux release artifact
-        if: ${{ env.release_tag != '' && matrix.os == 'ubuntu-latest' && matrix.compiler == 'gcc' && matrix.build_type == 'Release' && matrix.server_only == 'OFF' }}
-        uses: actions/upload-artifact@v4
+        if: env.release_tag != '' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: MinkowskiKart-${{ env.release_tag }}-linux-x86_64
           path: MinkowskiKart-${{ env.release_tag }}-linux-x86_64.tar.gz
-      - name: Add Linux package to release
-        if: ${{ env.release_tag != '' && matrix.os == 'ubuntu-latest' && matrix.compiler == 'gcc' && matrix.build_type == 'Release' && matrix.server_only == 'OFF' }}
-        uses: ncipollo/release-action@v1.8.8
+          if-no-files-found: error
+      - name: Publish Linux preview archive
+        if: env.release_tag == 'preview' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload preview MinkowskiKart-preview-linux-x86_64.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Publish tagged Linux archive
+        if: env.release_tag != '' && env.release_tag != 'preview' && startsWith(github.ref, 'refs/tags/')
+        uses: ncipollo/release-action@10c84d509b28aae3903113151bfd832314964f2e # v1.8.8
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          artifacts: "MinkowskiKart-${{ env.release_tag }}-linux-x86_64.tar.gz"
-          tag: ${{ env.release_name }}
+          artifacts: MinkowskiKart-${{ env.release_tag }}-linux-x86_64.tar.gz
+          artifactErrorsFailBuild: true
+          tag: ${{ env.release_tag }}
           omitBodyDuringUpdate: true
           omitNameDuringUpdate: true
           allowUpdates: true
           replacesArtifacts: true
-          prerelease: ${{ env.release_pre }}
-      - name: Packaging (macos)
-        if: ${{ env.release_tag != '' && matrix.os == 'macos-latest' && matrix.build_type == 'Release' && matrix.server_only == 'OFF' }}
-        working-directory: build
-        run: |
-          /usr/local/opt/dylibbundler/bin/dylibbundler -od -b -x ./bin/SuperTuxKart.app/Contents/MacOS/supertuxkart -d ./bin/SuperTuxKart.app/Contents/libs/ -p @executable_path/../libs/
-          wget https://github.com/supertuxkart/stk-assets-mobile/releases/download/git/stk-assets-full.zip
-          unzip stk-assets-full.zip -d ../data
-          rm stk-assets-full.zip
-          cd bin
-          # Fix the name on case insensitive filesystem
-          mv supertuxkart.app stk.app
-          mv stk.app SuperTuxKart.app
-          zip -r ../SuperTuxKart-${{ env.release_tag }}-mac.zip .
-      - name: Create Release (macos)
-        if: ${{ env.release_tag != '' && matrix.os == 'macos-latest' && matrix.build_type == 'Release' && matrix.server_only == 'OFF' }}
-        uses: ncipollo/release-action@v1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          artifacts: "build/SuperTuxKart-${{ env.release_tag }}-mac.zip"
-          tag: ${{ env.release_name }}
-          omitBodyDuringUpdate: true
-          omitNameDuringUpdate: true
-          allowUpdates: true
-          prerelease: ${{ env.release_pre }}
+          prerelease: ${{ contains(github.ref, 'rc') || contains(github.ref, 'beta') }}
