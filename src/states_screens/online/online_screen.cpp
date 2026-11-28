@@ -134,6 +134,8 @@ void OnlineScreen::init()
 
     getWidget("wan")->setActive(HOSTED_SERVICE_AVAILABLE);
     m_online->setActive(HOSTED_SERVICE_AVAILABLE);
+    if (!HOSTED_SERVICE_AVAILABLE)
+        m_online->setLabel(m_login_string);
     LabelWidget* service_status = getWidget<LabelWidget>("hosted-service-status");
     service_status->setVisible(!HOSTED_SERVICE_AVAILABLE);
     if (!HOSTED_SERVICE_AVAILABLE)
@@ -234,10 +236,7 @@ void OnlineScreen::onUpdate(float delta)
 {
     PlayerProfile *player = PlayerManager::getCurrentPlayer();
     if (!HOSTED_SERVICE_AVAILABLE)
-    {
-        m_online->setLabel(m_login_string);
         m_user_id->setText(player->getName());
-    }
     else if (PlayerManager::getCurrentOnlineState() == PlayerProfile::OS_GUEST  ||
         PlayerManager::getCurrentOnlineState() == PlayerProfile::OS_SIGNED_IN)
     {
