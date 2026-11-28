@@ -27,6 +27,7 @@
 #include "graphics/central_settings.hpp"
 #include "guiengine/screen_keyboard.hpp"
 #include "guiengine/widgets/text_box_widget.hpp"
+#include "online/hosted_service.hpp"
 #include "online/link_helper.hpp"
 #include "online/request_manager.hpp"
 #include "states_screens/dialogs/message_dialog.hpp"
@@ -124,6 +125,9 @@ void BaseUserScreen::init()
     m_info_widget->setErrorColor();
 
     Screen::init();
+    m_online_cb->setActive(Online::HOSTED_SERVICE_AVAILABLE);
+    if (!Online::HOSTED_SERVICE_AVAILABLE)
+        m_online_cb->setTooltip(Online::hostedServiceNotice());
 
     m_players->clearItems();
     int current_player_index = -1;
@@ -236,6 +240,13 @@ void BaseUserScreen::selectUser(int index)
     
     getWidget<CheckBoxWidget>("remember-user")->setState(
         profile->rememberPassword());
+
+    if (!Online::HOSTED_SERVICE_AVAILABLE)
+    {
+        m_online_cb->setState(false);
+        makeEntryFieldsVisible();
+        return;
+    }
 
     // Last game was not online, so make the offline settings the default
     // (i.e. unckeck online checkbox, and make entry fields invisible).
