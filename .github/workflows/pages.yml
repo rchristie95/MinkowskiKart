@@ -50,10 +50,16 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: docs
+      # The Pages service can briefly return an empty artifact list after upload.
+      - name: Allow the Pages artifact to become visible
+        run: sleep 20
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       - name: Verify deployed pages and external links
         shell: bash
         run: |
