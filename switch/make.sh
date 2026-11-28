@@ -1,116 +1,52 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -eo pipefail
 
-OLD_PWD="$(pwd)"
+source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+build_dir="$source_dir/cmake_build"
+version=${PROJECT_VERSION:-git}
+: "${DEVKITPRO:?Set DEVKITPRO to the devkitPro installation directory}"
 
-# Mac can prefix tool names with 'dkp-'
-if which dkp-pacman &>/dev/null; then
-  PACMAN=dkp-pacman
-elif which pacman &>/dev/null; then
-  PACMAN=pacman
+if command -v dkp-pacman >/dev/null; then
+    pacman=dkp-pacman
 else
-  echo "Couldn't find pacman in PATH! Is it installed?"
-  echo "Please see https://devkitpro.org/wiki/devkitPro_pacman#Installing_devkitPro_Pacman for instructions to install it!"
-  exit 1
+    pacman=pacman
 fi
+sudo "$pacman" -S --needed --noconfirm switch-dev switch-cmake \
+    switch-curl switch-mbedtls switch-freetype switch-harfbuzz \
+    switch-libogg switch-libvorbis switch-libjpeg-turbo switch-libpng \
+    switch-zlib switch-bzip2 switch-sdl2 switch-openal-soft \
+    switch-mesa switch-libdrm_nouveau
 
-# Install deps. --needed means don't reinstall if already installed
-sudo $PACMAN -S --needed switch-dev \
-  switch-curl switch-mbedtls \
-  switch-freetype switch-libfribidi \
-  switch-libogg switch-libvorbis \
-  switch-libjpeg-turbo switch-libpng \
-  switch-zlib switch-bzip2 \
-  switch-physfs \
-  switch-pkg-config \
-  switch-sdl2 switch-mesa switch-libdrm_nouveau \
-  libnx \
-  switch-tools # elf2nro
+export PATH="$DEVKITPRO/tools/bin:$PATH"
+cmake -S "$source_dir" -B "$build_dir" \
+    -DCMAKE_TOOLCHAIN_FILE="$DEVKITPRO/cmake/Switch.cmake" \
+    -DCMAKE_BUILD_TYPE=Release -DUSE_SWITCH=ON -DNO_SHADERC=ON \
+    -DCHECK_ASSETS=OFF -DSTK_RELEASE_VERSION="$version" -DCMAKE_INSTALL_PREFIX=/
+cmake --build "$build_dir" --parallel "${BUILD_JOBS:-4}"
 
-# Users of MSYS2 or Arch Linux will already have Pacman installed but may not have the DKP repos on their system:
-if [ $? -ne 0 ]; then
-  echo "Failed to install packages! Did you add the repositories?"
-  echo "Please see https://devkitpro.org/wiki/devkitPro_pacman#Customising_Existing_Pacman_Install for instructions!"
-  exit 1
+package_dir=$(mktemp -d)
+trap 'rm -rf -- "$package_dir"' EXIT
+DESTDIR="$package_dir/install" cmake --install "$build_dir"
+mkdir -p "$package_dir/sdcard/switch"
+mv "$package_dir/install/share/supertuxkart/data" "$package_dir/sdcard/stk-data"
+data_dir="$package_dir/sdcard/stk-data"
+if [[ $version != git ]]; then
+    cp "$data_dir/supertuxkart.git" "$data_dir/supertuxkart.$version"
 fi
+mkdir -p "$data_dir/replay"
 
-# Unclear why this isn't in lib path
-if [ ! -f "${DEVKITPRO}/portlibs/switch/lib/libpthread.a" ]; then
-  sudo ln -s "${DEVKITPRO}/devkitA64/aarch64-none-elf/lib/libpthread.a" \
-    "${DEVKITPRO}/portlibs/switch/lib/libpthread.a"
-fi
+cp -a "$source_dir/../stk-assets/." "$data_dir/"
+cp -a "$source_dir/stk-assets/." "$data_dir/"
+test -f "$data_dir/tracks/mobius_track/track.xml"
+test -f "$data_dir/karts/minkowski/kart.xml"
+test -f "$data_dir/tracks/lighthouse/track.xml"
 
-SWITCH_DIR=$(realpath "$(dirname "$0")")
-STK_DIR=$(dirname "${SWITCH_DIR}")
-
-# Some shells don't set BASH_SOURCE. Let's set it just in case:
-BASH_SOURCE="${DEVKITPRO}/switchvars.sh"
-source "${DEVKITPRO}/switchvars.sh" # Sets environment variables needed for cross-compiling
-
-if [ ! -d "${STK_DIR}/lib/harfbuzz/cmake_build" ]; then
-  # Harfbuzz
-  echo "Compiling Harfbuzz"
-  mkdir "${STK_DIR}/lib/harfbuzz/cmake_build"
-  cd "${STK_DIR}/lib/harfbuzz/cmake_build"
-  cmake -G"Unix Makefiles" -DCMAKE_TOOLCHAIN_FILE="${DEVKITPRO}/switch.cmake" \
-    -DUSE_SWITCH=ON -DCMAKE_INSTALL_PREFIX="${PORTLIBS_PREFIX}"  \
-    -DHB_HAVE_FREETYPE=ON \
-    ../
-  
-  make -j$(nproc)
-  sudo make install
-fi
-
-if [ ! -d "${STK_DIR}/lib/openal/cmake_build" ]; then
-  # OpenAL
-  echo "Compiling OpenAL"
-  mkdir "${STK_DIR}/lib/openal/cmake_build"
-  cd "${STK_DIR}/lib/openal/cmake_build"
-  cmake -G"Unix Makefiles" -DCMAKE_TOOLCHAIN_FILE="${DEVKITPRO}/switch.cmake" \
-    -DUSE_SWITCH=ON -DALSOFT_UTILS=OFF -DLIBTYPE=STATIC -DALSOFT_EXAMPLES=OFF \
-    -DALSOFT_REQUIRE_SDL2=ON -DALSOFT_BACKEND_SDL2=ON \
-    -DSDL2_INCLUDE_DIR="${PORTLIBS_PREFIX}/include" \
-    -DCMAKE_INSTALL_PREFIX="${PORTLIBS_PREFIX}"  \
-    ../
-
-  make -j$(nproc)
-  sudo make install
-fi
-
-echo "Compiling STK"
-
-mkdir "${STK_DIR}/cmake_build"
-cd "${STK_DIR}/cmake_build"
-
-cmake -G"Unix Makefiles" -DCMAKE_TOOLCHAIN_FILE="${DEVKITPRO}/switch.cmake" \
-    -DUSE_SWITCH=ON \
-    -DSTK_RELEASE_VERSION="${PROJECT_VERSION}" \
-    -DCMAKE_INSTALL_PREFIX=/  \
-    ../
-
-make -j$(nproc)
-make install DESTDIR=./install
-
-# Build nro (executable for switch)
-"${SWITCH_DIR}/package.sh"
-
-echo "Building package"
-
-rm -rf sdcard
-mkdir sdcard
-# Move data over
-mv install/share/supertuxkart/data sdcard/stk-data
-# Add executable
-mkdir sdcard/switch
-mv bin/stk.nro sdcard/switch/stk.nro
-
-echo "Compressing"
-
-# Zip up actual release:
-cd sdcard
-ZIP_PATH="${STK_DIR}/cmake_build/bin/SuperTuxKart-${PROJECT_VERSION}-switch.zip"
-zip -r "${ZIP_PATH}" .
-
-# Recover old pwd
-cd $OLD_PWD
-
-echo "Done. Package available at ${ZIP_PATH}"
+"$source_dir/switch/package.sh" "$build_dir/bin/MinkowskiKart" "$package_dir/sdcard/switch/stk.nro" "$version"
+test -s "$package_dir/sdcard/switch/stk.nro"
+archive="$build_dir/bin/MinkowskiKart-$version-switch.zip"
+(
+    cd "$package_dir/sdcard"
+    zip -q -r "$package_dir/switch.zip" .
+)
+mv -f "$package_dir/switch.zip" "$archive"
+unzip -tq "$archive"
