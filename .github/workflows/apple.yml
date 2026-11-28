@@ -31,7 +31,8 @@ jobs:
         exclude:
           - platform: iPhoneOS
             arch: x86_64
-    runs-on: ubuntu-latest
+    # The pinned ISPC toolchain uses the LLVM 18 runtime from Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -58,6 +59,8 @@ jobs:
           string: ${{ matrix.platform }}
       - name: Download cctools and ISPC
         run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libllvm18
           cd /opt
           python "$GITHUB_WORKSPACE/tools/ci/download_verified.py" cctools-14.1.tar.xz
           tar xf cctools-14.1.tar.xz
@@ -65,6 +68,7 @@ jobs:
           python "$GITHUB_WORKSPACE/tools/ci/download_verified.py" ispc-cross-1.26.0.tar.xz
           tar xf ispc-cross-1.26.0.tar.xz
           rm ispc-cross-1.26.0.tar.xz
+          /opt/ispc/bin/ispc --version
       - name: Restore timestamps
         run: |
           python tools/ci/download_verified.py git-tools.zip
