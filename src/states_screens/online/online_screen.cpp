@@ -137,6 +137,7 @@ void OnlineScreen::init()
     if (!HOSTED_SERVICE_AVAILABLE)
         m_online->setLabel(m_login_string);
     LabelWidget* service_status = getWidget<LabelWidget>("hosted-service-status");
+    service_status->setColor(white);
     service_status->setVisible(!HOSTED_SERVICE_AVAILABLE);
     if (!HOSTED_SERVICE_AVAILABLE)
         service_status->setText(hostedServiceNotice(), false);

@@ -34,6 +34,7 @@ if [[ $version != git ]]; then
     cp "$data_dir/supertuxkart.git" "$data_dir/supertuxkart.$version"
 fi
 mkdir -p "$data_dir/replay"
+cp "$source_dir/COPYING" "$source_dir/ATTRIBUTION.md" "$data_dir/"
 
 cp -a "$source_dir/../stk-assets/." "$data_dir/"
 cp -a "$source_dir/stk-assets/." "$data_dir/"
@@ -41,7 +42,7 @@ test -f "$data_dir/tracks/mobius_track/track.xml"
 test -f "$data_dir/karts/minkowski/kart.xml"
 test -f "$data_dir/tracks/lighthouse/track.xml"
 
-"$source_dir/switch/package.sh" "$build_dir/bin/MinkowskiKart" "$package_dir/sdcard/switch/stk.nro" "$version"
+"$source_dir/switch/package.sh" "$package_dir/install/bin/MinkowskiKart.elf" "$package_dir/sdcard/switch/stk.nro" "$version"
 test -s "$package_dir/sdcard/switch/stk.nro"
 archive="$build_dir/bin/MinkowskiKart-$version-switch.zip"
 (
