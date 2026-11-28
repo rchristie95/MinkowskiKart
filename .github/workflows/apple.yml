@@ -13,6 +13,10 @@ on:
         description: 'Release name to upload to (e.g., version_1 or preview)'
         required: false
         default: 'preview'
+      ios_build_run_id:
+        description: 'Successful tagged Apple run to repackage for iOS without publishing'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -22,6 +26,7 @@ env:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_dispatch' || inputs.ios_build_run_id == ''
 
     strategy:
       fail-fast: true
@@ -270,26 +275,9 @@ jobs:
           echo "Smoke test passed: unit tests completed successfully"
       - name: Package iOS IPA
         if: ${{ env.package_tag != '' }}
-        run: |
-          mkdir -p Payload
-          if [ -d "iphoneos-arm64/MinkowskiKart.app" ]; then
-            cp -r iphoneos-arm64/MinkowskiKart.app Payload/MinkowskiKart.app
-          else
-            mkdir -p Payload/MinkowskiKart.app
-            cp iphoneos-arm64/MinkowskiKart Payload/MinkowskiKart.app/MinkowskiKart 2>/dev/null || true
-          fi
-          # Embed stk-assets and repo data into the app bundle
-          mkdir -p Payload/MinkowskiKart.app/data
-          unzip -q stk-assets-full.zip -d Payload/MinkowskiKart.app/data/
-          cp -r stk-assets/. Payload/MinkowskiKart.app/data/
-          cp -r data/. Payload/MinkowskiKart.app/data/
-          # Ensure the version file matches what the binary expects
-          if [[ -f Payload/MinkowskiKart.app/data/supertuxkart.git ]]; then
-            cp Payload/MinkowskiKart.app/data/supertuxkart.git \
-              "Payload/MinkowskiKart.app/data/supertuxkart.${{ env.package_tag }}"
-          fi
-          codesign --force --deep -s - Payload/MinkowskiKart.app
-          zip -r MinkowskiKart-${{ env.package_tag }}-ios.ipa Payload/
+        env:
+          PACKAGE_TAG: ${{ env.package_tag }}
+        run: bash tools/ci/package_ios.sh "$PACKAGE_TAG"
       - name: Upload macOS zip artifact
         if: ${{ env.package_tag != '' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -314,3 +302,55 @@ jobs:
           allowUpdates: true
           replacesArtifacts: true
           prerelease: ${{ env.release_pre }}
+
+  repackage_ios:
+    name: Repackage a tagged iOS build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.ios_build_run_id != ''
+    runs-on: macos-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Validate recovery inputs
+        env:
+          SOURCE_RUN_ID: ${{ inputs.ios_build_run_id }}
+        run: |
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$TARGET_RELEASE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]
+          [[ "$TARGET_RELEASE" != preview ]]
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: refs/tags/${{ inputs.target_release }}
+          path: release-source
+          persist-credentials: false
+      - name: Verify the source workflow and tag
+        working-directory: release-source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.ios_build_run_id }}
+        run: |
+          release_commit=$(git rev-parse HEAD)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" |
+            jq -e --arg tag "$TARGET_RELEASE" --arg sha "$release_commit" '
+              .path == ".github/workflows/apple.yml" and .head_branch == $tag and
+              .head_sha == $sha and .event == "push" and .conclusion == "success"
+            '
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: iphoneos-arm64
+          path: release-source/iphoneos-arm64
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.ios_build_run_id }}
+      - name: Rebuild and verify the IPA
+        working-directory: release-source
+        run: |
+          python3 tools/ci/download_verified.py stk-assets-full.zip
+          bash "$GITHUB_WORKSPACE/tools/ci/package_ios.sh" "$TARGET_RELEASE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: MinkowskiKart-ios
+          path: release-source/MinkowskiKart-${{ inputs.target_release }}-ios.ipa
+          if-no-files-found: error
