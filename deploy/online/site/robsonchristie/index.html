@@ -885,10 +885,10 @@
       <div class="feature-pair">
       <article class="game-panel" aria-labelledby="minkowski-kart-title">
         <div class="game-copy">
-          <span class="tagline">featured_release // version_1.92</span>
+          <span class="tagline">featured_release // 2.0</span>
           <h2 id="minkowski-kart-title">Minkowski Kart</h2>
           <p class="game-lede">A free, open-source 3D kart racer that makes special relativity part of the race.</p>
-          <p class="game-detail">Race through time dilation, Doppler colour shifts, aberration, black-hole lensing, cosmic strings and linked wormholes, with local split-screen and LAN play.</p>
+          <p class="game-detail">Race on your own, share a screen with friends, or play over a local network. The download page also has builds for iOS testing and Switch homebrew.</p>
           <ul class="platform-list" aria-label="Supported platforms">
             <li>Windows</li>
             <li>macOS</li>
@@ -896,10 +896,16 @@
             <li>Android</li>
           </ul>
           <div class="game-actions">
-            <a class="button primary" href="https://rchristie95.github.io/MinkowskiKart/download.html">play / download</a>
+            <a class="button primary" href="https://rchristie95.github.io/MinkowskiKart/download.html">Download 2.0</a>
             <a class="button" href="https://rchristie95.github.io/MinkowskiKart/physics.html">explore_the_physics</a>
             <a class="button" href="https://github.com/rchristie95/MinkowskiKart">source_code</a>
           </div>
+          <details>
+            <summary>Opening the Mac version</summary>
+            <p>The build does not have an Apple Developer ID signature. If macOS blocks the official download, unzip it in Downloads and run this in Terminal:</p>
+            <p><code>xattr -dr com.apple.quarantine "$HOME/Downloads/MinkowskiKart.app"</code></p>
+            <p>Then open Minkowski Kart again. Use the app's actual path if you moved it.</p>
+          </details>
         </div>
         <figure class="game-media">
           <img src="assets/minkowski-kart-relativistic-racing-game.webp" width="1920" height="1080" alt="Minkowski Kart race on the Mobius Trip track with the relativistic HUD visible">
