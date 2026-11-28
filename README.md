@@ -60,7 +60,7 @@ cmake -S . -B build -G Ninja `
   -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/Toolchain-llvm-mingw.cmake" `
   -DCHECK_ASSETS=OFF `
   -DUSE_WIIUSE=OFF `
-  -DSTK_RELEASE_VERSION=version_1.92
+  -DSTK_RELEASE_VERSION=version_2.0
 
 cmake --build build --parallel
 ```
@@ -68,7 +68,7 @@ cmake --build build --parallel
 The executable is written to `build/bin/MinkowskiKart.exe`. Match the data marker to the compiled version, then run it with the repository data root:
 
 ```powershell
-Copy-Item ./data/supertuxkart.git ./data/supertuxkart.version_1.92
+Copy-Item ./data/supertuxkart.git ./data/supertuxkart.version_2.0
 $env:SUPERTUXKART_DATADIR = "$PWD"
 ./build/bin/MinkowskiKart.exe
 ```
