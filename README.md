@@ -34,32 +34,11 @@ Minkowski Kart is a physics-inspired arcade game built for fast, playful racing.
 
 ## Download and play
 
-The latest cross-platform stable release is **version_1.92**, published on **26 August 2026**, with packages for **Windows, macOS, Linux, and Android**, plus an iOS development-testing IPA. Download the exact assets from the [latest release page](https://github.com/rchristie95/MinkowskiKart/releases/latest).
+**Minkowski Kart 2.0** is available for Windows, Mac, Linux, and 64-bit Android devices running Android 7.0 or later. There are also downloads for iOS developers and Switch homebrew.
 
-Android users should use the newer [version_1.94-android update](https://github.com/rchristie95/MinkowskiKart/releases/tag/version_1.94-android), which compiles and targets Android 16 (API 36) while supporting Android 5.0+ (API 21). It retains the Nürburgring fix: adaptive Vulkan tessellation is disabled, while CPU mesh subdivision and relativistic vertex warping remain active.
-
-Development packages are available from the [preview release](https://github.com/rchristie95/MinkowskiKart/releases/tag/preview). On 16 October 2026, the [Windows preview workflow](https://github.com/rchristie95/MinkowskiKart/actions/runs/38858720542) passed exact-archive startup verification and a separate graphical race smoke test, including checks for the required licence files and matching data-version marker. Preview packages change as development continues.
-
-Earlier checks of the **version_1.9** Windows archive established SHA-256, full ZIP integrity, extraction, required gameplay-data and asset checks, and a 44-second headless race-initialisation smoke test. Those historical checks do not establish validation of the version_1.92 assets. The [download page](https://rchristie95.github.io/MinkowskiKart/download.html) lists current stable-release checksums and recorded package checks.
-
-### Windows x64: current stable release
-
-1. Download [`MinkowskiKart-version_1.92-win.zip`](https://github.com/rchristie95/MinkowskiKart/releases/download/version_1.92/MinkowskiKart-version_1.92-win.zip) and compare its SHA-256 digest with the [companion checksum file](https://github.com/rchristie95/MinkowskiKart/releases/download/version_1.92/MinkowskiKart-version_1.92-win.zip.sha256).
-2. Extract the complete archive to a writable folder.
-3. Open the extracted folder and run `run_game.bat`.
-4. If Windows displays a security warning, verify the file came from the release link above before choosing whether to continue.
-
-No minimum CPU, GPU, memory, or Windows version has yet been established. Enhanced track tessellation requires desktop GLSL 4.00 or newer; the standard rendering mode has lower shader requirements that are not yet formally documented.
-
-| Package | Current evidence |
-|---|---|
-| Windows | Stable version_1.92 archive with a published SHA-256 file; the 16 October 2026 preview additionally passes exact-archive and graphical race smoke tests. |
-| macOS | Working universal package; headless initialization and unit tests also run in CI. |
-| Android | version_1.94-android ARM64 APK for Android 5.0+; clean-install Nürburgring race tested on Pixel 8, with package structure and alignment checked in CI. |
-| Linux | Working x86-64 package that bundles the complete `stk-assets` pack; packaging asserts the required tracks and karts are present before the archive is compressed. CI builds the client and server across GCC/Clang and Debug/Release configurations. |
-| iOS | Ad-hoc IPA for development testing. Player releases focus on Windows, macOS, Linux, and Android. |
-
-Current release files are listed on the [latest release page](https://github.com/rchristie95/MinkowskiKart/releases/latest). The earlier package described above remains on the [version_1.9 release page](https://github.com/rchristie95/MinkowskiKart/releases/tag/version_1.9).
+- [Choose your device and see how to start](https://rchristie95.github.io/MinkowskiKart/download.html).
+- [Get the 2.0 release files and checksums](https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.0).
+- [Try the latest development preview](https://github.com/rchristie95/MinkowskiKart/releases/tag/preview).
 
 ## Controls
 

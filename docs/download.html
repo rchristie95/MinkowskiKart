@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Download Minkowski Kart | Stable and Preview</title>
-  <meta name="description" content="Download stable and preview builds of Minkowski Kart for Windows, macOS, Linux, and Android, with checksums and developer packages.">
+  <title>Download Minkowski Kart 2.0</title>
+  <meta name="description" content="Get Minkowski Kart 2.0 for Windows, macOS, Linux, or Android. Developer downloads are available for iOS and Switch homebrew.">
   <link rel="canonical" href="https://rchristie95.github.io/MinkowskiKart/download.html">
   <meta name="theme-color" content="#000600">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Minkowski Kart">
-  <meta property="og:title" content="Download Minkowski Kart | Stable and Preview">
-  <meta property="og:description" content="Get working Windows, macOS, Linux, and Android builds with exact CI and checksum information.">
+  <meta property="og:title" content="Download Minkowski Kart 2.0">
+  <meta property="og:description" content="Choose your device and get racing in Minkowski Kart 2.0.">
   <meta property="og:url" content="https://rchristie95.github.io/MinkowskiKart/download.html">
   <meta property="og:image" content="https://rchristie95.github.io/MinkowskiKart/assets/minkowski-kart-social-preview.png">
   <meta property="og:image:alt" content="Minkowski Kart racing on a curved Möbius track with the words Relativistic Kart Racing">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Download Minkowski Kart | Stable and Preview">
-  <meta name="twitter:description" content="Download the open-source relativistic kart-racing game and review platform verification notes.">
+  <meta name="twitter:title" content="Download Minkowski Kart 2.0">
+  <meta name="twitter:description" content="Choose your device and get racing in Minkowski Kart 2.0.">
   <meta name="twitter:image" content="https://rchristie95.github.io/MinkowskiKart/assets/minkowski-kart-social-preview.png">
   <link rel="icon" href="assets/icon-192.png" sizes="192x192">
   <link rel="manifest" href="manifest.webmanifest">
@@ -27,9 +27,9 @@
     "@type": "WebPage",
     "name": "Download Minkowski Kart",
     "url": "https://rchristie95.github.io/MinkowskiKart/download.html",
-    "description": "Official downloads and verification information for stable and preview releases of Minkowski Kart.",
+    "description": "Official downloads and simple setup instructions for Minkowski Kart 2.0.",
     "isPartOf": {"@type": "WebSite", "name": "Minkowski Kart", "url": "https://rchristie95.github.io/MinkowskiKart/"},
-    "about": {"@type": "VideoGame", "name": "Minkowski Kart", "softwareVersion": "version_1.92"}
+    "about": {"@type": "VideoGame", "name": "Minkowski Kart", "softwareVersion": "2.0"}
   }
   </script>
 </head>
@@ -51,124 +51,67 @@
 
   <main id="main">
     <header class="page-hero">
-      <p class="eyebrow">Stable release · 26 August 2026</p>
-      <h1>Download version_1.92</h1>
-      <p class="lede">The latest cross-platform stable release is version_1.92. Android has a newer version_1.94-android update with the Nürburgring crash fix. Download your platform below and compare its SHA-256 digest before installing.</p>
+      <h1>Download Minkowski Kart 2.0</h1>
+      <p class="lede">Pick your device, download the game, and get racing.</p>
       <div class="actions">
-        <a class="button primary" href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_1.92/MinkowskiKart-version_1.92-win.zip">Download for Windows</a>
-        <a class="button" href="https://github.com/rchristie95/MinkowskiKart/releases/tag/version_1.92">Release page</a>
+        <a class="button primary" href="#other-platforms">Choose your device</a>
+        <a class="button" href="https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.0">What’s new in 2.0</a>
       </div>
     </header>
 
-    <section class="section split" aria-labelledby="windows-heading">
-      <div>
-        <p class="eyebrow">Recommended starting point</p>
-        <h2 id="windows-heading">Windows x64</h2>
-        <ol>
-          <li>Download the 1.09 GB release archive.</li>
-          <li>Verify its SHA-256 digest if possible.</li>
-          <li>Extract the complete archive to a writable folder. Do not run it from inside the zip.</li>
-          <li>Open the extracted folder and run <code>run_game.bat</code>.</li>
-          <li>Configure keyboard or gamepad input under <strong>Options → Controls</strong>.</li>
-        </ol>
-        <div class="actions">
-          <a class="button primary" href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_1.92/MinkowskiKart-version_1.92-win.zip">MinkowskiKart-version_1.92-win.zip</a>
-          <a class="button" href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_1.92/MinkowskiKart-version_1.92-win.zip.sha256">Windows SHA-256 file</a>
-        </div>
-      </div>
-      <aside class="card success" aria-labelledby="windows-verification-heading">
-        <p class="kicker">Verification</p>
-        <h3 id="windows-verification-heading">Stable release and development checks</h3>
-        <p>The table below lists the stable release digests. The Windows preview workflow tests the extracted archive in a headless race and then runs a separate graphical smoke test. Windows executables are unsigned.</p>
-      </aside>
-    </section>
-
     <section class="section" id="other-platforms" aria-labelledby="platforms-heading">
-      <p class="eyebrow">Platform evidence</p>
-      <h2 id="platforms-heading">Other packages</h2>
-      <p class="section-intro">Download the current stable package for your platform. The iOS IPA is for development testing.</p>
+      <h2 id="platforms-heading">Choose your device</h2>
       <div class="grid two">
-        <article class="card success">
-          <p class="kicker">Working · macOS</p>
-          <h3>Universal macOS zip</h3>
-          <p>The universal arm64/x86-64 package runs. CI also ad-hoc signs it and performs headless initialization and unit tests.</p>
-          <p>The app is not signed with a paid Apple Developer ID, so macOS quarantines it after download and it will not open at first. Remove the quarantine attribute from Terminal, adjusting the path to wherever you placed the app:</p>
-          <pre><code>xattr -rd com.apple.quarantine ~/Downloads/MinkowskiKart.app</code></pre>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_1.92/MinkowskiKart-version_1.92-mac.zip">Download macOS package (856 MB)</a></p>
+        <article class="card">
+          <h3>Windows</h3>
+          <p>Unzip the download, open the extracted folder, and double-click <code>run_game.bat</code>.</p>
+          <a class="button primary" href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_2.0/MinkowskiKart-version_2.0-win.zip">Download for Windows</a>
         </article>
-        <article class="card success">
-          <p class="kicker">Working · Android</p>
-          <h3>Android 5.0+ ARM64 APK</h3>
-          <p>Android update <strong>version_1.94-android</strong> compiles and targets Android 16 (API 36), with Android 5.0+ (API 21) support. Nürburgring and Back-button handling were tested on Pixel 8. Adaptive Vulkan tessellation remains disabled, while CPU mesh subdivision and relativistic vertex warping stay active. CI checks target API, package contents, native-library alignment, and required assets.</p>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_1.94-android/MinkowskiKart-version_1.94-android.apk">Download Android APK</a> · <a href="https://github.com/rchristie95/MinkowskiKart/releases/tag/version_1.94-android">Android release notes and bundle</a></p>
+        <article class="card">
+          <h3>Mac</h3>
+          <p>Unzip the download and open Minkowski Kart. This version works on Apple silicon and Intel Macs.</p>
+          <a class="button primary" href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_2.0/MinkowskiKart-version_2.0-mac.zip">Download for Mac</a>
         </article>
-        <article class="card success">
-          <p class="kicker">Working · Linux</p>
-          <h3>Linux x86-64 archive</h3>
-          <p>The x86-64 package runs and now bundles the complete <code>stk-assets</code> pack; packaging asserts the required tracks and karts are present before the archive is compressed. CI additionally builds Linux client and server configurations with GCC and Clang in Debug and Release modes.</p>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_1.92/MinkowskiKart-version_1.92-linux-x86_64.tar.gz">Download Linux package (837 MB)</a></p>
+        <article class="card">
+          <h3>Linux</h3>
+          <p>For 64-bit Intel and AMD PCs. Extract the download and run <code>run_game.sh</code> from the extracted folder.</p>
+          <a class="button primary" href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_2.0/MinkowskiKart-version_2.0-linux-x86_64.tar.gz">Download for Linux</a>
         </article>
-        <article class="card warning">
-          <p class="kicker">Developer package · iOS</p>
-          <h3>Ad-hoc iOS IPA</h3>
-          <p>The ad-hoc signed IPA is provided for developer testing through the CI workflow; the public player releases are Windows, macOS, Linux, and Android.</p>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_1.92/MinkowskiKart-version_1.92-ios.ipa">Download for development testing (836 MB)</a></p>
+        <article class="card">
+          <h3>Android</h3>
+          <p>For 64-bit phones and tablets running Android 7.0 or later. Open the downloaded file to install the game.</p>
+          <a class="button primary" href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_2.0/MinkowskiKart-version_2.0-android.apk">Download for Android</a>
         </article>
       </div>
     </section>
 
-    <section class="section split" id="preview" aria-labelledby="preview-heading">
+    <section class="section" aria-labelledby="developer-heading">
+      <h2 id="developer-heading">Developer and homebrew downloads</h2>
+      <div class="grid two">
+        <article class="card">
+          <h3>iPhone and iPad</h3>
+          <p>For developers who can sign and install their own test apps.</p>
+          <a class="button" href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_2.0/MinkowskiKart-version_2.0-ios.ipa">Download the iOS test build</a>
+        </article>
+        <article class="card">
+          <h3>Nintendo Switch</h3>
+          <p>Requires a Switch already set up for homebrew. Extract the ZIP to the root of its SD card.</p>
+          <a class="button" href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_2.0/MinkowskiKart-version_2.0-switch.zip">Download for Switch homebrew</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section split" id="preview" aria-labelledby="online-heading">
       <div>
-        <h2 id="preview-heading">Development previews</h2>
-        <p>GitHub publishes preview packages as builds from the main branch finish. The preview release includes the Windows ZIP and checksum, macOS ZIP, Linux x86-64 archive, Android APK, and developer packages for iOS and Switch homebrew.</p>
-        <p>Use <code>run_game.sh</code> from the extracted Linux preview. The Switch homebrew ZIP contains an NRO and the game data for the SD card.</p>
-        <div class="actions">
-          <a class="button primary" href="https://github.com/rchristie95/MinkowskiKart/releases/tag/preview">Browse preview downloads</a>
-          <a class="button" href="https://github.com/rchristie95/MinkowskiKart/actions">Check build status</a>
-        </div>
+        <h2 id="online-heading">Playing with friends</h2>
+        <p>You can race on a local network or join a server by address. Hosted online play is unavailable right now.</p>
+        <p>If you’d play online, email <a href="mailto:robsonchristie1995@gmail.com">robsonchristie1995@gmail.com</a>. If enough players are interested, I’ll rent a server.</p>
       </div>
-      <aside class="card" aria-labelledby="online-heading">
-        <h3 id="online-heading">Hosted online play</h3>
-        <p>Hosted online play is not supported at the moment. If you would play online, email <a href="mailto:robsonchristie1995@gmail.com">robsonchristie1995@gmail.com</a>. If enough players are interested, I will rent a server.</p>
-        <p>Local networking and joining a server by address remain available.</p>
-      </aside>
-    </section>
-
-    <section class="section" aria-labelledby="checksum-heading">
-      <p class="eyebrow">Integrity</p>
-      <h2 id="checksum-heading">SHA-256 digests</h2>
-      <p class="section-intro">Android digests refer to version_1.94-android, published on 29 October 2026. Other platforms retain their version_1.92 digests, checked on 16 October 2026. The Windows download also has a companion <a href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_1.92/MinkowskiKart-version_1.92-win.zip.sha256">SHA-256 file</a>.</p>
-      <div class="card">
-        <table class="status-table">
-          <thead><tr><th>Asset</th><th>SHA-256</th></tr></thead>
-          <tbody>
-            <tr><td>Windows zip</td><td><code>f61cb3f086e3a67d143ba7490dc8ffbb8fe3690cf886adec85d6a5cafd44ff47</code></td></tr>
-            <tr><td>macOS zip</td><td><code>a6f26cb9a3ac492316c4129345d76af51b849ad5f47af038e75319f16da56ff7</code></td></tr>
-            <tr><td>Linux x86-64 tar.gz</td><td><code>4aa27d9824c19c10a71dd2ba65e283f12096a4c544a8d81d94e3905ecc1d528e</code></td></tr>
-            <tr><td>Android APK (version_1.94-android)</td><td><code>7cdc9f4af05598cfde774f169208403d20a2b81a023b21d2d4a8a3012a7848fa</code></td></tr>
-            <tr><td>Android AAB (version_1.94-android)</td><td><code>ce839edc862cb18f3b0659faac00b87db1104a381ad765e71442d338ea92542f</code></td></tr>
-            <tr><td>iOS IPA</td><td><code>3e5012cb448b14d2cea9d5f48c1c2fd58768de2aeecc475301afb9af04e0c53a</code></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>On Windows PowerShell, run:</p>
-      <pre><code>Get-FileHash -Algorithm SHA256 .\MinkowskiKart-version_1.92-win.zip</code></pre>
-    </section>
-
-    <section class="section split" aria-labelledby="requirements-heading">
-      <div>
-        <p class="eyebrow">Requirements</p>
-        <h2 id="requirements-heading">Known and unknown</h2>
-        <p>No minimum desktop CPU, GPU, memory, storage, or operating-system version has been established by a reproducible test matrix.</p>
-        <p>Enhanced track tessellation requires desktop GLSL 4.00+ or OpenGL ES GLSL 3.20+. Use the standard clipping mode if the enhanced mode is unavailable.</p>
-        <p class="callout"><strong>Storage:</strong> allow substantially more space than the compressed download size for extraction. Exact installed-size guidance has not yet been measured.</p>
-      </div>
-      <aside class="card" aria-labelledby="source-build-heading">
-        <p class="kicker">Source build</p>
-        <h3 id="source-build-heading">Build the exact revision</h3>
-        <p>Clone the repository, check out <code>version_1.92</code>, install the platform toolchain and dependencies, and pass <code>-DSTK_RELEASE_VERSION=version_1.92</code> to CMake. When running from the source tree, copy <code>data/supertuxkart.git</code> to <code>data/supertuxkart.version_1.92</code> so the data marker matches the executable.</p>
-        <p><a href="https://github.com/rchristie95/MinkowskiKart#build-from-source">Read the source-build guide</a></p>
-        <p><a href="https://github.com/rchristie95/MinkowskiKart/actions">Inspect build logs</a></p>
+      <aside class="card" aria-labelledby="more-heading">
+        <h3 id="more-heading">More downloads</h3>
+        <p><a href="https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.0">All 2.0 files and checksums</a></p>
+        <p><a href="https://github.com/rchristie95/MinkowskiKart/releases/tag/preview">Try the latest development preview</a></p>
+        <p><a href="https://github.com/rchristie95/MinkowskiKart/releases">Find an older version</a></p>
       </aside>
     </section>
   </main>
