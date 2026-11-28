@@ -390,7 +390,7 @@ jobs:
           replacesArtifacts: true
           prerelease: true
       - name: Publish production APK and app bundle
-        if: ${{ needs.build.outputs.release_tag != '' && needs.build.outputs.release_tag != 'preview' }}
+        if: ${{ needs.build.outputs.release_tag != '' && needs.build.outputs.release_tag != 'preview' && needs.build.outputs.release_tag != vars.ARTIFACT_ONLY_RELEASE_TAG }}
         uses: ncipollo/release-action@10c84d509b28aae3903113151bfd832314964f2e # v1.8.8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

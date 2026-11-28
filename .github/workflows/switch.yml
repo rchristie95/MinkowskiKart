@@ -59,7 +59,7 @@ jobs:
 
   publish:
     name: Publish Switch archive
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/'))
+    if: github.event_name != 'pull_request' && github.ref_name != vars.ARTIFACT_ONLY_RELEASE_TAG && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/'))
     needs: build
     runs-on: ubuntu-24.04
     permissions:
