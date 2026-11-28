@@ -11,7 +11,7 @@ else
     install -m 755 iphoneos-arm64/MinkowskiKart "$app/MinkowskiKart"
 fi
 test -x "$app/MinkowskiKart"
-lipo -verify_arch arm64 "$app/MinkowskiKart"
+lipo "$app/MinkowskiKart" -verify_arch arm64
 min_os=$(vtool -show-build "$app/MinkowskiKart" | awk '$1 == "minos" || $1 == "version" { print $2; exit }')
 test -n "$min_os"
 
