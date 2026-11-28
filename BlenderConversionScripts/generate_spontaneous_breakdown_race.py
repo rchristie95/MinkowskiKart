@@ -225,14 +225,14 @@ def _curve(channel, points, interp="linear"):
 def _hazard_object_lines():
     lines = []
 
-    # --- Goldstone boson: constant-radius orbit of the valley (matches battle:
-    #     r=VALLEY_R, y=2.9, omega~0.72 rad/s -> ~8.6 s/rev) + a tumble.
+    # --- Goldstone boson: orbit against the normal race direction.
+    #     r=VALLEY_R, y=2.9, omega~0.72 rad/s -> ~8.6 s/rev, plus a tumble.
     n = 36
     span = 216.0                       # frames; 216/25 = 8.64 s per orbit
     locx, locz = [], []
     for k in range(n + 1):
         fr = 1.0 + span * k / n
-        ang = TAU * k / n
+        ang = -TAU * k / n
         locx.append((fr, VALLEY_R * math.cos(ang)))
         locz.append((fr, VALLEY_R * math.sin(ang)))
     lines.append('  <object id="sb_goldstone_boson" type="animation"'
