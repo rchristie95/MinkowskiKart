@@ -25,6 +25,7 @@
 #include "guiengine/widgets/label_widget.hpp"
 #include "guiengine/widgets/ribbon_widget.hpp"
 #include "guiengine/widgets/text_box_widget.hpp"
+#include "online/hosted_service.hpp"
 #include "online/link_helper.hpp"
 #include "online/request_manager.hpp"
 #include "online/xml_request.hpp"
@@ -94,7 +95,7 @@ void RegisterScreen::init()
     RibbonWidget* ribbon = getWidget<RibbonWidget>("mode_tabs");
     if (ribbon)
     {
-        if (UserConfigParams::m_internet_status !=
+        if (HOSTED_SERVICE_AVAILABLE && UserConfigParams::m_internet_status !=
             Online::RequestManager::IPERM_NOT_ALLOWED)
         {
             m_account_mode = ACCOUNT_NEW_ONLINE;
@@ -110,6 +111,11 @@ void RegisterScreen::init()
         ribbon->setVisible(m_existing_player == NULL);
     }
     Screen::init();
+    if (!HOSTED_SERVICE_AVAILABLE)
+    {
+        getWidget("tab_new_online")->setActive(false);
+        getWidget("tab_existing_online")->setActive(false);
+    }
 
     // If there is no player (i.e. first start of MK), try to pick
     // a good default name
@@ -204,7 +210,7 @@ void RegisterScreen::setRename(PlayerProfile *player)
  */
 void RegisterScreen::onDialogClose()
 {
-    bool online =    UserConfigParams::m_internet_status
+    bool online = HOSTED_SERVICE_AVAILABLE && UserConfigParams::m_internet_status
                   != Online::RequestManager::IPERM_NOT_ALLOWED;
     m_account_mode = online ? ACCOUNT_NEW_ONLINE : ACCOUNT_OFFLINE;
 
@@ -502,6 +508,8 @@ void RegisterScreen::eventCallback(Widget* widget, const std::string& name,
     {
         RibbonWidget *ribbon = static_cast<RibbonWidget*>(widget);
         std::string selection = ribbon->getSelectionIDString(PLAYER_ID_GAME_MASTER);
+        if (!HOSTED_SERVICE_AVAILABLE && selection != "tab_offline")
+            return;
         if ( (selection == "tab_new_online" || selection == "tab_existing_online")
             && (UserConfigParams::m_internet_status == Online::RequestManager::IPERM_NOT_ALLOWED) )
         {
@@ -518,8 +526,10 @@ void RegisterScreen::eventCallback(Widget* widget, const std::string& name,
             {
                 m_info_widget->setDefaultColor();
                 m_info_widget->setText(_("You can play without creating an online account.")
-                    + L"\n\n" + _("An online account is required for online multiplayer, "
-                        "to be notified when friends are online, etc."), false);
+                    + L"\n\n" + (HOSTED_SERVICE_AVAILABLE
+                        ? _("An online account is required for online multiplayer, "
+                            "to be notified when friends are online, etc.")
+                        : hostedServiceNotice()), false);
                 m_info_widget->setVisible(true);
             }
         }

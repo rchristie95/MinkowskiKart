@@ -40,6 +40,7 @@
 #include "network/socket_address.hpp"
 #include "network/stk_host.hpp"
 #include "network/stk_peer.hpp"
+#include "online/hosted_service.hpp"
 #include "online/link_helper.hpp"
 #include "online/profile_manager.hpp"
 #include "online/request_manager.hpp"
@@ -130,6 +131,13 @@ void OnlineScreen::init()
 
     m_online = getWidget<IconButtonWidget>("online");
     assert(m_online);
+
+    getWidget("wan")->setActive(HOSTED_SERVICE_AVAILABLE);
+    m_online->setActive(HOSTED_SERVICE_AVAILABLE);
+    LabelWidget* service_status = getWidget<LabelWidget>("hosted-service-status");
+    service_status->setVisible(!HOSTED_SERVICE_AVAILABLE);
+    if (!HOSTED_SERVICE_AVAILABLE)
+        service_status->setText(hostedServiceNotice(), false);
 
     m_user_id = getWidget<ButtonWidget>("user-id");
     assert(m_user_id);
@@ -225,7 +233,12 @@ void OnlineScreen::loadList()
 void OnlineScreen::onUpdate(float delta)
 {
     PlayerProfile *player = PlayerManager::getCurrentPlayer();
-    if (PlayerManager::getCurrentOnlineState() == PlayerProfile::OS_GUEST  ||
+    if (!HOSTED_SERVICE_AVAILABLE)
+    {
+        m_online->setLabel(m_login_string);
+        m_user_id->setText(player->getName());
+    }
+    else if (PlayerManager::getCurrentOnlineState() == PlayerProfile::OS_GUEST  ||
         PlayerManager::getCurrentOnlineState() == PlayerProfile::OS_SIGNED_IN)
     {
         m_online->setActive(true);
@@ -245,8 +258,6 @@ void OnlineScreen::onUpdate(float delta)
         m_user_id->setText(player->getName());
     }
 
-    m_online->setLabel(PlayerManager::getCurrentOnlineId() ? m_online_string
-                                                           : m_login_string);
     // In case for entering server address finished
     if (m_entered_server)
     {
@@ -315,6 +326,9 @@ void OnlineScreen::eventCallback(Widget* widget, const std::string& name,
     // ---- A ribbon icon was clicked
     std::string selection =
         ribbon->getSelectionIDString(PLAYER_ID_GAME_MASTER);
+
+    if (!HOSTED_SERVICE_AVAILABLE && (selection == "wan" || selection == "online"))
+        return;
 
     if (selection == "lan")
     {

@@ -24,6 +24,7 @@
 #include "io/file_manager.hpp"
 #include "io/utf_writer.hpp"
 #include "io/xml_node.hpp"
+#include "online/hosted_service.hpp"
 #include "online/online_player_profile.hpp"
 #include "race/race_manager.hpp"
 #include "utils/file_utils.hpp"
@@ -95,7 +96,8 @@ void PlayerManager::requestOnlinePoll()
  */
 void PlayerManager::resumeSavedSession()
 {
-    getCurrentPlayer()->requestSavedSession();
+    if (Online::HOSTED_SERVICE_AVAILABLE)
+        getCurrentPlayer()->requestSavedSession();
 }   // resumeSavedSession
 
 // ----------------------------------------------------------------------------
