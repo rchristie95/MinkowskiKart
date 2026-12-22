@@ -31,10 +31,12 @@
 #include "items/asteroid.hpp"
 #include "items/item.hpp"
 #include "items/photon.hpp"
+#include "items/time_dilation_wave.hpp"
 #include "items/wormhole.hpp"
 #include "modes/world.hpp"
 #include "race/race_manager.hpp"
 #include "utils/constants.hpp"
+#include "utils/log.hpp"
 #include "utils/string_utils.hpp"
 
 #include <IMesh.h>
@@ -168,7 +170,7 @@ PowerupManager::PowerupType
         lower_name == "antikarticle"   ||
         lower_name == "tidal-arm"      ||
         lower_name == "tidal_arm"      ||
-        lower_name == "Swatter")
+        lower_name == "swatter")
     {
         return POWERUP_ANTI_KARTICLE;
     }
@@ -701,6 +703,11 @@ PowerupManager::PowerupType PowerupManager::getRandomPowerup(unsigned int pos,
  */
 void PowerupManager::unitTesting()
 {
+    for (const char* alias : {"swatter", "Swatter", "SWATTER"})
+    {
+        if (powerup_manager->getPowerupType(alias) != POWERUP_ANTI_KARTICLE)
+            Log::fatal("PowerupManager", "Broken legacy powerup alias: %s", alias);
+    }
     // Test 1: Test all possible random numbers for tutorial, and
     // make sure that always three black holes are picked.
     // ----------------------------------------------------------
@@ -774,4 +781,5 @@ void PowerupManager::unitTesting()
     assert(powerup_manager->getPowerupType("tidal-arm")
         == POWERUP_ANTI_KARTICLE);
     Wormhole::unitTesting();
+    TimeDilationWaveProjectile::unitTesting();
 }   // unitTesting

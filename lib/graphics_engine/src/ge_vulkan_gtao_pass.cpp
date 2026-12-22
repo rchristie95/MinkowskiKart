@@ -106,6 +106,10 @@ bool GEVulkanGTAOPass::prepare(GEVulkanCameraSceneNode* cam)
 
     if (m_viewport != viewport || !m_ao_result)
     {
+        // prepare() only has this frame slot's fence; another submitted frame
+        // can still be using the old AO resources when the viewport changes.
+        if (m_ao_result)
+            m_vk->waitIdle();
         m_viewport = viewport;
         destroy();
         init();

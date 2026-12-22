@@ -171,7 +171,7 @@ void CheckLine::resetAfterKartMove(unsigned int kart_index)
 {
     if (m_previous_position.empty()) return;
     AbstractKart *kart = World::getWorld()->getKart(kart_index);
-    m_previous_position[kart_index] = kart->getXYZ();
+    m_previous_position[kart_index] = kart->getFrontXYZ();
 }   // resetAfterKartMove
 
 // ----------------------------------------------------------------------------

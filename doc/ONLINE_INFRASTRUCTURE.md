@@ -56,8 +56,10 @@ STUN and therefore is not by itself a complete Global Networking test.
 
 ## Game Changes
 
-- The wire protocol is version `7` and requires `minkowski_rules_v1`, keeping
+- The wire protocol is version `7` and requires `minkowski_rules_v2`, keeping
   modified clients and servers separate from SuperTuxKart public servers.
+  Version 2 adds moving time-dilation wave snapshots; every participant must
+  use the updated build. The saved server configuration format is unchanged.
 - Hosts publish authoritative `relativity-normal-c-light` and
   `relativity-max-beta` values; clients apply those values during online play.
 - Physics speed limits now use each kart's active time-dilation or warp-bubble
@@ -88,7 +90,7 @@ servers.
 
 Do not point `OnlineServer` back at SuperTuxKart's public multiplayer API for
 distributed builds. This fork requires gameplay protocol `7` and capability
-`minkowski_rules_v1`; normal SuperTuxKart clients and servers do not share
+`minkowski_rules_v2`; normal SuperTuxKart clients and servers do not share
 that handshake. Use this fork's API for global rooms, or use Local Network
 play while testing without an API deployment.
 

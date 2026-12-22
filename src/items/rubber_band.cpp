@@ -223,7 +223,7 @@ void RubberBand::updateGraphics(float dt)
     }
     const float amplitude = std::min(0.65f, std::max(0.12f, line_length * 0.06f));
     const core::vector3df photon_offset = wave_width * kPhotonWaveHalfWidth;
-    float phase_speed = Relativity::getCurrentCLight();
+    float phase_speed = Relativity::getCurrentCLight(m_owner);
     if (!std::isfinite((double)phase_speed) || phase_speed <= 0.0f)
         phase_speed = 1000.0f;
     const float wavelength = std::max(0.5f, line_length / kPhotonWaveCycles);

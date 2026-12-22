@@ -49,6 +49,7 @@ public:
     void   update(float dt);
     void   reset(const Track &track);
     void   resetAfterKartMove(AbstractKart *kart);
+    void   processTeleportRoute(AbstractKart* kart, const std::vector<Vec3>& route);
     void   resetAfterRewind();
     unsigned int getLapLineIndex() const;
     int    getChecklineTriggering(const Vec3 &from, const Vec3 &to) const;

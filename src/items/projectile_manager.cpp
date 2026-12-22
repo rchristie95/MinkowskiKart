@@ -26,6 +26,7 @@
 #include "items/photon.hpp"
 #include "items/powerup_manager.hpp"
 #include "items/powerup.hpp"
+#include "items/time_dilation_wave.hpp"
 #include "items/wormhole.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
@@ -85,6 +86,7 @@ void ProjectileManager::removeTextures()
 void ProjectileManager::cleanup()
 {
     m_active_projectiles.clear();
+    m_active_time_dilation_waves.clear();
     for(HitEffects::iterator i  = m_active_hit_effects.begin();
         i != m_active_hit_effects.end(); ++i)
     {
@@ -110,6 +112,7 @@ void ProjectileManager::updateGraphics(float dt)
 void ProjectileManager::update(int ticks)
 {
     updateServer(ticks);
+    updateTimeDilationWaves(ticks);
 
     if (RewindManager::get()->isRewinding())
         return;
@@ -133,6 +136,19 @@ void ProjectileManager::update(int ticks)
             he++;
     }   // while hit effect != end
 }   // update
+
+// -----------------------------------------------------------------------------
+void ProjectileManager::updateTimeDilationWaves(int ticks)
+{
+    for (auto it = m_active_time_dilation_waves.begin();
+         it != m_active_time_dilation_waves.end();)
+    {
+        if (it->second->update(ticks))
+            it = m_active_time_dilation_waves.erase(it);
+        else
+            ++it;
+    }
+}   // updateTimeDilationWaves
 
 // -----------------------------------------------------------------------------
 /** Updates all rockets on the server (or no networking). */
@@ -212,6 +228,39 @@ std::shared_ptr<Flyable>
 
     return f;
 }   // newProjectile
+
+// -----------------------------------------------------------------------------
+void ProjectileManager::newTimeDilationWave(AbstractKart* kart,
+                                             const Vec3& origin,
+                                             const Vec3& velocity)
+{
+    if (!kart)
+        return;
+    auto wave = std::make_shared<TimeDilationWaveProjectile>(
+        kart, origin, velocity);
+    const std::string uid = wave->getUniqueIdentity();
+    auto it = m_active_time_dilation_waves.find(uid);
+    if (it != m_active_time_dilation_waves.end())
+    {
+        it->second->refire(origin, velocity);
+        return;
+    }
+    m_active_time_dilation_waves[uid] = wave;
+    if (RewindManager::get()->isEnabled())
+        wave->rewinderAdd();
+}   // newTimeDilationWave
+
+// -----------------------------------------------------------------------------
+void ProjectileManager::removeTimeDilationWave(const std::string& uid)
+{
+    m_active_time_dilation_waves.erase(uid);
+}   // removeTimeDilationWave
+
+void ProjectileManager::resetTimeDilationWaveKartPosition(AbstractKart* kart)
+{
+    for (auto& wave : m_active_time_dilation_waves)
+        wave.second->resetKartPosition(kart->getWorldKartId(), kart->getXYZ());
+}
 
 // -----------------------------------------------------------------------------
 /** Returns true if a projectile is within the given distance of the specified
@@ -367,6 +416,23 @@ std::shared_ptr<Rewinder>
     BareNetworkString data(uid.data(), (int)uid.size());
 
     RewinderName rn = (RewinderName)data.getUInt8();
+    if (rn == RN_TIME_DILATION_WAVE)
+    {
+        AbstractKart* kart = World::getWorld()->getKart(data.getUInt8());
+        data.getUInt32();
+        if (!kart)
+            return nullptr;
+        auto existing = m_active_time_dilation_waves.find(uid);
+        if (existing != m_active_time_dilation_waves.end())
+            return existing->second;
+        auto wave = std::make_shared<TimeDilationWaveProjectile>(
+            kart, kart->getXYZ(), Vec3(0.0f, 0.0f, 0.0f));
+        wave->setNetworkIdentity(uid);
+        m_active_time_dilation_waves[uid] = wave;
+        wave->rewinderAdd();
+        return wave;
+    }
+
     if (!(rn == RN_BLACK_HOLE || rn == RN_PHOTON ||
         rn == RN_CAKE || rn == RN_WORMHOLE || rn == RN_ANTI_KARTICLE))
         return nullptr;

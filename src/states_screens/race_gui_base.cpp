@@ -985,6 +985,21 @@ void RaceGUIBase::drawGlobalPlayerIcons(int bottom_margin)
 
     world->getKartsDisplayInfo(&m_kart_display_infos);
 
+    // Icons intentionally bunch together for nearby racers. Text cannot use
+    // that overlap: keep the highest-ranked label when label bounds collide.
+    std::vector<core::rect<s32> > label_bounds;
+    auto reserve_label = [&label_bounds](const core::rect<s32>& bounds)
+    {
+        core::rect<s32> padded = bounds;
+        padded.UpperLeftCorner -= core::vector2d<s32>(2, 2);
+        padded.LowerRightCorner += core::vector2d<s32>(2, 2);
+        for (const auto& occupied : label_bounds)
+            if (padded.isRectCollided(occupied))
+                return false;
+        label_bounds.push_back(padded);
+        return true;
+    };
+
     for(int position = 1; position <= (int)kart_amount ; position++)
     {
         AbstractKart *kart = world->getKartAtDrawingPosition(position);
@@ -1083,13 +1098,17 @@ void RaceGUIBase::drawGlobalPlayerIcons(int bottom_margin)
         if ((float)ICON_PLAYER_WIDTH*0.7f < (float)font_height)
             font->setScale(0.7f*(float)ICON_PLAYER_WIDTH / (float)font_height);
 
-        if (info.m_text.size() > 0)
+        if (info.m_text.size() > 0 && info.special_title.size() == 0)
         {
             core::dimension2du dim = font->getDimension(info.m_text.c_str());
 
             core::rect<s32> pos(x + ICON_PLAYER_WIDTH, y + 5,
                                 x + ICON_PLAYER_WIDTH + dim.Width, y + 5 + dim.Height);
-            if (info.m_outlined_font)
+            if (!reserve_label(pos))
+            {
+                // Keep drawing the icon below, but omit this colliding label.
+            }
+            else if (info.m_outlined_font)
             {
 
                 GUIEngine::getOutlineFont()->draw(info.m_text, pos,
@@ -1113,12 +1132,15 @@ void RaceGUIBase::drawGlobalPlayerIcons(int bottom_margin)
             core::rect<s32> pos(x + ICON_PLAYER_WIDTH, y + 5,
                 x + ICON_PLAYER_WIDTH + dim.Width, y + 5 + dim.Height);
             core::stringw s(info.special_title.c_str());
-            font->setBlackBorder(true);
-            font->setThinBorder(true);
-            font->draw(s.c_str(), pos, info.m_color, false, false, NULL,
-                       true /* ignore RTL */);
-            font->setThinBorder(false);
-            font->setBlackBorder(false);
+            if (reserve_label(pos))
+            {
+                font->setBlackBorder(true);
+                font->setThinBorder(true);
+                font->draw(s.c_str(), pos, info.m_color, false, false, NULL,
+                           true /* ignore RTL */);
+                font->setThinBorder(false);
+                font->setBlackBorder(false);
+            }
         }
         font->setScale(1.0f);
 

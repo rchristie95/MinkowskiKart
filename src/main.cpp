@@ -2320,6 +2320,7 @@ int main(int argc, char *argv[])
     // Init the graphical presets
     GraphicalPresets::initPresets();
 
+    int exit_status = 0;
     try
     {
         std::string s, server_config;
@@ -2701,6 +2702,7 @@ int main(int argc, char *argv[])
     }  // try
     catch (std::exception &e)
     {
+        exit_status = 1;
         Log::flushBuffers();
         Log::error("main", "Exception caught : %s.",e.what());
         Log::error("main", "Aborting MinkowskiKart.");
@@ -2790,10 +2792,10 @@ int main(int argc, char *argv[])
 
 #ifdef IOS_STK
     // App store may not like this, but this can happen if player uses keyboard to quit stk
-    exit(0);
-    return 0;
+    exit(exit_status);
+    return exit_status;
 #else
-    return 0 ;
+    return exit_status;
 #endif
 }   // main
 
@@ -2821,6 +2823,14 @@ static void cleanSuperTuxKart()
 #ifndef SERVER_ONLY
     TipsManager::destroy();
 #endif
+
+    // Exception exits can leave live projectiles in the world. Their
+    // destructors release sounds, scene nodes and physics bodies, so drain
+    // them before any of those managers (or the sound thread) are stopped.
+    if (ProjectileManager::get())
+        ProjectileManager::get()->cleanup();
+    if (RelativisticVFXManager::get())
+        RelativisticVFXManager::get()->reset();
 
     // Stop music (this request will go into the sfx manager queue, so it needs
     // to be done before stopping the thread).

@@ -59,6 +59,7 @@ private:
     int                m_reentry_cooldown_ticks;
     std::vector<int>   m_kart_cooldowns;
     bool               m_have_endpoints;
+    std::vector<Vec3>  m_checkpoint_path;
 
     static btQuaternion buildOrientation(const btVector3 &forward,
                                          const btVector3 &up);
@@ -80,6 +81,7 @@ private:
     btVector3           projectToTrack(const btVector3 &position,
                                        const btVector3 &fallback_up) const;
     void                teleportKart(AbstractKart *kart, int source_index);
+    void                rebuildCheckpointPath();
     void                updateTeleporters();
 
 #ifndef SERVER_ONLY

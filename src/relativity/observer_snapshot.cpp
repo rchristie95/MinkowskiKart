@@ -338,7 +338,9 @@ ObserverVisualState buildObserverVisualState(
     {
         doppler_active = true;
     }
-    const float c_light = Relativity::getCurrentCLight();
+    // c_light is observer-local: split-screen karts may be under different
+    // time-dilation or warp-bubble effects in the same simulation tick.
+    const float c_light = Relativity::getCurrentCLight(observer_kart);
     if (!std::isfinite((double)c_light) || c_light <= 0.0f)
         return cacheResult(visual_state);
 

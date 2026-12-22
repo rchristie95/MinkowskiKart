@@ -35,6 +35,7 @@
 #include "guiengine/modaldialog.hpp"
 #include "guiengine/screen_keyboard.hpp"
 #include "input/input_manager.hpp"
+#include "items/projectile_manager.hpp"
 #include "modes/world.hpp"
 #include "modes/profile_world.hpp"
 #include "network/network_config.hpp"
@@ -60,6 +61,8 @@
 #include "io/rich_presence.hpp"
 
 #include <thread>
+#include <cstdlib>
+#include <stdexcept>
 
 #include <IrrlichtDevice.h>
 
@@ -402,6 +405,10 @@ void MainLoop::updateRace(int ticks, bool fast_forward)
  */
 void MainLoop::run()
 {
+    // Exercise the top-level exception teardown with live race objects.
+    // Restricted to explicit profiling runs; normal play is unaffected.
+    const char* test_throw = std::getenv("MK_TEST_THROW_AFTER_RACE_SECONDS");
+    const int test_throw_seconds = test_throw ? std::atoi(test_throw) : 0;
     m_curr_time = std::chrono::steady_clock::now();
     // DT keeps track of the leftover time, since the race update
     // happens in fixed timesteps
@@ -422,6 +429,19 @@ void MainLoop::run()
 
     while (!m_abort)
     {
+        if (ProfileWorld::isProfileMode() && test_throw_seconds > 0 &&
+            World::getWorld() &&
+            World::getWorld()->getTime() >= test_throw_seconds)
+        {
+            const int black_holes = World::getWorld()->getNumKarts() > 0 &&
+                ProjectileManager::get() ?
+                ProjectileManager::get()->getNearbyProjectileCount(
+                    World::getWorld()->getKart(0), 100000.0f,
+                    PowerupManager::POWERUP_BLACK_HOLE) : 0;
+            Log::info("TeardownTest", "Injecting exception with %d live black holes.",
+                black_holes);
+            throw std::runtime_error("Injected race teardown test");
+        }
 #ifdef __SWITCH__
       // This feeds us messages (like when the Switch sleeps or requests an exit)
       m_abort = !appletMainLoop();

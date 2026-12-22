@@ -1540,7 +1540,7 @@ void RaceGUI::drawLap(const AbstractKart* kart,
             gui::ScalableFont* info_font = GUIEngine::getFont();
             info_font->setBlackBorder(true);
 
-            const float c_light = Relativity::getCurrentCLight();
+            const float c_light = Relativity::getCurrentCLight(kart);
 
             // Recompute β against the currently-displayed c so the v/c line
             // tracks the powerup slider. state.m_beta is evaluated against

@@ -24,6 +24,7 @@
 #include "io/xml_node.hpp"
 #include "karts/abstract_kart.hpp"
 #include "modes/world.hpp"
+#include "modes/linear_world.hpp"
 #include "tracks/check_cannon.hpp"
 #include "tracks/check_goal.hpp"
 #include "tracks/check_lap.hpp"
@@ -31,6 +32,7 @@
 #include "tracks/check_sphere.hpp"
 #include "tracks/check_structure.hpp"
 #include "tracks/drive_graph.hpp"
+#include "tracks/track_sector.hpp"
 #include "utils/log.hpp"
 
 /** Loads all check structure informaiton from the specified xml file.
@@ -128,6 +130,33 @@ void CheckManager::resetAfterKartMove(AbstractKart *kart)
     for (i = m_all_checks.begin(); i != m_all_checks.end(); i++)
         (*i)->resetAfterKartMove(kart->getWorldKartId());
 }   // resetAfterKartMove
+
+// ----------------------------------------------------------------------------
+// A portal skips driving, not the route's mandatory checkpoints. Only race
+// progress checks are visited: cannons, scripts and goals must not fire for
+// scenery that the kart never physically touched.
+void CheckManager::processTeleportRoute(AbstractKart* kart,
+                                        const std::vector<Vec3>& route)
+{
+    LinearWorld* world = dynamic_cast<LinearWorld*>(World::getWorld());
+    if (!world || route.empty())
+        return;
+    const unsigned int id = kart->getWorldKartId();
+    for (const Vec3& position : route)
+    {
+        world->getTrackSector(id)->update(position);
+        for (CheckStructure* check : m_all_checks)
+        {
+            const auto type = check->getType();
+            if (type == CheckStructure::CT_NEW_LAP ||
+                type == CheckStructure::CT_ACTIVATE ||
+                type == CheckStructure::CT_TOGGLE)
+                check->updateKartAtPosition(id, position);
+        }
+        // A newly validated checkpoint also updates rescue/ranking progress.
+        world->getTrackSector(id)->update(position);
+    }
+}
 
 // ----------------------------------------------------------------------------
 /* After restoreState in rewind this is called to reset all positions of

@@ -2688,7 +2688,9 @@ void ServerLobby::connectionRequested(Event* event)
         Log::info("ServerLobby", "Server received cap: %s", cap.c_str());
         caps.insert(cap);
     }
-    if (caps.find("minkowski_rules_v1") == caps.end())
+    // v2 includes rewindable moving time-dilation waves. Do not mix gameplay
+    // snapshots with older builds that apply the effect at firing time.
+    if (caps.find("minkowski_rules_v2") == caps.end())
     {
         NetworkString *message = getNetworkString(m_type, 2);
         message->setSynchronous(true);

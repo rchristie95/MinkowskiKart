@@ -59,6 +59,10 @@ bool useWarpedTrackCollisionPhysics();
 float getConfiguredNormalCLight();
 float getConfiguredPowerupCLight();
 float getCurrentCLight();
+// Returns the ramped c_light seen by a particular observer.  The observer
+// overload is required for split-screen: each local kart can have a
+// different active c_light effect.
+float getCurrentCLight(const AbstractKart* observer_kart);
 void  setNetworkRules(float normal_c_light, float max_beta,
                       float powerup_multiplier = 10.0f);
 void  clearNetworkRules();

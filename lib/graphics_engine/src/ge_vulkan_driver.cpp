@@ -1950,9 +1950,13 @@ bool GEVulkanDriver::endScene()
     // path below, which re-invalidates pipelines and spins into a per-frame
     // recreate death-spiral (~1 fps / blank frames). Use a generous timeout so
     // a legitimate one-off compile stall is not mistaken for a lost surface.
-    if (m_vk->in_flight_fences.empty() || vkWaitForFences(m_vk->device, 1,
-        &m_vk->in_flight_fences[m_current_frame], VK_TRUE, 20000000000ULL) ==
-        VK_TIMEOUT)
+    const VkResult fence_result = m_vk->in_flight_fences.empty() ? VK_TIMEOUT :
+        vkWaitForFences(m_vk->device, 1,
+            &m_vk->in_flight_fences[m_current_frame], VK_TRUE, 20000000000ULL);
+    if (fence_result != VK_SUCCESS && fence_result != VK_TIMEOUT)
+        throw std::runtime_error("vkWaitForFences failed with VkResult " +
+            std::to_string((int)fence_result));
+    if (fence_result == VK_TIMEOUT)
     {
 #ifdef __ANDROID__
         __android_log_print(ANDROID_LOG_ERROR, "MinkowskiKart",
@@ -2061,8 +2065,9 @@ bool GEVulkanDriver::endScene()
 
     VkQueue graphics_queue = VK_NULL_HANDLE;
     // All frames share the deferred color/normal/depth attachments. Keep frame
-    // submissions on queue zero so Vulkan queue order serializes those shared
-    // images; the remaining family queues stay available to upload workers.
+    // submissions on queue zero so render-pass dependencies synchronize those
+    // images across submissions; queue order alone is not a memory barrier.
+    // The remaining family queues stay available to upload workers.
     graphics_queue = m_graphics_queue[0];
     std::unique_lock<std::mutex> graphics_queue_lock(
         *m_graphics_queue_mutexes[0]);
