@@ -21,6 +21,8 @@
 
 #include <algorithm>
 
+float SmoothNetworkBody::m_extrapolation_time = 0.0f;
+
 // ----------------------------------------------------------------------------
 SmoothNetworkBody::SmoothNetworkBody(bool enable)
 {
@@ -110,6 +112,7 @@ void SmoothNetworkBody::updateSmoothedGraphics(
 
     if (!m_enabled)
     {
+        cur_xyz += current_velocity * m_extrapolation_time;
         m_smoothed_transform.setOrigin(cur_xyz);
         m_smoothed_transform.setRotation(cur_rot);
         return;

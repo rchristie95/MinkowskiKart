@@ -169,6 +169,14 @@ void ParticleEmitter::setHiddenForKart(const AbstractKart* kart)
 }   // setHiddenForKart
 
 //-----------------------------------------------------------------------------
+/** Sets the kart that emits these particles, if the emitter is not a child of
+ *  the scene node of the kart. */
+void ParticleEmitter::setKartNode(const scene::ISceneNode* node)
+{
+    m_node->setKartNode(node);
+}   // setKartNode
+
+//-----------------------------------------------------------------------------
 void ParticleEmitter::setParticleType(const ParticleKind* type)
 {
     assert(m_magic_number == 0x58781325);

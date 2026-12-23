@@ -33,6 +33,7 @@
 #include "graphics/relativistic_vfx.hpp"
 #include "graphics/texture_shader.hpp"
 #include "graphics/weather.hpp"
+#include "graphics/sp/sp_base.hpp"
 #include "graphics/sp/sp_dynamic_draw_call.hpp"
 #include "graphics/sp/sp_shader.hpp"
 #include "graphics/sp/sp_uniform_assigner.hpp"
@@ -554,7 +555,8 @@ public:
 // ============================================================================
 class MotionBlurShader : public TextureShader<MotionBlurShader, 2,
                                               core::matrix4, core::vector2df,
-                                              float, float>
+                                              float, float, float,
+                                              core::vector2df, float, float>
 {
 public:
     MotionBlurShader()
@@ -562,20 +564,36 @@ public:
         loadProgram(OBJECT, GL_VERTEX_SHADER, "screenquad.vert",
                             GL_FRAGMENT_SHADER, "motion_blur.frag");
         assignUniforms("previous_viewproj", "center", "boost_amount",
-                        "mask_radius");
+                        "mask_radius", "exposure", "kart_center",
+                        "kart_size", "blur_limit");
         assignSamplerNames(0, "color_buffer", ST_BILINEAR_CLAMPED_FILTERED,
                            1, "dtex", ST_NEAREST_FILTERED);
     }    // MotionBlurShader
     // ------------------------------------------------------------------------
-    void render(const FrameBuffer &fb, float boost_time, GLuint depth_stencil_texture)
+    void render(const FrameBuffer &fb, float boost_time, float exposure,
+                GLuint depth_stencil_texture)
     {
         setTextureUnits(fb.getRTT()[0],  depth_stencil_texture);
         Camera *cam = Camera::getActiveCamera();
+        const core::vector3df p = SP::getApparentKartPosition(cam);
+        const core::matrix4& pv = irr_driver->getProjViewMatrix();
+        const float w = pv[3] * p.X + pv[7] * p.Y + pv[11] * p.Z + pv[15];
+        core::vector2df kart_center(-10.0f, -10.0f);
+        float kart_size = 0.001f;
+        if (w > 0.01f)
+        {
+            kart_center.X = 0.5f + 0.5f / w *
+                (pv[0] * p.X + pv[4] * p.Y + pv[8] * p.Z + pv[12]);
+            kart_center.Y = 0.5f + 0.5f / w *
+                (pv[1] * p.X + pv[5] * p.Y + pv[9] * p.Z + pv[13]);
+            kart_size = 0.5f * fabsf(irr_driver->getProjMatrix()[5]) / w;
+        }
         // Todo : use a previousPVMatrix per cam, not global
         drawFullScreenEffect(cam->getPreviousPVMatrix(),
                              core::vector2df(0.5, 0.5),
                              boost_time, // Todo : should be framerate dependent=
-                             0.15f);
+                             0.15f, exposure, kart_center, kart_size,
+                             PostProcessing::getMotionBlurLimit(cam->getKart()));
     }   // render
 };   // MotionBlurShader
 
@@ -782,6 +800,7 @@ void PostProcessing::update(float dt)
 {
     if (!CVS->isGLSL())
         return;
+    m_frame_time = m_frame_time > 0.0f ? m_frame_time * 0.8f + dt * 0.2f : dt;
     for (unsigned int i=0; i<m_boost_time.size(); i++)
     {
         if (m_boost_time[i] > 0.0f)
@@ -1029,6 +1048,12 @@ void PostProcessing::renderSSAO(const FrameBuffer& linear_depth_framebuffer,
 }   // renderSSAO
 
 // ----------------------------------------------------------------------------
+float PostProcessing::getMotionBlurLimit(const AbstractKart* kart)
+{
+    return kart ? std::min(0.1f, 0.0018f * fabsf(kart->getSpeed())) : 0.0f;
+}   // getMotionBlurLimit
+
+// ----------------------------------------------------------------------------
 void PostProcessing::renderMotionBlur(const FrameBuffer &in_fbo,
                                       FrameBuffer &out_fbo,
                                       GLuint depth_stencil_texture)
@@ -1038,7 +1063,10 @@ void PostProcessing::renderMotionBlur(const FrameBuffer &in_fbo,
     glClear(GL_COLOR_BUFFER_BIT);
 
     float boost_time = m_boost_time.at(cam->getIndex()) * 10.0f;
-    MotionBlurShader::getInstance()->render(in_fbo, boost_time, depth_stencil_texture);
+    const float exposure = m_frame_time > 0.0f ?
+        std::min(1.0f, MOTION_BLUR_SHUTTER / m_frame_time) : 0.0f;
+    MotionBlurShader::getInstance()->render(in_fbo, boost_time, exposure,
+                                            depth_stencil_texture);
 }   // renderMotionBlur
 
 
@@ -1306,8 +1334,7 @@ FrameBuffer *PostProcessing::render(scene::ICameraSceneNode * const camnode,
         PROFILER_PUSH_CPU_MARKER("- Motion blur", 0xFF, 0x00, 0x00);
         ScopedGPUTimer Timer(irr_driver->getGPUTimer(Q_MOTIONBLUR));
 
-        if (isRace && UserConfigParams::m_motionblur && World::getWorld() &&
-            m_boost_time.at(Camera::getActiveCamera()->getIndex()) > 0.0f) // motion blur
+        if (isRace && UserConfigParams::m_motionblur && World::getWorld()) // motion blur
         {
             in_fbo = &rtts->getFBO(FBO_RGBA_1);
             out_fbo = &rtts->getFBO(FBO_RGBA_2);

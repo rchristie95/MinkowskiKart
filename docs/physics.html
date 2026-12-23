@@ -70,7 +70,9 @@
         <h2 id="frames-heading">Speed, Lorentz factor, and proper time</h2>
         <p>The in-game speed of light <em>c</em> is adjustable from 15 to 1000 game units per second. For a kart moving at speed <em>v</em>, the relativity module calculates beta and the Lorentz factor:</p>
         <p class="equation"><span aria-hidden="true">β = |v| / c &nbsp;&nbsp; γ = 1 / √(1 − β²)</span><span class="sr-only">Beta equals speed divided by the speed of light; gamma equals one divided by the square root of one minus beta squared.</span></p>
-        <p>Per-kart proper time accumulates at <span class="equation-inline">Δτ = Δt / γ</span>. The race HUD can display velocity, beta, proper time, and the configured <em>c</em>. Ordinary race timing remains coordinate time; proper time is additional telemetry.</p>
+        <p>Per-kart proper time accumulates at <span class="equation-inline">Δτ = Δt / γ</span>. The race HUD can display velocity, beta, proper time, and the configured <em>c</em>. Finishing order and ordinary race timing use coordinate time, which is the same for all karts.</p>
+        <p>A short kart time is not an error: for the driver the track moves, so its length is contracted to <span class="equation-inline">L / γ</span>. Driver and spectator agree on the speed, <span class="equation-inline">v = L / t = (L / γ) / (t / γ)</span>, and the dashboard shows both distances and both times.</p>
+        <p>In offline races, one second on the kart's clock is one real second. The faster you drive, the faster the track's clock runs for you, by the factor γ, so you need less of your own time for the contracted track. So that karts stay controllable, karts and light are both slower in this mode, by a factor that depends on the difficulty and on <em>c</em>. This leaves β and all relativistic effects unchanged. The dashboard shows the reduced speeds, and race times and high scores are converted to match. All karts share the track's clock, so this is not an advantage over opponents. In split screen, all players share the average pace of their clocks. The game asks for your choice at the first start, and it can be changed in the relativity options. Online races always use the track's clock, but every dashboard still shows the contracted distance and proper time of its own kart.</p>
         <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/main/src/relativity/relativity_math.cpp#L647-L697">Read the beta, gamma, and proper-time implementation</a>.</p>
       </div>
       <figure class="feature-image">
@@ -90,11 +92,11 @@
         </article>
         <article class="card">
           <h3>Retarded emission time</h3>
-          <p>The renderer estimates where light would have left a moving object before reaching the observer, then combines that apparent position with the aberration mapping.</p>
+          <p>The renderer estimates where light would have left a moving object before reaching the observer, then combines that apparent position with the aberration mapping. Karts are followed back along the way they really drove, and their meshes are Lorentz contracted along their motion, so that a driver sees their own kart with its normal shape.</p>
           <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/main/data/shaders/utils/relativity_visual.vert#L111-L164">Read the shader implementation</a>.</p>
         </article>
       </div>
-      <p class="callout"><strong>Renderer scope:</strong> the scene pipeline applies aberration and apparent-position transforms while leaving the underlying positions, normals, and tangents stable for responsive racing.</p>
+      <p class="callout"><strong>Renderer scope:</strong> the scene pipeline applies aberration and apparent-position transforms while leaving the simulated positions, normals, and tangents unchanged for responsive racing.</p>
       <figure class="feature-image">
         <img src="assets/minkowski-kart-high-beta-visual-warp.webp" width="1920" height="870" loading="lazy" alt="A kart racing at beta 0.961 on the Möbius Trip track as the track geometry appears strongly warped toward the centre">
         <figcaption>High-beta in-game visual warp at β = 0.961, created by the renderer's apparent-position and aberration pipeline.</figcaption>

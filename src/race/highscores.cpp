@@ -18,6 +18,7 @@
 
 #include "race/highscores.hpp"
 
+#include "config/user_config.hpp"
 #include "io/file_manager.hpp"
 #include "io/utf_writer.hpp"
 #include "io/xml_node.hpp"
@@ -45,6 +46,7 @@ void Highscores::setCurrentRules()
 {
     m_c_light          = (int)std::lround(Relativity::getConfiguredNormalCLight());
     m_max_beta_percent = (int)std::lround(Relativity::getConfiguredMaxBeta() * 100.0f);
+    m_driver_clock     = Relativity::isDriverClockRace();
 }   // setCurrentRules
 
 // -----------------------------------------------------------------------------
@@ -53,7 +55,8 @@ bool Highscores::hasCurrentRules() const
     return m_c_light ==
                (int)std::lround(Relativity::getConfiguredNormalCLight()) &&
            m_max_beta_percent ==
-               (int)std::lround(Relativity::getConfiguredMaxBeta() * 100.0f);
+               (int)std::lround(Relativity::getConfiguredMaxBeta() * 100.0f) &&
+           m_driver_clock == Relativity::isDriverClockRace();
 }   // hasCurrentRules
 
 // -----------------------------------------------------------------------------
@@ -72,6 +75,15 @@ core::stringw Highscores::getCLightText() const
     }
     return text;
 }   // getCLightText
+
+// -----------------------------------------------------------------------------
+float Highscores::getTimeScale() const
+{
+    if (!m_driver_clock)
+        return 1.0f;
+    return (float)Relativity::getTimeScale(m_difficulty, m_c_light,
+                                           m_max_beta_percent / 100.0);
+}   // getTimeScale
 
 // -----------------------------------------------------------------------------
 Highscores::Highscores(const HighscoreType &highscore_type,
@@ -133,6 +145,7 @@ Highscores::Highscores(const XMLNode &node)
     m_gp_minor_mode   = (int)RaceManager::MINOR_MODE_NORMAL_RACE;
     m_c_light          = 0;
     m_max_beta_percent = 0;
+    m_driver_clock     = false;
 
     for(int i=0; i<HIGHSCORE_LEN; i++)
     {
@@ -157,6 +170,7 @@ void Highscores::readEntry(const XMLNode &node)
     // Optional: not contained in files of older versions
     node.get("c-light",        &m_c_light             );
     node.get("max-beta-percent", &m_max_beta_percent  );
+    node.get("kart-time",      &m_driver_clock        );
     if (hst == "HST_GRANDPRIX")
     {
         node.get("reverse-type", &m_gp_reverse_type);
@@ -215,6 +229,7 @@ void Highscores::writeEntry(UTFWriter &writer)
     {
         writer << "             c-light       =\"" << m_c_light            << "\"\n";
         writer << "             max-beta-percent=\"" << m_max_beta_percent << "\"\n";
+        writer << "             kart-time     =\"" << (m_driver_clock ? 1 : 0) << "\"\n";
     }
     if (m_highscore_type == "HST_GRANDPRIX")
     {
@@ -463,9 +478,16 @@ void Highscores::unitTesting()
     require(old_record.getNumberEntries() == 1 && old_record.m_c_light == 0,
             "an old record was not loaded");
     require(!matches_race(&old_record), "an old record competes");
+    const std::string rules = " c-light='35' max-beta-percent='98'";
     std::unique_ptr<XMLNode> new_xml(file_manager->createXMLTreeFromString(
-        old_attributes + " c-light='35' max-beta-percent='98'>" + entry));
+        old_attributes + rules + " kart-time='1'>" + entry));
     Highscores new_record(*new_xml);
     require(matches_race(&new_record), "a loaded record does not compete");
+    std::unique_ptr<XMLNode> track_time_xml(
+        file_manager->createXMLTreeFromString(
+        old_attributes + rules + ">" + entry));
+    Highscores track_time_record(*track_time_xml);
+    require(!matches_race(&track_time_record),
+            "kart time competes with track time");
     Relativity::clearRaceRules();
 }   // unitTesting

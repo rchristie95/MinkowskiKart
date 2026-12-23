@@ -75,7 +75,7 @@ struct ObjectData
     float m_glow_color[4];
     // ------------------------------------------------------------------------
     void init(irr::scene::ISceneNode* node, int material_id,
-              int skinning_offset, int irrlicht_material_id);
+              int skinning_offset, int irrlicht_material_id, int image);
     // ------------------------------------------------------------------------
     void init(irr::scene::IBillboardSceneNode* node, int material_id,
               const btQuaternion& rotation);
@@ -145,6 +145,9 @@ private:
     typedef std::array<const irr::video::ITexture*,
         _IRR_MATERIAL_MAX_TEXTURES_> TexturesList;
 
+    // The second value of m_visible_nodes is one of these, or the index of the
+    // material plus this for each additional image of the node
+    const int IMAGE_STRIDE = 1 << 16;
     const int BILLBOARD_NODE = -1;
 
     const int PARTICLE_NODE = -2;

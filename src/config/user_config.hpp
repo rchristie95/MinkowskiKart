@@ -1415,17 +1415,17 @@ namespace UserConfigParams
                                           "Relativistic effects settings") );
 
     PARAM_PREFIX IntUserConfigParam        m_relativity_defaults_version
-            PARAM_DEFAULT( IntUserConfigParam(1, "defaults_version",
+            PARAM_DEFAULT( IntUserConfigParam(4, "defaults_version",
                                              &m_relativity_group,
                                              "Internal relativity defaults migration version") );
 
     PARAM_PREFIX IntUserConfigParam        m_relativity_normal_c_light
-            PARAM_DEFAULT( IntUserConfigParam(35, "c_light_normal",
+            PARAM_DEFAULT( IntUserConfigParam(20, "c_light_normal",
                                              &m_relativity_group,
                                              "Configured c_light during normal driving (15-1000)") );
 
     PARAM_PREFIX FloatUserConfigParam      m_relativity_max_beta
-            PARAM_DEFAULT( FloatUserConfigParam(0.98f, "max_beta",
+            PARAM_DEFAULT( FloatUserConfigParam(0.99f, "max_beta",
                                                &m_relativity_group,
                                                "Maximum kart speed as a fraction of c (0.1-0.99)") );
 

@@ -77,6 +77,8 @@ void main()
     vec3 raw_world_offset = rotateVector(i_rotation,
         skinned_position.xyz * i_scale.xyz);
     vec4 raw_world_position = vec4(i_origin + raw_world_offset, 1.0);
+    raw_world_position.xyz = contractMovingObject(raw_world_position.xyz,
+        i_origin, i_velocity, i_scale.w);
     float relativity_fade = getRelativisticVisualFade(raw_world_position.xyz,
         i_velocity, i_scale.w);
     vec4 world_position = applyRelativisticVisualPosition(raw_world_position,

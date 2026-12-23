@@ -205,6 +205,7 @@ void HighScoreInfoDialog::updateHighscoreEntries()
             }
             else
             {
+                time *= m_hs->getTimeScale();
                 if (time > 60.0f * 60.0f)
                 {
                     highscore_string = StringUtils::timeToString(time, time_precision,

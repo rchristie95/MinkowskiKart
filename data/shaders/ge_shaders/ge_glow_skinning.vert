@@ -29,6 +29,10 @@ void main()
         u_object_buffer.m_objects[gl_InstanceIndex].m_rotation,
         u_object_buffer.m_objects[gl_InstanceIndex].m_scale,
         v_skinning_position.xyz);
+    raw_world_position.xyz = contractMovingObject(raw_world_position.xyz,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_translation,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.xyz,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.w);
 
     vec3 i_velocity    = u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.xyz;
     float disable_rel  = u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.w;

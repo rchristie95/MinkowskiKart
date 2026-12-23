@@ -109,6 +109,14 @@ private:
         /** Returns the current speedup for this category. */
         float getSpeedIncrease() const {return m_current_speedup;}
         // --------------------------------------------------------------------
+        /** Returns how much of this speed increase is left: 0 if it is not
+         *  active, 1 before it starts to fade out. */
+        float getStrength() const
+        {
+            return m_max_add_speed > 0 ?
+                m_current_speedup * 1000.0f / m_max_add_speed : 0.0f;
+        }
+        // --------------------------------------------------------------------
         /** Returns the remaining time till the fade out time starts.
          *  Note that this function will return a negative value if
          *  the fade_out time has started or this speed increase has
@@ -194,6 +202,7 @@ public:
                                float add_speed, float speed_boost,
                                float engine_force, int duration,
                                int fade_out_time);
+    void  endSpeedIncrease(unsigned int category);
     void  setSlowdown(unsigned int category, float max_speed_fraction,
                       int fade_in_time, int duration=-1);
     int   getSpeedIncreaseTicksLeft(unsigned int category);

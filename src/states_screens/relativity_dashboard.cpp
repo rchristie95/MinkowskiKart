@@ -219,7 +219,7 @@ namespace
 {
 // All sizes are for a screen of 800x450 pixels.
 const float DASHBOARD_WIDTH  = 186.0f;
-const float DASHBOARD_HEIGHT = 146.0f;
+const float DASHBOARD_HEIGHT = 161.0f;
 const float DASHBOARD_MARGIN = 7.0f;
 
 const video::SColor CYAN  (255,  90, 225, 255);
@@ -520,7 +520,7 @@ void RelativityDashboard::drawBeta(float beta) const
 void RelativityDashboard::drawTank(const AbstractKart* kart,
                                    const State& state) const
 {
-    const float x = 150.0f, w = 28.0f, top = 20.0f, bottom = 124.0f;
+    const float x = 150.0f, w = 28.0f, top = 20.0f, bottom = 139.0f;
     const float center = x + 0.5f * w, radius = 0.5f * w;
     const bool burning = kart->getControls().getNitro() ||
                          kart->isOnMinNitroTime();
@@ -645,13 +645,17 @@ void RelativityDashboard::drawTank(const AbstractKart* kart,
 
 // ----------------------------------------------------------------------------
 /** Draws the dashboard of a kart.
+ *  Simulated times and speeds are converted, see getRaceTimeScale.
  *  \param track_time Time of a clock that rests on the track.
  *  \param kart_time Time of a clock on the kart, i.e. proper time.
+ *  \param track_distance Driven distance measured on the track.
+ *  \param kart_distance The same distance for the driver, i.e. contracted.
  */
 void RelativityDashboard::draw(const AbstractKart* kart,
                                const core::recti& viewport,
                                const core::vector2df& scaling, float dt,
-                               double track_time, double kart_time)
+                               double track_time, double kart_time,
+                               double track_distance, double kart_distance)
 {
     const Kart* sr_kart = dynamic_cast<const Kart*>(kart);
     if (!sr_kart)
@@ -711,18 +715,28 @@ void RelativityDashboard::draw(const AbstractKart* kart,
     drawLabel(_("Speed v"), 12.0f, 63.0f, 7.0f);
     //I18N: In the race dashboard, speed of light (c). Keep it short!
     drawLabel(_("Light c"), 81.0f, 63.0f, 7.0f);
-    drawDigits(formatNumber(speed,   1), 13.0f, 74.0f, 16.0f, CYAN);
-    drawDigits(formatNumber(c_light, 1), 82.0f, 74.0f, 16.0f, AMBER);
+    const double time_scale = Relativity::getRaceTimeScale();
+    drawDigits(formatNumber(speed / time_scale,   1), 13.0f, 74.0f, 16.0f, CYAN);
+    drawDigits(formatNumber(c_light / time_scale, 1), 82.0f, 74.0f, 16.0f, AMBER);
 
-    // Clocks
-    drawBox( 8.0f, 98.0f, 65.0f, 40.0f, 3.0f, RECESS);
-    drawBox(77.0f, 98.0f, 65.0f, 40.0f, 3.0f, RECESS);
+    // Clocks, and the distance in the same frame of reference
+    drawBox( 8.0f, 98.0f, 65.0f, 55.0f, 3.0f, RECESS);
+    drawBox(77.0f, 98.0f, 65.0f, 55.0f, 3.0f, RECESS);
     //I18N: In the race dashboard, time of a clock at rest. Keep it short!
     drawLabel(_("Track time"), 12.0f, 101.0f, 7.0f);
     //I18N: In the race dashboard, time of a clock on the kart. Keep it short!
     drawLabel(_("Kart time"), 81.0f, 101.0f, 7.0f);
-    drawDigits(formatClock(track_time), 12.0f, 116.0f, 13.0f, WHITE);
-    drawDigits(formatClock(kart_time),  81.0f, 116.0f, 13.0f, GREEN);
+    drawDigits(formatClock(track_time * time_scale), 12.0f, 116.0f, 13.0f, WHITE);
+    drawDigits(formatClock(kart_time * time_scale),  81.0f, 116.0f, 13.0f, GREEN);
+    auto drawDistance = [this](double distance, float x,
+                               const video::SColor& color)
+    {
+        const float width =
+            drawDigits(formatNumber(distance, 0), x, 136.0f, 10.0f, color);
+        drawLabel(L"m", x + width + 4.0f, 139.0f, 7.0f);
+    };
+    drawDistance(track_distance, 12.0f, WHITE);
+    drawDistance(kart_distance,  81.0f, GREEN);
 
     drawTank(kart, state);
 }   // draw

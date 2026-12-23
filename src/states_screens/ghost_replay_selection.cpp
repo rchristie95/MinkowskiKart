@@ -29,6 +29,7 @@
 #include "io/file_manager.hpp"
 #include "karts/kart_properties.hpp"
 #include "karts/kart_properties_manager.hpp"
+#include "relativity/relativity_math.hpp"
 #include "states_screens/dialogs/ghost_replay_info_dialog.hpp"
 #include "states_screens/state_manager.hpp"
 #include "states_screens/online/tracks_screen.hpp"
@@ -390,7 +391,10 @@ void GhostReplaySelection::loadList()
             row.push_back(GUIEngine::ListWidget::ListCell
                 (StringUtils::toWString(rd.m_laps), -1, 3, true));
         row.push_back(GUIEngine::ListWidget::ListCell
-            (StringUtils::toWString(StringUtils::timeToString(rd.m_min_time)), -1, 4, true));
+            (StringUtils::toWString(StringUtils::timeToString(
+                rd.m_min_time * (float)Relativity::getTimeScale(rd.m_difficulty,
+                    Relativity::getConfiguredNormalCLight(),
+                    Relativity::getConfiguredMaxBeta()))), -1, 4, true));
         row.push_back(GUIEngine::ListWidget::ListCell
             ("", icon, 1, true));
         row.push_back(GUIEngine::ListWidget::ListCell

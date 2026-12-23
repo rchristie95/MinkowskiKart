@@ -39,7 +39,7 @@ public:
     bool isCulled(const irr::core::vector3df& center, float radius);
     // ------------------------------------------------------------------------
     bool isCulled(GESPMBuffer* buffer, irr::scene::ISceneNode* node,
-                  unsigned material_index);
+                  unsigned material_index, int image = 0);
 };   // GECullingTool
 
 }

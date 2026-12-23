@@ -20,6 +20,7 @@
 #include "config/user_config.hpp"
 #include "graphics/camera/camera.hpp"
 #include "graphics/irr_driver.hpp"
+#include "graphics/post_processing.hpp"
 #include "graphics/render_target.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "karts/abstract_kart.hpp"
@@ -44,6 +45,9 @@ void FixedPipelineRenderer::onLoadWorld()
     {
         SP::resetRelativityNodeCaches();
         GE::setNodeVelocityFunction(&SP::fillNodeRelativityVelocity);
+        GE::setNodeExtraImagesFunction(&SP::getExtraNodeImages);
+        GE::setNodeSeenPositionFunction(&SP::getSeenNodePosition);
+        GE::setNodeLightBeamFunction(&SP::getHeadlightBeam);
         // Per-object glow colours (items, glowing track objects) for the GE
         // glow pass, mirroring SPMeshNode::getGlowColor under OpenGL.
         GE::setNodeGlowColorFunction(&SP::fillNodeGlowColor);
@@ -103,6 +107,7 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
 
     RaceGUIBase *rg = world->getRaceGUI();
     if (rg) rg->update(dt);
+    m_frame_time = m_frame_time > 0.0f ? m_frame_time * 0.8f + dt * 0.2f : dt;
 
 
     for(unsigned int i=0; i<Camera::getNumCameras(); i++)
@@ -183,11 +188,14 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
                 }
                 cam_node->updatePreviousPVMatrix();
                 cam_node->setRelativityData(relativity_tail.data());
+                std::array<float, GE::MAX_WARP_BUBBLES * 4> warp_bubbles;
+                SP::getWarpBubbleLenses(warp_bubbles.data(),
+                    GE::MAX_WARP_BUBBLES);
+                cam_node->setWarpBubbleData(warp_bubbles.data());
 
                 // Screen-space post effect parameters, mirroring the
                 // SP/OpenGL post processing chain: boost motion blur
-                // (PostProcessing::renderMotionBlur uses boost_time * 10,
-                // centre (0.5, 0.5) and mask radius 0.15) and the
+                // (PostProcessing::renderMotionBlur uses boost_time * 10) and the
                 // compactification screen warp strength.
                 if (i < m_boost_time.size() && m_boost_time[i] > 0.0f)
                 {
@@ -201,7 +209,12 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
                 {
                     motion_blur_enabled && i < m_boost_time.size() ?
                         m_boost_time[i] * 10.0f : 0.0f,
-                    0.5f, 0.5f, 0.15f
+                    // Mild blur without a boost, as the part of the movement
+                    // since the last frame while the shutter is open
+                    motion_blur_enabled && m_frame_time > 0.0f ?
+                        std::min(1.0f, PostProcessing::MOTION_BLUR_SHUTTER / m_frame_time) :
+                        0.0f,
+                    PostProcessing::getMotionBlurLimit(camera->getKart()), 0.0f
                 };
                 if (test_blur)
                     motion_blur[0] = 3.0f;
@@ -229,7 +242,12 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
                 // kart's model; the full-screen compression for the affected
                 // player was removed on purpose. The shader path stays for
                 // debugging via MK_TEST_COMPACT.
-                float compactification[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+                // The other values are the position of the kart, which is
+                // not affected by motion blur.
+                const core::vector3df kart_position =
+                    SP::getApparentKartPosition(camera);
+                float compactification[4] = { 0.0f, kart_position.X,
+                    kart_position.Y, kart_position.Z };
                 if (test_compact)
                     compactification[0] = 0.7f;
                 // Screen-space ports of the SP/OpenGL advanced pipeline

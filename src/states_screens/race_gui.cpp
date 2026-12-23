@@ -528,13 +528,17 @@ void RaceGUI::renderPlayerView(const Camera *camera, float dt)
                     World::getWorld()->getClockMode() == WorldStatus::CLOCK_CHRONO
                     ? World::getWorld()->getTime() : state.m_coordinate_time_s;
                 double kart_time = state.m_proper_time_s;
+                double track_distance = state.m_track_distance;
+                double kart_distance  = state.m_contracted_distance;
                 if (lesson)
                 {
                     track_time = lesson->getLessonRoadTime();
                     kart_time  = lesson->getLessonKartTime();
+                    track_distance = lesson->getLessonRoadDistance();
+                    kart_distance  = lesson->getLessonKartDistance();
                 }
                 m_dashboard.draw(kart, viewport, scaling, dt, track_time,
-                                 kart_time);
+                                 kart_time, track_distance, kart_distance);
             }
             drawBoltzmannStatus(kart, viewport, scaling);
         }
@@ -626,6 +630,7 @@ void RaceGUI::drawGlobalTimer()
         elapsed_time = time_target - elapsed_time;
     }
 
+    elapsed_time *= (float)Relativity::getRaceTimeScale();
     sw = core::stringw (StringUtils::timeToString(elapsed_time).c_str() );
 
     // Use colors to draw player attention to countdowns in challenges and FTL
@@ -696,7 +701,8 @@ void RaceGUI::drawLiveDifference()
     if (!linearworld->hasValidTimeDifference())
         return;
 
-    float live_difference = linearworld->getLiveTimeDifference();
+    float live_difference = linearworld->getLiveTimeDifference() *
+                            (float)Relativity::getRaceTimeScale();
 
     int timer_width = m_small_precise_timer_width;
     
@@ -1552,15 +1558,19 @@ void RaceGUI::drawLap(const AbstractKart* kart,
             // whenever a powerup is active.
             const double display_beta = Relativity::betaForSpeed(
                 (double)state.m_speed, (double)c_light);
-            const core::stringw v_line = formatActualVLine(state.m_speed);
+            const core::stringw v_line = formatActualVLine(
+                state.m_speed / Relativity::getRaceTimeScale());
             const core::stringw beta_line = formatBetaLine(display_beta);
             // In the lesson it can be compared with the timer above
             const core::stringw proper_time_line = lesson ?
                 StringUtils::utf8ToWide("\xcf\x84 " + StringUtils::timeToString(
-                    (float)lesson->getLessonKartTime())) :
-                formatProperLapTimeLine(state.m_proper_time_s);
+                    (float)(lesson->getLessonKartTime() *
+                            Relativity::getRaceTimeScale()))) :
+                formatProperLapTimeLine(state.m_proper_time_s *
+                                        Relativity::getRaceTimeScale());
             const core::stringw c_light_line =
-                formatCLightLine(c_light);
+                formatCLightLine((float)(
+                    c_light / Relativity::getRaceTimeScale()));
 
             const core::dimension2du v_dim =
                 info_font->getDimension(v_line.c_str());

@@ -23,11 +23,13 @@
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
 #include "modes/world.hpp"
+#include "network/network_config.hpp"
 #include "race/race_manager.hpp"
 #include "relativity/relativity_math.hpp"
 #include "utils/log.hpp"
 
 #include <cmath>
+#include <iomanip>
 #include <sstream>
 
 using namespace GUIEngine;
@@ -71,9 +73,20 @@ static void populateCLightSpinner(SpinnerWidget* w)
     for (int c_light = C_LIGHT_MIN; c_light <= C_LIGHT_MAX;
          c_light += C_LIGHT_STEP)
     {
+        // The speed that is shown in a race, see getRaceTimeScale
+        // (it depends on how fast karts are with the last used difficulty)
+        const double time_scale = NetworkConfig::get()->isNetworking() ? 1.0 :
+            Relativity::getTimeScale(World::getWorld() ?
+            (int)RaceManager::get()->getDifficulty() :
+            (int)UserConfigParams::m_difficulty, c_light,
+            Relativity::getConfiguredMaxBeta());
+        const double shown = c_light / time_scale;
         std::ostringstream oss;
-        oss << c_light;
-        w->addLabel(core::stringw(oss.str().c_str()));
+        oss << std::fixed << std::setprecision(shown < 100.0 ? 1 : 0) << shown;
+        //I18N: In the relativity options: the speed of light in meters per
+        //I18N: second
+        const core::stringw label = _("%s m/s", oss.str().c_str());
+        w->addLabel(label);
     }
 }
 
@@ -89,6 +102,14 @@ static int indexToCLight(int index)
     return C_LIGHT_MIN + index * C_LIGHT_STEP;
 }
 
+/** Updates how fast light is, which depends on other settings. */
+static void updateCLightSpinner(SpinnerWidget* w)
+{
+    const int value = w->getValue();
+    populateCLightSpinner(w);
+    w->setValue(value);
+}
+
 // -----------------------------------------------------------------------------
 /** The named combinations of settings. A lower speed of light makes all
  *  effects stronger, and also limits how fast karts can go. */
@@ -99,9 +120,9 @@ struct RelativityPreset
 };
 static const RelativityPreset PRESETS[] =
 {
-    { 100, 0.98f },   // Gentle
-    {  35, 0.98f },   // Standard, must match the defaults in user_config.hpp
-    {  20, 0.98f }    // Extreme
+    { 100, 0.99f },   // Gentle
+    {  35, 0.99f },   // Standard
+    {  20, 0.99f }    // Extreme, must match the defaults in user_config.hpp
 };
 static const int NUM_PRESETS = 3;
 
@@ -180,7 +201,7 @@ void OptionsScreenRelativity::init()
     preset_w->clearLabels();
     //I18N: In the relativity options, weak relativistic effects
     preset_w->addLabel(_("Gentle"));
-    //I18N: In the relativity options, the default relativistic effects
+    //I18N: In the relativity options, medium relativistic effects
     preset_w->addLabel(_("Standard"));
     //I18N: In the relativity options, very strong relativistic effects
     preset_w->addLabel(_("Extreme"));
@@ -280,6 +301,7 @@ void OptionsScreenRelativity::eventCallback(Widget* widget,
                 maxBetaToIndex(PRESETS[preset].m_max_beta));
             updatePreset();
         }
+        updateCLightSpinner(getWidget<SpinnerWidget>("normal_c_light"));
         updateRulesInfo();
     }
     else if (name == "max_beta")
@@ -287,6 +309,7 @@ void OptionsScreenRelativity::eventCallback(Widget* widget,
         SpinnerWidget* w = dynamic_cast<SpinnerWidget*>(widget);
         assert(w != NULL);
         Relativity::setConfiguredMaxBeta(indexToMaxBeta(w->getValue()));
+        updateCLightSpinner(getWidget<SpinnerWidget>("normal_c_light"));
         updatePreset();
         updateRulesInfo();
     }

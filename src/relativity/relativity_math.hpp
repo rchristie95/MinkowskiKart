@@ -105,9 +105,47 @@ bool  setConfiguredMaxBeta(float max_beta);
 float getMaxCoordinateSpeed();
 float getMaxCoordinateSpeedForKart(const AbstractKart* kart);
 
+// How fast a kart can drive as a fraction of the speed of light, for a maximum
+// beta. boost (e.g. a zipper or skidding bonus) and nitro are between 0 (off)
+// and 1. Only both together allow the maximum beta.
+double getBetaLimit(double max_beta, double boost, double nitro);
+
 double betaForSpeed(double speed, double c_light);
 double gammaForSpeed(double speed, double c_light);
 double properDt(double coordinate_dt, double gamma);
+
+// How many seconds of track time to simulate for each real second. With the
+// driver's clock, playback has a constant pace for the clock of the kart, so
+// the rate is proportional to the Lorentz factor: the driver needs less time
+// for the contracted track than a spectator next to it. Karts and light are
+// slowed down by the same factor to keep this controllable, see
+// getDriverClockSlowdown. Players in split screen share the average rate.
+// Online, all computers have to follow the clock of the track.
+// Call once per frame. real_dt is the real duration of the frame.
+double updateDriverClockRate(double real_dt);
+// Displayed seconds for each simulated second in the current race. The
+// simulation keeps the original speed of karts and light, but with the driver's
+// clock both are slower for the players. So all displayed times have to be
+// multiplied by this, and all speeds divided. Then a second on the clock of the
+// kart is a real second. 1 if the driver's clock is not used. Without a race
+// this is the scale for the current settings.
+double getRaceTimeScale();
+// Displayed seconds on the clock of a kart for each simulated second, or 1 if
+// the driver's clock is not used. For the kart of the player this is the
+// inverse of the playback rate. Durations of power-ups are counted with it, so
+// that they are as long as intended for the driver. Without it they would be
+// several times longer whenever the Lorentz factor of the kart is small.
+double getKartClockRate(double gamma);
+// Factor for the force of the engine. Slower playback and slower karts would
+// make a start from rest take several times as long as intended, so the engine
+// is stronger (but not quite as much). 1 where playback is not slowed down.
+double getEngineForceFactor(double gamma);
+// If races are played on the driver's clock: all except online races.
+bool   isDriverClockRace();
+// The same as getRaceTimeScale for an offline race with these rules.
+double getTimeScale(int difficulty, double c_light, double max_beta);
+// If races are currently played at the rate of the driver's clock.
+bool   isDriverClockActive();
 
 void updateState(RelativisticState *state,
                  const btVector3& coordinate_velocity,
@@ -130,6 +168,20 @@ float getVisualShellOffset(const AbstractKart* observer_kart,
                            const btVector3& world_normal,
                            const btVector3& object_velocity =
                                btVector3(0.0f, 0.0f, 0.0f));
+// Lorentz contraction of an offset from the centre of a rigid object that moves
+// with a velocity. The track is at rest, so its positions are measured in the
+// world frame and only need retarded positions and aberration. But the mesh of a
+// kart has the length measured by its driver. In the world frame it is shorter,
+// and applying the same transformation to that restores the original shape for
+// the driver. Same formula as contractMovingObject in relativity_visual.vert.
+btVector3 contractMovingOffset(const btVector3& offset,
+                               const btVector3& velocity, double c_light);
+
+// Where an object was when it emitted the light that is seen at the origin now,
+// if its position is relative now and it always had this velocity.
+btVector3 getEmissionPosition(const btVector3& relative,
+                              const btVector3& velocity, double c_light);
+
 btVector3 applyVisualPosition(const btVector3& world_position,
                               const ObserverVisualState& observer_state,
                               const btVector3& object_velocity =

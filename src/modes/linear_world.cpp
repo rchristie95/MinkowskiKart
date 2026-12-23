@@ -49,7 +49,15 @@
 #include "tracks/track.hpp"
 #include "utils/constants.hpp"
 #include "utils/string_utils.hpp"
+#include "relativity/relativity_math.hpp"
 #include "utils/translation.hpp"
+
+/** Converts a time of the race like on the dashboard. */
+static std::string displayedTime(int ticks)
+{
+    return StringUtils::timeToString(stk_config->ticks2Time(ticks) *
+                                     (float)Relativity::getRaceTimeScale());
+}   // displayedTime
 
 #include <climits>
 #include <iostream>
@@ -547,7 +555,7 @@ void LinearWorld::newLap(unsigned int kart_index)
     {
         m_fastest_lap_ticks = ticks_per_lap;
 
-        std::string s = StringUtils::ticksTimeToString(ticks_per_lap);
+        std::string s = displayedTime(ticks_per_lap);
 
         // Store the temporary string because clang would mess this up
         // (remove the stringw before the wchar_t* is used).
@@ -681,7 +689,7 @@ void LinearWorld::getKartsDisplayInfo(
             std::string str;
             if(position == 1)
             {
-                str = " " + StringUtils::ticksTimeToString(
+                str = " " + displayedTime(
                                  getTicksAtLapForKart(kart->getWorldKartId()) );
             }
             else
@@ -691,7 +699,7 @@ void LinearWorld::getKartsDisplayInfo(
                                 ? getTicksAtLapForKart(kart->getWorldKartId())
                                 : getTimeTicks())
                            - ticks_of_leader;
-                str = "+" + StringUtils::ticksTimeToString(ticks_behind);
+                str = "+" + displayedTime(ticks_behind);
             }
             rank_info.m_text = irr::core::stringw(str.c_str());
         }

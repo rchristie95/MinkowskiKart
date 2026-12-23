@@ -134,6 +134,8 @@ vertex VOut spm_skinning_vertex(
         obj.m_rotation,
         float3(obj.m_scale),
         v_skinning_position.xyz);
+    raw_world_position.xyz = contractMovingObject(u_camera, raw_world_position.xyz,
+        float3(obj.m_translation), obj.m_velocity.xyz, obj.m_velocity.w);
 
     // Apply relativistic light-travel-time + aberration correction.
     // m_velocity.xyz = object world-space velocity; .w = disable_relativity flag.
@@ -149,6 +151,7 @@ vertex VOut spm_skinning_vertex(
     clip.z = (clip.z + clip.w) * 0.5;   // GL [-1,1] -> Metal [0,1]
     o.gl_Position = clip;
     o.f_vertex_color = in.v_color.zyxw * getVertexColor(obj.m_custom_vertex_color);
+    o.f_vertex_color.rgb *= getKartDopplerTint(u_camera, obj.m_velocity.w);
     o.f_uv = in.v_uv + obj.m_texture_trans;
     o.f_uv_two = in.v_uv_two;
     o.f_material_id = obj.m_material_id;

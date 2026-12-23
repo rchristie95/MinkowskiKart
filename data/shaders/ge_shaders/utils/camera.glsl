@@ -19,8 +19,8 @@ layout(std140, set = 1, binding = 0) uniform CameraBuffer
     vec4 m_grav_wave;               // [origin.xyz, radius] (radius<=0 = inactive)
     // Screen-space post effect parameters (displace_color.frag)
     mat4 m_previous_pv_matrix;      // previous frame projection*view
-    vec4 m_motion_blur;             // [boost_amount, center_x, center_y, mask_radius]
-    vec4 m_compactification;        // [strength, 0, 0, 0]
+    vec4 m_motion_blur;             // [boost_amount, exposure, blur_limit, 0]
+    vec4 m_compactification;        // [strength, apparent kart position]
     // Track god rays / light shafts (matches the SP/OpenGL renderGodRays sun)
     vec4 m_godrays_pos;             // [x, y, z, opacity] (opacity=0 = inactive)
     vec4 m_godrays_color;           // [r, g, b, world_radius]
@@ -36,4 +36,7 @@ layout(std140, set = 1, binding = 0) uniform CameraBuffer
     vec4 m_shadow_params_far;       // [depth range, split distance, texel, penumbra]
     // Post-processing style knobs: [exposure, saturation, vignette, sharpness]
     vec4 m_beauty_params;
+    // Lenses of warp bubbles: [x, y, radius (all in pixels), distance]
+    // (radius=0 = this and all following are inactive)
+    vec4 m_warp_bubbles[6];
 } u_camera;

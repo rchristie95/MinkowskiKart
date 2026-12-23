@@ -24,6 +24,7 @@ layout(location = 12) in ivec2 i_misc_data;
 layout(location = 13) in vec3 i_velocity;
 
 #stk_include "utils/get_world_location.vert"
+#stk_include "utils/relativity_visual.vert"
 
 out vec3 v_tangent;
 out vec3 v_bitangent;
@@ -46,6 +47,8 @@ void main()
 
     vec3 raw_world_offset = rotateVector(i_rotation, i_position * i_scale.xyz);
     v_world_position = vec4(i_origin + raw_world_offset, 1.0);
+    v_world_position.xyz = contractMovingObject(v_world_position.xyz,
+        i_origin, i_velocity, i_scale.w);
     v_world_normal = rotateVector(i_rotation, i_normal.xyz);
     v_tangent = rotateVector(i_rotation, i_tangent.xyz);
     v_bitangent = cross(v_world_normal, v_tangent) * i_tangent.w;
@@ -57,6 +60,7 @@ void main()
     v_uv_two = i_uv_two;
 
     v_color = i_color.zyxw;
+    v_color.rgb *= getKartDopplerTint(i_scale.w);
     v_hue_change = float(i_misc_data.y) * 0.01;
     v_velocity = i_velocity;
     v_disable_relativity_visual = i_scale.w;

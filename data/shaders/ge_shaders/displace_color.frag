@@ -40,7 +40,7 @@ vec3 relativisticSunWorldPos()
 // - black hole gravitational lensing  (tonemap.frag)
 // - wormhole lensing + Einstein ring  (tonemap.frag)
 // - compactification screen warp      (compactification.frag)
-// - boost motion blur                 (motion_blur.frag)
+// - motion blur                       (motion_blur.frag)
 
 vec3 sampleScene(vec2 px)
 {
@@ -1110,6 +1110,79 @@ vec3 kerrAccretion(vec2 px)
     return em / (1.0 + sceneLuma(em) * 0.4);
 }
 
+// If a surface can be bent by a warp bubble at this depth. Things in front of
+// the bubble are not affected, and neither is the kart of the camera, which
+// bubbles pass so closely that it would be squashed.
+float warpBubbleVisibility(vec2 px, float front, float bubble_z, vec3 own_kart)
+{
+    vec3 position = viewPosAt(px);
+    if (distance(position, own_kart) < 1.4)
+        return 0.0;
+    return smoothstep(front, bubble_z, position.z);
+}
+
+// Light that passes the wall of a warp bubble is bent. The energy density that
+// an Alcubierre bubble needs is negative, so unlike a black hole it bends light
+// away from itself: scenery from further outside is seen next to the wall. Space
+// inside is flat, so the kart and the wall itself are not distorted.
+vec2 warpBubbleLens(vec2 px, vec2 frag_px, out float fringe, out vec2 direction)
+{
+    const float STRENGTH = 0.75;
+    const float REACH = 2.8;
+    fringe = 0.0;
+    direction = vec2(0.0);
+    vec2 source = px;
+    vec3 own_kart = (u_camera.m_view_matrix *
+        vec4(u_camera.m_compactification.yzw, 1.0)).xyz;
+    for (int i = 0; i < 6; i++)
+    {
+        vec4 bubble = u_camera.m_warp_bubbles[i];
+        if (bubble.z <= 0.0)
+            break;
+        vec2 delta = frag_px - bubble.xy;
+        float r = length(delta) / bubble.z;
+        if (r > REACH || r <= 1.0)
+            continue;
+        float radius = bubble.z * bubble.w * 2.0 /
+            (u_camera.m_viewport.w * max(abs(u_camera.m_projection_matrix[1][1]),
+            abs(u_camera.m_projection_matrix[1][0])));
+        float front = bubble.w - radius * 1.5;
+        float visibility = warpBubbleVisibility(frag_px, front, bubble.w,
+            own_kart);
+        float bend = STRENGTH * visibility / r * smoothstep(1.0, 1.35, r) *
+            (1.0 - smoothstep(1.4, REACH, r));
+        if (bend < 0.001)
+            continue;
+        vec2 outwards = delta / max(length(delta), 0.5);
+        vec2 shift = clamp(source + outwards * bend * bubble.z,
+            u_camera.m_viewport.xy, u_camera.m_viewport.xy +
+            u_camera.m_viewport.zw - vec2(1.0)) - source;
+        // Don't pull something in front of the bubble into the background, only
+        // go to its edge
+        float low = 0.0;
+        float high = 1.0;
+        for (int j = 0; j < 5; j++)
+        {
+            float middle = j == 0 ? 1.0 : (low + high) * 0.5;
+            if (warpBubbleVisibility(source + shift * middle, front, bubble.w,
+                own_kart) <= 0.0)
+                high = middle;
+            else
+                low = middle;
+            if (low == 1.0)
+                break;
+        }
+        source += shift * low;
+        float amount = low < 1.0 ? 0.0 : min(bend * bubble.z * 0.04, 2.5);
+        if (amount > fringe)
+        {
+            fringe = amount;
+            direction = outwards;
+        }
+    }
+    return source;
+}
+
 void main()
 {
 #ifdef PBR_ENABLED
@@ -1227,6 +1300,16 @@ void main()
         // disk (matter between camera and hole) still occludes it.
         o_color = vec4(kerrAccretion(frag_px), 1.0);
         return;
+    }
+
+    // ---- Warp bubbles ----
+    float bubble_fringe;
+    vec2 bubble_direction;
+    src_px = warpBubbleLens(src_px, frag_px, bubble_fringe, bubble_direction);
+    if (bubble_fringe > bh_chroma_amt)
+    {
+        bh_chroma_amt = bubble_fringe;
+        bh_chroma_dir = bubble_direction;
     }
 
     // ---- Compactification: Calabi-Yau screen warp (banana debuff) ----
@@ -1433,9 +1516,10 @@ void main()
     if (u_camera.m_postfx_flags.z > 0.5)
         col = applyDOF(col, frag_px);
 
-    // ---- Boost motion blur (reprojection-based, motion_blur.frag) ----
+    // ---- Motion blur (reprojection-based, motion_blur.frag) ----
     float boost_amount = u_camera.m_motion_blur.x;
-    if (boost_amount > 0.001)
+    float exposure = u_camera.m_motion_blur.y;
+    if (boost_amount > 0.001 || exposure > 0.001)
     {
 #ifdef TILED_GPU
         const int NB_SAMPLES = 4;
@@ -1456,27 +1540,53 @@ void main()
         old_clip /= old_clip.w;
         vec2 old_texcoords = old_clip.xy * 0.5 + 0.5;
 
-        // Not normalized: avoids a glitch around the centre and scales
-        // the blur naturally (see motion_blur.frag).
-        vec2 blur_dir = texcoords - old_texcoords;
+        // The blur of a boost gets stronger towards the borders. Not
+        // normalized: avoids a glitch around the centre and scales the blur
+        // naturally (see motion_blur.frag).
+        vec2 movement = texcoords - old_texcoords;
+        vec2 blur_dir = movement * boost_amount *
+            max(0.0, length(texcoords - vec2(0.5)) - 0.15);
 
-        vec2 center = u_camera.m_motion_blur.yz;
-        float mask_radius = u_camera.m_motion_blur.w;
-        float blur_factor =
-            max(0.0, length(texcoords - center) - mask_radius);
-        blur_factor *= boost_amount;
-        blur_dir *= blur_factor;
+        // Mild blur at any time, but only towards the borders, where the
+        // surroundings move fastest. The road ahead stays sharp.
+        vec2 exposed = movement * exposure;
+        // The limit is proportional to the speed of the kart, and so is the blur
+        float blur_limit = u_camera.m_motion_blur.z;
+        exposed *= blur_limit / (blur_limit + length(exposed) + 1e-6);
+        exposed *= smoothstep(0.4, 1.1, length(texcoords * 2.0 - 1.0));
+        blur_dir += exposed;
 
+        // The kart of the player doesn't move relative to the camera
+        vec4 kart_clip = u_camera.m_projection_view_matrix *
+            vec4(u_camera.m_compactification.yzw, 1.0);
+        if (kart_clip.w > 0.01)
+        {
+            vec2 to_kart = texcoords - (kart_clip.xy / kart_clip.w * 0.5 + 0.5);
+            to_kart.x *= vp_wh.x / vp_wh.y;
+            float kart_size = 0.5 *
+                abs(u_camera.m_projection_matrix[1][1]) / kart_clip.w;
+            blur_dir *= smoothstep(kart_size, 1.8 * kart_size,
+                length(to_kart));
+        }
+
+        // Only add the difference that the blur makes to the scene, at the
+        // position from which the light of this pixel comes. So the lensing of
+        // black holes and all other effects above are not lost.
         vec2 inc = blur_dir / float(NB_SAMPLES);
-        vec2 blur_texcoords =
-            texcoords - inc * float(NB_SAMPLES) / 2.0;
+        vec2 offset = -0.5 * blur_dir;
+        vec3 sharp = sampleScene(src_px);
+        vec3 blur = vec3(0.0);
+        float src_z = texture(u_depth, src_px / u_camera.m_screensize).x;
         for (int i = 1; i < NB_SAMPLES; i++)
         {
-            vec2 tap = clamp(blur_texcoords, vec2(0.0), vec2(1.0));
-            col += sampleScene(vp_xy + tap * vp_wh);
-            blur_texcoords += inc;
+            vec2 tap_px = clamp(src_px + offset * vp_wh, vp_xy, vp_xy + vp_wh);
+            // Something much closer must not leave a ghost on what is behind
+            float tap_z = texture(u_depth, tap_px / u_camera.m_screensize).x;
+            if (boost_amount > 0.001 || 1.0 - tap_z <= 1.3 * (1.0 - src_z))
+                blur += sampleScene(tap_px) - sharp;
+            offset += inc;
         }
-        col /= float(NB_SAMPLES);
+        col = max(col + blur / float(NB_SAMPLES), vec3(0.0));
     }
 
     // ---- Time-dilation gravitational wave (expanding ring) ----

@@ -74,6 +74,9 @@ public:
     int                 m_c_light;
     /** Maximum speed in percent of the speed of light, or 0 if unknown. */
     int                 m_max_beta_percent;
+    /** If the race was played on kart time, which affects engines and
+     *  power-ups. Not in records of older versions and online races. */
+    bool                m_driver_clock;
 
 private:
     std::array<std::string, HIGHSCORE_LEN> m_kart_name;
@@ -130,6 +133,9 @@ public:
     // ------------------------------------------------------------------------
     /** Returns the speed of light and speed limit as text to be displayed. */
     irr::core::stringw getCLightText() const;
+    // ------------------------------------------------------------------------
+    /** Factor to display the times of this record like in a race. */
+    float getTimeScale() const;
     // ------------------------------------------------------------------------
     static void unitTesting();
     // ------------------------------------------------------------------------

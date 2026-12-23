@@ -57,7 +57,8 @@ void Moveable::setNode(scene::ISceneNode *n)
 void Moveable::updateSmoothedGraphics(float dt)
 {
     Vec3 velocity;
-    if (m_body)
+    // The body is removed from the world during animations
+    if (m_body && m_body->isInWorld())
         velocity = m_body->getLinearVelocity();
     SmoothNetworkBody::updateSmoothedGraphics(m_transform, velocity, dt);
 #undef DEBUG_SMOOTHING

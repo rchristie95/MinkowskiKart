@@ -128,6 +128,8 @@ vertex VOut ge_glow_vertex(
         obj.m_rotation,
         float3(obj.m_scale),
         in.v_position);
+    raw_world_position.xyz = contractMovingObject(u_camera, raw_world_position.xyz,
+        float3(obj.m_translation), obj.m_velocity.xyz, obj.m_velocity.w);
 
     float3 i_velocity  = obj.m_velocity.xyz;
     float  disable_rel = obj.m_velocity.w;
@@ -173,6 +175,8 @@ vertex VOut ge_glow_skinning_vertex(
         obj.m_rotation,
         float3(obj.m_scale),
         v_skinning_position.xyz);
+    raw_world_position.xyz = contractMovingObject(u_camera, raw_world_position.xyz,
+        float3(obj.m_translation), obj.m_velocity.xyz, obj.m_velocity.w);
 
     float3 i_velocity  = obj.m_velocity.xyz;
     float  disable_rel = obj.m_velocity.w;

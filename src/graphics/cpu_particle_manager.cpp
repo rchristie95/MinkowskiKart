@@ -21,6 +21,7 @@
 #include "graphics/irr_driver.hpp"
 #include "graphics/material.hpp"
 #include "graphics/material_manager.hpp"
+#include "graphics/sp/sp_base.hpp"
 #include "utils/log.hpp"
 
 #include <algorithm>
@@ -142,6 +143,7 @@ CPUParticle::CPUParticle(const core::vector3df& position,
 CPUParticle::CPUParticle(scene::IBillboardSceneNode* node)
 {
     m_position = node->getAbsolutePosition();
+    SP::getSeenNodePosition(node, &m_position);
     video::SColor unused_bottom;
     node->getColor(m_color_lifetime, unused_bottom);
     if (CVS->isDeferredEnabled() && CVS->isGLSL())

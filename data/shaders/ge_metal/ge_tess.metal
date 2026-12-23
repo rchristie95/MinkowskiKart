@@ -146,6 +146,8 @@ vertex ControlPoint ge_tess_control_point_vertex(
 
     float4 world_pos = getWorldPosition(
         obj.m_translation, obj.m_rotation, obj.m_scale, in.v_position);
+    world_pos.xyz = contractMovingObject(u_camera, world_pos.xyz,
+        float3(obj.m_translation), obj.m_velocity.xyz, obj.m_velocity.w);
 
     float3 world_normal  = rotateVector(obj.m_rotation, in.v_normal.xyz);
     float3 world_tangent = rotateVector(obj.m_rotation, in.v_tangent.xyz);
@@ -157,6 +159,7 @@ vertex ControlPoint ge_tess_control_point_vertex(
 
     // v_color is BGRA in memory -> .zyxw for RGBA (matches spm.vert v_color.zyxw).
     cp.vertex_color = in.v_color.zyxw * getVertexColor(obj.m_custom_vertex_color);
+    cp.vertex_color.rgb *= getKartDopplerTint(u_camera, obj.m_velocity.w);
     cp.uv           = in.v_uv + obj.m_texture_trans;
     cp.uv_two       = in.v_uv_two;
 

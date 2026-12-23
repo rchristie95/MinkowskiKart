@@ -88,6 +88,7 @@ public:
     void         setPosition(const Vec3 &pos);
     void         setRotation(const Vec3 &rot);
     void         setHiddenForKart(const AbstractKart* kart);
+    void         setKartNode(const scene::ISceneNode* node);
 
     const ParticleKind* getParticlesInfo() const { return m_particle_type; }
 

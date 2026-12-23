@@ -37,6 +37,16 @@ uniform float mask_radius;
 
 uniform mat4 previous_viewproj;
 
+// Part of the movement since the last frame that is blurred without a boost
+uniform float exposure;
+
+// Longest mild blur, proportional to the speed of the kart
+uniform float blur_limit;
+
+// Where the kart is seen, and its size. It is not blurred.
+uniform vec2 kart_center;
+uniform float kart_size;
+
 out vec4 FragColor;
 
 // Number of samples used for blurring
@@ -73,11 +83,26 @@ void main()
     blur_dir *= blur_factor;
 
     // Compute the blur
+    // Mild blur at any time, same as in ge_shaders/displace_color.frag
+    vec2 exposed = (texcoords - OldScreenPos.xy) * exposure;
+    exposed *= blur_limit / (blur_limit + length(exposed) + 1e-6);
+    exposed *= smoothstep(0.4, 1.1, length(texcoords * 2.0 - 1.0));
+    blur_dir += exposed;
+
+    // The kart of the player doesn't move relative to the camera
+    vec2 to_kart = texcoords - kart_center;
+    to_kart.x *= u_screen.x / u_screen.y;
+    blur_dir *= smoothstep(kart_size, 1.8 * kart_size, length(to_kart));
+
+    vec3 sharp = color;
     vec2 inc_vec = blur_dir / vec2(NB_SAMPLES);
     vec2 blur_texcoords = texcoords - inc_vec * float(NB_SAMPLES) / 2.;
     for(int i=1 ; i < NB_SAMPLES ; i++)
     {
-        color += texture(color_buffer, blur_texcoords).rgb;
+        // Something much closer must not leave a ghost on what is behind
+        float tap_z = texture(dtex, blur_texcoords).x;
+        color += boost_amount <= 0.001 && 1.0 - tap_z > 1.3 * (1.0 - z) ?
+            sharp : texture(color_buffer, blur_texcoords).rgb;
         blur_texcoords += inc_vec;
     }
     color /= vec3(NB_SAMPLES);

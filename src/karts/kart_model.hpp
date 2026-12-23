@@ -315,6 +315,9 @@ private:
     
     std::vector<HeadlightObject> m_headlight_objects;
 
+    /** If the headlights are switched on. */
+    bool m_headlights_on;
+
     /** Length of the physics suspension when the kart is at rest. */
     float m_default_physics_suspension[4];
 
@@ -422,7 +425,8 @@ public:
     void          finishedRace();
     void          resetVisualWheelPosition();
     scene::ISceneNode*
-                  attachModel(bool animatedModels, bool human_player);
+                  attachModel(bool animatedModels, bool human_player,
+                              bool has_headlights = false);
     // ------------------------------------------------------------------------
     /** Returns the animated mesh of this kart model. */
     scene::IAnimatedMesh*
@@ -514,6 +518,8 @@ public:
     bool supportColorization() const         { return m_support_colorization; }
     // ------------------------------------------------------------------------
     void toggleHeadlights(bool on);
+    // ------------------------------------------------------------------------
+    bool areHeadlightsOn() const                    { return m_headlights_on; }
     // ------------------------------------------------------------------------
     const core::matrix4&
                       getInverseBoneMatrix(const std::string& bone_name) const;

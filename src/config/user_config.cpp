@@ -18,6 +18,7 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 
+#include <cmath>
 #include <vector>
 
 // The order here is important. If all_params is declared later (e.g. after
@@ -53,9 +54,11 @@ static std::vector<UserConfigParam*> all_params;
 const int UserConfig::m_current_config_version = 8;
 namespace
 {
-const int RELATIVITY_DEFAULTS_VERSION = 2;
+// Must match the default of m_relativity_defaults_version
+const int RELATIVITY_DEFAULTS_VERSION = 4;
 const int LEGACY_RELATIVITY_NORMAL_C_LIGHT = 1000;
-const int CURRENT_RELATIVITY_NORMAL_C_LIGHT = 35;
+const int VERSION_2_RELATIVITY_NORMAL_C_LIGHT = 35;
+const int CURRENT_RELATIVITY_NORMAL_C_LIGHT = 20;
 }
 
 
@@ -752,9 +755,16 @@ bool UserConfig::loadConfig()
             CURRENT_RELATIVITY_NORMAL_C_LIGHT;
         save_migrated_config = true;
     }
-    if (!has_relativity_defaults_version ||
-        UserConfigParams::m_relativity_defaults_version <
-            RELATIVITY_DEFAULTS_VERSION)
+    if (relativity_node != NULL && relativity_defaults_version < 3 &&
+        UserConfigParams::m_relativity_normal_c_light ==
+            VERSION_2_RELATIVITY_NORMAL_C_LIGHT)
+    {
+        // Defaults version 3: extreme relativity instead of the standard one
+        UserConfigParams::m_relativity_normal_c_light =
+            CURRENT_RELATIVITY_NORMAL_C_LIGHT;
+        save_migrated_config = true;
+    }
+    if (relativity_defaults_version < 2)
     {
         // One-time migration (defaults version 1 -> 2): older builds locked
         // the clipping mode to WARPED_COLLISION_PHYSICS, which mutates Bullet
@@ -764,6 +774,18 @@ bool UserConfig::loadConfig()
         UserConfigParams::m_relativity_track_clipping_mode =
             (int)UserConfigParams::RelativityTrackClippingMode::
                 DYNAMIC_TESSELLATION;
+        save_migrated_config = true;
+    }
+    // The previous default maximum. Only a boost and nitro together reach it now.
+    if (relativity_defaults_version < 4 &&
+        std::fabs((float)UserConfigParams::m_relativity_max_beta - 0.98f) <
+        0.001f)
+    {
+        UserConfigParams::m_relativity_max_beta = 0.99f;
+        save_migrated_config = true;
+    }
+    if (relativity_defaults_version < RELATIVITY_DEFAULTS_VERSION)
+    {
         UserConfigParams::m_relativity_defaults_version =
             RELATIVITY_DEFAULTS_VERSION;
         save_migrated_config = true;

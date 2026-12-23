@@ -150,6 +150,7 @@ KartModel::KartModel(bool is_master)
     m_wheel_filename[3] = "";
     m_speed_weighted_objects.clear();
     m_headlight_objects.clear();
+    m_headlights_on = false;
     m_animated_node     = NULL;
     for(unsigned int i=AF_BEGIN; i<=AF_END; i++)
         m_animation_frame[i]=-1;
@@ -421,9 +422,13 @@ KartModel* KartModel::makeCopy(std::shared_ptr<GE::GERenderInfo> ri)
 // ----------------------------------------------------------------------------
 
 /** Attach the kart model and wheels to the scene node.
+ *  \param human_player If this is the only local player, who always gets the
+ *         most detailed model.
+ *  \param has_headlights If the headlights of the kart illuminate the track.
  *  \return the node with the model attached
  */
-scene::ISceneNode* KartModel::attachModel(bool animated_models, bool human_player)
+scene::ISceneNode* KartModel::attachModel(bool animated_models, bool human_player,
+                                         bool has_headlights)
 {
     assert(!m_is_master);
 
@@ -530,9 +535,13 @@ scene::ISceneNode* KartModel::attachModel(bool animated_models, bool human_playe
     for (unsigned int i = 0; i < m_headlight_objects.size(); i++)
     {
         Track* track = Track::getCurrentTrack();
-        if (track == NULL || track->getIsDuringDay())
+        if (track == NULL)
             break;
         HeadlightObject& obj = m_headlight_objects[i];
+        // During the day only lamps which a player can switch on are needed
+        if (track->getIsDuringDay() &&
+            (obj.getHeadlightType() == HLT_MESH || !has_headlights))
+            continue;
         const bool bone_attachment =
             m_animated_node && !obj.getBoneName().empty();
         scene::ISceneNode* parent = bone_attachment ?
@@ -549,13 +558,15 @@ scene::ISceneNode* KartModel::attachModel(bool animated_models, bool human_playe
         }
         else
         {
-            if (!human_player || !supports_light)
+            if (!has_headlights || !supports_light)
                 continue;
             obj.setLight(parent);
             node = obj.getLightNode();
         }
+        m_headlights_on = !track->getIsDuringDay();
         if (node)
         {
+            node->setVisible(m_headlights_on);
             configNode(node, obj.getLocation(), bone_attachment ?
                 getInverseBoneMatrix(obj.getBoneName()) : core::matrix4());
         }
@@ -1058,7 +1069,9 @@ void KartModel::reset()
     if (lod)
         lod->forceLevelOfDetail(-1);
 
-    toggleHeadlights(true);
+    // Players can switch them, but each race starts with what fits the track
+    Track* track = Track::getCurrentTrack();
+    toggleHeadlights(track != NULL && !track->getIsDuringDay());
 }   // reset
 
 // ----------------------------------------------------------------------------
@@ -1436,6 +1449,7 @@ std::shared_ptr<GE::GERenderInfo> KartModel::getRenderInfo()
 //-----------------------------------------------------------------------------
 void KartModel::toggleHeadlights(bool on)
 {
+    m_headlights_on = on;
     for (unsigned int i = 0; i < m_headlight_objects.size(); i++)
     {
         HeadlightObject& obj = m_headlight_objects[i];

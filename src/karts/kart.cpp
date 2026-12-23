@@ -396,6 +396,8 @@ void Kart::reset()
     m_ticks_last_zipper    = 0;
     m_speed                = 0.0f;
     m_relativistic_state.reset();
+    m_clock_ticks          = 0;
+    m_clock_ticks_fraction = 0.0;
     m_current_lean         = 0.0f;
     m_falling_time         = 0.0f;
     m_view_blocked_by_plunger = 0;
@@ -1406,6 +1408,8 @@ void Kart::decreaseShieldTime()
     if (isShielded())
     {
         getAttachment()->setTicksLeft(0);
+        // Without the bubble its speed of light is gone, too
+        m_max_speed->endSpeedIncrease(MaxSpeed::MS_INCREASE_WARP_BUBBLE);
     }
 }   // decreaseShieldTime
 
@@ -1464,6 +1468,10 @@ void Kart::eliminate()
  */
 void Kart::update(int ticks)
 {
+    m_clock_ticks_fraction += ticks *
+        Relativity::getKartClockRate(m_relativistic_state.m_gamma);
+    m_clock_ticks = (int)m_clock_ticks_fraction;
+    m_clock_ticks_fraction -= m_clock_ticks;
     if (m_network_finish_check_ticks > 0 &&
         World::getWorld()->getTicksSinceStart() >
         m_network_finish_check_ticks &&
@@ -1500,7 +1508,7 @@ void Kart::update(int ticks)
     m_vehicle->resetMinSpeed();
 
     if (m_bubblegum_ticks > 0)
-        m_bubblegum_ticks -= ticks;
+        m_bubblegum_ticks -= m_clock_ticks;
 
     // This is to avoid a rescue immediately after an explosion
     const bool has_animation_before = m_kart_animation != NULL;
@@ -1650,7 +1658,7 @@ void Kart::update(int ticks)
 
     // Used to prevent creating a rescue animation after an explosion animation got deleted
 
-    m_attachment->update(ticks);
+    m_attachment->update(m_clock_ticks);
 
     // Make sure that the ray doesn't hit the kart. This is done by
     // resetting the collision filter group, so that this collision
@@ -2881,7 +2889,7 @@ void Kart::updatePhysics(int ticks)
 
     float min_speed =  m && m->isZipper() ? m->getZipperMinSpeed() : -1.0f;
     m_max_speed->setMinSpeed(min_speed);
-    m_max_speed->update(ticks);
+    m_max_speed->update(m_clock_ticks);
 
 #ifdef XX
     Log::info("Kart","angVel %f %f %f heading %f suspension %f %f %f %f"
@@ -3041,6 +3049,9 @@ void Kart::updateEnginePowerAndBrakes(int ticks)
         // going backwards)
         else if(m_speed < 0.0f)
             engine_power *= 5.0f;
+        else
+            engine_power *= (float)Relativity::getEngineForceFactor(
+                m_relativistic_state.m_gamma);
 
         // Lose some traction when skidding, to balance the advantage
         if (m_controls.getSkidControl() &&
@@ -3090,6 +3101,8 @@ void Kart::updateEnginePowerAndBrakes(int ticks)
                     // The backwards acceleration is artificially increased to
                     // allow players to get "unstuck" quicker if they hit e.g.
                     // a wall.
+                    braking_power *= (float)Relativity::getEngineForceFactor(
+                        m_relativistic_state.m_gamma);
                     applyEngineForce(engine_power-braking_power*3);
                 }
                 else  // -m_speed >= max speed on this terrain
@@ -3242,7 +3255,8 @@ void Kart::loadData(RaceManager::KartType type, bool is_animated_model)
     bool always_animated = (type == RaceManager::KT_PLAYER &&
         RaceManager::get()->getNumLocalPlayers() == 1);
     if (!GUIEngine::isNoGraphics())
-        m_node = m_kart_model->attachModel(is_animated_model, always_animated);
+        m_node = m_kart_model->attachModel(is_animated_model, always_animated,
+                                           type == RaceManager::KT_PLAYER);
 
 #ifdef DEBUG
     if (m_node)

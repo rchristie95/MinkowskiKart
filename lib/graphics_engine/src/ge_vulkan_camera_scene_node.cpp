@@ -16,6 +16,7 @@ GEVulkanCameraSceneNode::GEVulkanCameraSceneNode(irr::scene::ISceneNode* parent,
                        : CCameraSceneNode(parent, mgr, id, position, lookat)
 {
     memset(&m_ubo_data, 0, sizeof(m_ubo_data));
+    m_warp_bubbles.fill(0.0f);
     static_cast<GEVulkanSceneManager*>(SceneManager)->addDrawCall(this);
 }   // GEVulkanCameraSceneNode
 
@@ -97,7 +98,45 @@ void GEVulkanCameraSceneNode::render()
         m_ubo_data.m_screensize.LowerRightCorner.X = 0.0;
         m_ubo_data.m_screensize.LowerRightCorner.Y = 0.0;
     }
+    projectWarpBubbles();
 }   // render
+
+// ----------------------------------------------------------------------------
+void GEVulkanCameraSceneNode::projectWarpBubbles()
+{
+    std::fill(m_ubo_data.m_warp_bubbles,
+        m_ubo_data.m_warp_bubbles + MAX_WARP_BUBBLES * 4, 0.0f);
+    const irr::core::rectf& vp = m_ubo_data.m_viewport;
+    const float width = vp.LowerRightCorner.X;
+    const float height = vp.LowerRightCorner.Y;
+    // Also right if the screen is rotated
+    const irr::core::matrix4& p = m_ubo_data.m_projection_matrix;
+    const float focal_length = 0.5f * std::max(
+        width * std::max(fabsf(p[0]), fabsf(p[4])),
+        height * std::max(fabsf(p[1]), fabsf(p[5])));
+    unsigned count = 0;
+    for (unsigned i = 0; i < MAX_WARP_BUBBLES; i++)
+    {
+        const float* bubble = &m_warp_bubbles[i * 4];
+        const float radius = bubble[3];
+        if (radius <= 0.0f)
+            continue;
+        irr::core::vector3df view(bubble[0], bubble[1], bubble[2]);
+        m_ubo_data.m_view_matrix.transformVect(view);
+        // The approximation in the shader needs some distance
+        if (view.Z < radius)
+            continue;
+        float clip[4];
+        p.transformVect(clip, view);
+        float* out = m_ubo_data.m_warp_bubbles + 4 * count++;
+        out[0] = vp.UpperLeftCorner.X + (clip[0] / clip[3] * 0.5f + 0.5f) *
+            width;
+        out[1] = vp.UpperLeftCorner.Y + (clip[1] / clip[3] * 0.5f + 0.5f) *
+            height;
+        out[2] = radius * focal_length / view.Z;
+        out[3] = view.Z;
+    }
+}   // projectWarpBubbles
 
 // ----------------------------------------------------------------------------
 irr::core::matrix4 GEVulkanCameraSceneNode::getPVM() const

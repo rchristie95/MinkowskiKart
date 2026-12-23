@@ -4,6 +4,22 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 
 ## Unreleased
 
+- Offline races are played at the pace of the clock on the kart, so that players experience the contracted length of the track. Karts and light are slowed down by the same factor in this mode, so that it stays controllable. Split-screen players share the average pace.
+- Karts are Lorentz contracted, so that they no longer look stretched at high speed, and other karts are drawn where they were when their light was emitted, instead of beside or inside of the road.
+- If motion blur is enabled, there is always mild blur towards the edges of the screen, not only during a boost. The own kart stays sharp.
+- Nitro, boost and skid effects, lights, stars, slipstreams and skid marks are drawn where their kart is seen. Before, they were drawn where the kart is now, which is far ahead of it when light is slow.
+- The relativity options show the speed of light as it is displayed in a race.
+- Extreme relativity is the new default for offline races. Settings that still had the previous default are changed once.
+- In offline races, engines are stronger at low speed, so that a start from rest does not take several times as long as intended.
+- In offline races, the engine alone reaches at most 84% of the speed of light. A boost (zipper, slipstream or skidding bonus) or nitro gets a kart halfway from there to the maximum speed (in rapidity), and only both together reach it. The default maximum is now 99% instead of 98% of the speed of light.
+- In offline races, power-ups, boosts and slowdowns last as long as intended on the clock of the affected kart. Before, a warp bubble could last four times too long for its driver.
+- The speed of light of a warp bubble ends together with its shield, also if the shield is hit or was extended.
+- A kart in a warp bubble can overtake its own light. Others then see it at several places at once: driving away in both directions after it passed, with the backwards one mirrored and stretched as its light arrives in reverse order.
+- Warp bubbles of other karts bend the light of the scenery around them (not with OpenGL).
+- Other karts are tinted by the Doppler effect: bluer and brighter if they approach, redder and darker if they move away.
+- The karts of local players have headlights on night tracks. They illuminate the road more brightly at high speed, and in split screen the beam of a kart that moves faster than the observer is narrower. The H key (or pressing the right stick of a gamepad) switches them on and off on any track, and can be changed in the controls options.
+- High scores on kart time are kept separately from older ones on track time.
+- The dashboard and the relativity lesson show the driven distance on the track and for the driver.
 - Reworked the project presentation around verified player-facing information.
 - Added a GitHub Pages website, accessibility and search metadata, marketing material, and clearer platform-status guidance.
 - Added publication validation and improved release-package verification.

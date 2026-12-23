@@ -57,13 +57,21 @@ private:
     /** World time and proper time of the kart at the start gate. */
     float       m_lesson_start_time;
     double      m_lesson_start_proper_time;
+    /** Driven distances of the kart at the start gate, see
+     *  RelativisticState. */
+    double      m_lesson_start_road_distance;
+    double      m_lesson_start_kart_distance;
 
     /** Duration of the current run (or last run if the result is displayed),
      *  measured on the track and on the kart. */
     float       m_lesson_road_time;
     double      m_lesson_kart_time;
 
-    /** World time at which the result should be removed. */
+    /** Length of the current or last run on the track, and for the driver. */
+    double      m_lesson_road_distance;
+    double      m_lesson_kart_distance;
+
+    /** Real time at which the result should be removed. */
     float       m_lesson_result_end;
 
     /** Text with the results of all finished runs. */
@@ -106,6 +114,10 @@ public:
     float  getLessonRoadTime() const             { return m_lesson_road_time; }
     // ------------------------------------------------------------------------
     double getLessonKartTime() const             { return m_lesson_kart_time; }
+    // ------------------------------------------------------------------------
+    double getLessonRoadDistance() const     { return m_lesson_road_distance; }
+    // ------------------------------------------------------------------------
+    double getLessonKartDistance() const     { return m_lesson_kart_distance; }
 
 };   // class TutorialWorld
 

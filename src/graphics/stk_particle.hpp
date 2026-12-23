@@ -23,6 +23,8 @@
 #include "graphics/gl_headers.hpp"
 #include "../lib/irrlicht/source/Irrlicht/CParticleSystemSceneNode.h"
 #include <cassert>
+#include <deque>
+#include <utility>
 #include <vector>
 
 using namespace irr;
@@ -78,6 +80,22 @@ private:
     /** Previous frame particles emitter source matrix */
     core::matrix4 m_previous_frame_matrix;
 
+    /** Where new particles are seen, see updateSeenMatrix. */
+    core::matrix4 m_seen_matrix;
+
+    /** Added to the position of all particles when drawing them. */
+    core::vector3df m_draw_offset;
+
+    /** The kart this belongs to if it is not a child of its scene node. */
+    const ISceneNode* m_kart_node;
+
+    /** Longest time (in seconds) for which changes of the number of particles
+     *  are delayed. */
+    static constexpr double MAX_SEEN_DELAY = 10.0;
+
+    /** Since when (in world time) there was which number of particles. */
+    std::deque<std::pair<double, int> > m_active_counts;
+
     /** Maximum count of particles. */
     unsigned m_max_count;
 
@@ -95,6 +113,8 @@ private:
     void stimulateHeightMap(float, unsigned int, std::vector<CPUParticle>*);
     // ------------------------------------------------------------------------
     void stimulateNormal(float, unsigned int, std::vector<CPUParticle>*);
+    // ------------------------------------------------------------------------
+    void updateSeenMatrix(int* active_count);
 
 public:
     // ------------------------------------------------------------------------
@@ -147,6 +167,8 @@ public:
     void setPreGenerating(bool val)                 { m_pre_generating = val; }
     // ------------------------------------------------------------------------
     void setHiddenForKart(const AbstractKart* kart) { m_hidden_for_kart = kart; }
+    // ------------------------------------------------------------------------
+    void setKartNode(const ISceneNode* node)            { m_kart_node = node; }
     // ------------------------------------------------------------------------
     bool isHiddenForActiveCamera() const;
     // ------------------------------------------------------------------------

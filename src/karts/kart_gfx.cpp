@@ -232,8 +232,11 @@ void KartGFX::addEffect(KartGFXType type, const std::string &file_name,
         else if(type==KGFX_TERRAIN)
             // Terrain is NOT a child of the kart, since bullet returns the
             // raycast info in world coordinates
+        {
             emitter = new ParticleEmitter(kind, position, NULL, false,
                                           important);
+            emitter->setKartNode(m_kart->getNode());
+        }
         else
             emitter = new ParticleEmitter(kind, position, m_kart->getNode(),
                                           false, important);

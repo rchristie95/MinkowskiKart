@@ -35,6 +35,7 @@
 #include "tracks/track_manager.hpp"
 #include "tracks/track.hpp"
 #include "utils/log.hpp"
+#include "relativity/relativity_math.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
 
@@ -94,7 +95,10 @@ core::stringw getLabel(RaceManager::Difficulty difficulty, const ChallengeData* 
         label += L"\n";
         //I18N: In the Select challenge dialog
         label += _("Required Time: %i",
-                        StringUtils::timeToString(c_data->getTimeRequirement(difficulty)).c_str());
+                        StringUtils::timeToString(c_data->getTimeRequirement(difficulty) *
+                            (float)Relativity::getTimeScale(difficulty,
+                                Relativity::getConfiguredNormalCLight(),
+                                Relativity::getConfiguredMaxBeta())).c_str());
     }
     if (c_data->getEnergy(difficulty) > 0)
     {

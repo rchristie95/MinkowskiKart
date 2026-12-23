@@ -32,6 +32,10 @@ struct RelativisticState
 {
     double    m_coordinate_time_s;
     double    m_proper_time_s;
+    /** Driven distance measured on the track, and by the driver. The track
+     *  moves past the driver, so it is contracted by the Lorentz factor. */
+    double    m_track_distance;
+    double    m_contracted_distance;
     double    m_speed;
     double    m_beta;
     double    m_gamma;
@@ -46,6 +50,8 @@ struct RelativisticState
     {
         m_coordinate_time_s = 0.0;
         m_proper_time_s = 0.0;
+        m_track_distance = 0.0;
+        m_contracted_distance = 0.0;
         m_speed = 0.0;
         m_beta = 0.0;
         m_gamma = 1.0;

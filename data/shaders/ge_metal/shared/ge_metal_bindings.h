@@ -110,6 +110,8 @@ struct GECameraBuffer
     metal::float4x4 m_sun_shadow_matrix_far;
     metal::float4   m_shadow_params_far;
     metal::float4   m_beauty_params;
+    // Lenses of warp bubbles: [x, y, radius (all in pixels), distance]
+    metal::float4   m_warp_bubbles[6];
 };
 
 // global_light_data.glsl : set = 1, binding = 3

@@ -24,6 +24,7 @@
 #include "graphics/irr_driver.hpp"
 #include "graphics/material.hpp"
 #include "graphics/material_manager.hpp"
+#include "graphics/sp/sp_base.hpp"
 #include "graphics/sp/sp_dynamic_draw_call.hpp"
 #include "graphics/sp/sp_per_object_uniform.hpp"
 #include "graphics/sp/sp_shader.hpp"
@@ -81,12 +82,13 @@ void SkidMarks::reset()
 {
     m_left.clear();
     m_right.clear();
+    m_unseen.clear();
     m_skid_marking = false;
 }   // reset
 
 //-----------------------------------------------------------------------------
-/** Either adds to an existing skid mark quad, or (if the kart is skidding)
- *  starts a new skid mark quad.
+/** Remembers what the wheels do now, and updates the skid marks with what can
+ *  be seen by now.
  *  \param dt Time step.
  */
 void SkidMarks::update(float dt, bool force_skid_marks,
@@ -157,18 +159,49 @@ void SkidMarks::update(float dt, bool force_skid_marks,
     //   If only one wheel touches the ground, the 2nd one gets the same
     //   raycast result --> delta is 0, which is considered to be not skidding.
     const Skidding *skid = m_kart.getSkidding();
-    bool is_skidding = vehicle->visualWheelsTouchGround() &&
+    WheelState state;
+    state.m_time = SP::getDrawnWorldTime();
+    state.m_left = raycast_left;
+    state.m_right = raycast_right;
+    state.m_normal = m_kart.getNormal();
+    state.m_has_custom_color = custom_color != NULL;
+    if (custom_color)
+        state.m_custom_color = *custom_color;
+    state.m_is_skidding = vehicle->visualWheelsTouchGround() &&
                ( force_skid_marks ||
                  (    (skid->getSkidState()==Skidding::SKID_ACCUMULATE_LEFT||
                        skid->getSkidState()==Skidding::SKID_ACCUMULATE_RIGHT )
                     && !skid->isJumping()
                     && delta.length2()>=0.0001f                           ) );
 
+    // Time only goes backwards by more than a moment in a new race
+    if (!m_unseen.empty() && state.m_time < m_unseen.back().m_time - 1.0)
+        m_unseen.clear();
+    m_unseen.push_back(state);
+    const double seen_time =
+        state.m_time - SP::getSeenKart(m_kart.getNode(), NULL);
+    while (!m_unseen.empty() && m_unseen.front().m_time <= seen_time)
+    {
+        addWheelState(m_unseen.front());
+        m_unseen.pop_front();
+    }
+}   // update
+
+//-----------------------------------------------------------------------------
+/** Either adds to an existing skid mark quad, or (if the kart is skidding)
+ *  starts a new skid mark quad.
+ *  \param state What the wheels do.
+ */
+void SkidMarks::addWheelState(WheelState& state)
+{
+    const Vec3& raycast_left = state.m_left;
+    const Vec3& raycast_right = state.m_right;
+    Vec3 delta = raycast_right - raycast_left;
     if(m_skid_marking)
     {
         assert(!m_left.empty());
         assert(!m_right.empty());
-        if (!is_skidding)   // end skid marking
+        if (!state.m_is_skidding)   // end skid marking
         {
             m_skid_marking = false;
             return;
@@ -186,22 +219,20 @@ void SkidMarks::update(float dt, bool force_skid_marks,
         // but it produces good enough results
         float distance = (newPoint - start).length();
 
-        const Vec3 up_offset = (m_kart.getNormal() * 0.05f);
+        const Vec3 up_offset = (state.m_normal * 0.05f);
         m_left.back()->add(raycast_left - delta + up_offset,
-            raycast_left + delta + up_offset, m_kart.getNormal(), distance);
+            raycast_left + delta + up_offset, state.m_normal, distance);
         m_right.back()->add(raycast_right - delta + up_offset,
-            raycast_right + delta + up_offset, m_kart.getNormal(), distance);
+            raycast_right + delta + up_offset, state.m_normal, distance);
         return;
     }
 
     // Currently no skid marking
     // -------------------------
-    if (!is_skidding) return;
+    if (!state.m_is_skidding) return;
 
     // Start new skid marks
     // --------------------
-    // No skidmarking if wheels don't have contact
-    if(!vehicle->visualWheelsTouchGround()) return;
     if(delta.length2()<0.0001) return;
 
     delta.normalize();
@@ -222,16 +253,16 @@ void SkidMarks::update(float dt, bool force_skid_marks,
 
     m_left.emplace_back(
         new SkidMarkQuads(raycast_left - delta, raycast_left + delta,
-        m_kart.getNormal(), m_material, m_shader, m_avoid_z_fighting,
-        custom_color));
+        state.m_normal, m_material, m_shader, m_avoid_z_fighting,
+        state.m_has_custom_color ? &state.m_custom_color : NULL));
 
     m_right.emplace_back(
         new SkidMarkQuads(raycast_right - delta, raycast_right + delta,
-        m_kart.getNormal(), m_material, m_shader, m_avoid_z_fighting,
-        custom_color));
+        state.m_normal, m_material, m_shader, m_avoid_z_fighting,
+        state.m_has_custom_color ? &state.m_custom_color : NULL));
 
     m_skid_marking = true;
-}   // update
+}   // addWheelState
 
 //=============================================================================
 SkidMarks::SkidMarkQuads::SkidMarkQuads(const Vec3 &left,

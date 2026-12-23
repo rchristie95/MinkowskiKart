@@ -37,6 +37,7 @@
 #include "io/file_manager.hpp"
 #include "karts/kart_properties.hpp"
 #include "karts/kart_properties_manager.hpp"
+#include "relativity/relativity_math.hpp"
 #include "race/highscores.hpp"
 #include "race/highscore_manager.hpp"
 #include "race/race_manager.hpp"
@@ -531,7 +532,8 @@ void TrackInfoScreen::updateHighScores()
             if (RaceManager::get()->isLapTrialMode())
                 highscore_string = std::to_string(static_cast<int>(time));
             else
-                highscore_string = StringUtils::timeToString(time, time_precision);
+                highscore_string = StringUtils::timeToString(
+                    time * highscores->getTimeScale(), time_precision);
 
             for(unsigned int i=0; i<kart_properties_manager->getNumberOfKarts(); i++)
             {
@@ -605,18 +607,21 @@ void TrackInfoScreen::onEnterPressedInternal()
     const int selected_target_type = m_target_type_spinner->getValue();
     const int selected_target_value = m_target_value_spinner->getValue();
 
+    // The limit is a displayed time
+    const float time_limit = static_cast<float>(selected_target_value) * 60 /
+                             (float)Relativity::getRaceTimeScale();
     const bool enable_ffa = m_show_ffa_spinner && selected_target_type != 0;
 
     if (enable_ffa)
     {
         RaceManager::get()->setMinorMode(RaceManager::MINOR_MODE_FREE_FOR_ALL);
-        RaceManager::get()->setHitCaptureTime(0, static_cast<float>(selected_target_value) * 60);
+        RaceManager::get()->setHitCaptureTime(0, time_limit);
     }
 
     if (m_is_soccer)
     {
         if (selected_target_type == 0)
-            RaceManager::get()->setTimeTarget(static_cast<float>(selected_target_value) * 60);
+            RaceManager::get()->setTimeTarget(time_limit);
         else
             RaceManager::get()->setMaxGoal(selected_target_value);
     }

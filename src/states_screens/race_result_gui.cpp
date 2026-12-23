@@ -46,6 +46,7 @@
 #include "karts/ghost_kart.hpp"
 #include "karts/kart_properties.hpp"
 #include "karts/kart_properties_manager.hpp"
+#include "relativity/relativity_math.hpp"
 #include "modes/cutscene_world.hpp"
 #include "modes/demo_world.hpp"
 #include "modes/capture_the_flag.hpp"
@@ -836,6 +837,13 @@ void RaceResultGUI::onConfirm()
 } // onConfirm
 
 //-----------------------------------------------------------------------------
+/** Converts a time of this race like on the dashboard. */
+static float displayedTime(float time)
+{
+    return time * (float)Relativity::getRaceTimeScale();
+}   // displayedTime
+
+//-----------------------------------------------------------------------------
 /** Returns true if the proper time should be shown for the current race. The
  *  results of a grand prix need the space for points, and other modes than
  *  races and time trials aren't decided by the time to reach the finish line.
@@ -917,7 +925,7 @@ void RaceResultGUI::determineTableLayout()
         if (kart->isEliminated() && RaceManager::get()->getMinorMode() == RaceManager::MINOR_MODE_3_STRIKES)
         {
             ri->m_finish_time_string = core::stringw(_("Eliminated after %s",
-                StringUtils::toWString(StringUtils::timeToString(kart->getFinishTime(), time_precision))));
+                StringUtils::toWString(StringUtils::timeToString(displayedTime(kart->getFinishTime()), time_precision))));
         }
         else if (kart->isEliminated() && !(RaceManager::get()->isFollowMode()))
         {
@@ -932,7 +940,7 @@ void RaceResultGUI::determineTableLayout()
         }
         else
         {
-            const float time = kart->getFinishTime();
+            const float time = displayedTime(kart->getFinishTime());
             if (time > max_finish_time) max_finish_time = time;
             std::string time_string = StringUtils::timeToString(time, time_precision);
             ri->m_finish_time_string = time_string.c_str();
@@ -943,7 +951,7 @@ void RaceResultGUI::determineTableLayout()
             {
                 // This is the Greek letter tau, the symbol of proper time
                 const core::stringw proper_time_string = core::stringw(L"\x03C4 ") +
-                    StringUtils::timeToString(k->getFinishProperTime(),
+                    StringUtils::timeToString(displayedTime(k->getFinishProperTime()),
                                               time_precision).c_str();
                 if (RaceManager::get()->isProperTimeTrial())
                     ri->m_finish_time_string = proper_time_string;
@@ -1396,7 +1404,7 @@ void RaceResultGUI::determineGPLayout()
         }
         else
         {
-            float time = RaceManager::get()->getOverallTime(kart_id);
+            float time = displayedTime(RaceManager::get()->getOverallTime(kart_id));
             ri->m_finish_time_string
                 = StringUtils::timeToString(time, time_precision, true, /*display hours*/ (max_time > 3599.99f)).c_str();
         }
@@ -1672,7 +1680,7 @@ void RaceResultGUI::drawTeamScorers(KartTeam team, int x, int y, int height)
         }
 
         scorer_text.append("  ");
-        scorer_text.append(StringUtils::timeToString(scorers.at(i).m_time).c_str());
+        scorer_text.append(StringUtils::timeToString(displayedTime(scorers.at(i).m_time)).c_str());
         rect = font->getDimension(scorer_text.c_str());
 
         if (height - prev_y < ((short)scorers.size() + 1)*(short)rect.Height)
@@ -2056,7 +2064,7 @@ int RaceResultGUI::displayHighscores(int x, int y, bool increase_density)
         if (RaceManager::get()->isLapTrialMode())
             highscore_string = std::to_string(static_cast<int>(time));
         else
-            highscore_string = StringUtils::timeToString(time, time_precision);
+            highscore_string = StringUtils::timeToString(displayedTime(time), time_precision);
         GUIEngine::getSmallFont()->draw(highscore_string.c_str(),
             core::recti(current_x, current_y, current_x + 100, current_y + 10),
                 text_color, false, false, NULL, true /* ignoreRTL */);
@@ -2152,7 +2160,7 @@ int RaceResultGUI::displayLapDifficulty(int x, int y, bool increase_density)
         if (best_lap_time <= 3600.0)
         {
             core::stringw best_lap_string = _("Best lap time: %s",
-                StringUtils::timeToString(best_lap_time, time_precision).c_str());
+                StringUtils::timeToString(displayedTime(best_lap_time), time_precision).c_str());
             current_y += line_height;
             the_font->draw(best_lap_string,
                 // 0.96 from stkgui
@@ -2214,7 +2222,7 @@ core::stringw RaceResultGUI::getProperTimeMessage() const
     auto seconds = [](float time)
     {
         return core::stringw(StringUtils::toString(
-            roundf(fabsf(time) * 10.0f) / 10.0f).c_str());
+            roundf(fabsf(displayedTime(time)) * 10.0f) / 10.0f).c_str());
     };
     const Kart *kart = karts[player];
     const float proper_time = kart->getFinishProperTime();
@@ -2229,7 +2237,7 @@ core::stringw RaceResultGUI::getProperTimeMessage() const
     const float difference = proper_time - other->getFinishProperTime();
     const core::stringw difference_text = seconds(difference);
     message += L"\n";
-    if (fabsf(difference) < 0.05f)
+    if (fabsf(displayedTime(difference)) < 0.05f)
     {
         message += player == 0
             ? _("You won, and aged as much as the second kart.")
@@ -2409,7 +2417,7 @@ int RaceResultGUI::displayChallengeInfo(int x, int y, bool increase_density)
     if (c_data->getTimeRequirement(difficulty) > 0)
     {
         text_string = _("Required Time: %i",
-            StringUtils::timeToString(c_data->getTimeRequirement(difficulty)).c_str());
+            StringUtils::timeToString(displayedTime(c_data->getTimeRequirement(difficulty))).c_str());
         text_color = time_passed ? win_color : lose_color;
         
         the_font->draw(text_string, core::recti(x, current_y, UserConfigParams::m_width * 0.96f,

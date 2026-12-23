@@ -61,7 +61,7 @@ try {
             "--profile-time=$RaceSeconds", '--track=mobius_track', '--numkarts=4'
         ) $powerup
         $clockRows = [regex]::Matches($raceOutput,
-            'RelativityProfile.*kart=(\d+) coordinate=([\d.]+) proper=([\d.]+) race=([\d.]+)')
+            'RelativityProfile.*kart=(\d+) coordinate=([\d.]+) proper=([\d.]+) race=([\d.]+) distance=([\d.]+) contracted=([\d.]+)')
         if ($clockRows.Count -ne 4) {
             throw "$caseName did not report all four kart clocks."
         }
@@ -69,6 +69,11 @@ try {
             $coordinate = [double]::Parse($row.Groups[2].Value, [cultureinfo]::InvariantCulture)
             $proper = [double]::Parse($row.Groups[3].Value, [cultureinfo]::InvariantCulture)
             $race = [double]::Parse($row.Groups[4].Value, [cultureinfo]::InvariantCulture)
+            $distance = [double]::Parse($row.Groups[5].Value, [cultureinfo]::InvariantCulture)
+            $contracted = [double]::Parse($row.Groups[6].Value, [cultureinfo]::InvariantCulture)
+            if ($distance -le 0 -or $contracted -le 0 -or $contracted -ge $distance) {
+                throw "$caseName has inconsistent distances: $($row.Value)"
+            }
             if ([Math]::Abs($coordinate - $race) -gt 0.04 -or
                 $proper -lt 0 -or $proper -gt $coordinate + 0.001) {
                 throw "$caseName has inconsistent clocks: $($row.Value)"

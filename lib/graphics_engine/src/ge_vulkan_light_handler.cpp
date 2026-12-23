@@ -135,6 +135,8 @@ void GEVulkanLightHandler::addLightNode(irr::scene::ILightSceneNode* node)
     {
         GELight gl = {};
         gl.m_position = l.Position;
+        if (getNodeSeenPositionFunction())
+            getNodeSeenPositionFunction()(node, &gl.m_position);
         gl.m_radius = l.Radius;
         gl.m_color.X = l.DiffuseColor.r * l.Attenuation.X;
         gl.m_color.Y = l.DiffuseColor.g * l.Attenuation.X;
@@ -144,8 +146,13 @@ void GEVulkanLightHandler::addLightNode(irr::scene::ILightSceneNode* node)
         {
             gl.m_direction.X = l.Direction.X;
             gl.m_direction.Y = l.Direction.Y;
-            float cos_outer = cosf(l.OuterCone);
-            gl.m_scale = 1.0f / std::max(cosf(l.InnerCone) - cos_outer, 1e-4f);
+            float cone_scale = 1.0f, brightness = 1.0f;
+            if (getNodeLightBeamFunction())
+                getNodeLightBeamFunction()(node, &cone_scale, &brightness);
+            gl.m_color *= brightness;
+            float cos_outer = cosf(l.OuterCone * cone_scale);
+            gl.m_scale = 1.0f / std::max(
+                cosf(l.InnerCone * cone_scale) - cos_outer, 1e-4f);
             gl.m_offset = -cos_outer * gl.m_scale;
             gl.m_scale *= l.Direction.Z > 0.f ? 1.f : -1.f;
         }

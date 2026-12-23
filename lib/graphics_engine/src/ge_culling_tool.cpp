@@ -169,21 +169,26 @@ bool GECullingTool::isCulled(irr::core::aabbox3df& bb)
 // ----------------------------------------------------------------------------
 bool GECullingTool::isCulled(GESPMBuffer* buffer,
                              irr::scene::ISceneNode* node,
-                             unsigned material_index)
+                             unsigned material_index, int image)
 {
     irr::core::aabbox3df bb = buffer->getBoundingBox();
     node->getAbsoluteTransformation().transformBoxEx(bb);
     if (getGEConfig()->m_disable_frustum_culling)
     {
         float relativity_data[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+        irr::core::matrix4 transform = node->getAbsoluteTransformation();
         GENodeVelocityFunction velocity_func = getNodeVelocityFunction();
         if (velocity_func)
         {
             const irr::video::SMaterial* material =
                 material_index < node->getMaterialCount() ?
                 &node->getMaterial(material_index) : &buffer->getMaterial();
-            velocity_func(node, material, relativity_data);
+            velocity_func(node, material, relativity_data, &transform,
+                image);
         }
+        // Moving objects may be drawn at an earlier position
+        bb = buffer->getBoundingBox();
+        transform.transformBoxEx(bb);
         if (relativity_data[3] > 0.5f)
             return isBoxOutsideFrustum(bb);
 

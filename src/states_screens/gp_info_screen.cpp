@@ -529,7 +529,8 @@ void GPInfoScreen::updateHighscores()
             if (RaceManager::get()->isLapTrialMode())
                 highscore_string = std::to_string(static_cast<int>(time));
             else
-                highscore_string = StringUtils::timeToString(time);
+                highscore_string = StringUtils::timeToString(
+                    time * highscores->getTimeScale());
 
             for(unsigned int n=0; n<kart_properties_manager->getNumberOfKarts(); n++)
             {

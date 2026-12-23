@@ -75,6 +75,41 @@ inline float getRelativisticVisualFade(constant CameraBuffer& u_camera,
     return getRelativisticVisualFade(u_camera, world_position, object_velocity);
 }
 
+// ---------------------------------------------------------------------------
+// getKartDopplerTint: colour of a kart because of its movement towards or away
+// from the observer (flag -1 - doppler), see relativity_visual.vert
+// ---------------------------------------------------------------------------
+inline float3 getKartDopplerTint(constant CameraBuffer& u_camera,
+                                 float relativity_flag)
+{
+    float doppler = -1.0 - relativity_flag;
+    if (doppler < 0.01 || !relativityVisualsEnabled(u_camera))
+        return float3(1.0);
+    float shift = clamp(log2(doppler), -1.3, 1.3);
+    return exp2(shift * float3(0.05, 0.5, 1.05));
+}
+
+// ---------------------------------------------------------------------------
+// contractMovingObject: Lorentz contraction of parts of karts (flag <= -1), see
+// relativity_visual.vert
+// ---------------------------------------------------------------------------
+inline float3 contractMovingObject(constant CameraBuffer& u_camera,
+                                   float3 world_position, float3 origin,
+                                   float3 object_velocity,
+                                   float relativity_flag)
+{
+    float c_light = getRelativityCLight(u_camera);
+    float speed2 = dot(object_velocity, object_velocity);
+    if (relativity_flag > -0.5 || !relativityVisualsEnabled(u_camera) ||
+        c_light <= 1e-6 || speed2 < 1e-6)
+        return world_position;
+    float beta2 = min(speed2 / (c_light * c_light), 0.998);
+    float factor = (1.0 - sqrt(1.0 - beta2)) / speed2;
+    float3 offset = world_position - origin;
+    return world_position - object_velocity *
+        (dot(object_velocity, offset) * factor);
+}
+
 // NOTE: this pipeline intentionally applies no explicit Lorentz contraction
 // to positions, normals or tangents. What a camera photographs is fully
 // described by retarded (emission-time) positions plus aberration of the

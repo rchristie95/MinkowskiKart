@@ -22,6 +22,7 @@
 #include "graphics/irr_driver.hpp"
 #include "graphics/material.hpp"
 #include "graphics/material_manager.hpp"
+#include "graphics/sp/sp_base.hpp"
 #include "graphics/sp/sp_dynamic_draw_call.hpp"
 #include "graphics/sp/sp_mesh.hpp"
 #include "graphics/sp/sp_mesh_node.hpp"
@@ -220,6 +221,11 @@ SlipStream::SlipStream(AbstractKart* kart)
  */
 SlipStream::~SlipStream()
 {
+#ifndef SERVER_ONLY
+    SP::clearNodeRelativityVelocity(m_node);
+    SP::clearNodeRelativityVelocity(m_node_fast);
+    SP::clearNodeRelativityVelocity(m_bonus_node);
+#endif
     if (m_node)
     {
         irr_driver->removeNode(m_node);
@@ -557,6 +563,20 @@ SP::SPMesh* SlipStream::createMeshSP(unsigned material_id, bool bonus_mesh)
 }   // createMeshSP
 
 //----------------------------------------------------------------------------- */
+/** Returns the point on the ground where a kart is seen. */
+static core::vector3df getSeenPosition(const AbstractKart* kart,
+                                       float above_terrain)
+{
+    core::vector3df position = kart->getNode()->getPosition();
+    const float height = kart->getHoT() - position.Y;
+#ifndef SERVER_ONLY
+    SP::getSeenKart(kart->getNode(), &position);
+#endif
+    position.Y += height + above_terrain;
+    return position;
+}   // getSeenPosition
+
+//-----------------------------------------------------------------------------
 void SlipStream::updateSlipstreamingTextures(float f, const AbstractKart *kart)
 {
     if (!kart || kart->isEliminated() || !m_node || !m_node_fast)
@@ -575,13 +595,17 @@ void SlipStream::updateSlipstreamingTextures(float f, const AbstractKart *kart)
     float ktf = m_kart->getKartProperties()->getSlipstreamMinCollectTime();
 
     const float above_terrain = 0.2f;
-    core::vector3df my_pos = m_kart->getNode()->getPosition();
-    my_pos.Y = m_kart->getHoT()+above_terrain;
-    core::vector3df other_pos = kart->getNode()->getPosition();
-    other_pos.Y = kart->getHoT()+above_terrain;
+    core::vector3df my_pos = getSeenPosition(m_kart, above_terrain);
+    core::vector3df other_pos = getSeenPosition(kart, above_terrain);
     core::vector3df diff =   other_pos - my_pos;
     core::vector3df rotation = diff.getHorizontalAngle();
     float fs = diff.getLength()/m_length;
+
+#ifndef SERVER_ONLY
+    // They are at their images already, so the shader must not move them again
+    SP::setNodeRelativityVelocity(m_node, core::vector3df(0.0f));
+    SP::setNodeRelativityVelocity(m_node_fast, core::vector3df(0.0f));
+#endif
 
     m_node->setPosition(my_pos);
     m_node->setRotation(rotation);
@@ -635,6 +659,17 @@ void SlipStream::updateBonusTexture()
     core::vector3df previous_pos = m_kart->getRecentPreviousXYZ().toIrrVector();
     core::vector3df diff = my_pos - previous_pos;
     core::vector3df rotation = diff.getHorizontalAngle();
+
+#ifndef SERVER_ONLY
+    // It is at its image already, so the shader must not move it there again
+    core::vector3df seen_pos = my_pos;
+    if (SP::getSeenKart(m_kart->getNode(), &seen_pos) > 0.0)
+    {
+        my_pos = seen_pos;
+        my_pos.Y += above_terrain;
+    }
+    SP::setNodeRelativityVelocity(m_bonus_node, core::vector3df(0.0f));
+#endif
 
     m_bonus_node->setPosition(my_pos);
     m_bonus_node->setRotation(rotation);

@@ -3,11 +3,15 @@
 
 #include "../source/Irrlicht/CCameraSceneNode.h"
 
+#include <algorithm>
 #include <array>
 #include <cstring>
 
 namespace GE
 {
+// Must match m_warp_bubbles in camera.glsl
+const unsigned MAX_WARP_BUBBLES = 6;
+
 struct GEVulkanCameraUBO
 {
 irr::core::matrix4 m_view_matrix;
@@ -28,8 +32,8 @@ float m_wormhole[4];                // [wx, wy, wz, radius] (radius=0 = inactive
 float m_grav_wave[4];               // [origin.xyz, radius] (radius<=0 = inactive)
 // Screen-space post effect parameters (displace_color.frag)
 irr::core::matrix4 m_previous_pv_matrix; // previous frame projection*view
-float m_motion_blur[4];             // [boost_amount, center_x, center_y, mask_radius]
-float m_compactification[4];        // [strength, 0, 0, 0]
+float m_motion_blur[4];             // [boost_amount, exposure, blur_limit, 0]
+float m_compactification[4];        // [strength, apparent kart position]
 // Track god rays / light shafts (matches the SP/OpenGL renderGodRays sun)
 float m_godrays_pos[4];             // [x, y, z, opacity] (opacity=0 = inactive)
 float m_godrays_color[4];           // [r, g, b, world_radius]
@@ -46,6 +50,9 @@ irr::core::matrix4 m_sun_shadow_matrix_far;
 float m_shadow_params_far[4];       // [depth range, split distance, texel, penumbra]
 // Post-processing style knobs: [exposure, saturation, vignette, sharpness]
 float m_beauty_params[4];
+// Lenses of warp bubbles: [x, y, radius (all in pixels), distance]
+// (radius=0 = this and all following are inactive)
+float m_warp_bubbles[MAX_WARP_BUBBLES * 4];
 
 GEVulkanCameraUBO()
 {
@@ -63,6 +70,7 @@ GEVulkanCameraUBO()
     memset(m_shadow_params, 0, sizeof(m_shadow_params));
     memset(m_postfx_flags2, 0, sizeof(m_postfx_flags2));
     memset(m_shadow_params_far, 0, sizeof(m_shadow_params_far));
+    memset(m_warp_bubbles, 0, sizeof(m_warp_bubbles));
     // Sane style defaults for cameras that are never fed per frame
     // (RTT previews, menus)
     m_beauty_params[0] = 2.2f;
@@ -78,6 +86,11 @@ private:
     GEVulkanCameraUBO m_ubo_data;
 
     irr::core::rect<irr::s32> m_viewport;
+
+    // Apparent position and radius in the world
+    std::array<float, MAX_WARP_BUBBLES * 4> m_warp_bubbles;
+
+    void projectWarpBubbles();
 public:
     // ------------------------------------------------------------------------
     GEVulkanCameraSceneNode(irr::scene::ISceneNode* parent,
@@ -119,9 +132,14 @@ public:
         memcpy(m_ubo_data.m_grav_wave,                 tail + 38, 16);
     }
     // ------------------------------------------------------------------------
+    // [apparent position, radius] of MAX_WARP_BUBBLES warp bubbles, or a radius
+    // of 0 if inactive. render() projects them to the screen.
+    void setWarpBubbleData(const float* data)
+      { std::copy(data, data + m_warp_bubbles.size(), m_warp_bubbles.begin()); }
+    // ------------------------------------------------------------------------
     // Per-camera screen-space post effect parameters, applied by
-    // displace_color.frag: motion blur [boost, center.xy, mask_radius] and
-    // compactification [strength, 0, 0, 0].
+    // displace_color.frag: motion blur [boost, exposure, blur_limit, 0] and
+    // compactification [strength, apparent kart position].
     void setPostFXData(const float* motion_blur4, const float* compact4,
                        const float* postfx_flags4,
                        const float* postfx_flags2_4 = NULL,

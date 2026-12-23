@@ -32,6 +32,7 @@
 #include "items/powerup.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/player_controller.hpp"
+#include "karts/kart_model.hpp"
 #include "karts/kart_properties.hpp"
 #include "karts/skidding.hpp"
 #include "karts/rescue_animation.hpp"
@@ -70,6 +71,7 @@ LocalPlayerController::LocalPlayerController(AbstractKart *kart,
 {
     m_last_crash = 0;
     m_has_started = false;
+    m_headlights_pressed = false;
     m_handicap = h;
     m_player = StateManager::get()->getActivePlayer(local_player_id);
     if(m_player)
@@ -138,6 +140,7 @@ void LocalPlayerController::reset()
     m_last_crash = 0;
     m_sound_schedule = false;
     m_has_started = false;
+    m_headlights_pressed = false;
 }   // reset
 
 // ----------------------------------------------------------------------------
@@ -149,6 +152,7 @@ void LocalPlayerController::resetInputState()
 {
     PlayerController::resetInputState();
     m_sound_schedule = false;
+    m_headlights_pressed = false;
 }   // resetInputState
 
 /** This function interprets a kart action and value, and set the corresponding
@@ -174,6 +178,22 @@ bool LocalPlayerController::action(PlayerAction action, int value,
     if (action == PA_PAUSE_RACE)
     {
         PlayerController::action(action, value);
+        return true;
+    }
+
+    // Headlights are only a local visual effect, so neither the history nor
+    // the server needs to know about them
+    if (action == PA_HEADLIGHTS)
+    {
+        const bool pressed = value > Input::MAX_VALUE / 2;
+        if (dry_run)
+            return pressed != m_headlights_pressed;
+        if (pressed && !m_headlights_pressed && !m_kart->isEliminated())
+        {
+            KartModel* km = m_kart->getKartModel();
+            km->toggleHeadlights(!km->areHeadlightsOn());
+        }
+        m_headlights_pressed = pressed;
         return true;
     }
 

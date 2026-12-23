@@ -31,6 +31,7 @@
 #include "tracks/track_object_manager.hpp"
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"
+#include "utils/time.hpp"
 #include "utils/translation.hpp"
 
 #include <cmath>
@@ -84,6 +85,10 @@ TutorialWorld::TutorialWorld()
     m_lesson_distance          = 0.0f;
     m_lesson_start_time        = 0.0f;
     m_lesson_start_proper_time = 0.0;
+    m_lesson_start_road_distance = 0.0;
+    m_lesson_start_kart_distance = 0.0;
+    m_lesson_road_distance     = 0.0;
+    m_lesson_kart_distance     = 0.0;
     m_lesson_road_time         = 0.0f;
     m_lesson_kart_time         = 0.0;
     m_lesson_result_end        = 0.0f;
@@ -171,6 +176,8 @@ void TutorialWorld::startLessonRun(unsigned int run, bool move_kart)
     m_lesson_distance = -LESSON_RUN_UP;
     m_lesson_road_time = 0.0f;
     m_lesson_kart_time = 0.0;
+    m_lesson_road_distance = 0.0;
+    m_lesson_kart_distance = 0.0;
     Relativity::setRaceRules(LESSON_C_LIGHT[run], 0.98f);
 
     if (move_kart)
@@ -215,10 +222,12 @@ void TutorialWorld::updateLesson()
         return;
     }
 
+    const Relativity::RelativisticState& state = kart->getRelativisticState();
+    const double proper_time = state.m_proper_time_s;
     if (m_lesson_state == LESSON_RESULT)
     {
         // Wait e.g. for a rescue before the kart is moved
-        if (getTime() < m_lesson_result_end || kart->getKartAnimation())
+        if (StkTime::getRealTime() < m_lesson_result_end || kart->getKartAnimation())
             return;
         if (m_lesson_run + 1 < LESSON_RUNS)
             startLessonRun(m_lesson_run + 1, /*move_kart*/true);
@@ -246,32 +255,46 @@ void TutorialWorld::updateLesson()
         return;
     }
 
-    const double proper_time = kart->getRelativisticState().m_proper_time_s;
     // Driving back through the start gate starts the run again
     if (previous < 0.0f && m_lesson_distance >= 0.0f)
     {
         m_lesson_state             = LESSON_RUN;
         m_lesson_start_time        = getTime();
         m_lesson_start_proper_time = proper_time;
+        m_lesson_start_road_distance = state.m_track_distance;
+        m_lesson_start_kart_distance = state.m_contracted_distance;
         return;
     }
     if (m_lesson_state != LESSON_RUN)
         return;
     m_lesson_road_time = getTime() - m_lesson_start_time;
     m_lesson_kart_time = proper_time - m_lesson_start_proper_time;
+    m_lesson_road_distance =
+        state.m_track_distance - m_lesson_start_road_distance;
+    m_lesson_kart_distance =
+        state.m_contracted_distance - m_lesson_start_kart_distance;
     if (m_lesson_distance < m_lesson_length)
         return;
 
-    Log::info("TutorialWorld", "Lesson run %d: c %f time %f proper time %f",
+    Log::info("TutorialWorld", "Lesson run %d: c %f time %f proper time %f "
+              "distance %f contracted %f",
               m_lesson_run + 1, LESSON_C_LIGHT[m_lesson_run],
-              m_lesson_road_time, m_lesson_kart_time);
+              m_lesson_road_time, m_lesson_kart_time,
+              m_lesson_road_distance, m_lesson_kart_distance);
 
-    //I18N: Result of a run in the tutorial: speed of light and two times in
-    //I18N: seconds, named like on the dashboard. Keep it short!
+    //I18N: Result of a run in the tutorial: speed of light, then distance in
+    //I18N: metres and time in seconds, measured on the track and on the kart.
+    //I18N: Keep it short!
+    // As displayed on the dashboard
+    const double time_scale = Relativity::getRaceTimeScale();
     const core::stringw result =
-        _("Light %s: track time %s s, kart time %s s",
-          core::stringw((int)LESSON_C_LIGHT[m_lesson_run]),
-          toSeconds(m_lesson_road_time), toSeconds(m_lesson_kart_time));
+        _("Light %s: track %s m in %s s, kart %s m in %s s",
+          core::stringw((int)std::lround(
+              LESSON_C_LIGHT[m_lesson_run] / time_scale)),
+          core::stringw((int)std::lround(m_lesson_road_distance)),
+          toSeconds(m_lesson_road_time * time_scale),
+          core::stringw((int)std::lround(m_lesson_kart_distance)),
+          toSeconds(m_lesson_kart_time * time_scale));
     if (m_lesson_run > 0)
         m_lesson_results += L"\n";
     m_lesson_results += result;
@@ -279,16 +302,18 @@ void TutorialWorld::updateLesson()
     MessageQueue::discardStatic();
     if (m_lesson_run + 1 < LESSON_RUNS)
     {
-        m_lesson_result_end = getTime() + LESSON_RESULT_DURATION;
+        m_lesson_result_end =
+            (float)StkTime::getRealTime() + LESSON_RESULT_DURATION;
         MessageQueue::addStatic(MessageQueue::MT_GENERIC, result);
     }
     else
     {
-        m_lesson_result_end = getTime() + LESSON_SUMMARY_DURATION;
+        m_lesson_result_end =
+            (float)StkTime::getRealTime() + LESSON_SUMMARY_DURATION;
         // A message has at most three lines
         MessageQueue::addStatic(MessageQueue::MT_ACHIEVEMENT, m_lesson_results);
         MessageQueue::add(MessageQueue::MT_GENERIC,
-            _("The slower light is, the slower your moving clock runs!\n"
+            _("The slower light is, the shorter the road and your time become!\n"
               "You are now ready to race. Good luck!"));
     }
 }   // updateLesson

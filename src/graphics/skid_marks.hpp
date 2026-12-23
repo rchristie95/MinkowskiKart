@@ -20,6 +20,7 @@
 #ifndef HEADER_SKID_MARK_HPP
 #define HEADER_SKID_MARK_HPP
 
+#include <deque>
 #include <memory>
 #include <SColor.h>
 #include <vector>
@@ -75,6 +76,22 @@ private:
     std::shared_ptr<SP::SPShader> m_shader;
 
     float m_dt;
+
+    /** What the wheels do at some time. */
+    struct WheelState
+    {
+        double        m_time;
+        bool          m_is_skidding;
+        bool          m_has_custom_color;
+        video::SColor m_custom_color;
+        Vec3          m_left, m_right, m_normal;
+    };   // WheelState
+
+    /** What happened after the light that is seen now was emitted: skid marks
+     *  must not appear ahead of the image of their kart. */
+    std::deque<WheelState> m_unseen;
+
+    void addWheelState(WheelState& state);
     // ------------------------------------------------------------------------
     class SkidMarkQuads : public NoCopy
     {

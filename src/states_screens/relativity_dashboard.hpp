@@ -50,8 +50,8 @@ namespace HUDShapes
 
 /** The dashboard in the bottom right corner of the view of a player. It shows
  *  the speed as fraction of the speed of light (beta) as a bar, the speed and
- *  the speed of light, the time on the track and on the kart, the position in
- *  the race on a moving tape, and the nitro as liquid in a tank.
+ *  the speed of light, the time and the driven distance on the track and for
+ *  the driver, the position in the race on a moving tape, and the nitro as liquid in a tank.
  */
 class RelativityDashboard
 {
@@ -97,7 +97,8 @@ public:
     const irr::core::vector2df& getOrigin() const       { return m_origin; }
     void draw(const AbstractKart* kart, const irr::core::recti& viewport,
               const irr::core::vector2df& scaling, float dt,
-              double track_time, double kart_time);
+              double track_time, double kart_time,
+              double track_distance, double kart_distance);
 };   // RelativityDashboard
 
 #endif

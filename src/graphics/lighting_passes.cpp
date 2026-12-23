@@ -27,6 +27,7 @@
 #include "graphics/post_processing.hpp"
 #include "graphics/rtts.hpp"
 #include "graphics/shadow_matrices.hpp"
+#include "graphics/sp/sp_base.hpp"
 #include "graphics/texture_shader.hpp"
 #include "modes/world.hpp"
 #include "tracks/track.hpp"
@@ -491,7 +492,8 @@ void LightingPasses::updateLightsInfo(scene::ICameraSceneNode * const camnode,
                         light_node->setEnergyMultiplier(std::min(1.0f, em + dt));
                 }
 
-                const core::vector3df &pos = light_node->getAbsolutePosition();
+                core::vector3df pos = light_node->getAbsolutePosition();
+                SP::getSeenNodePosition(light_node, &pos);
                 m_point_lights_info[m_point_light_count].posX = pos.X;
                 m_point_lights_info[m_point_light_count].posY = pos.Y;
                 m_point_lights_info[m_point_light_count].posZ = pos.Z;
@@ -510,6 +512,12 @@ void LightingPasses::updateLightsInfo(scene::ICameraSceneNode * const camnode,
                 float oc = light_node->getSpotlightData().m_outer_cone;
                 if (ic != 0.0f && oc != 0.0f)
                 {
+                    float cone_scale = 1.0f, brightness = 1.0f;
+                    SP::getHeadlightBeam(light_node, &cone_scale, &brightness);
+                    ic *= cone_scale;
+                    oc *= cone_scale;
+                    m_point_lights_info[m_point_light_count].energy *=
+                        brightness;
                     core::vector3df dir(0.0f, 0.0f, 1.0f);
                     light_node->getAbsoluteTransformation().rotateVect(dir);
                     dir.normalize();

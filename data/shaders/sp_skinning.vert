@@ -113,6 +113,8 @@ void main()
     vec3 raw_world_offset = rotateVector(i_rotation,
         skinned_position.xyz * i_scale.xyz);
     vec4 raw_world_position = vec4(i_origin + raw_world_offset, 1.0);
+    raw_world_position.xyz = contractMovingObject(raw_world_position.xyz,
+        i_origin, i_velocity, i_scale.w);
     float relativity_fade = getRelativisticVisualFade(raw_world_position.xyz,
         i_velocity, i_scale.w);
     vec3 world_normal = normalize(
@@ -130,6 +132,7 @@ void main()
     uv_two = i_uv_two;
 
     color = i_color.zyxw;
+    color.rgb *= getKartDopplerTint(i_scale.w);
     camdist = length(u_view_matrix * v_world_position);
     hue_change = float(i_misc_data.y) * 0.01;
     gl_Position = u_projection_view_matrix * v_world_position;

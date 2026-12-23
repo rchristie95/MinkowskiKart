@@ -18,6 +18,7 @@
 #ifndef HEADER_SP_BASE_HPP
 #define HEADER_SP_BASE_HPP
 
+#include <matrix4.h>
 #include "graphics/gl_headers.hpp"
 #include "utils/constants.hpp"
 #include "utils/no_copy.hpp"
@@ -41,6 +42,8 @@ namespace irr
 }
 
 class ShaderBasedRenderer;
+
+class Camera;
 
 namespace SP
 {
@@ -139,9 +142,30 @@ void clearGravWave();
 // ----------------------------------------------------------------------------
 void updateRelativityKartVelocities(unsigned player_index);
 // ----------------------------------------------------------------------------
+irr::core::vector3df getApparentKartPosition(const Camera* camera);
+// ----------------------------------------------------------------------------
+double getDrawnWorldTime();
+// ----------------------------------------------------------------------------
+bool moveToSeenKart(const irr::scene::ISceneNode* node,
+                    irr::core::matrix4* transform, double* delay);
+// ----------------------------------------------------------------------------
+bool getSeenNodePosition(const irr::scene::ISceneNode* node,
+                         irr::core::vector3df* position);
+// ----------------------------------------------------------------------------
+double getSeenKart(const irr::scene::ISceneNode* root,
+                   irr::core::vector3df* position);
+// ----------------------------------------------------------------------------
 void fillNodeRelativityVelocity(const irr::scene::ISceneNode* node,
                                 const irr::video::SMaterial* irr_material,
-                                float* out);
+                                float* out,
+                                irr::core::matrix4* transform, int image);
+// ----------------------------------------------------------------------------
+int getExtraNodeImages(const irr::scene::ISceneNode* node);
+// ----------------------------------------------------------------------------
+void getWarpBubbleLenses(float* out, unsigned max_lenses);
+// ----------------------------------------------------------------------------
+void getHeadlightBeam(const irr::scene::ISceneNode* node, float* cone_scale,
+                      float* brightness);
 // ----------------------------------------------------------------------------
 // Register/refresh a node's true world-space velocity so the relativistic warp
 // uses it instead of the graphics-delta estimator (call each frame); clear on

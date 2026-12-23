@@ -62,8 +62,8 @@ struct CameraBuffer
     float4   m_grav_wave;               // [origin.xyz, radius] (radius<=0 = inactive)
     // Screen-space post effect parameters
     float4x4 m_previous_pv_matrix;      // previous frame projection*view
-    float4   m_motion_blur;             // [boost_amount, center_x, center_y, mask_radius]
-    float4   m_compactification;        // [strength, 0, 0, 0]
+    float4   m_motion_blur;             // [boost_amount, exposure, blur_limit, 0]
+    float4   m_compactification;        // [strength, apparent kart position]
     float4   m_godrays_pos;             // [x, y, z, opacity] (opacity=0 = inactive)
     float4   m_godrays_color;           // [r, g, b, world_radius]
     float4   m_postfx_flags;            // [bloom, ssao, dof, antialias]
@@ -73,6 +73,8 @@ struct CameraBuffer
     float4x4 m_sun_shadow_matrix_far;
     float4   m_shadow_params_far;       // [depth range, split distance, texel, penumbra]
     float4   m_beauty_params;           // [exposure, saturation, vignette, sharpness]
+    // Lenses of warp bubbles: [x, y, radius (all in pixels), distance]
+    float4   m_warp_bubbles[6];
 };
 
 // ---------------------------------------------------------------------------

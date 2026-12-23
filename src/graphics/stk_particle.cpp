@@ -22,6 +22,7 @@
 #include "graphics/camera/camera.hpp"
 #include "graphics/cpu_particle_manager.hpp"
 #include "graphics/irr_driver.hpp"
+#include "graphics/sp/sp_base.hpp"
 #include "guiengine/engine.hpp"
 
 #include <cmath>
@@ -54,6 +55,7 @@ STKParticle::STKParticle(bool randomize_initial_y, ISceneNode* parent, s32 id,
     m_flips = false;
     m_max_count = 0;
     m_hidden_for_kart = NULL;
+    m_kart_node = NULL;
     drop();
 }   // STKParticle
 
@@ -247,6 +249,57 @@ void STKParticle::setEmitter(scene::IParticleEmitter* emitter)
 }   // setEmitter
 
 // ----------------------------------------------------------------------------
+/** Finds where new particles of this emitter are seen. Light needs some time to
+ *  reach the camera, so a moving kart is seen where it was a moment ago, and
+ *  its particles have to start there. They stay in place in the world, so
+ *  afterwards they are correct without any further change. Also delays changes
+ *  of the creation rate (e.g. when nitro is activated).
+ *  \param active_count Maximum number of particles, changed to the one at the
+ *         time that is seen. */
+void STKParticle::updateSeenMatrix(int* active_count)
+{
+    m_seen_matrix = AbsoluteTransformation;
+    m_draw_offset = core::vector3df(0.0f, 0.0f, 0.0f);
+    double delay = 0.0;
+    if (m_hm != NULL || !SP::moveToSeenKart(m_kart_node ? m_kart_node : this,
+                                            &m_seen_matrix, &delay))
+    {
+        m_active_counts.clear();
+        return;
+    }
+
+    const double now = SP::getDrawnWorldTime();
+    if (!m_active_counts.empty() && now < m_active_counts.back().first)
+        m_active_counts.clear();
+    if (m_active_counts.empty() ||
+        m_active_counts.back().second != *active_count)
+        m_active_counts.emplace_back(now, *active_count);
+    while (m_active_counts.size() > 1 &&
+           m_active_counts[1].first <= now - MAX_SEEN_DELAY)
+        m_active_counts.pop_front();
+    for (auto it = m_active_counts.rbegin(); it != m_active_counts.rend(); it++)
+    {
+        *active_count = it->second;
+        if (it->first <= now - delay)
+            break;
+    }
+
+    if (Camera::getNumCameras() > 1)
+    {
+        // All cameras share the particles, but see the kart at different
+        // places. So keep them at the kart, and only move them for drawing.
+        m_draw_offset = m_seen_matrix.getTranslation() -
+            AbsoluteTransformation.getTranslation();
+        m_seen_matrix = AbsoluteTransformation;
+    }
+    // Don't spread particles along the way if the kart was moved, or if the
+    // effects were just enabled
+    else if (m_seen_matrix.getTranslation().getDistanceFromSQ(
+        m_previous_frame_matrix.getTranslation()) > 20.0f * 20.0f)
+        m_previous_frame_matrix = m_seen_matrix;
+}   // updateSeenMatrix
+
+// ----------------------------------------------------------------------------
 void STKParticle::generate(std::vector<CPUParticle>* out)
 {
     if (!getEmitter())
@@ -257,9 +310,10 @@ void STKParticle::generate(std::vector<CPUParticle>* out)
     Buffer->BoundingBox.reset(AbsoluteTransformation.getTranslation());
     int active_count = getEmitter()->getMaxLifeTime() *
         getEmitter()->getMaxParticlesPerSecond() / 1000;
+    updateSeenMatrix(&active_count);
     if (m_first_execution)
     {
-        m_previous_frame_matrix = AbsoluteTransformation;
+        m_previous_frame_matrix = m_seen_matrix;
         for (int i = 0; i <
             (m_max_count > 5000 ? 5 : m_pre_generating ? 100 : 0); i++)
         {
@@ -284,7 +338,7 @@ void STKParticle::generate(std::vector<CPUParticle>* out)
     {
         stimulateNormal(dt, active_count, out);
     }
-    m_previous_frame_matrix = AbsoluteTransformation;
+    m_previous_frame_matrix = m_seen_matrix;
 
     core::matrix4 inv(AbsoluteTransformation, core::matrix4::EM4CONST_INVERSE);
     inv.transformBoxEx(Buffer->BoundingBox);
@@ -381,7 +435,7 @@ void STKParticle::stimulateHeightMap(float dt, unsigned int active_count,
 void STKParticle::stimulateNormal(float dt, unsigned int active_count,
                                   std::vector<CPUParticle>* out)
 {
-    const core::matrix4 cur_matrix = AbsoluteTransformation;
+    const core::matrix4 cur_matrix = m_seen_matrix;
     core::vector3df previous_frame_position, current_frame_position,
         previous_frame_direction, current_frame_direction;
     for (unsigned i = 0; i < m_max_count; i++)
@@ -476,9 +530,10 @@ void STKParticle::stimulateNormal(float dt, unsigned int active_count,
                 if (new_size != 0.0f)
                 {
                     Buffer->BoundingBox.addInternalPoint
-                        (new_particle_position);
+                        (new_particle_position + m_draw_offset);
                 }
-                out->emplace_back(new_particle_position, m_color_from,
+                out->emplace_back(new_particle_position + m_draw_offset,
+                    m_color_from,
                     m_color_to, new_lifetime, new_size);
             }
         }
@@ -537,7 +592,7 @@ void STKParticle::OnRegisterSceneNode()
         p.endTime = 0;
         p.color = 0;
         p.startColor = 0;
-        p.pos = m_particles_generating[i].m_position;
+        p.pos = m_particles_generating[i].m_position + m_draw_offset;
         Buffer->BoundingBox.addInternalPoint(p.pos);
         p.size = core::dimension2df(m_particles_generating[i].m_size,
             m_particles_generating[i].m_size);

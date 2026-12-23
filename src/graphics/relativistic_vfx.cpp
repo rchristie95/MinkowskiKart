@@ -177,8 +177,9 @@ void RelativisticVFXManager::activateWarpBubble(unsigned int kart_id)
         ParticleKind *particles = pkm->getParticles("warp_bubble_shimmer.xml");
         if (particles)
         {
+            // The position is relative to the kart
             wb.shimmer_emitter = new ParticleEmitter(
-                particles, kart->getXYZ(), kart->getNode());
+                particles, Vec3(0.0f, 0.0f, 0.0f), kart->getNode());
         }
     }
 #endif
@@ -229,11 +230,6 @@ void RelativisticVFXManager::updateWarpBubble(WarpBubbleVFX &vfx, float dt,
             deactivateWarpBubble(kart->getWorldKartId());
         }
     }
-
-#ifndef SERVER_ONLY
-    if (vfx.shimmer_emitter)
-        vfx.shimmer_emitter->setPosition(kart->getXYZ());
-#endif
 }
 
 // ---------------------------------------------------------------------------
@@ -257,8 +253,9 @@ void RelativisticVFXManager::activateTimeDilation(unsigned int kart_id)
         ParticleKind *particles = pkm->getParticles("time_dilation_halo.xml");
         if (particles)
         {
+            // The position is relative to the kart
             td.halo_emitter = new ParticleEmitter(
-                particles, kart->getXYZ(), kart->getNode());
+                particles, Vec3(0.0f, 0.0f, 0.0f), kart->getNode());
         }
     }
 #endif
@@ -287,11 +284,6 @@ void RelativisticVFXManager::updateTimeDilation(TimeDilationVFX &vfx, float dt,
     // Motion smear based on speed
     float speed = kart->getSpeed();
     vfx.smear_factor = 0.5f + 0.5f * std::min(1.0f, speed / 30.0f);
-
-#ifndef SERVER_ONLY
-    if (vfx.halo_emitter)
-        vfx.halo_emitter->setPosition(kart->getXYZ());
-#endif
 }
 
 // ---------------------------------------------------------------------------

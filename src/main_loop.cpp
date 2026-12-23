@@ -46,10 +46,12 @@
 #include "network/race_event_manager.hpp"
 #include "network/rewind_manager.hpp"
 #include "network/server.hpp"
+#include "network/smooth_network_body.hpp"
 #include "network/stk_host.hpp"
 #include "online/request_manager.hpp"
 #include "race/history.hpp"
 #include "race/race_manager.hpp"
+#include "relativity/relativity_math.hpp"
 #include "states_screens/dialogs/server_info_dialog.hpp"
 #include "states_screens/online/server_selection.hpp"
 #include "states_screens/main_menu_screen.hpp"
@@ -309,7 +311,10 @@ double MainLoop::getLimitedDt()
         !m_allow_large_dt)
     {
         /* time 3 internal substeps take */
-        const double MAX_ELAPSED_TIME = 3.0f*1.0f / 60.0f*1000.0f;
+        // The clock of the kart has to keep up with real time even if some
+        // frames are slow
+        const double MAX_ELAPSED_TIME = Relativity::isDriverClockActive()
+                                      ? 200.0 : 3.0f*1.0f / 60.0f*1000.0f;
         if (dt > MAX_ELAPSED_TIME) dt = MAX_ELAPSED_TIME;
     }
 
@@ -480,7 +485,15 @@ void MainLoop::run()
         PROFILER_PUSH_CPU_MARKER("Main loop", 0xFF, 0x00, 0xF7);
         TimePoint frame_start = std::chrono::steady_clock::now();
 
-        left_over_time += getLimitedDt();
+        // Races can be played at the pace of the clock on the kart. More steps
+        // are simulated then, but the simulation itself doesn't change.
+        const double real_dt = getLimitedDt();
+        const double clock_rate = Relativity::updateDriverClockRate(real_dt);
+        // The number of steps per frame is uneven then, so draw objects where
+        // they are between two steps.
+        SmoothNetworkBody::setExtrapolationTime(
+            Relativity::isDriverClockActive() ? (float)left_over_time : 0.0f);
+        left_over_time += real_dt * clock_rate;
         int num_steps   = stk_config->time2Ticks(left_over_time);
         float dt = stk_config->ticks2Time(1);
         left_over_time -= num_steps * dt;
@@ -584,7 +597,9 @@ void MainLoop::run()
 
         if (!m_abort)
         {
-            float frame_duration = num_steps * dt;
+            // Duration in the race, and for everything that is not part of it
+            const float race_duration = num_steps * dt;
+            const float frame_duration = (float)(race_duration / clock_rate);
             if (!GUIEngine::isNoGraphics())
             {
                 PROFILER_PUSH_CPU_MARKER("Update race", 0, 255, 255);
@@ -596,17 +611,17 @@ void MainLoop::run()
                     // smoothed graphical dt cannot affect gameplay determinism.
                     // For networked play keep the raw value (rewind smoothing
                     // handles motion there).
-                    float graphics_dt = frame_duration;
+                    float graphics_dt = race_duration;
                     if (!NetworkConfig::get()->isNetworking())
                     {
                         if (m_graphics_dt_smoothed < 0.0f)
-                            m_graphics_dt_smoothed = frame_duration;
+                            m_graphics_dt_smoothed = race_duration;
                         else
                         {
                             // EMA: tracks real frame time with zero steady-state
                             // bias, but evens out the fast/slow present beat.
                             const float alpha = 0.2f;
-                            m_graphics_dt_smoothed = alpha * frame_duration +
+                            m_graphics_dt_smoothed = alpha * race_duration +
                                 (1.0f - alpha) * m_graphics_dt_smoothed;
                         }
                         graphics_dt = m_graphics_dt_smoothed;

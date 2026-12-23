@@ -91,12 +91,36 @@ bool m_ssao;
 // (1.0 = skip relativistic warping for this node, e.g. the observer's kart).
 // material is the irrlicht material of the mesh buffer being drawn (may be
 // NULL); it lets the game exempt per-material geometry from warping, e.g.
-// huge water sheets flagged no-relativity-warp.
+// huge water sheets flagged no-relativity-warp. A disable flag of -1.0 means that
+// the shader has to contract the mesh around its origin, because it is part of
+// a moving rigid object. transform is the absolute transformation of the node,
+// and is changed to the one that has to be drawn with this velocity. image is 0,
+// or the number of an additional image (see GENodeExtraImagesFunction).
 typedef void (*GENodeVelocityFunction)(const irr::scene::ISceneNode* node,
                                        const irr::video::SMaterial* material,
-                                       float* out);
+                                       float* out,
+                                       irr::core::matrix4* transform,
+                                       int image);
 void setNodeVelocityFunction(GENodeVelocityFunction func);
 GENodeVelocityFunction getNodeVelocityFunction();
+// Optional callback that returns how many additional images of a node are seen.
+// An object that is faster than light is seen at several places at once.
+typedef int (*GENodeExtraImagesFunction)(const irr::scene::ISceneNode* node);
+void setNodeExtraImagesFunction(GENodeExtraImagesFunction func);
+GENodeExtraImagesFunction getNodeExtraImagesFunction();
+// Optional callback for nodes that are drawn without a velocity (billboards and
+// lights). Changes position to where a node that belongs to a moving object is
+// seen, or returns false if it is seen at its absolute position.
+typedef bool (*GENodeSeenPositionFunction)(const irr::scene::ISceneNode* node,
+                                           irr::core::vector3df* position);
+void setNodeSeenPositionFunction(GENodeSeenPositionFunction func);
+GENodeSeenPositionFunction getNodeSeenPositionFunction();
+// Optional callback for spotlights: factors for the angle of the cone and for
+// the brightness, e.g. because of relativistic beaming.
+typedef void (*GENodeLightBeamFunction)(const irr::scene::ISceneNode* node,
+                                        float* cone_scale, float* brightness);
+void setNodeLightBeamFunction(GENodeLightBeamFunction func);
+GENodeLightBeamFunction getNodeLightBeamFunction();
 // Optional callback used to fill the per-object glow colour in the object
 // buffer: out[0..2] = linear glow rgb, out[3] = 1.0 if the node glows.
 // Mirrors the SP/OpenGL per-node glow colour (SPMeshNode::getGlowColor).

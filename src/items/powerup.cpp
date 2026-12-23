@@ -439,7 +439,8 @@ void Powerup::use()
             // Add 7.5 m/s max speed increase for Warp Bubble (BubbleGum shield)
             m_kart->increaseMaxSpeed(MaxSpeed::MS_INCREASE_WARP_BUBBLE,
                                      7.5f, 0.0f,
-                                     stk_config->time2Ticks(kp->getWarpBubbleShieldDuration()),
+                                     // As long as the (maybe extended) shield
+                                     stk_config->time2Ticks(m_kart->getShieldTime()),
                                      stk_config->time2Ticks(0.5f));
 
             if (!has_played_sound)

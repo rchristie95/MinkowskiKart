@@ -22,7 +22,10 @@
 #include "config/user_config.hpp"
 #include "guiengine/engine.hpp"
 #include "karts/abstract_kart.hpp"
-#include "karts/kart_properties.hpp"
+#include "karts/kart.hpp"
+#include "karts/abstract_characteristic.hpp"
+#include "karts/kart_properties_manager.hpp"
+#include "modes/tutorial_world.hpp"
 #include "modes/world.hpp"
 #include "network/network_config.hpp"
 #include "physics/triangle_mesh.hpp"
@@ -50,6 +53,22 @@ const float MAX_ADJUSTABLE_C_LIGHT = 1000.0f;
 const int C_LIGHT_SNAP_STEP = 5;
 const float DEFAULT_WARP_BUBBLE_RADIUS = 3.5f;
 const float APPARENT_NORMAL_SAMPLE_DISTANCE = 0.20f;
+// The speed of light of a kart can change suddenly, e.g. because of a warp
+// bubble. The rate of its clock follows within about this time in seconds.
+const double DRIVER_CLOCK_SMOOTHING = 0.05;
+// Faster playback needs too many physics steps. The default speed limit of
+// 99% of the speed of light doesn't reach this.
+const double MAX_DRIVER_CLOCK_RATE = 5.5;
+// With skidding, slipstreams etc. karts are typically faster than the maximum
+// speed of their engine by about this factor.
+const double TYPICAL_SPEED_FACTOR = 1.2;
+// Karts are not slowed down more than this.
+const double MIN_DRIVER_CLOCK_SLOWDOWN = 0.25;
+// How much of the slower pace of the driver's clock the engine makes up for.
+const double DRIVER_CLOCK_ENGINE_FORCE = 0.75;
+// The part of the maximum beta that the engine reaches without any boost:
+// 84% of the speed of light with the default maximum of 99%.
+const double ENGINE_BETA_FRACTION = 0.84 / 0.99;
 
 unsigned int g_velocity_clamp_count = 0;
 
@@ -77,6 +96,15 @@ bool  g_race_rules_active = false;
 float g_race_normal_c_light = DEFAULT_NORMAL_C_LIGHT;
 float g_race_max_beta = 0.98f;
 bool  g_rules_changed_in_race = false;
+
+double g_driver_clock_rate = 1.0;
+bool   g_driver_clock_active = false;
+// Displayed seconds per simulated second in the current race, or 0 if unknown
+double g_driver_clock_scale = 0.0;
+// Real duration of the current race, to compare it with the clocks
+double g_driver_clock_real_time = 0.0;
+// The same including skipped time of slow frames and pauses
+double g_driver_clock_start = 0.0;
 
 bool isFiniteVector(const btVector3& v)
 {
@@ -357,6 +385,8 @@ void setRaceRules(float normal_c_light, float max_beta)
     g_race_max_beta = std::isfinite((double)max_beta) && max_beta > 0.0f
                     ? std::min(max_beta, 0.99f) : 0.98f;
     g_race_rules_active = true;
+    // The lesson changes the rules between its runs
+    g_driver_clock_scale = 0.0;
     resetCurrentCLight();
 }   // setRaceRules
 
@@ -800,6 +830,17 @@ float getMaxCoordinateSpeedForKart(const AbstractKart* kart)
 }   // getMaxCoordinateSpeedForKart
 
 // ----------------------------------------------------------------------------
+double getBetaLimit(double max_beta, double boost, double nitro)
+{
+    boost = std::max(0.0, std::min(1.0, boost));
+    nitro = std::max(0.0, std::min(1.0, nitro));
+    // Rapidities can be added, so boost and nitro have the same effect
+    const double engine = std::atanh(max_beta * ENGINE_BETA_FRACTION);
+    const double maximum = std::atanh(max_beta);
+    return std::tanh(engine + (maximum - engine) * 0.5 * (boost + nitro));
+}   // getBetaLimit
+
+// ----------------------------------------------------------------------------
 double betaForSpeed(double speed, double c_light)
 {
     if (!std::isfinite(speed) || c_light < MIN_C_LIGHT ||
@@ -830,6 +871,194 @@ double properDt(double coordinate_dt, double gamma)
 }   // properDt
 
 // ----------------------------------------------------------------------------
+/** At the rate of the driver's clock, the track passes by faster than karts
+ *  are designed for by the Lorentz factor. To keep them controllable, karts
+ *  and light are both slowed down by the returned factor, which cancels that at
+ *  a typical speed. Since beta doesn't change, the relativistic effects are as
+ *  strong as before. If all speeds (and thus also accelerations) are scaled,
+ *  each race takes the same course but just needs more time. So the simulation
+ *  is not changed: it is played slower, and all displayed times and speeds are
+ *  converted, see getRaceTimeScale.
+ */
+static double getDriverClockSlowdown(double engine_max_speed, double c_light,
+                                     double max_beta)
+{
+    const double design_speed = engine_max_speed * TYPICAL_SPEED_FACTOR;
+    const double speed = std::min(design_speed, c_light * max_beta);
+    return std::min(1.0, std::max(MIN_DRIVER_CLOCK_SLOWDOWN,
+        design_speed / (speed * gammaForSpeed(speed, c_light))));
+}   // getDriverClockSlowdown
+
+// ----------------------------------------------------------------------------
+double getTimeScale(int difficulty, double c_light, double max_beta)
+{
+    // The speed of light of old records is not known
+    if (c_light <= 0.0 || max_beta <= 0.0 || !kart_properties_manager)
+        return 1.0;
+    // The same for all karts, so that times can be compared
+    float speed = 0.0f;
+    bool is_set = false;
+    kart_properties_manager->getBaseCharacteristic()->process(
+        AbstractCharacteristic::ENGINE_MAX_SPEED, &speed, &is_set);
+    const AbstractCharacteristic* characteristic =
+        kart_properties_manager->getDifficultyCharacteristic(
+            RaceManager::getDifficultyAsString(
+                (RaceManager::Difficulty)difficulty));
+    if (characteristic)
+    {
+        characteristic->process(AbstractCharacteristic::ENGINE_MAX_SPEED,
+                                &speed, &is_set);
+    }
+    if (!is_set || speed <= 0.0f)
+        return 1.0;
+    return 1.0 / getDriverClockSlowdown(speed, c_light, max_beta);
+}   // getTimeScale
+
+// ----------------------------------------------------------------------------
+double getRaceTimeScale()
+{
+    // The lesson compares the same kart with different speeds of light, and
+    // its straight is easy to drive
+    if (NetworkConfig::get()->isNetworking() ||
+        TutorialWorld::isRelativityLesson())
+        return 1.0;
+    if (g_driver_clock_scale > 0.0)
+        return g_driver_clock_scale;
+    return getTimeScale(RaceManager::get()->getDifficulty(),
+                        getConfiguredNormalCLight(), getConfiguredMaxBeta());
+}   // getRaceTimeScale
+
+// ----------------------------------------------------------------------------
+bool isDriverClockRace()
+{
+    return !NetworkConfig::get()->isNetworking();
+}   // isDriverClockRace
+
+// ----------------------------------------------------------------------------
+double getKartClockRate(double gamma)
+{
+    if (g_driver_clock_scale <= 0.0 || !isDriverClockRace())
+        return 1.0;
+    if (!std::isfinite(gamma) || gamma < 1.0)
+        gamma = 1.0;
+    return g_driver_clock_scale / gamma;
+}   // getKartClockRate
+
+// ----------------------------------------------------------------------------
+double getEngineForceFactor(double gamma)
+{
+    return std::max(1.0, getKartClockRate(gamma) * DRIVER_CLOCK_ENGINE_FORCE);
+}   // getEngineForceFactor
+
+// ----------------------------------------------------------------------------
+/** Returns the rate for a Lorentz factor. */
+static double getDriverClockTarget(double gamma, double slowdown)
+{
+    if (!std::isfinite(gamma) || gamma < 1.0)
+        gamma = 1.0;
+    return std::min(gamma * slowdown, MAX_DRIVER_CLOCK_RATE);
+}   // getDriverClockTarget
+
+// ----------------------------------------------------------------------------
+/** Moves the rate of the driver's clock smoothly towards a new value. */
+static double approachDriverClockRate(double rate, double target,
+                                      double real_dt)
+{
+    return target + (rate - target) *
+           std::exp(-std::max(0.0, real_dt) / DRIVER_CLOCK_SMOOTHING);
+}   // approachDriverClockRate
+
+// ----------------------------------------------------------------------------
+double updateDriverClockRate(double real_dt)
+{
+    World* world = World::getWorld();
+    if (!world || NetworkConfig::get()->isNetworking())
+    {
+        g_driver_clock_rate = 1.0;
+        g_driver_clock_active = false;
+        g_driver_clock_scale = 0.0;
+        g_driver_clock_real_time = 0.0;
+        return 1.0;
+    }
+    // Continue at the same rate after a pause
+    if (world->getPhase() == WorldStatus::IN_GAME_MENU_PHASE)
+    {
+        g_driver_clock_active = false;
+        return 1.0;
+    }
+    // The scale can't change during a race, otherwise its clocks would jump
+    if (world->isStartPhase() || g_driver_clock_scale <= 0.0)
+    {
+        g_driver_clock_scale = 0.0;
+        g_driver_clock_scale = getRaceTimeScale();
+        g_driver_clock_real_time = 0.0;
+    }
+    g_driver_clock_active = true;
+    if (world->isStartPhase())
+    {
+        // Nothing moves yet, so the countdown has its normal duration
+        g_driver_clock_rate = 1.0;
+        return 1.0;
+    }
+
+    // Players in split screen watch the same simulation, so they have to share
+    // one rate: the average of their clocks.
+    const double slowdown = 1.0 / g_driver_clock_scale;
+    const unsigned int num_players = RaceManager::get()->getNumLocalPlayers();
+    double sum = 0.0;
+    int racing = 0;
+    for (unsigned int i = 0; i < num_players; i++)
+    {
+        const Kart* kart =
+            dynamic_cast<const Kart*>(world->getLocalPlayerKart(i));
+        // The clock of the kart is stopped in the same cases, see
+        // Kart::updateRelativisticState
+        if (!kart || !world->isActiveRacePhase() || kart->isEliminated() ||
+            kart->hasFinishedRace())
+            continue;
+        sum += getDriverClockTarget(kart->getRelativisticState().m_gamma,
+                                    slowdown);
+        racing++;
+    }
+    const double target = racing > 0 ? sum / racing : slowdown;
+    // Karts are at rest at the start, so a sudden change can't be seen
+    if (racing > 0 && g_driver_clock_real_time <= 0.0)
+    {
+        g_driver_clock_rate = target;
+        g_driver_clock_start = StkTime::getRealTime() - real_dt;
+    }
+    g_driver_clock_rate =
+        approachDriverClockRate(g_driver_clock_rate, target, real_dt);
+    if (racing > 0)
+        g_driver_clock_real_time += real_dt;
+    else if (g_driver_clock_real_time > 0.0)
+    {
+        for (unsigned int i = 0; i < num_players; i++)
+        {
+            const Kart* kart =
+                dynamic_cast<const Kart*>(world->getLocalPlayerKart(i));
+            if (!kart)
+                continue;
+            const RelativisticState& state = kart->getRelativisticState();
+            Log::info("Relativity", "Driver clock %d: real %.3f kart %.3f "
+                "track %.3f scale %.4f wall %.3f", i, g_driver_clock_real_time,
+                state.m_proper_time_s * g_driver_clock_scale,
+                state.m_coordinate_time_s * g_driver_clock_scale,
+                g_driver_clock_scale,
+                StkTime::getRealTime() - g_driver_clock_start);
+        }
+        g_driver_clock_real_time = 0.0;
+    }
+    return g_driver_clock_rate;
+}   // updateDriverClockRate
+
+// ----------------------------------------------------------------------------
+bool isDriverClockActive()
+{
+    return g_driver_clock_active;
+}   // isDriverClockActive
+
+// ----------------------------------------------------------------------------
 void updateState(RelativisticState *state,
                  const btVector3& coordinate_velocity,
                  double signed_speed,
@@ -848,7 +1077,11 @@ void updateState(RelativisticState *state,
     if (coordinate_dt > 0.0 && std::isfinite(coordinate_dt))
     {
         state->m_coordinate_time_s += coordinate_dt;
-        state->m_proper_time_s += properDt(coordinate_dt, state->m_gamma);
+        const double proper_dt = properDt(coordinate_dt, state->m_gamma);
+        state->m_proper_time_s += proper_dt;
+        // Both frames agree on the relative speed, but not on the time
+        state->m_track_distance      += abs_speed * coordinate_dt;
+        state->m_contracted_distance += abs_speed * proper_dt;
     }
 }   // updateState
 
@@ -946,6 +1179,27 @@ float getVisualShellOffset(const AbstractKart* observer_kart,
 }   // getVisualShellOffset
 
 // ----------------------------------------------------------------------------
+btVector3 contractMovingOffset(const btVector3& offset,
+                               const btVector3& velocity, double c_light)
+{
+    const double speed2 = velocity.length2();
+    if (!std::isfinite(speed2) || !std::isfinite(c_light) || c_light <= 0.0 ||
+        speed2 < 1.0e-6)
+        return offset;
+    const double beta2 = std::min(speed2 / (c_light * c_light), 0.998);
+    const double factor = (1.0 - std::sqrt(1.0 - beta2)) / speed2;
+    return offset - velocity * (btScalar)(velocity.dot(offset) * factor);
+}   // contractMovingOffset
+
+// ----------------------------------------------------------------------------
+btVector3 getEmissionPosition(const btVector3& relative,
+                              const btVector3& velocity, double c_light)
+{
+    return getRelativisticEmissionRelativePosition(relative, velocity,
+                                                   (float)c_light);
+}   // getEmissionPosition
+
+// ----------------------------------------------------------------------------
 btVector3 applyVisualPosition(const btVector3& world_position,
                               const ObserverVisualState& observer_state,
                               const btVector3& object_velocity)
@@ -956,7 +1210,8 @@ btVector3 applyVisualPosition(const btVector3& world_position,
         return world_position;
     }
 
-    // No explicit Lorentz contraction here: what an observer sees is fully
+    // No explicit Lorentz contraction here (karts are already contracted, see
+    // contractMovingOffset): what an observer sees is fully
     // described by retarded (emission-time) positions plus aberration of the
     // incoming ray directions (Terrell-Penrose). Adding coordinate
     // contraction on top would double-count the effect; this also matches the
@@ -1265,6 +1520,9 @@ void unitTesting()
         MK_CHECK(std::fabs(state.m_gamma - 1.25) < 0.00001);
         MK_CHECK(std::fabs(state.m_coordinate_time_s - 1.0) < 0.000001);
         MK_CHECK(std::fabs(state.m_proper_time_s - 0.8) < 0.00001);
+        MK_CHECK(std::fabs(state.m_track_distance - 0.6 * c_light) < 0.0001);
+        MK_CHECK(std::fabs(state.m_contracted_distance -
+                           0.6 * c_light / 1.25) < 0.0001);
         MK_CHECK(std::fabs((double)state.m_coordinate_velocity.getX() -
                            0.6 * c_light) < 0.01);
 
@@ -1275,6 +1533,7 @@ void unitTesting()
                     0.2 * c_light, 0.0, c_light);
         MK_CHECK(std::fabs(state.m_coordinate_time_s - prev_coord_t) < 0.000001);
         MK_CHECK(std::fabs(state.m_proper_time_s - prev_proper_t) < 0.000001);
+        MK_CHECK(std::fabs(state.m_track_distance - 0.6 * c_light) < 0.0001);
         MK_CHECK(std::fabs(state.m_beta - 0.2) < 0.000001);
         MK_CHECK(std::fabs(state.m_gamma - 1.020620726) < 0.00001);
         MK_CHECK(std::fabs((double)state.m_coordinate_velocity.getX() -
@@ -1332,6 +1591,77 @@ void unitTesting()
             btVector3(5.0f, 1.0f, 0.0f), btVector3(0.0f, 1.0f, 0.0f),
             normal_test_observer);
         MK_CHECK(std::fabs((double)apparent_normal.length() - 1.0) < 0.001);
+    }
+
+    // The driver sees the kart with its original shape at any speed
+    for (double beta = 0.1; beta < 0.99; beta += 0.2)
+    {
+        const btVector3 velocity(0.0f, 0.0f, (float)(beta * c_light));
+        ObserverVisualState driver;
+        driver.m_valid = true;
+        driver.m_beta_vector = btVector3(0.0f, 0.0f, (float)beta);
+        driver.m_beta = (float)beta;
+        driver.m_gamma = (float)gammaForSpeed(beta * c_light, c_light);
+        driver.m_inverse_gamma = 1.0f / driver.m_gamma;
+        driver.m_c_light = (float)c_light;
+        const btVector3 wheels[2] = { btVector3( 0.6f, -1.0f, 3.4f),
+                                      btVector3(-0.6f, -1.0f, 1.9f) };
+        for (const btVector3& wheel : wheels)
+        {
+            const btVector3 seen = applyVisualPosition(
+                contractMovingOffset(wheel, velocity, c_light), driver,
+                velocity);
+            // Only the direction can be seen
+            MK_CHECK((seen.normalized() - wheel.normalized()).length() <
+                     0.001f);
+        }
+    }
+
+    // Playing at the rate of the driver's clock makes a real second a second of
+    // proper time, also if the Lorentz factor changes suddenly and back.
+    {
+        const double frame = 1.0 / 60.0;
+        double rate = 1.0, real_time = 0.0;
+        RelativisticState state;
+        for (int i = 0; i < 1200; i++)
+        {
+            const double speed =
+                (i >= 300 && i < 900 ? 0.8 : 0.0) * c_light;
+            rate = approachDriverClockRate(rate,
+                getDriverClockTarget(gammaForSpeed(speed, c_light), 1.0),
+                frame);
+            MK_CHECK(rate >= 1.0 && rate < 1.6667);
+            updateState(&state, btVector3((float)speed, 0.0f, 0.0f), speed,
+                        frame * rate, c_light);
+            real_time += frame;
+            if (i == 899)
+                MK_CHECK(std::fabs(rate - 1.0 / 0.6) < 0.0001);
+        }
+        MK_CHECK(std::fabs(state.m_proper_time_s - real_time) < 0.1);
+        MK_CHECK(state.m_coordinate_time_s > real_time + 6.0);
+        MK_CHECK(std::fabs(state.m_contracted_distance -
+                           0.6 * state.m_track_distance) < 0.001);
+        MK_CHECK(getDriverClockTarget(1.0e6, 1.0) <= MAX_DRIVER_CLOCK_RATE);
+
+        // At a typical speed the track passes by as fast as without relativity
+        const double slowdown = getDriverClockSlowdown(25.0, 35.0, 0.98);
+        MK_CHECK(std::fabs(getDriverClockTarget(
+            gammaForSpeed(30.0, 35.0), slowdown) - 1.0) < 0.0001);
+        // No effect if light is fast, and a limit if it is slow
+        MK_CHECK(getDriverClockSlowdown(25.0, 1000.0, 0.98) > 0.999);
+        // Only a boost together with nitro reaches the maximum
+        MK_CHECK(std::fabs(getBetaLimit(0.99, 0.0, 0.0) - 0.84) < 1.0e-6);
+        MK_CHECK(std::fabs(getBetaLimit(0.99, 1.0, 1.0) - 0.99) < 1.0e-6);
+        MK_CHECK(getBetaLimit(0.99, 1.0, 0.0) > 0.94);
+        MK_CHECK(getBetaLimit(0.99, 1.0, 0.0) < 0.97);
+        MK_CHECK(std::fabs(getBetaLimit(0.98, 1.0, 0.0) -
+                           getBetaLimit(0.98, 0.0, 1.0)) < 1.0e-9);
+        MK_CHECK(getDriverClockSlowdown(25.0, 5.0, 0.98) <= 1.0);
+        MK_CHECK(getDriverClockSlowdown(25.0, 5.0, 0.98) >=
+                 MIN_DRIVER_CLOCK_SLOWDOWN);
+        // The clock of the kart shows real seconds after the conversion
+        MK_CHECK(std::fabs(properDt(getDriverClockTarget(2.0, slowdown), 2.0)
+                           / slowdown - 1.0) < 0.0001);
     }
 
 #undef MK_CHECK

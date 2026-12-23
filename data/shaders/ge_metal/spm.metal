@@ -124,6 +124,8 @@ vertex VOut ge_spm_vertex(
 
     float4 raw_world_position = getWorldPosition(
         obj.m_translation, obj.m_rotation, obj.m_scale, in.v_position);
+    raw_world_position.xyz = contractMovingObject(u_camera, raw_world_position.xyz,
+        float3(obj.m_translation), obj.m_velocity.xyz, obj.m_velocity.w);
 
     // Apply relativistic light-travel-time + aberration correction.
     // m_velocity.xyz = object world-space velocity; .w = disable_relativity flag.
@@ -144,6 +146,7 @@ vertex VOut ge_spm_vertex(
     o.position = clip;
 
     o.f_vertex_color = in.v_color.zyxw * getVertexColor(obj.m_custom_vertex_color);
+    o.f_vertex_color.rgb *= getKartDopplerTint(u_camera, obj.m_velocity.w);
     o.f_uv           = in.v_uv + obj.m_texture_trans;
     o.f_uv_two       = in.v_uv_two;
     o.f_material_id  = obj.m_material_id;
@@ -187,6 +190,8 @@ vertex VOut ge_spm_skinning_vertex(
     float4 v_skinning_position = joint_matrix * float4(in.v_position, 1.0);
     float4 raw_world_position = getWorldPosition(
         obj.m_translation, obj.m_rotation, obj.m_scale, v_skinning_position.xyz);
+    raw_world_position.xyz = contractMovingObject(u_camera, raw_world_position.xyz,
+        float3(obj.m_translation), obj.m_velocity.xyz, obj.m_velocity.w);
 
     float3 i_velocity   = obj.m_velocity.xyz;
     float  disable_rel  = obj.m_velocity.w;
@@ -202,6 +207,7 @@ vertex VOut ge_spm_skinning_vertex(
     o.position = clip;
 
     o.f_vertex_color = in.v_color.zyxw * getVertexColor(obj.m_custom_vertex_color);
+    o.f_vertex_color.rgb *= getKartDopplerTint(u_camera, obj.m_velocity.w);
     o.f_uv           = in.v_uv + obj.m_texture_trans;
     o.f_uv_two       = in.v_uv_two;
     o.f_material_id  = obj.m_material_id;

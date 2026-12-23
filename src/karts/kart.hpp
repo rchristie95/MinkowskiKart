@@ -254,6 +254,13 @@ protected:
     /** Preferred-frame relativistic diagnostics for this kart. */
     Relativity::RelativisticState m_relativistic_state;
 
+    /** Time that passed on the clock of this kart in the current time step, in
+     *  ticks. Durations of power-ups count down with it. */
+    int    m_clock_ticks;
+
+    /** The fraction of a tick that is not contained in m_clock_ticks yet. */
+    double m_clock_ticks_fraction;
+
     /** For smoothing engine sound**/
     float         m_last_factor_engine_sound;
 

@@ -47,6 +47,8 @@ private:
 
     bool           m_sound_schedule;
     bool           m_has_started;
+    /** If the headlight button is held, to ignore its repeated events. */
+    bool           m_headlights_pressed;
     bool           m_is_above_nitro_target;
 
 #ifndef SERVER_ONLY

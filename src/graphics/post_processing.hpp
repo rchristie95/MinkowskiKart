@@ -24,6 +24,7 @@
 #include <matrix4.h>
 #include <vector>
 
+class AbstractKart;
 class FrameBuffer;
 class RTT;
 
@@ -48,7 +49,18 @@ private:
 
     video::ITexture* m_areamap;
 
+    /** Smoothed time between two frames, for motion blur. */
+    float               m_frame_time = 0.0f;
+
 public:
+    /** Exposure time (in seconds) of the mild motion blur that is always used,
+     *  so that it looks the same at each frame rate. */
+    static constexpr float MOTION_BLUR_SHUTTER = 1.0f / 90.0f;
+
+    /** Returns the longest mild motion blur, as part of the screen size. It is
+     *  proportional to the speed of the kart: 0 if it stands still. */
+    static float getMotionBlurLimit(const AbstractKart* kart);
+
                  PostProcessing();
 
     void         reset();

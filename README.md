@@ -24,6 +24,7 @@ Minkowski Kart is a free, open-source 3D **relativistic kart-racing game** with 
 Minkowski Kart turns selected ideas from special relativity into readable racing mechanics and visual effects:
 
 - **Adjustable speed of light** with live velocity, beta, Lorentz factor, and proper-time telemetry.
+- **Length contraction you can drive**: offline races run on your kart's own clock, and the dashboard compares the contracted road with its length on the track.
 - **Relativistic aberration and retarded apparent positions** applied to moving scene geometry.
 - **Directional Doppler colour shifting** during selected item and status effects.
 - **Time Dilation** waves that temporarily reduce the effective speed of light for nearby opponents.
@@ -77,7 +78,7 @@ Linux, Apple, Android, and Switch build recipes remain in their existing workflo
 
 ## Physics and approximations
 
-The game computes beta and the Lorentz factor from each kart's speed and the configured in-game speed of light. It accumulates per-kart proper time, derives a relativistic aberration transform, estimates retarded emission positions, and applies a directional Doppler/searchlight colour transform in the renderer.
+The game computes beta and the Lorentz factor from each kart's speed and the configured in-game speed of light. It accumulates per-kart proper time and Lorentz-contracted distance, plays offline races at a pace set by the kart's clock, derives a relativistic aberration transform, estimates retarded emission positions, and applies a directional Doppler/searchlight colour transform in the renderer.
 
 The visual pipeline applies aberration and apparent-position transforms while keeping scene positions, normals, and tangents stable for responsive racing. Selected items and status effects activate the directional Doppler colour shift. Bullet physics and a relativistic velocity limit shape the arcade handling.
 

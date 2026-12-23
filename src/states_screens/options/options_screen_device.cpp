@@ -167,6 +167,7 @@ void OptionsScreenDevice::init()
     addListItem(actions, PA_DRIFT);
     addListItem(actions, PA_LOOK_BACK);
     addListItem(actions, PA_RESCUE);
+    addListItem(actions, PA_HEADLIGHTS);
     addListItem(actions, PA_PAUSE_RACE);
 
 
@@ -270,6 +271,9 @@ void OptionsScreenDevice::updateInputButtons()
 
     //I18N: Key binding name
     renameRow(actions, i++, _("Rescue"), PA_RESCUE);
+
+    //I18N: Key binding name
+    renameRow(actions, i++, _("Headlights"), PA_HEADLIGHTS);
 
     //I18N: Key binding name
     renameRow(actions, i++, _("Pause Game"), PA_PAUSE_RACE);

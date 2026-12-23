@@ -13,6 +13,7 @@
 #include "utils/get_vertex_color.glsl"
 #include "utils/spm_data.glsl"
 #include "../utils/get_world_location.vert"
+#include "../utils/relativity_visual.vert"
 
 // ---- Vertex inputs (GE standard layout) ----
 layout(location = 0) in vec3 v_position;
@@ -41,6 +42,10 @@ void main()
         u_object_buffer.m_objects[gl_InstanceIndex].m_translation,
         u_object_buffer.m_objects[gl_InstanceIndex].m_rotation,
         u_object_buffer.m_objects[gl_InstanceIndex].m_scale, v_position);
+    world_pos.xyz = contractMovingObject(world_pos.xyz,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_translation,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.xyz,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.w);
 
     vec3 world_normal  = rotateVector(
         u_object_buffer.m_objects[gl_InstanceIndex].m_rotation, v_normal.xyz);
@@ -54,6 +59,8 @@ void main()
 
     tcs_vertex_color = v_color.zyxw * getVertexColor(
         u_object_buffer.m_objects[gl_InstanceIndex].m_custom_vertex_color);
+    tcs_vertex_color.rgb *= getKartDopplerTint(
+        u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.w);
     tcs_uv       = v_uv + u_object_buffer.m_objects[gl_InstanceIndex].m_texture_trans;
     tcs_uv_two   = v_uv_two;
     tcs_material_id  = u_object_buffer.m_objects[gl_InstanceIndex].m_material_id;

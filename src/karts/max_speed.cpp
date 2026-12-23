@@ -21,8 +21,11 @@
 #include "config/stk_config.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/kart_properties.hpp"
+#include "modes/tutorial_world.hpp"
+#include "network/network_config.hpp"
 #include "network/network_string.hpp"
 #include "physics/btKart.hpp"
+#include "relativity/relativity_math.hpp"
 
 #include <algorithm>
 #include <assert.h>
@@ -230,6 +233,8 @@ void MaxSpeed::SpeedIncrease::update(int ticks)
     // Now we are in the fade out period: decrease time linearly
     m_current_speedup -= std::abs(m_duration - ticks) *
         ((float)m_max_add_speed / 1000.0f) / m_fade_out_time;
+    // The last step can be longer than the remaining time
+    m_current_speedup = std::max(0.0f, m_current_speedup);
 }   // SpeedIncrease::update
 
 // ----------------------------------------------------------------------------
@@ -257,6 +262,18 @@ void MaxSpeed::SpeedIncrease::rewindTo(BareNetworkString *buffer,
         reset();
     }
 }   // rewindTo
+
+// ----------------------------------------------------------------------------
+/** Ends a speed increase before its time is up. It still fades out.
+ *  \param category The category that ends.
+ */
+void MaxSpeed::endSpeedIncrease(unsigned int category)
+{
+    assert(category>=MS_INCREASE_MIN && category <MS_INCREASE_MAX);
+    SpeedIncrease &speedup = m_speed_increase[category];
+    if (speedup.m_duration > 0)
+        speedup.m_duration = 0;
+}   // endSpeedIncrease
 
 // ----------------------------------------------------------------------------
 /** Defines a slowdown, which is in fraction of top speed.
@@ -444,6 +461,26 @@ void MaxSpeed::update(int ticks)
         SpeedIncrease &speedup = m_speed_increase[MS_INCREASE_SKIDDING];
         m_current_max_speed -= speedup.getSpeedIncrease();
         m_add_engine_force  -= speedup.getEngineForce();
+    }
+
+    // The engine alone doesn't get close to the speed of light. Not online,
+    // since all computers need the same rules, and not in the lesson, which
+    // compares the same kart with different speeds of light.
+    if (Relativity::isEnabled() && !NetworkConfig::get()->isNetworking() &&
+        !TutorialWorld::isRelativityLesson())
+    {
+        float boost = 0.0f;
+        for (unsigned int i = MS_INCREASE_MIN; i < MS_INCREASE_MAX; i++)
+        {
+            // A warp bubble changes the speed of light instead
+            if (i != MS_INCREASE_NITRO && i != MS_INCREASE_WARP_BUBBLE)
+                boost = std::max(boost, m_speed_increase[i].getStrength());
+        }
+        const float limit = Relativity::getPhysicsCLightForKart(m_kart) *
+            (float)Relativity::getBetaLimit(
+                Relativity::getConfiguredMaxBeta(), boost,
+                m_speed_increase[MS_INCREASE_NITRO].getStrength());
+        m_current_max_speed = std::min(m_current_max_speed, limit);
     }
 
     m_current_max_speed *= slowdown_factor;

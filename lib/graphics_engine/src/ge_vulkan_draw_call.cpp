@@ -69,10 +69,19 @@ void PipelineSettings::loadMaterial(const GEMaterial& m)
 
 // ============================================================================
 void ObjectData::init(irr::scene::ISceneNode* node, int material_id,
-                      int skinning_offset, int irrlicht_material_id)
+                      int skinning_offset, int irrlicht_material_id, int image)
 {
     using namespace MiniGLM;
-    const irr::core::matrix4& model_mat = node->getAbsoluteTransformation();
+    irr::core::matrix4 model_mat = node->getAbsoluteTransformation();
+    // May change model_mat, so it has to be done first
+    if (GENodeVelocityFunction velocity_function = getNodeVelocityFunction())
+    {
+        velocity_function(node,
+            &node->getMaterial(irrlicht_material_id), m_velocity, &model_mat,
+            image);
+    }
+    else
+        m_velocity[0] = m_velocity[1] = m_velocity[2] = m_velocity[3] = 0.0f;
     irr::core::quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
     irr::core::vector3df scale = model_mat.getScale();
     if (scale.X != 0.0f && scale.Y != 0.0f && scale.Z != 0.0f)
@@ -91,8 +100,7 @@ void ObjectData::init(irr::scene::ISceneNode* node, int material_id,
         // Conjugated quaternion in glsl
         rotation.W = -rotation.W;
     }
-    memcpy(&m_translation_x, &node->getAbsoluteTransformation()[12],
-        sizeof(float) * 3);
+    memcpy(&m_translation_x, &model_mat[12], sizeof(float) * 3);
     memcpy(m_rotation, &rotation, sizeof(irr::core::quaternion));
     memcpy(&m_scale_x, &scale, sizeof(irr::core::vector3df));
     m_skinning_offset = skinning_offset;
@@ -101,13 +109,6 @@ void ObjectData::init(irr::scene::ISceneNode* node, int material_id,
         node->getMaterial(irrlicht_material_id).getTextureMatrix(0);
     m_texture_trans[0] = texture_matrix[8];
     m_texture_trans[1] = texture_matrix[9];
-    if (GENodeVelocityFunction velocity_function = getNodeVelocityFunction())
-    {
-        velocity_function(node,
-            &node->getMaterial(irrlicht_material_id), m_velocity);
-    }
-    else
-        m_velocity[0] = m_velocity[1] = m_velocity[2] = m_velocity[3] = 0.0f;
     if (GENodeGlowColorFunction glow_function = getNodeGlowColorFunction())
         glow_function(node, m_glow_color);
     else
@@ -142,8 +143,10 @@ void ObjectData::init(irr::scene::ISceneNode* node, int material_id,
 void ObjectData::init(irr::scene::IBillboardSceneNode* node, int material_id,
                       const btQuaternion& rotation)
 {
-    memcpy(&m_translation_x, &node->getAbsoluteTransformation()[12],
-        sizeof(float) * 3);
+    irr::core::vector3df position = node->getAbsolutePosition();
+    if (getNodeSeenPositionFunction())
+        getNodeSeenPositionFunction()(node, &position);
+    memcpy(&m_translation_x, &position.X, sizeof(float) * 3);
     memcpy(m_rotation, &rotation[0], sizeof(btQuaternion));
     irr::core::vector2df billboard_size = node->getSize();
     m_scale_x = billboard_size.X / 2.0f;
@@ -350,11 +353,21 @@ void GEVulkanDrawCall::addNode(irr::scene::ISceneNode* node)
         return;
 
     bool added_skinning = false;
+    int extra_images = 0;
+    if (GENodeExtraImagesFunction images_function =
+        getNodeExtraImagesFunction())
+        extra_images = images_function(node);
     for (unsigned i = 0; i < mesh->getMeshBufferCount(); i++)
     {
         GESPMBuffer* buffer = static_cast<GESPMBuffer*>(
             mesh->getMeshBuffer(i));
-        if (m_culling_tool->isCulled(buffer, node, i))
+        std::vector<int> images;
+        for (int image = 0; image <= extra_images; image++)
+        {
+            if (!m_culling_tool->isCulled(buffer, node, i, image))
+                images.push_back(image);
+        }
+        if (images.empty())
             continue;
         const bool dynamic_spm =
             buffer->getHardwareMappingHint_Vertex() == irr::scene::EHM_STREAM ||
@@ -372,7 +385,11 @@ void GEVulkanDrawCall::addNode(irr::scene::ISceneNode* node)
         const irr::video::SMaterial& m = node->getMaterial(i);
         TexturesList t = getTexturesList(m);
         std::pair<GESPMBuffer*, TexturesList> k = std::make_pair(buffer, t);
-        m_visible_nodes[k][getShader(m)].emplace_back(node, i);
+        for (int image : images)
+        {
+            m_visible_nodes[k][getShader(m)].emplace_back(node,
+                (int)i + image * IMAGE_STRIDE);
+        }
         m_mb_map[k] = mesh;
         if (anode && !added_skinning &&
             !anode->getSkinningMatrices().empty() &&
@@ -389,6 +406,15 @@ void GEVulkanDrawCall::addBillboardNode(irr::scene::ISceneNode* node,
                                         irr::scene::ESCENE_NODE_TYPE node_type)
 {
     irr::core::aabbox3df bb = node->getTransformedBoundingBox();
+    irr::core::vector3df position;
+    if (node_type == irr::scene::ESNT_BILLBOARD &&
+        getNodeSeenPositionFunction() &&
+        getNodeSeenPositionFunction()(node, &position))
+    {
+        position -= node->getAbsolutePosition();
+        bb.MinEdge += position;
+        bb.MaxEdge += position;
+    }
     if (m_culling_tool->isCulled(bb))
         return;
     irr::video::SMaterial m = node->getMaterial(0);
@@ -538,7 +564,7 @@ start:
             int material_id = m_texture_descriptor->getTextureID(list,
                 getShader(m));
             ObjectData* data = (ObjectData*)mapped_addr;
-            data->init(node, material_id, -1, 0);
+            data->init(node, material_id, -1, 0, 0);
             m_dyspmb_materials[q.first] = std::make_pair(material_id,
                 dynamic_spm_offset);
             written_size += dynamic_spm_size;
@@ -556,6 +582,7 @@ start:
     struct InstanceKey
     {
         std::vector<irr::scene::ISceneNode*> m_nodes;
+        std::vector<int> m_images;
         unsigned m_instance_count;
         unsigned m_first_instance;
         bool m_hue_change;
@@ -615,14 +642,16 @@ start:
                     break;
                 }
                 irr::scene::ISceneNode* node = r.first;
+                const int material_index = r.second % IMAGE_STRIDE;
+                key.m_images.push_back(r.second / IMAGE_STRIDE);
                 const irr::core::matrix4& texture_matrix =
-                    node->getMaterial(r.second).getTextureMatrix(0);
+                    node->getMaterial(material_index).getTextureMatrix(0);
                 if (texture_matrix[8] != 0.0f || texture_matrix[9] != 0.0f)
                 {
                     skip_instance_key = true;
                     break;
                 }
-                auto& ri = node->getMaterial(r.second).getRenderInfo();
+                auto& ri = node->getMaterial(material_index).getRenderInfo();
                 if (ri && ri->getHue() > 0.0f)
                 {
                     key.m_hue_change = true;
@@ -639,6 +668,7 @@ start:
                     [key](const InstanceKey& k)
                     {
                         return k.m_nodes == key.m_nodes &&
+                            k.m_images == key.m_images &&
                             k.m_instance_count == key.m_instance_count &&
                             k.m_hue_change == key.m_hue_change;
                     });
@@ -722,7 +752,8 @@ start:
                     }
                     ObjectData* obj = (ObjectData*)mapped_addr;
                     obj->init(node, bind_mesh_textures ? -1 : material_id,
-                        skinning_offset, r.second);
+                        skinning_offset, r.second % IMAGE_STRIDE,
+                        r.second / IMAGE_STRIDE);
                     written_size += sizeof(ObjectData);
                     mapped_addr += sizeof(ObjectData);
                 }

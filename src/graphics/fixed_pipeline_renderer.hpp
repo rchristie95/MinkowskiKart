@@ -34,6 +34,9 @@ private:
     /** Remaining boost (motion blur) time per camera, mirrors
      *  PostProcessing::m_boost_time of the SP/OpenGL pipeline. */
     std::vector<float> m_boost_time;
+
+    /** Smoothed time between two frames, for motion blur. */
+    float m_frame_time = 0.0f;
 public:
 
     void onLoadWorld() OVERRIDE;

@@ -58,6 +58,42 @@ GENodeVelocityFunction getNodeVelocityFunction()
     return g_node_velocity_function;
 }   // getNodeVelocityFunction
 
+GENodeExtraImagesFunction g_node_extra_images_function = NULL;
+
+void setNodeExtraImagesFunction(GENodeExtraImagesFunction func)
+{
+    g_node_extra_images_function = func;
+}   // setNodeExtraImagesFunction
+
+GENodeExtraImagesFunction getNodeExtraImagesFunction()
+{
+    return g_node_extra_images_function;
+}   // getNodeExtraImagesFunction
+
+GENodeSeenPositionFunction g_node_seen_position_function = NULL;
+
+void setNodeSeenPositionFunction(GENodeSeenPositionFunction func)
+{
+    g_node_seen_position_function = func;
+}   // setNodeSeenPositionFunction
+
+GENodeSeenPositionFunction getNodeSeenPositionFunction()
+{
+    return g_node_seen_position_function;
+}   // getNodeSeenPositionFunction
+
+GENodeLightBeamFunction g_node_light_beam_function = NULL;
+
+void setNodeLightBeamFunction(GENodeLightBeamFunction func)
+{
+    g_node_light_beam_function = func;
+}   // setNodeLightBeamFunction
+
+GENodeLightBeamFunction getNodeLightBeamFunction()
+{
+    return g_node_light_beam_function;
+}   // getNodeLightBeamFunction
+
 GENodeGlowColorFunction g_node_glow_color_function = NULL;
 
 void setNodeGlowColorFunction(GENodeGlowColorFunction func)

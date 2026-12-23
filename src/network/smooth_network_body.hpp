@@ -70,6 +70,10 @@ private:
     float m_min_adjust_length, m_max_adjust_length, m_min_adjust_speed,
         m_max_adjust_time, m_adjust_length_threshold;
 
+    /** Time since the last physics step, by which objects without smoothing
+     *  are moved ahead when they are drawn. */
+    static float m_extrapolation_time;
+
 public:
     SmoothNetworkBody(bool enable = false);
     // ------------------------------------------------------------------------
@@ -85,6 +89,10 @@ public:
         m_smoothing = SS_NONE;
         m_adjust_time = m_adjust_time_dt = 0.0f;
     }
+    // ------------------------------------------------------------------------
+    static void setExtrapolationTime(float t)  { m_extrapolation_time = t; }
+    // ------------------------------------------------------------------------
+    static float getExtrapolationTime()       { return m_extrapolation_time; }
     // ------------------------------------------------------------------------
     void setEnable(bool val)                               { m_enabled = val; }
     // ------------------------------------------------------------------------
