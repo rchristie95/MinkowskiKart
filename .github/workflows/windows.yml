@@ -72,7 +72,8 @@ jobs:
         if: ${{ matrix.os == 'windows-2022' }}
         run: |
           echo "wget=C:\msys64\usr\bin\wget.exe" >> $GITHUB_ENV
-          echo "unzip=unzip" >> $GITHUB_ENV
+          # The runner image has no unzip, but bsdtar of Windows can read zip files
+          echo "unzip=C:/Windows/System32/tar.exe -xf" >> $GITHUB_ENV
           if [ ${{ matrix.arch }} = "i686" ]; then
             echo "cmake_arch=Win32" >> $GITHUB_ENV
           elif [ ${{ matrix.arch }} = "x86_64" ]; then
