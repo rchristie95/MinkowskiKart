@@ -215,6 +215,8 @@ private:
     void displayPostRaceInfo();
     int  displayHighscores(int x, int y, bool increase_density);
     int  displayLapDifficulty(int x, int y, bool increase_density);
+    irr::core::stringw getProperTimeMessage() const;
+    int  displayProperTimeInfo(int x, int y, bool increase_density);
     int  displayChallengeInfo(int x, int y, bool increase_density);
     void displayCTFResults();
     void drawCTFScorers(KartTeam team, int x, int y, int height);

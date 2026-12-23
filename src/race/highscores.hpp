@@ -51,10 +51,14 @@ public:
         SO_REV,                 // Sorted by reverse mode status
         SO_REV_GP,              // Sorted by reverse mode status (GP)
         SO_GP_NAME,             // Sorted by name (GP)
-        SO_MODE                 // Sorted by game mode (GP)
+        SO_MODE,                // Sorted by game mode (GP)
+        SO_C_LIGHT              // Sorted by speed of light
     };
 
     typedef std::string HighscoreType;
+
+    /** Type for time trials that are decided by the lowest proper time. */
+    static const HighscoreType PROPER_TIME_TYPE;
 
     enum {HIGHSCORE_LEN = 5};       // It's a top 5 list
     std::string         m_track;
@@ -65,6 +69,11 @@ public:
     bool                m_reverse;
     int                 m_gp_reverse_type;
     int                 m_gp_minor_mode;
+    /** Speed of light used, or 0 in records of versions that did not store
+     *  it. Such records are kept, but never compared with new results. */
+    int                 m_c_light;
+    /** Maximum speed in percent of the speed of light, or 0 if unknown. */
+    int                 m_max_beta_percent;
 
 private:
     std::array<std::string, HIGHSCORE_LEN> m_kart_name;
@@ -72,6 +81,9 @@ private:
     std::array<float, HIGHSCORE_LEN>       m_time;
 
     static SortOrder m_sort_order;
+
+    void setCurrentRules();
+    bool hasCurrentRules() const;
 
     int findHighscorePosition(const std::string& kart_name,
                               const core::stringw& name, const float time);
@@ -115,6 +127,11 @@ public:
                     const irr::core::stringw& name, std::string gp_name, const float time);
     // ------------------------------------------------------------------------
     int  getNumberEntries() const;
+    // ------------------------------------------------------------------------
+    /** Returns the speed of light and speed limit as text to be displayed. */
+    irr::core::stringw getCLightText() const;
+    // ------------------------------------------------------------------------
+    static void unitTesting();
     // ------------------------------------------------------------------------
     void getEntry  (int number, std::string &kart_name,
                     irr::core::stringw &name, float *const time) const;

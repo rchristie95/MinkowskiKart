@@ -338,7 +338,8 @@ void Camera::update(float dt)
         Vec3 heading(sinf(m_kart->getHeading()), 0.0f, cosf(m_kart->getHeading()));
         SFXManager::get()->positionListener(m_kart->getSmoothedXYZ(),
                                             heading,
-                                            Vec3(0, 1, 0));
+                                            Vec3(0, 1, 0),
+                                            Vec3(m_kart->getVelocity()));
     }
 }   // update
 

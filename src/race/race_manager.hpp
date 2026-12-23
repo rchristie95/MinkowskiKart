@@ -305,6 +305,9 @@ private:
 
     /** The minor mode (race, time trial, ftl, battle mode). */
     MinorRaceModeType                m_minor_mode;
+
+    /** True if a time trial is won by the lowest proper time. */
+    bool                             m_proper_time_trial;
     /** Stores remote kart information about all player karts. */
     std::vector<RemoteKartInfo>      m_player_karts;
     std::vector<std::string>         m_tracks;
@@ -488,10 +491,11 @@ public:
     // ----------------------------------------------------------------------------------------
     void setMajorMode(MajorRaceModeType mode) { m_major_mode = mode; }
     // ----------------------------------------------------------------------------------------
-    void setMinorMode(MinorRaceModeType mode)
-    {
-        m_minor_mode = mode;
-    }   // setMinorMode
+    void setMinorMode(MinorRaceModeType mode);
+    // ----------------------------------------------------------------------------------------
+    /** Selects whether the next time trial is decided by proper time instead
+     *  of the finish time. Setting the minor mode resets this. */
+    void setProperTimeTrial(bool b) { m_proper_time_trial = b; }
     // ----------------------------------------------------------------------------------------
     void setNumKarts(int num)
     {
@@ -769,6 +773,13 @@ public:
 
     // ----------------------------------------------------------------------------------------
     bool isTimeTrialMode() const { return m_minor_mode == MINOR_MODE_TIME_TRIAL; }
+    // ----------------------------------------------------------------------------------------
+    /** Returns true for a time trial that is won by the lowest proper time. */
+    bool isProperTimeTrial() const
+    {
+        return m_proper_time_trial && isTimeTrialMode() &&
+               m_major_mode == MAJOR_MODE_SINGLE;
+    }   // isProperTimeTrial
     // ----------------------------------------------------------------------------------------
     bool isLapTrialMode() const  { return m_minor_mode == MINOR_MODE_LAP_TRIAL; }
     // ----------------------------------------------------------------------------------------

@@ -172,6 +172,8 @@ protected:
 
     bool m_schedule_tutorial;
 
+    bool m_schedule_relativity_lesson;
+
     Phase m_scheduled_pause_phase;
 
     bool m_restart_camera;
@@ -189,6 +191,10 @@ protected:
     virtual void  onGo() OVERRIDE;
     /** Returns true if the race is over. Must be defined by all modes. */
     virtual bool  isRaceOver() = 0;
+    // ------------------------------------------------------------------------
+    /** Called when all karts have a (possibly estimated) finish time, but
+     *  before anything depends on it. Allows a mode to change the result. */
+    virtual void  updateFinalPositions() {}
     virtual void  update(int ticks) OVERRIDE;
     virtual void  createRaceGUI();
             void  updateTrack(int ticks);
@@ -325,6 +331,8 @@ public:
     void            scheduleUnpause();
     void            scheduleExitRace() { m_schedule_exit_race = true; }
     void            scheduleTutorial();
+    // ------------------------------------------------------------------------
+    void            scheduleRelativityLesson();
     void            updateWorld(int ticks);
     void            handleExplosion(const Vec3 &xyz, AbstractKart *kart_hit,
                                     PhysicalObject *object);

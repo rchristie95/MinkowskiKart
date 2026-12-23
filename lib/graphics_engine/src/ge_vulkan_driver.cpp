@@ -38,7 +38,9 @@
 
 #ifdef _IRR_COMPILE_WITH_VULKAN_
 #include "SDL_vulkan.h"
+#include "SDL_events.h"
 #include "SDL_filesystem.h"
+#include "SDL_timer.h"
 #include <algorithm>
 #include <atomic>
 #include <limits>
@@ -1417,6 +1419,12 @@ found_mode:
     // currentExtent using half-to-even rounding
     actual_extent = m_surface_capabilities.currentExtent;
 #endif
+    // Minimized window. Fail before the last valid screen size is replaced,
+    // other textures depend on it.
+    if (actual_extent.width == 0 || actual_extent.height == 0 ||
+        m_surface_capabilities.currentExtent.width == 0 ||
+        m_surface_capabilities.currentExtent.height == 0)
+        throw std::runtime_error("window has no drawable area");
 
     VkSwapchainCreateInfoKHR create_info = {};
     create_info.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
@@ -1484,7 +1492,10 @@ found_mode:
         &m_vk->swap_chain);
 
     if (result != VK_SUCCESS)
-        throw std::runtime_error("vkCreateSwapchainKHR failed");
+    {
+        throw std::runtime_error("vkCreateSwapchainKHR failed with VkResult " +
+            std::to_string((int)result));
+    }
 
     vkGetSwapchainImagesKHR(m_vk->device, m_vk->swap_chain, &swap_chain_images_count, NULL);
     m_vk->swap_chain_images.resize(swap_chain_images_count);
@@ -1893,7 +1904,19 @@ void GEVulkanDriver::OnResize(const core::dimension2d<u32>& size)
     if (g_paused_rendering.load() == false)
     {
         destroySwapChainRelated(false/*handle_surface*/);
-        createSwapChainRelated(false/*handle_surface*/);
+        try
+        {
+            createSwapChainRelated(false/*handle_surface*/);
+        }
+        catch (std::exception& e)
+        {
+            // A minimized window has no drawable area, so the swapchain
+            // cannot be created now. Leave it torn down, endScene() retries
+            // on every frame until the window is visible again.
+            printf("GEVulkanDriver: swapchain not recreated on resize: %s\n",
+                e.what());
+            destroySwapChainRelated(false/*handle_surface*/);
+        }
     }
 }   // OnResize
 
@@ -1962,7 +1985,9 @@ bool GEVulkanDriver::endScene()
         __android_log_print(ANDROID_LOG_ERROR, "MinkowskiKart",
             "GEVulkanDriver: fence wait timed out -> recreating swapchain");
 #else
-        printf("GEVulkanDriver: fence wait timed out -> recreating swapchain\n");
+        // Without fences the swapchain is only waiting for a visible window
+        if (!m_vk->in_flight_fences.empty())
+            printf("GEVulkanDriver: fence wait timed out -> recreating swapchain\n");
 #endif
         // Attempt to restore after out focus in gnome fullscreen
         video::CNullDriver::endScene();
@@ -3269,6 +3294,39 @@ bool GEVulkanDriver::setRenderTarget(video::ITexture* texture,
 }   // setRenderTarget
 
 // ----------------------------------------------------------------------------
+/** Creates the swapchain for updateDriver(). The pipelines that are created
+ *  next need it, so unlike in endScene() it can't be done later. While the
+ *  window is minimized it has no drawable area, wait till it is visible.
+ */
+void GEVulkanDriver::createSwapChainWhenVisible()
+{
+    unsigned failed_visible = 0;
+    while (true)
+    {
+        try
+        {
+            createSwapChainRelated(false/*handle_surface*/);
+            return;
+        }
+        catch (std::exception& e)
+        {
+            destroySwapChainRelated(false/*handle_surface*/);
+            const VkExtent2D& extent = m_surface_capabilities.currentExtent;
+            // Give a window that is just changing 3 seconds
+            if (extent.width > 0 && extent.height > 0 && ++failed_visible > 60)
+                throw;
+            if (failed_visible == 1)
+                printf("GEVulkanDriver: retrying swapchain: %s\n", e.what());
+        }
+        SDL_PumpEvents();
+        // Closing the game must be possible while it is minimized
+        if (SDL_HasEvent(SDL_QUIT))
+            SDL_RestoreWindow(m_params.m_sdl_window);
+        SDL_Delay(50);
+    }
+}   // createSwapChainWhenVisible
+
+// ----------------------------------------------------------------------------
 void GEVulkanDriver::updateDriver(bool scale_changed, bool pbr_changed,
                                   bool ibl_changed)
 {
@@ -3312,7 +3370,7 @@ void GEVulkanDriver::updateDriver(bool scale_changed, bool pbr_changed,
     if (pbr_changed || ibl_changed)
         m_skybox_renderer->reset();
     if (scale_changed || pbr_changed)
-        createSwapChainRelated(false/*handle_surface*/);
+        createSwapChainWhenVisible();
     for (auto& dc : static_cast<GEVulkanSceneManager*>(
         m_irrlicht_device->getSceneManager())->getDrawCalls())
         dc.second = std::unique_ptr<GEVulkanDrawCall>(new GEVulkanDrawCall);

@@ -211,7 +211,9 @@ void ThreeStrikesBattle::reset(bool restart)
         for (unsigned int i = 0; i < m_spare_tire_karts.size(); i++)
         {
              m_spare_tire_karts[i]->finishedRace(0.0f);
-             m_spare_tire_karts[i]->getNode()->setVisible(false);
+             // There is no node without graphics
+             if (m_spare_tire_karts[i]->getNode())
+                 m_spare_tire_karts[i]->getNode()->setVisible(false);
              m_eliminated_karts++;
         }
     }
@@ -859,6 +861,8 @@ void ThreeStrikesBattle::addKartLife(unsigned int id)
     updateKartRanks();
 
     scene::ISceneNode* kart_node = m_karts[id]->getNode();
+    if (!kart_node)
+        return;
     for (unsigned i = 0; i < kart_node->getChildren().size(); i++)
     {
         scene::ISceneNode* curr = kart_node->getChildren()[i];

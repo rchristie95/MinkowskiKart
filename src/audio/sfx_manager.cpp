@@ -24,6 +24,7 @@
 #include "io/file_manager.hpp"
 #include "modes/world.hpp"
 #include "race/race_manager.hpp"
+#include "relativity/relativity_math.hpp"
 #include "states_screens/state_manager.hpp"
 #include "utils/stk_process.hpp"
 #include "utils/profiler.hpp"
@@ -40,6 +41,7 @@
 #include <stdlib.h>
 #include <limits>
 #include <math.h>
+#include <cmath>
 
 // Define this if the profiler should also collect data of the sfx manager
 #undef ENABLE_PROFILING_FOR_SFX_MANAGER
@@ -87,6 +89,7 @@ SFXManager::SFXManager()
     m_listener_position.getData() = Vec3(0, 0, 0);
     m_listener_front              = Vec3(0, 0, 1);
     m_listener_up                 = Vec3(0, 1, 0);
+    m_listener_velocity           = Vec3(0, 0, 0);
 
     loadSfx();
 
@@ -1047,10 +1050,12 @@ const std::string SFXManager::getErrorString(int err)
  *  \param position Position of the listener.
  *  \param front Which way the listener is facing.
  *  \param up The up direction of the listener.
+ *  \param velocity The velocity of the listener.
  */
 void SFXManager::positionListener(const Vec3 &position, const Vec3 &front,
-                                  const Vec3 &up)
+                                  const Vec3 &up, const Vec3 &velocity)
 {
+    m_listener_velocity = velocity;
     m_listener_position.lock();
     m_listener_position.getData() = position;
     m_listener_front              = front;
@@ -1058,6 +1063,93 @@ void SFXManager::positionListener(const Vec3 &position, const Vec3 &front,
     m_listener_position.unlock();
     queue(SFX_LISTENER);
 }   // positionListener
+
+//-----------------------------------------------------------------------------
+/** Returns the factor by which the pitch of a moving sound source changes for
+ *  the listener. Must be called from the main thread.
+ *  \param position Position of the sound source.
+ *  \param velocity Velocity of the sound source.
+ */
+float SFXManager::getDopplerFactor(const Vec3 &position,
+                                   const Vec3 &velocity) const
+{
+    // There is more than one listener in split screen games, and all sounds
+    // are played as if they were close to all of them.
+    if (RaceManager::get()->getNumLocalPlayers() > 1)
+        return 1.0f;
+    return computeDopplerFactor(position, velocity, getListenerPos(),
+                                m_listener_velocity,
+                                Relativity::getConfiguredNormalCLight());
+}   // getDopplerFactor
+
+//-----------------------------------------------------------------------------
+/** The relativistic Doppler effect of sound: the classical effect of source
+ *  and listener moving through the air, combined with the time dilation of
+ *  both. Two karts that drive side by side hear each other unchanged.
+ *  The speed of sound follows the speed of light: with its real value the
+ *  effect would hardly be noticeable at the speed of a kart.
+ *  \param c_light Speed of light.
+ */
+float SFXManager::computeDopplerFactor(const Vec3 &source,
+                                       const Vec3 &source_velocity,
+                                       const Vec3 &listener,
+                                       const Vec3 &listener_velocity,
+                                       float c_light)
+{
+    const float sound_speed = std::max(100.0f, std::min(340.0f, 4.0f * c_light));
+    Vec3 direction = listener - source;
+    const float distance = (float)direction.length();
+    // The direction is not well defined for e.g. the kart of the listener
+    if (distance > 0.5f)
+        direction /= distance;
+    else
+        direction = Vec3(0, 0, 0);
+
+    auto clamp = [](float value, float limit)
+    {
+        return std::max(-limit, std::min(limit, value));
+    };
+    const float source_beta = clamp(
+        (float)source_velocity.dot(direction) / sound_speed, 0.8f);
+    const float listener_beta = clamp(
+        (float)listener_velocity.dot(direction) / sound_speed, 0.8f);
+    const float factor = (1.0f - listener_beta) / (1.0f - source_beta) *
+        (float)(Relativity::gammaForSpeed(listener_velocity.length(), c_light) /
+                Relativity::gammaForSpeed(source_velocity.length(), c_light));
+    if (!std::isfinite(factor))
+        return 1.0f;
+    // Keep engines recognisable
+    return std::max(0.6f, std::min(1.6f, factor));
+}   // computeDopplerFactor
+
+//-----------------------------------------------------------------------------
+void SFXManager::unitTesting()
+{
+    auto require = [](bool condition, const char* message)
+    {
+        if (!condition)
+            Log::fatal("SFXManager", "%s", message);
+    };
+    const Vec3 origin(0, 0, 0), rest(0, 0, 0), ahead(0, 0, 20);
+    const Vec3 forwards(0, 0, 15), backwards(0, 0, -15);
+    require(computeDopplerFactor(ahead, rest, origin, rest, 100.0f) == 1.0f,
+            "pitch changed without motion");
+    // The time dilation of the source nearly cancels the higher pitch if only
+    // the source moves, but not if both karts drive towards each other.
+    require(computeDopplerFactor(ahead, backwards, origin, rest, 35.0f) > 1.0f,
+            "approaching source is not higher");
+    require(computeDopplerFactor(ahead, forwards, origin, rest, 35.0f) < 0.9f,
+            "receding source is not lower");
+    require(computeDopplerFactor(ahead, backwards, origin, forwards, 35.0f)
+            > 1.15f, "oncoming source is not higher");
+    require(computeDopplerFactor(ahead, forwards, origin, backwards, 35.0f)
+            < 0.85f, "source is not lower after passing");
+    require(fabsf(computeDopplerFactor(ahead, forwards, origin, forwards, 35.0f)
+                  - 1.0f) < 0.001f, "pitch changed without relative motion");
+    // Time dilation lowers the pitch even without changing the distance
+    require(computeDopplerFactor(ahead, Vec3(15, 0, 0), origin, rest, 35.0f)
+            < 0.95f, "no transverse Doppler effect");
+}   // unitTesting
 
 //-----------------------------------------------------------------------------
 /** Sets the position and orientation of the listener.

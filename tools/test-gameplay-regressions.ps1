@@ -23,6 +23,8 @@ function Invoke-GameCheck([string]$Name, [string[]]$GameArguments, [string]$Powe
         -ArgumentList $argsForGame -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput (Join-Path $caseRoot 'console.log') `
         -RedirectStandardError (Join-Path $caseRoot 'stderr.log')
+    # Windows PowerShell only keeps the exit code if the handle was read.
+    $null = $game.Handle
     try {
         if (!$game.WaitForExit(120000)) {
             throw "$Name did not finish within 120 seconds. See $gameLog"

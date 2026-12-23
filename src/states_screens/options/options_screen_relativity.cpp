@@ -22,6 +22,8 @@
 
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
+#include "modes/world.hpp"
+#include "race/race_manager.hpp"
 #include "relativity/relativity_math.hpp"
 #include "utils/log.hpp"
 
@@ -87,6 +89,37 @@ static int indexToCLight(int index)
     return C_LIGHT_MIN + index * C_LIGHT_STEP;
 }
 
+// -----------------------------------------------------------------------------
+/** The named combinations of settings. A lower speed of light makes all
+ *  effects stronger, and also limits how fast karts can go. */
+struct RelativityPreset
+{
+    int   m_c_light;
+    float m_max_beta;
+};
+static const RelativityPreset PRESETS[] =
+{
+    { 100, 0.98f },   // Gentle
+    {  35, 0.98f },   // Standard, must match the defaults in user_config.hpp
+    {  20, 0.98f }    // Extreme
+};
+static const int NUM_PRESETS = 3;
+
+/** Returns the index of the preset with the current settings, or NUM_PRESETS
+ *  if they were customised. */
+static int getCurrentPreset()
+{
+    const int c_light = (int)std::round(Relativity::getConfiguredNormalCLight());
+    const float max_beta = Relativity::getConfiguredMaxBeta();
+    for (int i = 0; i < NUM_PRESETS; i++)
+    {
+        if (PRESETS[i].m_c_light == c_light &&
+            std::fabs(PRESETS[i].m_max_beta - max_beta) < 0.005f)
+            return i;
+    }
+    return NUM_PRESETS;
+}   // getCurrentPreset
+
 OptionsScreenRelativity::OptionsScreenRelativity()
     : Screen("options/options_relativity.stkgui")
 {
@@ -124,7 +157,7 @@ void OptionsScreenRelativity::init()
     }
     populateCLightSpinner(normal_w);
     normal_w->setValue(cLightToIndex(
-        (int)UserConfigParams::m_relativity_normal_c_light));
+        (int)std::round(Relativity::getConfiguredNormalCLight())));
 
     SpinnerWidget* beta_w = getWidget<SpinnerWidget>("max_beta");
     if (beta_w == NULL)
@@ -135,10 +168,67 @@ void OptionsScreenRelativity::init()
     }
     populateMaxBetaSpinner(beta_w);
     beta_w->setValue(maxBetaToIndex(
-        (float)UserConfigParams::m_relativity_max_beta));
+        Relativity::getConfiguredMaxBeta()));
+
+    SpinnerWidget* preset_w = getWidget<SpinnerWidget>("preset");
+    if (preset_w == NULL)
+    {
+        Log::error("OptionsScreenRelativity",
+            "Missing preset widget in options_relativity.stkgui.");
+        return;
+    }
+    preset_w->clearLabels();
+    //I18N: In the relativity options, weak relativistic effects
+    preset_w->addLabel(_("Gentle"));
+    //I18N: In the relativity options, the default relativistic effects
+    preset_w->addLabel(_("Standard"));
+    //I18N: In the relativity options, very strong relativistic effects
+    preset_w->addLabel(_("Extreme"));
+    //I18N: In the relativity options, if no preset matches the settings
+    preset_w->addLabel(_("Custom"));
+    updatePreset();
+
+    const bool active = !Relativity::areRulesLocked();
+    normal_w->setActive(active);
+    beta_w->setActive(active);
+    preset_w->setActive(active);
+    updateRulesInfo();
 
     Relativity::getCurrentCLight();
 }   // init
+
+// -----------------------------------------------------------------------------
+/** Displays the preset that matches the other settings. */
+void OptionsScreenRelativity::updatePreset()
+{
+    const int preset = getCurrentPreset();
+    getWidget<SpinnerWidget>("preset")->setValue(preset);
+    core::stringw info;
+    switch (preset)
+    {
+    case 0:  info = _("Light is fast: only a hint of relativity"); break;
+    case 1:  info = _("Clocks slow down and the track bends at racing speed"); break;
+    case 2:  info = _("Light is barely faster than a kart"); break;
+    default: info = _("Your own laws of physics"); break;
+    }
+    getWidget<LabelWidget>("preset-info")->setText(info, false);
+}   // updatePreset
+
+// -----------------------------------------------------------------------------
+/** Explains how the settings affect high scores. */
+void OptionsScreenRelativity::updateRulesInfo()
+{
+    core::stringw info = _("High scores are kept separately for each speed of light.");
+    if (Relativity::areRulesLocked())
+        info = _("These settings can't be changed in this race.");
+    else if (World::getWorld() && RaceManager::get()->modeHasHighscores())
+    {
+        info = Relativity::haveRulesChangedInRace()
+             ? _("This race no longer counts for the high scores.")
+             : _("A race with changed settings doesn't count for the high scores.");
+    }
+    getWidget<LabelWidget>("rules-info")->setText(info, false);
+}   // updateRulesInfo
 
 // -----------------------------------------------------------------------------
 
@@ -171,12 +261,34 @@ void OptionsScreenRelativity::eventCallback(Widget* widget,
         assert(w != NULL);
         const int c_light = indexToCLight(w->getValue());
         Relativity::setCurrentCLight((float)c_light);
+        updatePreset();
+        updateRulesInfo();
+    }
+    else if (name == "preset")
+    {
+        SpinnerWidget* w = dynamic_cast<SpinnerWidget*>(widget);
+        assert(w != NULL);
+        const int preset = w->getValue();
+        // Selecting "Custom" keeps the current values as a starting point
+        if (preset >= 0 && preset < NUM_PRESETS)
+        {
+            Relativity::setCurrentCLight((float)PRESETS[preset].m_c_light);
+            Relativity::setConfiguredMaxBeta(PRESETS[preset].m_max_beta);
+            getWidget<SpinnerWidget>("normal_c_light")->setValue(
+                cLightToIndex(PRESETS[preset].m_c_light));
+            getWidget<SpinnerWidget>("max_beta")->setValue(
+                maxBetaToIndex(PRESETS[preset].m_max_beta));
+            updatePreset();
+        }
+        updateRulesInfo();
     }
     else if (name == "max_beta")
     {
         SpinnerWidget* w = dynamic_cast<SpinnerWidget*>(widget);
         assert(w != NULL);
-        UserConfigParams::m_relativity_max_beta = indexToMaxBeta(w->getValue());
+        Relativity::setConfiguredMaxBeta(indexToMaxBeta(w->getValue()));
+        updatePreset();
+        updateRulesInfo();
     }
 }   // eventCallback
 

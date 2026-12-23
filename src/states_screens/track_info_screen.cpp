@@ -94,6 +94,8 @@ void TrackInfoScreen::loadedFromFile()
 
     m_icon_unknown_kart = m_icon_bank->addTextureAsSprite(kart_not_found);
 
+    m_proper_time = getWidget<CheckBoxWidget>("proper-time");
+    m_proper_time_div = getWidget<Widget>("proper-time-div");
     m_highscore_label = getWidget<LabelWidget>("highscores");
     m_highscore_entries = getWidget<ListWidget>("highscore_entries");
     
@@ -119,6 +121,8 @@ void TrackInfoScreen::beforeAddingWidget()
 
     // show 'Number of blue team AI karts' if soccer
     m_ai_blue_div->setCollapsed(!(RaceManager::get()->isSoccerMode()), this);
+
+    m_proper_time_div->setCollapsed(!RaceManager::get()->isTimeTrialMode(), this);
 } // beforeAddingWidget
 
 // ----------------------------------------------------------------------------
@@ -335,6 +339,16 @@ void TrackInfoScreen::init()
     else
         m_ai_kart_spinner->setActive(true);
 
+    // Time trial decided by proper time or by finish time
+    // -------------
+    const bool proper_time_available = RaceManager::get()->isTimeTrialMode();
+    m_proper_time->setVisible(proper_time_available);
+    getWidget<LabelWidget>("proper-time-text")->setVisible(proper_time_available);
+    m_proper_time->setState(proper_time_available &&
+                            UserConfigParams::m_proper_time_trial);
+    RaceManager::get()->setMajorMode(RaceManager::MAJOR_MODE_SINGLE);
+    RaceManager::get()->setProperTimeTrial(m_proper_time->getState());
+
     // ---- High Scores
     m_highscore_label->setText(_("High Scores"), false);
     m_highscore_label->setVisible(has_highscores);
@@ -481,7 +495,9 @@ void TrackInfoScreen::updateHighScores()
         return;
 
     std::string game_mode_ident = RaceManager::getIdentOf( RaceManager::get()->getMinorMode() );
-    const Highscores::HighscoreType type = "HST_" + game_mode_ident;
+    const Highscores::HighscoreType type =
+        RaceManager::get()->isProperTimeTrial() ? Highscores::PROPER_TIME_TYPE
+                                                : "HST_" + game_mode_ident;
 
     Highscores* highscores =
         highscore_manager->getHighscores(type,
@@ -722,6 +738,12 @@ void TrackInfoScreen::eventCallback(Widget* widget, const std::string& name,
             RaceManager::get()->setNumKarts(RaceManager::get()->getNumLocalPlayers());
             UserConfigParams::m_num_karts_per_gamemode[RaceManager::get()->getMinorMode()] = RaceManager::get()->getNumLocalPlayers();
         }
+    }
+    else if (name == "proper-time")
+    {
+        UserConfigParams::m_proper_time_trial = m_proper_time->getState();
+        RaceManager::get()->setProperTimeTrial(m_proper_time->getState());
+        updateHighScores();
     }
     else if (name=="ai-spinner")
     {

@@ -13,6 +13,9 @@ layout(location = 0) out vec4 o_color;
 #include "../utils/rgb_conversion.frag"
 #ifdef PBR_ENABLED
 #include "utils/handle_pbr.glsl"
+#ifdef TWO_SIDED
+layout(location = 9) in float f_facing;
+#endif
 #include "../utils/encode_normal.frag"
 layout(location = 1) out vec4 o_normal;
 #endif
@@ -43,6 +46,14 @@ void main()
 #else
     vec3 diffuse_color = tex_color.xyz * f_vertex_color.xyz;
     vec3 normal = normalize(f_normal.xyz);
+#ifdef TWO_SIDED
+    // A surface consisting of a single sheet only has the normal of one side.
+    // Without this the other side is lit by a light that is behind it, e.g.
+    // the sun shines through half of a Moebius strip (which can't be oriented
+    // consistently, so its mesh can't be fixed instead).
+    if (f_facing < 0.0)
+        normal = -normal;
+#endif
     vec3 pbr = sampleMeshTexture2(f_material_id, f_uv).xyz;
     if (u_deferred)
     {

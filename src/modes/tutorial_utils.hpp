@@ -22,6 +22,7 @@
 namespace TutorialUtils
 {
     void startTutorial(bool from_overworld = false);
+    void startRelativityLesson(bool from_overworld = false);
 }
 
 #endif

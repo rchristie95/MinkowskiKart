@@ -32,17 +32,29 @@
 
             <div width="78%" height="100%" layout="vertical-row" >
 
-                <box width="100%" height="72%" layout="vertical-row">
+                <box width="100%" height="86%" layout="vertical-row">
                     <spacer width="5" height="4%"/>
                     <label width="90%" height="fit" align="center"
-                           text="c_light (normal)" text_align="center"/>
+                           text="Strength of relativity" text_align="center"/>
+                    <spacer width="5" height="3%"/>
+                    <div layout="horizontal-row" width="90%" height="fit" align="center">
+                        <spacer width="5%" height="100%"/>
+                        <spinner id="preset" width="90%" height="fit"/>
+                        <spacer width="5%" height="100%"/>
+                    </div>
+                    <spacer width="5" height="2%"/>
+                    <label id="preset-info" width="90%" height="fit" align="center"
+                           text_align="center"/>
+                    <spacer width="5" height="5%"/>
+                    <label width="90%" height="fit" align="center"
+                           text="Speed of light" text_align="center"/>
                     <spacer width="5" height="3%"/>
                     <div layout="horizontal-row" width="90%" height="fit" align="center">
                         <spacer width="5%" height="100%"/>
                         <spinner id="normal_c_light" width="90%" height="fit"/>
                         <spacer width="5%" height="100%"/>
                     </div>
-                    <spacer width="5" height="6%"/>
+                    <spacer width="5" height="5%"/>
                     <label width="90%" height="fit" align="center"
                            text="max speed (fraction of c)" text_align="center"/>
                     <spacer width="5" height="3%"/>
@@ -62,6 +74,9 @@
                         <spacer width="5%" height="100%"/>
                     </div>
                     -->
+                    <spacer width="5" height="5%"/>
+                    <label id="rules-info" width="90%" height="fit" align="center"
+                           text_align="center"/>
                     <spacer width="5" height="4%"/>
                 </box>
 

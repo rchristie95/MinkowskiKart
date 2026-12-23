@@ -198,8 +198,12 @@ void OptionsScreenGeneral::eventCallback(Widget* widget, const std::string& name
             virtual void onConfirm() OVERRIDE
             {
                 ModalDialog::dismiss();
+                const int c_light =
+                    UserConfigParams::m_relativity_normal_c_light;
+                const float max_beta =
+                    UserConfigParams::m_relativity_max_beta;
                 user_config->resetToDefaults();
-                Relativity::resetCurrentCLight();
+                Relativity::handleConfigReset(c_light, max_beta);
                 if (m_parent)
                     m_parent->refreshWidgetsFromConfig();
             }

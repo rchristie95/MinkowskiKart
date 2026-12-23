@@ -93,6 +93,12 @@ class TrackInfoScreen : public GUIEngine::Screen,
     /** Check box for record race. */
     GUIEngine::CheckBoxWidget* m_record_race;
 
+    /** Check box for a time trial decided by the lowest proper time. */
+    GUIEngine::CheckBoxWidget* m_proper_time;
+
+    /* The div that contains the proper time check box and label */
+    GUIEngine::Widget* m_proper_time_div;
+
     /** The label of the highscore list. */
     GUIEngine::LabelWidget* m_highscore_label;
 

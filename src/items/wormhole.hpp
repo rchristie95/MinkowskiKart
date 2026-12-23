@@ -76,6 +76,8 @@ private:
     void                updateLensingAnchor() const;
     bool                sampleTrackPlacement(float distance_ahead,
                                              btTransform *out_transform) const;
+    bool                sampleArenaPlacement(btTransform *out_entry,
+                                             btTransform *out_exit) const;
     btTransform         buildEntryTransform() const;
     btTransform         buildFallbackExitTransform() const;
     btVector3           projectToTrack(const btVector3 &position,

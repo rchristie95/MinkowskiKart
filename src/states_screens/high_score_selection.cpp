@@ -108,6 +108,7 @@ void HighScoreSelection::loadedFromFile()
     m_active_mode = RaceManager::MINOR_MODE_NORMAL_RACE;
     m_major_mode = RaceManager::MAJOR_MODE_SINGLE;
     m_active_mode_is_linear = true;
+    m_proper_time_trial = false;
 
     m_icon_bank = new irr::gui::STKModifiedSpriteBank( GUIEngine::getGUIEnv());
 
@@ -160,6 +161,9 @@ void HighScoreSelection::beforeAddingWidget()
     if (m_active_mode == RaceManager::MINOR_MODE_LAP_TRIAL)
         m_high_scores_list_widget->addColumn(_("Time limit"),4);
 
+    // Has to be last, see onColumnClicked
+    m_high_scores_list_widget->addColumn(_("Speed of light"), 4);
+
     m_high_scores_list_widget->createHeader();
 }   // beforeAddingWidget
 
@@ -197,7 +201,8 @@ void HighScoreSelection::loadList()
                 hs->m_highscore_type != "HST_STANDARD")
                 continue;
             else if (m_active_mode == RaceManager::MINOR_MODE_TIME_TRIAL &&
-                hs->m_highscore_type != "HST_STD_TIMETRIAL")
+                hs->m_highscore_type != (m_proper_time_trial ?
+                Highscores::PROPER_TIME_TYPE : "HST_STD_TIMETRIAL"))
                 continue;
             else if (m_active_mode == RaceManager::MINOR_MODE_EASTER_EGG &&
                 hs->m_highscore_type != "HST_EASTER_EGG_HUNT")
@@ -270,6 +275,7 @@ void HighScoreSelection::loadList()
             row.push_back(GUIEngine::ListWidget::ListCell(
                 StringUtils::toWString(StringUtils::timeToString(hs->m_number_of_laps)), -1, 4, true));
         }
+        row.push_back(GUIEngine::ListWidget::ListCell(hs->getCLightText(), -1, 4, true));
         m_high_scores_list_widget->addItem(StringUtils::toString(i), row);
     }
 }   // loadList
@@ -311,13 +317,14 @@ void HighScoreSelection::eventCallback(GUIEngine::Widget* widget,
     else if (name == "race_mode")
     {
         std::string selection = ((RibbonWidget*)widget)->getSelectionIDString(PLAYER_ID_GAME_MASTER);
+        m_proper_time_trial = selection == "tab_proper_time";
 
         if (selection == "tab_normal_race")
         {
             m_active_mode = RaceManager::MINOR_MODE_NORMAL_RACE;
             m_major_mode = RaceManager::MAJOR_MODE_SINGLE;
         }
-        else if (selection == "tab_time_trial")
+        else if (selection == "tab_time_trial" || selection == "tab_proper_time")
         {
             m_active_mode = RaceManager::MINOR_MODE_TIME_TRIAL;
             m_major_mode = RaceManager::MAJOR_MODE_SINGLE;
@@ -399,7 +406,12 @@ void HighScoreSelection::onColumnClicked(int column_id, bool sort_desc, bool sor
         return;
     }
 
-    if (column_id == 0)
+    // The speed of light is the last column in all modes, but egg hunts don't
+    // have the columns for linear races, and lap trials have a time limit.
+    const int c_light_column = m_active_mode_is_linear ? 5 : 2;
+    if (column_id == c_light_column)
+        Highscores::setSortOrder(Highscores::SO_C_LIGHT);
+    else if (column_id == 0)
     {
         if (m_major_mode == RaceManager::MAJOR_MODE_GRAND_PRIX)
             Highscores::setSortOrder(Highscores::SO_GP_NAME);

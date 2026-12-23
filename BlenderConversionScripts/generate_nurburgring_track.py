@@ -123,6 +123,12 @@ ZIPPER_PAD_STRIDE = 8          # samples between pads along a straight
 ZIPPER_HALF_WIDTH = 2.6        # pad half-width (narrower than the road)
 ZIPPER_LIFT = 0.09            # height above the road surface (<0.35 to register)
 
+# Gates of the relativity lesson of the tutorial, on the start/finish straight.
+LESSON_START_SAMPLE = -22
+LESSON_FINISH_SAMPLE = 40
+GATE_HALF_WIDTH = 7.6          # distance of the posts from the centre of the road
+GATE_HEIGHT = 6.5              # clearance below the banner
+
 
 # --------------------------------------------------------------------------- #
 # Vector helpers (kept self-contained, matching the existing generators).
@@ -987,6 +993,120 @@ def water_px(u, v):
     return (0.06 + 0.05 * rip, 0.22 + 0.10 * rip, 0.42 + 0.12 * rip, 1.0)
 
 
+# --------------------------------------------------------------------------- #
+# Gates of the relativity lesson (last part of the tutorial, TutorialWorld).
+# They are only visible during the tutorial, see scripting.as.
+# --------------------------------------------------------------------------- #
+FONT_5X7 = {
+    "A": "01110100011000111111100011000110001",
+    "F": "11111100001000011110100001000010000",
+    "H": "10001100011000111111100011000110001",
+    "I": "11111001000010000100001000010011111",
+    "N": "10001110011010110011100011000110001",
+    "R": "11110100011000111110101001001010001",
+    "S": "01111100001000001110000010000111110",
+    "T": "11111001000010000100001000010000100",
+}
+
+
+def gate_px(text, chequered):
+    """Banner in the left 3/4 of the texture, pattern of the posts in the right
+    quarter (see make_gate_mesh)."""
+    white, black = (0.95, 0.95, 0.95, 1.0), (0.03, 0.03, 0.03, 1.0)
+    green = (0.02, 0.42, 0.12, 1.0)
+
+    def px(u, v):
+        if u >= 0.75:
+            cell = int((u - 0.75) * 8.0) + int(v * 8.0)
+            return white if cell % 2 else (black if chequered else green)
+        x, y = u / 0.75 * 48.0, v * 8.0     # 48 x 8 square cells
+        cells = len(text) * 6 - 1
+        col, row = (x - 24.0) / 0.8 + cells / 2.0, (y - 4.0) / 0.8 + 3.5
+        if 0.0 <= col < cells and 0.0 <= row < 7.0:
+            letter, c = divmod(int(col), 6)
+            if c < 5 and FONT_5X7[text[letter]][int(row) * 5 + c] == "1":
+                return white
+        if chequered and abs(x - 24.0) > cells * 0.4 + 1.5:
+            return white if (int(x / 2.0) + int(y / 2.0)) % 2 else black
+        return black if chequered else green
+    return px
+
+
+def make_gate_mesh(name, texture):
+    """Two posts and a banner across the road. Local coordinates: x to the
+    right, z in driving direction. Subdivided, since the relativistic effects
+    bend the gate by moving its vertices."""
+    verts, normals, uvs, indices = [], [], [], []
+
+    def face(p00, p10, p11, p01, uv0, uv1, nu, nv):
+        """p00 is the top left and p11 the bottom right corner."""
+        normal = vnorm(vcross(vsub(p01, p00), vsub(p10, p00)))
+        base = len(verts)
+        for j in range(nv + 1):
+            for i in range(nu + 1):
+                a, b = i / nu, j / nv
+                verts.append(tuple(
+                    (p00[k] * (1 - a) + p10[k] * a) * (1 - b) +
+                    (p01[k] * (1 - a) + p11[k] * a) * b for k in range(3)))
+                normals.append(normal)
+                uvs.append((uv0[0] + (uv1[0] - uv0[0]) * a,
+                            uv0[1] + (uv1[1] - uv0[1]) * b))
+        for j in range(nv):
+            for i in range(nu):
+                k = base + j * (nu + 1) + i
+                indices.extend((k, k + 1, k + nu + 2, k, k + nu + 2, k + nu + 1))
+
+    def box(x0, x1, y0, y1, half_depth, uv0, uv1, nu, nv):
+        z0, z1 = -half_depth, half_depth
+        edge_uv = (uv0[0] + 0.02, uv1[1])
+        # Front (seen when approaching the gate), back, left, right, bottom, top
+        face((x0, y1, z0), (x1, y1, z0), (x1, y0, z0), (x0, y0, z0), uv0, uv1, nu, nv)
+        face((x1, y1, z1), (x0, y1, z1), (x0, y0, z1), (x1, y0, z1), uv0, uv1, nu, nv)
+        face((x0, y1, z1), (x0, y1, z0), (x0, y0, z0), (x0, y0, z1), uv0, edge_uv, 1, nv)
+        face((x1, y1, z0), (x1, y1, z1), (x1, y0, z1), (x1, y0, z0), uv0, edge_uv, 1, nv)
+        face((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1), uv0, (uv1[0], uv0[1] + 0.02), nu, 1)
+        face((x0, y1, z1), (x1, y1, z1), (x1, y1, z0), (x0, y1, z0), uv0, (uv1[0], uv0[1] + 0.02), nu, 1)
+
+    x = GATE_HALF_WIDTH
+    for side in (-1.0, 1.0):
+        box(side * x - 0.4, side * x + 0.4, -1.5, GATE_HEIGHT, 0.4,
+            (0.76, 0.0), (0.99, 1.0), 1, 8)
+    box(-x - 0.4, x + 0.4, GATE_HEIGHT, GATE_HEIGHT + 2.8, 0.25,
+        (0.002, 0.02), (0.748, 0.98), 24, 3)
+    return {"name": name, "texture": texture, "verts": verts,
+            "normals": normals, "uvs": uvs, "indices": indices}
+
+
+def lesson_gate_lines(samples):
+    lines = ["  <!-- Gates of the relativity lesson, only visible in the tutorial -->"]
+    for name, index in (("start", LESSON_START_SAMPLE), ("finish", LESSON_FINISH_SAMPLE)):
+        sm = samples[index % len(samples)]
+        heading = math.degrees(math.atan2(sm["t"][0], sm["t"][2]))
+        lines.append(
+            f'  <object id="lesson_{name}_gate" type="animation" '
+            f'model="lesson_{name}_gate.spm" xyz="{fmt_vec(sm["c"])}" '
+            f'hpr="0 {heading:.2f} 0" scale="1 1 1" interaction="ghost" '
+            f'if="isRelativityLesson"/>')
+    return lines
+
+
+def write_lesson_gates():
+    for name, chequered in (("start", False), ("finish", True)):
+        texture = f"lesson_{name}_gate.png"
+        write_png(TRACK_DIR / texture, 512, 64, gate_px(name.upper(), chequered))
+        write_spm(TRACK_DIR / f"lesson_{name}_gate.spm",
+                  make_gate_mesh(f"Lesson_{name.capitalize()}_Gate", texture))
+    # Blue is emission: the straight leads away from the sun
+    write_png(TRACK_DIR / "lesson_gate_glow.png", 16, 16,
+              lambda u, v: (0.0, 0.0, 60.0 / 255.0, 1.0))
+    (TRACK_DIR / "scripting.as").write_text(
+        "// The gates are only visible in the relativity lesson of the tutorial.\n"
+        "bool isRelativityLesson(Track::TrackObject@ obj)\n"
+        "{\n"
+        "    return Track::isRelativityLesson();\n"
+        "}\n", encoding="utf-8")
+
+
 def write_textures():
     write_png(TRACK_DIR / "nurburgring_asphalt.png", 64, 64, asphalt_px)
     write_png(TRACK_DIR / "nurburgring_collision.png", 8, 8, lambda u, v: (0.05, 0.05, 0.06, 1.0))
@@ -1218,6 +1338,23 @@ def item_lines(samples):
     return lines
 
 
+def lesson_nitro_lines(samples):
+    """Nitro between the gates of the relativity lesson: big cans in the middle
+    of the road, and a pair of small ones between them. The other items of the
+    track are not used in the lesson."""
+    def attrs(si, lateral):
+        sm = samples[si % len(samples)]
+        return (f'{fmt_xyz_attrs(edge(sm, lateral, 0.2))} '
+                f'surface-normal="{fmt_vec(sm["n"])}" drop="false" lesson="true"')
+
+    lines = ["  <!-- Nitro of the relativity lesson, only used in the tutorial -->"]
+    for si in range(LESSON_START_SAMPLE + 4, LESSON_FINISH_SAMPLE - 8, 12):
+        lines.append(f'  <big-nitro {attrs(si, 0.0)}/>')
+        lines.append(f'  <small-nitro {attrs(si + 6, -1.8)}/>')
+        lines.append(f'  <small-nitro {attrs(si + 6, 1.8)}/>')
+    return lines
+
+
 def write_scene_xml(samples, height_at, landmark_lines):
     n = len(samples)
     finish = samples[0]
@@ -1261,6 +1398,8 @@ def write_scene_xml(samples, height_at, landmark_lines):
     ]
     for idx, p, heading in start_positions(samples):
         lines.append(f'  <start position="{idx}" {fmt_xyz_attrs(p)} h="{heading:.2f}"/>')
+    lines.extend(lesson_gate_lines(samples))
+    lines.extend(lesson_nitro_lines(samples))
     lines.extend(item_lines(samples))
     lines.extend(scenery_objects(samples, height_at))
     lines.append("</scene>")
@@ -1288,6 +1427,8 @@ def write_materials_xml():
         '  <material name="nbr_parking.png" ignore="Y" backface-culling="N"/>\n'
         '  <material name="nbr_access.png" ignore="Y" backface-culling="N"/>\n'
         '  <material name="nbr_water.png" ignore="Y" backface-culling="N"/>\n'
+        '  <material name="lesson_start_gate.png" gloss-map="lesson_gate_glow.png" ignore="Y" backface-culling="N"/>\n'
+        '  <material name="lesson_finish_gate.png" gloss-map="lesson_gate_glow.png" ignore="Y" backface-culling="N"/>\n'
         "</materials>\n",
         encoding="utf-8")
 
@@ -1388,6 +1529,7 @@ def main():
 
     # Textures.
     write_textures()
+    write_lesson_gates()
     write_minimap(samples)
 
     # XML.

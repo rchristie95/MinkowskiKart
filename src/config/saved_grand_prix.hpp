@@ -91,6 +91,12 @@ protected:
     /** Total laps count, used in Lap Trial mode */
     IntUserConfigParam          m_player_total_laps;
 
+    /** Speed of light used, or 0 if saved by a version without this. */
+    IntUserConfigParam          m_c_light;
+
+    /** Maximum speed as a fraction of the speed of light. */
+    FloatUserConfigParam        m_max_beta;
+
     PtrVector<SavedGPKart> m_karts;
 
 public:
@@ -108,6 +114,8 @@ public:
                    int skipped_tracks,
                    float time_target,
                    int player_total_laps,
+                   int c_light,
+                   float max_beta,
                    const std::vector<RaceManager::KartStatus> &kart_list);
 
     /**
@@ -157,6 +165,21 @@ public:
     // ------------------------------------------------------------------------
     /** Returns time target used in Lap Trial mode */
     float getTimeTarget() const { return m_time_target; }
+
+    // ------------------------------------------------------------------------
+    /** Returns the speed of light used in this GP, or 0 if unknown. */
+    int getCLight() const { return m_c_light; }
+
+    // ------------------------------------------------------------------------
+    /** Returns the maximum speed as a fraction of the speed of light. */
+    float getMaxBeta() const { return m_max_beta; }
+
+    // ------------------------------------------------------------------------
+    void setRelativityRules(int c_light, float max_beta)
+    {
+        m_c_light  = c_light;
+        m_max_beta = max_beta;
+    }   // setRelativityRules
 
     // ------------------------------------------------------------------------
     /** Sets the index of the last track finished. */

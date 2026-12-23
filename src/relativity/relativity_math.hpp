@@ -67,6 +67,22 @@ void  setNetworkRules(float normal_c_light, float max_beta,
                       float powerup_multiplier = 10.0f);
 void  clearNetworkRules();
 bool  hasNetworkRules();
+// Temporarily replaces the user's c_light and max beta without changing the
+// saved settings, e.g. to repeat a race under the rules of a record, or for
+// the relativity lesson. Network rules take precedence.
+void  setRaceRules(float normal_c_light, float max_beta);
+void  clearRaceRules();
+bool  hasRaceRules();
+// Returns true if c_light and max beta can't be changed at the moment: online,
+// while race rules are set, and during races with a comparable result (time
+// and lap trials, grand prix, story mode challenges) or the tutorial.
+bool  areRulesLocked();
+// If the rules were changed after the start of the current race, its times
+// can't be compared with others anymore.
+void  resetRulesChangedInRace();
+bool  haveRulesChangedInRace();
+// Must be called after all settings were reset, with the values used before.
+void  handleConfigReset(int old_c_light, float old_max_beta);
 float getPhysicsCLightForKart(const AbstractKart* kart);
 float getMinimumAdjustableCLight();
 float getMaximumAdjustableCLight();
@@ -84,6 +100,8 @@ bool setCurrentCLight(float c_light,
 bool scaleCurrentCLight(float factor,
                         float* applied_c_light = 0);
 float getConfiguredMaxBeta();
+// Changes the max beta setting. Returns false if the rules are locked.
+bool  setConfiguredMaxBeta(float max_beta);
 float getMaxCoordinateSpeed();
 float getMaxCoordinateSpeedForKart(const AbstractKart* kart);
 

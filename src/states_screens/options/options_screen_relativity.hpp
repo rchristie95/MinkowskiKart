@@ -29,6 +29,8 @@ class OptionsScreenRelativity : public GUIEngine::Screen,
                                 public GUIEngine::ScreenSingleton<OptionsScreenRelativity>
 {
     OptionsScreenRelativity();
+    void updatePreset();
+    void updateRulesInfo();
 
 public:
     friend class GUIEngine::ScreenSingleton<OptionsScreenRelativity>;

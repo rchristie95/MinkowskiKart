@@ -30,6 +30,7 @@
 #include "input/input_device.hpp"
 #include "input/input_manager.hpp"
 #include "items/item_manager.hpp"
+#include "modes/tutorial_world.hpp"
 #include "modes/world.hpp"
 #include "scriptengine/property_animator.hpp"
 #include "scriptengine/aswrappedcall.hpp"
@@ -150,6 +151,23 @@ namespace Scripting
         void exitRace()
         {
             World::getWorld()->scheduleExitRace();
+        }
+
+        /** Starts the relativity lesson at the end of the tutorial, which
+          * ends the race when it is finished. */
+        void startRelativityLesson()
+        {
+            TutorialWorld* world = dynamic_cast<TutorialWorld*>(World::getWorld());
+            if (world)
+                world->startRelativityLesson();
+            else
+                exitRace();
+        }
+
+        /** Returns if this is the race of the relativity lesson. */
+        bool isRelativityLesson()
+        {
+            return TutorialWorld::isRelativityLesson();
         }
 
         void pauseRace()
@@ -563,6 +581,14 @@ namespace Scripting
                                                mp ? WRAP_FN(exitRace) : asFUNCTION(exitRace),
                                                call_conv); assert(r >= 0);
                                                
+            r = engine->RegisterGlobalFunction("bool isRelativityLesson()",
+                                               mp ? WRAP_FN(isRelativityLesson) : asFUNCTION(isRelativityLesson),
+                                               call_conv); assert(r >= 0);
+
+            r = engine->RegisterGlobalFunction("void startRelativityLesson()",
+                                               mp ? WRAP_FN(startRelativityLesson) : asFUNCTION(startRelativityLesson),
+                                               call_conv); assert(r >= 0);
+
             r = engine->RegisterGlobalFunction("void pauseRace()",
                                                mp ? WRAP_FN(pauseRace) : asFUNCTION(pauseRace),
                                                call_conv); assert(r >= 0);

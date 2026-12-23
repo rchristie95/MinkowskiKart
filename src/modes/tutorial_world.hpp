@@ -22,31 +22,90 @@
 #include "modes/standard_race.hpp"
 #include "LinearMath/btTransform.h"
 
+/** The tutorial consists of two parts on different tracks: driving is taught by
+ *  the script of the tutorial track. It is followed by the relativity lesson:
+ *  the player drives along the same straight with three different speeds of
+ *  light, and compares the time on the track with the time on the kart. */
 class TutorialWorld : public StandardRace
 {
+private:
+    enum LessonState
+    {
+        LESSON_NONE,        //!< Not in the lesson, i.e. on the tutorial track
+        LESSON_APPROACH,    //!< Kart is in front of the start gate
+        LESSON_RUN,         //!< Kart is between the gates
+        LESSON_RESULT       //!< The result of the run is displayed
+    };
+    LessonState m_lesson_state;
+
+    /** Index of the current run, each has a different speed of light. */
+    unsigned int m_lesson_run;
+
+    /** Position and forward direction of the start gate, and the distance
+     *  between both gates. */
+    Vec3        m_lesson_gate;
+    Vec3        m_lesson_direction;
+    float       m_lesson_length;
+
+    /** Where the kart starts each run. */
+    btTransform m_lesson_start;
+    bool        m_lesson_start_valid;
+
+    /** Distance of the kart to the start gate in the last update. */
+    float       m_lesson_distance;
+
+    /** World time and proper time of the kart at the start gate. */
+    float       m_lesson_start_time;
+    double      m_lesson_start_proper_time;
+
+    /** Duration of the current run (or last run if the result is displayed),
+     *  measured on the track and on the kart. */
+    float       m_lesson_road_time;
+    double      m_lesson_kart_time;
+
+    /** World time at which the result should be removed. */
+    float       m_lesson_result_end;
+
+    /** Text with the results of all finished runs. */
+    irr::core::stringw m_lesson_results;
+
+    void findLessonGates();
+    void startLessonRun(unsigned int run, bool move_kart);
+    void updateLesson();
+
+protected:
+    virtual void newLap(unsigned int kart_index) OVERRIDE;
+
 public:
+    /** The track of the relativity lesson. */
+    static const char* const LESSON_TRACK;
+
+    static bool isRelativityLesson();
 
     TutorialWorld();
-    virtual unsigned int getNumberOfRescuePositions() const OVERRIDE
-    {
-        // Don't use LinearWorld's function, but WorldWithRank, since the
-        // latter is based on rescuing to start positions
-        return WorldWithRank::getNumberOfRescuePositions();
-    }
+    virtual unsigned int getNumberOfRescuePositions() const OVERRIDE;
     // ------------------------------------------------------------------------
     /** Determines the rescue position index of the specified kart. */
     virtual unsigned int getRescuePositionIndex(AbstractKart *kart) OVERRIDE;
     // ------------------------------------------------------------------------
     /** Returns the bullet transformation for the specified rescue index. */
-    virtual btTransform getRescueTransform(unsigned int index) const OVERRIDE
-    {
-        // Don't use LinearWorld's function, but WorldWithRank, since the
-        // latter is based on rescuing to start positions
-        return WorldWithRank::getRescueTransform(index);
-    }
-
-    bool shouldDrawTimer() const OVERRIDE { return false; }
-
+    virtual btTransform getRescueTransform(unsigned int index) const OVERRIDE;
+    // ------------------------------------------------------------------------
+    virtual const btTransform &getStartTransform(int index) OVERRIDE;
+    // ------------------------------------------------------------------------
+    virtual void reset(bool restart=false) OVERRIDE;
+    // ------------------------------------------------------------------------
+    virtual void update(int ticks) OVERRIDE;
+    // ------------------------------------------------------------------------
+    void startRelativityLesson();
+    // ------------------------------------------------------------------------
+    /** The timer and the proper time show the current run of the lesson. */
+    bool shouldDrawTimer() const OVERRIDE
+                        { return m_lesson_state != LESSON_NONE; }
+    // ------------------------------------------------------------------------
+    float  getLessonRoadTime() const             { return m_lesson_road_time; }
+    // ------------------------------------------------------------------------
+    double getLessonKartTime() const             { return m_lesson_kart_time; }
 
 };   // class TutorialWorld
 

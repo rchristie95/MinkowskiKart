@@ -45,6 +45,9 @@ public:
 
     virtual irr::core::dimension2du  getTextureSize()          const = 0;
 
+    /** Returns the texture, or NULL if it can only be used by draw2DImage. */
+    virtual irr::video::ITexture* getTexture()        const { return NULL; }
+
     virtual void renderToTexture(irr::scene::ICameraSceneNode* camera, float dt) = 0;
     virtual void draw2DImage(const irr::core::rect<irr::s32>& dest_rect,
                              const irr::core::rect<irr::s32>* clip_rect,
@@ -66,6 +69,8 @@ public:
     GL1RenderTarget(const irr::core::dimension2du &dimension,
                     const std::string &name);
     ~GL1RenderTarget();
+
+    irr::video::ITexture* getTexture() const { return m_render_target_texture; }
 
     irr::core::dimension2du getTextureSize() const;
 

@@ -153,6 +153,18 @@ void SFXBuffer::unload()
     m_loaded = false;
 }   // unload
 
+// ----------------------------------------------------------------------------
+/** OpenAL can only place mono sounds in the world, so mix the two channels of
+ *  a positional stereo sound.
+ *  \param samples 16 bit samples of both channels, replaced by the result.
+ *  \param count Number of samples of each channel.
+ */
+static void mixToMono(int16_t* samples, long count)
+{
+    for (long i = 0; i < count; i++)
+        samples[i] = (int16_t)((samples[2 * i] + samples[2 * i + 1]) / 2);
+}   // mixToMono
+
 //----------------------------------------------------------------------------
 /** Load a vorbis file into an OpenAL buffer
  *  based on a routine by Peter Mulholland, used with permission (quote :
@@ -212,14 +224,13 @@ bool SFXBuffer::loadVorbisBuffer(const std::string &name, ALuint buffer)
         bufpt += read;
     }
 
-    alBufferData(buffer, (info->channels == 1) ? AL_FORMAT_MONO16
+    const bool mix = m_positional && info->channels == 2;
+    if (mix)
+        mixToMono((int16_t*)data.get(), len / 4);
+    alBufferData(buffer, (info->channels == 1 || mix) ? AL_FORMAT_MONO16
                  : AL_FORMAT_STEREO16,
-                 data.get(), len, info->rate);
+                 data.get(), mix ? len / 2 : len, info->rate);
     success = true;
-
-    if (m_positional && info->channels > 1)
-        Log::error("SFXBuffer", "Positional audio is not supported with stereo files, "
-            "but %s is stereo", m_file.c_str());
 
     int buffer_size, frequency, bits_per_sample, channels;
     buffer_size = len;
@@ -301,14 +312,15 @@ bool SFXBuffer::loadOpusBuffer(const std::string &name, ALuint buffer)
     }
 
     long actual_bytes = (long)(total_read * channels * 2);
+    const bool mix = m_positional && channels == 2;
+    if (mix)
+    {
+        mixToMono((int16_t*)data.get(), total_read);
+        actual_bytes /= 2;
+    }
     alBufferData(buffer,
-                 (channels == 1) ? AL_FORMAT_MONO16 : AL_FORMAT_STEREO16,
+                 (channels == 1 || mix) ? AL_FORMAT_MONO16 : AL_FORMAT_STEREO16,
                  data.get(), actual_bytes, frequency);
-
-    if (m_positional && channels > 1)
-        Log::error("SFXBuffer",
-                   "Positional audio is not supported with stereo files, "
-                   "but %s is stereo", m_file.c_str());
 
     op_free(of);
 

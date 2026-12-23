@@ -18,6 +18,7 @@
 
 #include "karts/controller/arena_ai.hpp"
 
+#include "graphics/relativistic_vfx.hpp"
 #include "items/attachment.hpp"
 #include "items/item_manager.hpp"
 #include "items/powerup.hpp"
@@ -545,22 +546,78 @@ void ArenaAI::useItems(const float dt)
             break;
         }
 
-    // Below powerups won't appear in arena, so skip them
+    // Zippers won't appear in arena, so skip them
     case PowerupManager::POWERUP_ZIPPER:
         break;   // POWERUP_ZIPPER
 
     case PowerupManager::POWERUP_PHOTON:
-        break;   // POWERUP_PHOTON
+        {
+            // If the kart has a shield, do not break it by firing a photon.
+            if (m_kart->getShieldTime() > min_bubble_time)
+                break;
+
+            // Leave some time between shots
+            if (m_time_since_last_shot < 1.0f) break;
+
+            // Photons only home in on karts closer than 30 units
+            if (dist_to_kart < 25.0f &&
+                (difficulty || perfect_aim) &&
+                !m_closest_kart->isInvulnerable())
+            {
+                m_controls->setFire(true);
+                m_controls->setLookBack(fire_behind);
+            }
+            break;
+        }   // POWERUP_PHOTON
 
     case PowerupManager::POWERUP_SUPER_POSITION: // Don't handle switch
         m_controls->setFire(true);       // (use it no matter what) for now
         break;   // POWERUP_SUPER_POSITION
 
     case PowerupManager::POWERUP_TIME_DILATION:
-        break;   // POWERUP_TIME_DILATION
+        {
+            // Leave some time between waves
+            if (m_time_since_last_shot < 3.0f) break;
+
+            // The slow-down is strongest close to this kart, and karts
+            // driving away near the edge of the wave can outrun it.
+            if (dist_to_kart < 0.5f * TimeDilationWave::RADIUS &&
+                !m_closest_kart->isInvulnerable())
+            {
+                m_controls->setFire(true);
+            }
+            break;
+        }   // POWERUP_TIME_DILATION
+
+    case PowerupManager::POWERUP_MAXWELL_BOLTZMANN:
+        {
+            // If the kart has a shield, do not break it by firing a weapon.
+            if (m_kart->getShieldTime() > min_bubble_time)
+                break;
+
+            // Leave some time between uses
+            if (m_time_since_last_shot < 3.0f) break;
+
+            // In an arena this hits the closest opponent at any distance
+            m_controls->setFire(!m_closest_kart->isInvulnerable() &&
+                m_closest_kart->getAttachment()->getType() !=
+                Attachment::ATTACH_MAXWELL_BOLTZMANN);
+            break;
+        }   // POWERUP_MAXWELL_BOLTZMANN
 
     case PowerupManager::POWERUP_WORMHOLE:
-        break;
+        {
+            // Leave some time between wormholes
+            if (m_time_since_last_shot < 3.0f) break;
+
+            // Use it to escape a kart that is close behind, or to get across
+            // the arena quickly when nobody is around.
+            const bool chased = closest_kart_point_lc.z() < 0 &&
+                                dist_to_kart < 15.0f;
+            m_controls->setFire(chased || dist_to_kart > 40.0f ||
+                                m_time_since_last_shot > 15.0f);
+            break;
+        }   // POWERUP_WORMHOLE
 
     default:
         Log::error("ArenaAI",

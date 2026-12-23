@@ -25,6 +25,8 @@
                     <label id="num-laps" width="100%" text_align="left"/>
                     <spacer width="10" height="5%"/>
                     <label id="reverse" width="100%" text_align="left"/>
+                    <spacer width="10" height="5%"/>
+                    <label id="c-light" width="100%" text_align="left"/>
                 </div>
             </div>
         </div>

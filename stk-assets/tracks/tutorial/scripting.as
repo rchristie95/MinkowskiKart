@@ -160,15 +160,15 @@ void tutorial_skidding2(int idKart)
 void tutorial_endmessage(int idKart)
 {
     Utils::logInfo("tutorial_endmessage(Kart " + idKart + "): Triggered");
-    GUI::displayMessage(
-        GUI::translate("You are now ready to race. Good luck!"),
-    GUI::ACHIEVEMENT);
+    GUI::displayStaticMessage(
+        GUI::translate("Well done! One last lesson: what happens when light is slow?")
+    );
 }
 
 void tutorial_exit(int idKart)
 {
-    Utils::logInfo("tutorial_exit(Kart " + idKart + "): Tutorial quitted");
-    Track::exitRace();
+    Utils::logInfo("tutorial_exit(Kart " + idKart + "): Relativity lesson started");
+    Track::startRelativityLesson();
 }
 
 void tutorial_discard(int idKart)

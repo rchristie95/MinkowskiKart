@@ -490,6 +490,8 @@ public:
 
     std::vector< std::vector<float> > buildHeightMap();
     void               drawMiniMap(const core::rect<s32>& dest_rect) const;
+    // ------------------------------------------------------------------------
+    video::ITexture*   getMiniMapTexture() const;
     void               updateMiniMapScale();
     // ------------------------------------------------------------------------
     /** Returns true if this track has an arena mode. */

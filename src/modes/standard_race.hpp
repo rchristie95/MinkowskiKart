@@ -30,10 +30,19 @@ class StandardRace : public LinearWorld
 protected:
     // clock events
     virtual bool  isRaceOver() OVERRIDE;
+    virtual void  updateFinalPositions() OVERRIDE;
 
 public:
                   StandardRace();
     virtual      ~StandardRace() {};
+    static void   unitTesting();
+    /** Returns the indices of karts sorted by proper time. Eliminated karts
+     *  are last, and the previous order decides if there is a tie.
+     *  \param proper_time Proper time of the karts in their current order.
+     *  \param eliminated Whether these karts are eliminated. */
+    static std::vector<unsigned int> sortByProperTime(
+        const std::vector<float> &proper_time,
+        const std::vector<bool> &eliminated);
 
     // overriding World methods
     virtual void  getDefaultCollectibles(int *collectible_type,

@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <materials>
-  <material name="mobius_road_visual.png" ignore="Y" backface-culling="N"/>
+  <material name="mobius_road_visual.png" gloss-map="mobius_road_glow.png" ignore="Y" backface-culling="N"/>
   <material name="mobius_collision.png" high-adhesion="Y" has-gravity="Y" backface-culling="N"/>
   <material name="mobius_safety_collision.png" high-adhesion="Y" has-gravity="Y" backface-culling="N"/>
   <material name="mobius_wall_collision.png" high-adhesion="Y" backface-culling="N"/>
@@ -8,7 +8,7 @@
   <material name="mobius_guardrail.png" ignore="Y" backface-culling="N"/>
   <material name="mobius_start_gate.png" shader="additive" ignore="Y" backface-culling="N"/>
   <material name="mobius_seam_ramp.png" high-adhesion="Y" has-gravity="Y" backface-culling="N"/>
-  <material name="mobius_seam_ramp_visual.png" ignore="Y" backface-culling="N"/>
+  <material name="mobius_seam_ramp_visual.png" gloss-map="mobius_road_glow.png" ignore="Y" backface-culling="N"/>
   <material name="mobius_sun_core.png" shader="additive" ignore="Y" backface-culling="N"/>
   <material name="mobius_sun_corona.png" shader="additive" ignore="Y" backface-culling="N"/>
   <material name="mobius_black_hole_core.png" shader="additive" ignore="Y" backface-culling="N"/>

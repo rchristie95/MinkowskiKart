@@ -836,6 +836,18 @@ void RaceResultGUI::onConfirm()
 } // onConfirm
 
 //-----------------------------------------------------------------------------
+/** Returns true if the proper time should be shown for the current race. The
+ *  results of a grand prix need the space for points, and other modes than
+ *  races and time trials aren't decided by the time to reach the finish line.
+ */
+static bool showProperTime()
+{
+    return RaceManager::get()->getMajorMode() == RaceManager::MAJOR_MODE_SINGLE &&
+           (RaceManager::get()->getMinorMode() == RaceManager::MINOR_MODE_NORMAL_RACE ||
+            RaceManager::get()->isTimeTrialMode());
+}   // showProperTime
+
+//-----------------------------------------------------------------------------
 /** This determines the layout, i.e. the size of all columns, font size etc.
  */
 void RaceResultGUI::determineTableLayout()
@@ -924,6 +936,24 @@ void RaceResultGUI::determineTableLayout()
             if (time > max_finish_time) max_finish_time = time;
             std::string time_string = StringUtils::timeToString(time, time_precision);
             ri->m_finish_time_string = time_string.c_str();
+
+            // Show what a clock on this kart measured (ghosts don't have one)
+            const Kart *k = dynamic_cast<const Kart*>(kart);
+            if (showProperTime() && k && !k->isGhostKart())
+            {
+                // This is the Greek letter tau, the symbol of proper time
+                const core::stringw proper_time_string = core::stringw(L"\x03C4 ") +
+                    StringUtils::timeToString(k->getFinishProperTime(),
+                                              time_precision).c_str();
+                if (RaceManager::get()->isProperTimeTrial())
+                    ri->m_finish_time_string = proper_time_string;
+                else
+                {
+                    ri->m_finish_time_string += L"  (";
+                    ri->m_finish_time_string += proper_time_string;
+                    ri->m_finish_time_string += L")";
+                }
+            }
         }
         if (cl && !cl->getRankingChanges().empty())
         {
@@ -1898,6 +1928,10 @@ void RaceResultGUI::displayPostRaceInfo()
         current_y = displayLapDifficulty(x, current_y,
                         size_esti_real > UserConfigParams::m_height * 0.8f);
 
+    // Compare the clocks of the karts
+    current_y = displayProperTimeInfo(x, current_y,
+                        size_esti_real > UserConfigParams::m_height * 0.7f);
+
     // Display challenge result and goals
     if (RaceManager::get()->raceWasStartedFromOverworld())
         current_y = displayChallengeInfo(x, current_y,
@@ -2144,6 +2178,140 @@ int RaceResultGUI::displayLapDifficulty(int x, int y, bool increase_density)
 
     return current_y;
 } // displayLapDifficulty
+
+//-----------------------------------------------------------------------------
+/** Returns a description of the twin paradox in this race for the player: how
+ *  much time passed on their kart compared with the track and an opponent.
+ *  Empty if there is nothing to compare, or more than one player.
+ */
+core::stringw RaceResultGUI::getProperTimeMessage() const
+{
+    WorldWithRank *world = dynamic_cast<WorldWithRank*>(World::getWorld());
+    if (!world || !showProperTime() ||
+        RaceManager::get()->getNumLocalPlayers() != 1)
+        return L"";
+
+    // All karts with a valid result in the final order. The table is used
+    // since a network game can still change positions.
+    std::vector<const Kart*> karts;
+    int player = -1;
+    for (const RowInfo &ri : m_all_row_infos)
+    {
+        if (ri.m_kart_id >= world->getNumKarts())
+            continue;
+        const Kart *kart =
+            dynamic_cast<const Kart*>(world->getKart(ri.m_kart_id));
+        if (!kart || kart->isGhostKart() || kart->isEliminated() ||
+            !kart->hasFinishedRace())
+            continue;
+        if (ri.m_is_player_kart)
+            player = (int)karts.size();
+        karts.push_back(kart);
+    }
+    if (player < 0)
+        return L"";
+
+    auto seconds = [](float time)
+    {
+        return core::stringw(StringUtils::toString(
+            roundf(fabsf(time) * 10.0f) / 10.0f).c_str());
+    };
+    const Kart *kart = karts[player];
+    const float proper_time = kart->getFinishProperTime();
+    //I18N: time measured by the track and by a clock on the kart
+    core::stringw message = _("The race took %s seconds, but only %s seconds "
+        "passed on your kart.", seconds(kart->getFinishTime()),
+        seconds(proper_time));
+    if (karts.size() < 2)
+        return message;
+
+    const Kart *other = karts[player == 0 ? 1 : 0];
+    const float difference = proper_time - other->getFinishProperTime();
+    const core::stringw difference_text = seconds(difference);
+    message += L"\n";
+    if (fabsf(difference) < 0.05f)
+    {
+        message += player == 0
+            ? _("You won, and aged as much as the second kart.")
+            : _("You finished in rank %d, and aged as much as the winner.",
+                player + 1);
+    }
+    else if (player == 0)
+    {
+        message += difference < 0.0f
+            ? _("You won, and aged %s seconds less than the second kart.",
+                difference_text)
+            : _("You won, but aged %s seconds more than the second kart.",
+                difference_text);
+    }
+    else
+    {
+        message += difference < 0.0f
+            ? _("You finished in rank %d, but aged %s seconds less than the winner!",
+                player + 1, difference_text)
+            : _("You finished in rank %d, and aged %s seconds more than the winner.",
+                player + 1, difference_text);
+    }
+    return message;
+}   // getProperTimeMessage
+
+//-----------------------------------------------------------------------------
+/** Displays how much time passed for the player.
+ *  \param x Left limit of the display area
+ *  \param y Top limit of the display area
+ *  \return The bottom limit of the display area.
+ */
+int RaceResultGUI::displayProperTimeInfo(int x, int y, bool increase_density)
+{
+    const core::stringw message = getProperTimeMessage();
+    if (message.empty())
+        return y;
+
+    irr::gui::ScalableFont *font = GUIEngine::getSmallFont();
+    const int max_width = (int)(UserConfigParams::m_width * 0.96f) - x;
+    const int line_height = (int)font->getDimension(L"Yg").Height;
+    int current_y = y + (int)(m_distance_between_meta_rows *
+                              (increase_density ? 0.9f : 1.6f));
+
+    // Break the text into lines that fit next to the table
+    core::stringw line;
+    core::stringw word;
+    auto draw_line = [&]()
+    {
+        font->draw(line, core::recti(x, current_y, x + max_width,
+                                     current_y + line_height),
+                   video::SColor(255, 255, 220, 120), false, false, nullptr,
+                   true /* ignoreRTL */);
+        current_y += line_height;
+        line = L"";
+    };
+    for (unsigned int i = 0; i <= message.size(); i++)
+    {
+        const wchar_t c = i < message.size() ? message[i] : L'\n';
+        if (c != L' ' && c != L'\n')
+        {
+            word += c;
+            // Some languages are written without spaces
+            if ((int)font->getDimension(word.c_str()).Width < max_width)
+                continue;
+        }
+        core::stringw candidate = line;
+        if (!candidate.empty())
+            candidate += L" ";
+        candidate += word;
+        if (!line.empty() &&
+            (int)font->getDimension(candidate.c_str()).Width > max_width)
+        {
+            draw_line();
+            candidate = word;
+        }
+        line = candidate;
+        word = L"";
+        if (c == L'\n')
+            draw_line();
+    }
+    return current_y;
+}   // displayProperTimeInfo
 
 //-----------------------------------------------------------------------------
 /** Displays the result of the challenge and the status of the different

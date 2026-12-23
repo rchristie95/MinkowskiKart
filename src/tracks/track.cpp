@@ -62,6 +62,7 @@
 #include "karts/kart_properties.hpp"
 #include "main_loop.hpp"
 #include "modes/linear_world.hpp"
+#include "modes/tutorial_world.hpp"
 #include "modes/easter_egg_hunt.hpp"
 #include "network/network_config.hpp"
 #include "network/protocols/game_protocol.hpp"
@@ -2867,6 +2868,13 @@ void Track::itemCommand(const XMLNode *node)
 {
     const std::string &name = node->getName();
 
+    // The relativity lesson has its own items, since e.g. bananas would make
+    // its runs hard to compare
+    bool lesson = false;
+    node->get("lesson", &lesson);
+    if (lesson != TutorialWorld::isRelativityLesson())
+        return;
+
     const bool is_mode_ctf = m_is_ctf && RaceManager::get()->isCTFMode();
     bool ctf = false;
     node->get("ctf", &ctf);
@@ -3026,6 +3034,26 @@ void Track::drawMiniMap(const core::rect<s32>& dest_rect) const
                                      video::SColor(127, 255, 255, 255),
                                      true);
 }
+
+// ----------------------------------------------------------------------------
+/** Returns the image of the minimap as texture, or NULL if there is none or
+ *  the renderer can't draw it other than with drawMiniMap (old OpenGL). */
+video::ITexture* Track::getMiniMapTexture() const
+{
+#ifndef SERVER_ONLY
+    if (CVS->isGLSL())
+        return NULL;
+    if (m_ident == "mobius_track")
+    {
+        video::ITexture *texture = irr_driver->getTexture(m_root + "mobius_minimap.png");
+        if (texture)
+            return texture;
+    }
+    if (m_render_target)
+        return m_render_target->getTexture();
+#endif
+    return NULL;
+}   // getMiniMapTexture
 
 // ----------------------------------------------------------------------------
 /** Returns the rotation of the sun. */

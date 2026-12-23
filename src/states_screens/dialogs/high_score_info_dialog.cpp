@@ -37,6 +37,7 @@
 #include "race/race_manager.hpp"
 #include "states_screens/high_score_selection.hpp"
 #include "states_screens/state_manager.hpp"
+#include "relativity/relativity_math.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_manager.hpp"
 #include "utils/string_utils.hpp"
@@ -153,6 +154,9 @@ HighScoreInfoDialog::HighScoreInfoDialog(Highscores* highscore, bool is_linear, 
         m_reverse_label->setVisible(false);
     }
 
+    getWidget<LabelWidget>("c-light")->setText(
+        _("Speed of light: %s", m_hs->getCLightText()), true);
+
     m_start_widget = getWidget<IconButtonWidget>("start");
 
     if (m_major_mode == RaceManager::MAJOR_MODE_GRAND_PRIX)
@@ -259,6 +263,15 @@ GUIEngine::EventPropagation
             StateManager::get()->createActivePlayer(PlayerManager::getCurrentPlayer(), device);
 
             RaceManager::get()->setMinorMode(m_minor_mode);
+            RaceManager::get()->setProperTimeTrial(
+                m_hs->m_highscore_type == Highscores::PROPER_TIME_TYPE);
+            // Use the rules of this record, otherwise the result could not
+            // be compared with it.
+            if (m_hs->m_c_light > 0)
+            {
+                Relativity::setRaceRules((float)m_hs->m_c_light,
+                    (float)m_hs->m_max_beta_percent / 100.0f);
+            }
             RaceManager::get()->setDifficulty((RaceManager::Difficulty)m_hs->m_difficulty);
 
             RaceManager::get()->setNumKarts(m_hs->m_number_of_karts);

@@ -57,6 +57,14 @@
 
                 <spacer width="5" height="2%"/>
 
+                <div layout="horizontal-row" width="100%" height="fit">
+                    <checkbox id="minimap_relativistic"/>
+                    <spacer width="1%" height="100%" />
+                    <label height="100%" I18N="In the ui settings" text="Minimap turns and contracts with your speed" word_wrap="true"/>
+                </div>
+
+                <spacer width="5" height="2%"/>
+
                 <div width="100%" height="fit" layout="horizontal-row">
                     <gauge id="font_size" width="10f" align="center" />
                     <label height="100%" x="0" y="0" I18N="In the ui settings" text="Font size"/>

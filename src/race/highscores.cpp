@@ -18,18 +18,60 @@
 
 #include "race/highscores.hpp"
 
+#include "io/file_manager.hpp"
 #include "io/utf_writer.hpp"
 #include "io/xml_node.hpp"
 #include "race/grand_prix_manager.hpp"
 #include "race/race_manager.hpp"
+#include "relativity/relativity_math.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_manager.hpp"
 #include "utils/log.hpp"
+#include "utils/translation.hpp"
 
+#include <cmath>
+#include <memory>
 #include <stdexcept>
 #include <fstream>
 
 Highscores::SortOrder Highscores::m_sort_order = Highscores::SO_DEFAULT;
+const Highscores::HighscoreType Highscores::PROPER_TIME_TYPE =
+    "HST_STD_TIMETRIAL_PROPER_TIME";
+
+// -----------------------------------------------------------------------------
+/** The speed of light limits the speed of all karts and changes their clocks,
+ *  so only results with the same speed of light and speed limit compete. */
+void Highscores::setCurrentRules()
+{
+    m_c_light          = (int)std::lround(Relativity::getConfiguredNormalCLight());
+    m_max_beta_percent = (int)std::lround(Relativity::getConfiguredMaxBeta() * 100.0f);
+}   // setCurrentRules
+
+// -----------------------------------------------------------------------------
+bool Highscores::hasCurrentRules() const
+{
+    return m_c_light ==
+               (int)std::lround(Relativity::getConfiguredNormalCLight()) &&
+           m_max_beta_percent ==
+               (int)std::lround(Relativity::getConfiguredMaxBeta() * 100.0f);
+}   // hasCurrentRules
+
+// -----------------------------------------------------------------------------
+core::stringw Highscores::getCLightText() const
+{
+    //I18N: speed of light of an old high score that did not save it
+    if (m_c_light <= 0)
+        return _("Unknown");
+    core::stringw text(m_c_light);
+    // Only mention the speed limit if it isn't the usual one
+    if (m_max_beta_percent != 98)
+    {
+        text += L" (";
+        text += core::stringw(m_max_beta_percent);
+        text += L"%)";
+    }
+    return text;
+}   // getCLightText
 
 // -----------------------------------------------------------------------------
 Highscores::Highscores(const HighscoreType &highscore_type,
@@ -47,6 +89,7 @@ Highscores::Highscores(const HighscoreType &highscore_type,
     m_reverse         = reverse;
     m_gp_reverse_type = (int)GrandPrixData::GP_DEFAULT_REVERSE;
     m_gp_minor_mode   = (int)RaceManager::MINOR_MODE_NORMAL_RACE;
+    setCurrentRules();
 
     for(int i=0; i<HIGHSCORE_LEN; i++)
     {
@@ -68,6 +111,7 @@ Highscores::Highscores(int num_karts, const RaceManager::Difficulty &difficulty,
     m_reverse         = false;
     m_gp_reverse_type = reverse_type;
     m_gp_minor_mode   = minor_mode;
+    setCurrentRules();
 
     for(int i=0; i<HIGHSCORE_LEN; i++)
     {
@@ -87,6 +131,8 @@ Highscores::Highscores(const XMLNode &node)
     m_reverse         = false;
     m_gp_reverse_type = (int)GrandPrixData::GP_DEFAULT_REVERSE;
     m_gp_minor_mode   = (int)RaceManager::MINOR_MODE_NORMAL_RACE;
+    m_c_light          = 0;
+    m_max_beta_percent = 0;
 
     for(int i=0; i<HIGHSCORE_LEN; i++)
     {
@@ -108,6 +154,9 @@ void Highscores::readEntry(const XMLNode &node)
     m_highscore_type = (HighscoreType)hst;
     node.get("difficulty",     &m_difficulty          );
     node.get("number-of-laps", &m_number_of_laps);
+    // Optional: not contained in files of older versions
+    node.get("c-light",        &m_c_light             );
+    node.get("max-beta-percent", &m_max_beta_percent  );
     if (hst == "HST_GRANDPRIX")
     {
         node.get("reverse-type", &m_gp_reverse_type);
@@ -162,6 +211,11 @@ void Highscores::writeEntry(UTFWriter &writer)
     writer << "             difficulty    =\"" << m_difficulty              << "\"\n";
     writer << "             hscore-type   =\"" << m_highscore_type.c_str()  << "\"\n";
     writer << "             number-of-laps=\"" << m_number_of_laps          << "\"\n";
+    if (m_c_light > 0)
+    {
+        writer << "             c-light       =\"" << m_c_light            << "\"\n";
+        writer << "             max-beta-percent=\"" << m_max_beta_percent << "\"\n";
+    }
     if (m_highscore_type == "HST_GRANDPRIX")
     {
         writer << "             reverse-type  =\"" << m_gp_reverse_type       << "\"\n";
@@ -195,7 +249,8 @@ int Highscores::matches(const HighscoreType &highscore_type,
             m_difficulty      == difficulty       &&
             m_number_of_laps  == number_of_laps   &&
             m_number_of_karts == num_karts        &&
-            m_reverse         == reverse            );
+            m_reverse         == reverse          &&
+            hasCurrentRules()                       );
 }   // matches
 // -----------------------------------------------------------------------------
 int Highscores::matches(int num_karts,
@@ -209,7 +264,8 @@ int Highscores::matches(int num_karts,
             m_number_of_laps  == target           &&
             m_number_of_karts == num_karts        &&
             m_gp_reverse_type == reverse_type     &&
-            m_gp_minor_mode   == minor_mode         );
+            m_gp_minor_mode   == minor_mode       &&
+            hasCurrentRules()                       );
 }
 
 int Highscores::findHighscorePosition(const std::string& kart_name,
@@ -350,6 +406,9 @@ bool Highscores::operator < (const Highscores& hi) const
         // Normal race < Time-trial
         case SO_MODE:
             return m_gp_minor_mode < hi.m_gp_minor_mode;
+        case SO_C_LIGHT:
+            return m_c_light != hi.m_c_light ? m_c_light < hi.m_c_light
+                         : m_max_beta_percent < hi.m_max_beta_percent;
         case SO_GP_NAME:
         {
             std::wstring sort_name_a, sort_name_b;
@@ -364,3 +423,49 @@ bool Highscores::operator < (const Highscores& hi) const
     }   // switch
     return true;
 }   // operator <
+
+// -----------------------------------------------------------------------------
+/** Checks that only results with the same rules are compared, that records
+ *  survive a save/load cycle, and that old records are kept but not used. */
+void Highscores::unitTesting()
+{
+    auto require = [](bool condition, const char* message)
+    {
+        if (!condition)
+            Log::fatal("Highscores", "%s", message);
+    };
+    const RaceManager::Difficulty difficulty = RaceManager::DIFFICULTY_HARD;
+    auto matches_race = [difficulty](Highscores* hs)
+    {
+        return hs->matches("HST_STANDARD", 5, difficulty, "test", 3, false);
+    };
+
+    Relativity::setRaceRules(35.0f, 0.98f);
+    Highscores record("HST_STANDARD", 5, difficulty, "test", 3, false);
+    record.m_name[0]      = "Tester";
+    record.m_kart_name[0] = "minkowski";
+    record.m_time[0]      = 42.0f;
+    require(matches_race(&record), "a record does not match its own race");
+    Relativity::setRaceRules(100.0f, 0.98f);
+    require(!matches_race(&record), "different speeds of light compete");
+    Relativity::setRaceRules(35.0f, 0.5f);
+    require(!matches_race(&record), "different speed limits compete");
+    Relativity::setRaceRules(35.0f, 0.98f);
+
+    const std::string entry =
+        "<entry time='42' name='Tester' kartname='minkowski'/></highscore>";
+    const std::string old_attributes =
+        "<highscore track-name='test' number-karts='5' difficulty='2' "
+        "hscore-type='HST_STANDARD' number-of-laps='3' reverse='0'";
+    std::unique_ptr<XMLNode> old_xml(file_manager->createXMLTreeFromString(
+        old_attributes + ">" + entry));
+    Highscores old_record(*old_xml);
+    require(old_record.getNumberEntries() == 1 && old_record.m_c_light == 0,
+            "an old record was not loaded");
+    require(!matches_race(&old_record), "an old record competes");
+    std::unique_ptr<XMLNode> new_xml(file_manager->createXMLTreeFromString(
+        old_attributes + " c-light='35' max-beta-percent='98'>" + entry));
+    Highscores new_record(*new_xml);
+    require(matches_race(&new_record), "a loaded record does not compete");
+    Relativity::clearRaceRules();
+}   // unitTesting

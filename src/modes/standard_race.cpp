@@ -22,7 +22,11 @@
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
 #include "karts/controller/ghost_controller.hpp"
+#include "karts/kart.hpp"
 #include "network/network_config.hpp"
+#include "utils/log.hpp"
+
+#include <algorithm>
 
 //-----------------------------------------------------------------------------
 StandardRace::StandardRace() : LinearWorld()
@@ -44,6 +48,69 @@ bool StandardRace::isRaceOver()
     // times for AI opponents will be estimated in enterRaceOverState
     return RaceManager::get()->allPlayerFinished();
 }   // isRaceOver
+
+//-----------------------------------------------------------------------------
+std::vector<unsigned int> StandardRace::sortByProperTime(
+                                      const std::vector<float> &proper_time,
+                                      const std::vector<bool> &eliminated)
+{
+    std::vector<unsigned int> order(proper_time.size());
+    for (unsigned int i = 0; i < order.size(); i++)
+        order[i] = i;
+    std::stable_sort(order.begin(), order.end(),
+        [&](unsigned int a, unsigned int b)
+        {
+            if (eliminated[a] != eliminated[b])
+                return !eliminated[a];
+            // Keep the order of eliminated karts
+            return !eliminated[a] && proper_time[a] < proper_time[b];
+        });
+    return order;
+}   // sortByProperTime
+
+//-----------------------------------------------------------------------------
+/** A proper time trial is won by the kart whose own clock shows the lowest
+ *  time, no matter who crosses the finish line first.
+ */
+void StandardRace::updateFinalPositions()
+{
+    if (!RaceManager::get()->isProperTimeTrial())
+        return;
+
+    std::vector<Kart*> karts;
+    std::vector<float> proper_time;
+    std::vector<bool>  eliminated;
+    for (unsigned int i = 1; i <= getNumKarts(); i++)
+    {
+        Kart *kart = dynamic_cast<Kart*>(getKartAtPosition(i));
+        if (!kart)
+        {
+            Log::error("StandardRace", "No kart at position %d.", i);
+            return;
+        }
+        karts.push_back(kart);
+        proper_time.push_back(kart->getFinishProperTime());
+        eliminated.push_back(kart->isEliminated());
+    }
+
+    const std::vector<unsigned int> order =
+        sortByProperTime(proper_time, eliminated);
+    beginSetKartPositions();
+    for (unsigned int i = 0; i < order.size(); i++)
+        setKartPosition(karts[order[i]]->getWorldKartId(), i + 1);
+    endSetKartPositions();
+    for (Kart *kart : karts)
+        kart->updateRaceResult();
+}   // updateFinalPositions
+
+//-----------------------------------------------------------------------------
+void StandardRace::unitTesting()
+{
+    const std::vector<unsigned int> order = sortByProperTime(
+        {30.0f, 25.0f, 25.0f, 10.0f, 5.0f}, {false, false, false, true, true});
+    if (order != std::vector<unsigned int>({1, 2, 0, 3, 4}))
+        Log::fatal("StandardRace", "Wrong order in a proper time trial.");
+}   // unitTesting
 
 //-----------------------------------------------------------------------------
 void StandardRace::getDefaultCollectibles(int *collectible_type, int *amount)

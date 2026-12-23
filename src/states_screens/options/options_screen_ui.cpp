@@ -233,6 +233,10 @@ void OptionsScreenUI::init()
     font_size->setActive(!in_game);
     OptionsCommon::updatePauseTooltip(font_size, in_game);
 
+    CheckBoxWidget* minimap_relativistic = getWidget<CheckBoxWidget>("minimap_relativistic");
+    assert(minimap_relativistic != NULL);
+    minimap_relativistic->setState(UserConfigParams::m_minimap_relativistic);
+
     CheckBoxWidget* karts_powerup_gui = getWidget<CheckBoxWidget>("karts_powerup_gui");
     assert(karts_powerup_gui != NULL);
     karts_powerup_gui->setState(UserConfigParams::m_karts_powerup_gui);
@@ -420,6 +424,12 @@ void OptionsScreenUI::eventCallback(Widget* widget, const std::string& name, con
         m_reload_option->m_reload_skin = false;
         m_reload_option->m_focus_name = "font_size";
         m_reload_option->m_focus_right = right;
+    }
+    else if (name == "minimap_relativistic")
+    {
+        CheckBoxWidget* minimap_relativistic = getWidget<CheckBoxWidget>("minimap_relativistic");
+        assert(minimap_relativistic != NULL);
+        UserConfigParams::m_minimap_relativistic = minimap_relativistic->getState();
     }
     else if (name == "karts_powerup_gui")
     {

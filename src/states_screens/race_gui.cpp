@@ -38,6 +38,7 @@ using namespace irr;
 #include "graphics/irr_driver.hpp"
 #include "graphics/material.hpp"
 #include "graphics/material_manager.hpp"
+#include "guiengine/message_queue.hpp"
 #include "guiengine/engine.hpp"
 #include "guiengine/modaldialog.hpp"
 #include "guiengine/scalable_font.hpp"
@@ -56,6 +57,7 @@ using namespace irr;
 #include "modes/linear_world.hpp"
 #include "modes/world.hpp"
 #include "modes/soccer_world.hpp"
+#include "modes/tutorial_world.hpp"
 #include "network/protocols/client_lobby.hpp"
 #include "race/race_manager.hpp"
 #include "relativity/relativity_math.hpp"
@@ -188,12 +190,7 @@ RaceGUI::RaceGUI()
     
     calculateMinimapSize();
 
-    m_is_tutorial = (RaceManager::get()->getTrackName() == "tutorial");
-
-    // Load speedmeter texture before rendering the first frame
-    m_speed_meter_icon = irr_driver->getTexture(FileManager::GUI_ICON, "speedback.png");
-    m_speed_bar_icon   = irr_driver->getTexture(FileManager::GUI_ICON, "speedfore.png");
-    //createMarkerTexture();
+    m_is_tutorial = RaceManager::get()->isTutorialMode();
 
     // Load icon textures for later reuse
     m_red_team = irr_driver->getTexture(FileManager::GUI_ICON, "soccer_ball_red.png");
@@ -239,6 +236,9 @@ void RaceGUI::initSize()
 RaceGUI::~RaceGUI()
 {
     delete m_multitouch_gui;
+#ifndef SERVER_ONLY
+    MessageQueue::setUsedCorners(0, 0, 0);
+#endif
 }   // ~Racegui
 
 
@@ -248,9 +248,8 @@ void RaceGUI::init()
     RaceGUIBase::init();
     resetRelativisticLapHUDState();
 
-    m_animation_states.clear();
-    m_animation_duration.clear();
-    m_last_digit.clear();
+    m_dashboard.reset();
+    m_moving_map.m_active = false;
 }   // init
 
 //-----------------------------------------------------------------------------
@@ -262,9 +261,8 @@ void RaceGUI::reset()
     RaceGUIBase::reset();
     resetRelativisticLapHUDState();
 
-    m_animation_states.clear();
-    m_animation_duration.clear();
-    m_last_digit.clear();
+    m_dashboard.reset();
+    m_moving_map.m_active = false;
 }  // reset
 
 //-----------------------------------------------------------------------------
@@ -421,10 +419,11 @@ void RaceGUI::renderGlobal(float dt)
     else if (world->isGoalPhase())
         drawGlobalGoal();
 
+    updateUsedCorners();
     if (!m_enabled) return;
 
     // MiniMap is drawn when the players wait for the start countdown to end
-    drawGlobalMiniMap();
+    drawGlobalMiniMap(dt);
 
     // Timer etc. are not displayed unless the game is actually started.
     if(!world->isRacePhase()) return;
@@ -517,16 +516,82 @@ void RaceGUI::renderPlayerView(const Camera *camera, float dt)
         if (m_multitouch_gui == NULL || m_multitouch_gui->isSpectatorMode())
         {
             drawPowerupIcons(kart, viewport, scaling);
-            drawSpeedEnergyRank(kart, viewport, scaling, dt);
+            const TutorialWorld* lesson = TutorialWorld::isRelativityLesson() ?
+                dynamic_cast<TutorialWorld*>(World::getWorld()) : NULL;
+            const Kart* sr_kart = dynamic_cast<const Kart*>(kart);
+            if (sr_kart)
+            {
+                const Relativity::RelativisticState& state =
+                    sr_kart->getRelativisticState();
+                // The time of the race can also be a countdown
+                double track_time =
+                    World::getWorld()->getClockMode() == WorldStatus::CLOCK_CHRONO
+                    ? World::getWorld()->getTime() : state.m_coordinate_time_s;
+                double kart_time = state.m_proper_time_s;
+                if (lesson)
+                {
+                    track_time = lesson->getLessonRoadTime();
+                    kart_time  = lesson->getLessonKartTime();
+                }
+                m_dashboard.draw(kart, viewport, scaling, dt, track_time,
+                                 kart_time);
+            }
             drawBoltzmannStatus(kart, viewport, scaling);
         }
     }
 
-    if (!m_is_tutorial)
+    if (!m_is_tutorial || TutorialWorld::isRelativityLesson())
         drawLap(kart, viewport, scaling);
     FontDrawer::endBatching();
 #endif
 }   // renderPlayerView
+
+//-----------------------------------------------------------------------------
+/** Tells the message queue where the minimap and the dashboard are, so that
+ *  messages don't cover them.
+ */
+void RaceGUI::updateUsedCorners()
+{
+#ifndef SERVER_ONLY
+    if (!m_enabled || !World::getWorld()->isRacePhase() ||
+        (m_multitouch_gui != NULL && !m_multitouch_gui->isSpectatorMode()) ||
+        Camera::getNumCameras() == 0 ||
+        Camera::getCamera(0)->getMode() == Camera::CM_SPECTATOR_TOP_VIEW)
+    {
+        MessageQueue::setUsedCorners(0, 0, 0);
+        return;
+    }
+
+    const int width  = irr_driver->getActualScreenSize().Width;
+    const int height = irr_driver->getActualScreenSize().Height;
+    const core::vector2df& dashboard = m_dashboard.getOrigin();
+    int used_height = height - (int)dashboard.Y;
+    if (RaceManager::get()->getNumLocalPlayers() > 1)
+    {
+        // There can be several dashboards next to each other
+        MessageQueue::setUsedCorners(width / 2, width / 2, used_height);
+        return;
+    }
+    const bool map_on_left = m_map_left < width / 3;
+    if (map_on_left)
+        used_height = std::max(used_height, m_map_bottom + m_map_height);
+    MessageQueue::setUsedCorners(map_on_left ? m_map_left + m_map_width : 0,
+        width - (int)dashboard.X, used_height);
+#endif
+}   // updateUsedCorners
+
+//-----------------------------------------------------------------------------
+/** Returns if the dashboard shows the time of the race. If it is limited, the
+ *  remaining time is also displayed at the top of the screen.
+ */
+bool RaceGUI::isTimeOnDashboard() const
+{
+    return (m_multitouch_gui == NULL || m_multitouch_gui->isSpectatorMode()) &&
+           World::getWorld()->getClockMode() == WorldStatus::CLOCK_CHRONO    &&
+           !RaceManager::get()->hasTimeTarget()                              &&
+           Camera::getNumCameras() > 0                                       &&
+           Camera::getCamera(0)->getMode() != Camera::CM_SPECTATOR_TOP_VIEW;
+}   // isTimeOnDashboard
 
 //-----------------------------------------------------------------------------
 /** Displays the racing time on the screen.
@@ -535,7 +600,7 @@ void RaceGUI::drawGlobalTimer()
 {
     assert(World::getWorld() != NULL);
 
-    if (!World::getWorld()->shouldDrawTimer())
+    if (!World::getWorld()->shouldDrawTimer() || isTimeOnDashboard())
     {
         return;
     }
@@ -547,6 +612,11 @@ void RaceGUI::drawGlobalTimer()
     bool use_digit_font = true;
 
     float elapsed_time = World::getWorld()->getTime();
+    if (TutorialWorld::isRelativityLesson())
+    {
+        elapsed_time = dynamic_cast<TutorialWorld*>(World::getWorld())
+                     ->getLessonRoadTime();
+    }
     // In linear mode with a time target, the internal time
     // still counts up but needs to be displayed down.
     if (RaceManager::get()->hasTimeTarget() &&
@@ -678,9 +748,151 @@ void RaceGUI::drawLiveDifference()
 }   // drawLiveDifference
 
 //-----------------------------------------------------------------------------
+/** Updates the view of the minimap that shows the track in the frame of the
+ *  kart: the direction of travel is up, and all distances in this direction
+ *  are contracted by the Lorentz factor.
+ */
+void RaceGUI::updateMovingMiniMap(float dt)
+{
+#ifndef SERVER_ONLY
+    MovingMiniMap& map = m_moving_map;
+    const bool was_active = map.m_active;
+    map.m_active = false;
+    if (!UserConfigParams::m_minimap_relativistic ||
+        RaceManager::get()->getNumLocalPlayers() != 1 ||
+        Camera::getNumCameras() == 0)
+        return;
+    const Kart* kart = dynamic_cast<Kart*>(Camera::getCamera(0)->getKart());
+    Track* track = Track::getCurrentTrack();
+    if (!kart || !track->getMiniMapTexture())
+        return;
+
+    // The nose of the kart if it is slow, otherwise the direction of travel.
+    // Driving backwards doesn't turn the map.
+    const btTransform& trans = kart->getSmoothedTrans();
+    const Vec3 forward(trans.getBasis().getColumn(2));
+    const btVector3& velocity =
+        kart->getRelativisticState().m_coordinate_velocity;
+    Vec3 direction = forward +
+        velocity * (velocity.dot(forward) < 0.0f ? -0.4f : 0.4f);
+    if (direction.length2() < 0.0001f)
+        direction = forward;
+    direction.normalize();
+
+    // Let the map project the direction, since it can be mirrored or bent
+    const Vec3 xyz = trans.getOrigin();
+    Vec3 center, ahead;
+    track->mapPoint2MiniMap(xyz, &center);
+    track->mapPoint2MiniMap(xyz + direction * 2.0f, &ahead);
+    core::vector2df up(ahead.getX() - center.getX(),
+                       ahead.getY() - center.getY());
+    const float pixels_per_meter = up.getLength() / 2.0f;
+
+    // Visible distance if the kart does not move
+    const float RADIUS = 320.0f;
+    const float zoom = pixels_per_meter > 0.0f ? core::clamp(
+        0.5f * m_map_width / (RADIUS * pixels_per_meter), 1.0f, 5.0f) : 1.0f;
+    const float speed = velocity.length();
+    const float contraction = 1.0f / (float)Relativity::gammaForSpeed(speed,
+        Relativity::getCurrentCLight(kart));
+
+    map.m_center = core::vector2df(center.getX(), center.getY());
+    // Smooth, so that bumps and drifting do not shake the map
+    const float f = was_active ? 1.0f - expf(-9.0f * dt) : 1.0f;
+    if (pixels_per_meter > 0.0f)
+    {
+        up.normalize();
+        const core::vector2df turned = map.m_up * (1.0f - f) + up * f;
+        map.m_up = turned.getLength() > 0.05f ? turned : up;
+        map.m_up.normalize();
+    }
+    map.m_zoom        += (was_active ? 0.15f * f : 1.0f) * (zoom - map.m_zoom);
+    map.m_contraction += f * (contraction - map.m_contraction);
+    map.m_active = true;
+#endif
+}   // updateMovingMiniMap
+
+//-----------------------------------------------------------------------------
+/** Returns the position of a point on the displayed minimap in pixels, from
+ *  the lower left corner of the map.
+ *  \param limit Points outside of the moving map are moved to its border.
+ */
+void RaceGUI::mapPointToScreenMap(const Vec3& xyz, Vec3* draw_at,
+                                  bool limit) const
+{
+    Track::getCurrentTrack()->mapPoint2MiniMap(xyz, draw_at);
+    const MovingMiniMap& map = m_moving_map;
+    if (!map.m_active)
+        return;
+
+    const core::vector2df d = core::vector2df(draw_at->getX(),
+        draw_at->getY()) - map.m_center;
+    core::vector2df p(d.X * map.m_up.Y - d.Y * map.m_up.X,
+                      d.X * map.m_up.X + d.Y * map.m_up.Y);
+    p *= map.m_zoom;
+    p.Y *= map.m_contraction;
+    const float radius = 0.5f * m_map_width - 0.35f * m_minimap_ai_size;
+    if (limit && p.getLength() > radius)
+        p *= radius / p.getLength();
+    draw_at->setX(p.X + 0.5f * m_map_width);
+    draw_at->setY(p.Y + 0.5f * m_map_height);
+}   // mapPointToScreenMap
+
+//-----------------------------------------------------------------------------
+/** Draws the visible part of the track, see updateMovingMiniMap. */
+void RaceGUI::drawMovingMiniMap(int lower_y)
+{
+#ifndef SERVER_ONLY
+    using namespace HUDShapes;
+    const MovingMiniMap& map = m_moving_map;
+    const core::vector2df center(m_map_left + 0.5f * m_map_width,
+                                 lower_y - 0.5f * m_map_height);
+    const float radius = 0.5f * m_map_width;
+    const Points window = ellipse(center, radius, radius, 64);
+    drawPolygon(window, video::SColor(150, 8, 13, 24));
+
+    // Find the part of the image that is visible in the window
+    Points image;
+    for (const core::vector2df& point : window)
+    {
+        const float x = (point.X - center.X) / map.m_zoom;
+        const float y = (center.Y - point.Y) / map.m_zoom / map.m_contraction;
+        image.push_back(core::vector2df(
+            (map.m_center.X + x * map.m_up.Y + y * map.m_up.X) / m_map_width,
+            1.0f - (map.m_center.Y - x * map.m_up.X + y * map.m_up.Y)
+                 / m_map_height));
+    }
+    image = HUDShapes::clip(image, core::rectf(0.0f, 0.0f, 1.0f, 1.0f));
+
+    Points points;
+    for (const core::vector2df& uv : image)
+    {
+        const core::vector2df d(uv.X * m_map_width - map.m_center.X,
+                                (1.0f - uv.Y) * m_map_height - map.m_center.Y);
+        const float x = d.X * map.m_up.Y - d.Y * map.m_up.X;
+        const float y = d.X * map.m_up.X + d.Y * map.m_up.Y;
+        points.push_back(core::vector2df(center.X + x * map.m_zoom,
+            center.Y - y * map.m_zoom * map.m_contraction));
+    }
+    drawTexturedPolygon(Track::getCurrentTrack()->getMiniMapTexture(), points,
+                        image, video::SColor(215, 255, 255, 255));
+
+    // Circles on the track, which become ellipses for a moving kart
+    const float line = std::max(1.0f, m_map_width / 170.0f);
+    for (int i = 1; i <= 2; i++)
+    {
+        const float r = radius * i / 3.0f;
+        drawOutline(ellipse(center, r, r * map.m_contraction), line,
+                    video::SColor(110, 90, 225, 255));
+    }
+    drawOutline(window, 2.0f * line, video::SColor(255, 52, 84, 116));
+#endif
+}   // drawMovingMiniMap
+
+//-----------------------------------------------------------------------------
 /** Draws the mini map and the position of all karts on it.
  */
-void RaceGUI::drawGlobalMiniMap()
+void RaceGUI::drawGlobalMiniMap(float dt)
 {
 #ifndef SERVER_ONLY
     //TODO : exception for some game modes ? Another option "Hidden in race, shown in battle ?"
@@ -706,7 +918,11 @@ void RaceGUI::drawGlobalMiniMap()
     core::rect<s32> dest(m_map_left, upper_y,
                          m_map_left + m_map_width, lower_y);
 
-    track->drawMiniMap(dest);
+    updateMovingMiniMap(dt);
+    if (m_moving_map.m_active)
+        drawMovingMiniMap(lower_y);
+    else
+        track->drawMiniMap(dest);
 
     World* world = World::getWorld();
     CaptureTheFlag *ctf_world = dynamic_cast<CaptureTheFlag*>(World::getWorld());
@@ -719,7 +935,7 @@ void RaceGUI::drawGlobalMiniMap()
         translucence.setAlpha(128);
         if (!ctf_world->isRedFlagInBase())
         {
-            track->mapPoint2MiniMap(Track::getCurrentTrack()->getRedFlag().getOrigin(),
+            mapPointToScreenMap(Track::getCurrentTrack()->getRedFlag().getOrigin(),
                 &draw_at);
             core::rect<s32> rs(core::position2di(0, 0), m_red_flag->getSize());
             core::rect<s32> rp(m_map_left+(int)(draw_at.getX()-(m_minimap_player_size/1.4f)),
@@ -731,7 +947,7 @@ void RaceGUI::drawGlobalMiniMap()
         Vec3 pos = ctf_world->getRedHolder() == -1 ? ctf_world->getRedFlag() :
             ctf_world->getKart(ctf_world->getRedHolder())->getSmoothedTrans().getOrigin();
 
-        track->mapPoint2MiniMap(pos, &draw_at);
+        mapPointToScreenMap(pos, &draw_at);
         core::rect<s32> rs(core::position2di(0, 0), m_red_flag->getSize());
         core::rect<s32> rp(m_map_left+(int)(draw_at.getX()-(m_minimap_player_size/1.4f)),
                                  lower_y   -(int)(draw_at.getY()+(m_minimap_player_size/2.2f)),
@@ -741,7 +957,7 @@ void RaceGUI::drawGlobalMiniMap()
 
         if (!ctf_world->isBlueFlagInBase())
         {
-            track->mapPoint2MiniMap(Track::getCurrentTrack()->getBlueFlag().getOrigin(),
+            mapPointToScreenMap(Track::getCurrentTrack()->getBlueFlag().getOrigin(),
                 &draw_at);
             core::rect<s32> rs(core::position2di(0, 0), m_blue_flag->getSize());
             core::rect<s32> rp(m_map_left+(int)(draw_at.getX()-(m_minimap_player_size/1.4f)),
@@ -754,7 +970,7 @@ void RaceGUI::drawGlobalMiniMap()
         pos = ctf_world->getBlueHolder() == -1 ? ctf_world->getBlueFlag() :
             ctf_world->getKart(ctf_world->getBlueHolder())->getSmoothedTrans().getOrigin();
 
-        track->mapPoint2MiniMap(pos, &draw_at);
+        mapPointToScreenMap(pos, &draw_at);
         core::rect<s32> bs(core::position2di(0, 0), m_blue_flag->getSize());
         core::rect<s32> bp(m_map_left+(int)(draw_at.getX()-(m_minimap_player_size/1.4f)),
                                  lower_y   -(int)(draw_at.getY()+(m_minimap_player_size/2.2f)),
@@ -798,7 +1014,7 @@ void RaceGUI::drawGlobalMiniMap()
             continue;
         const Vec3& xyz = kart->getSmoothedTrans().getOrigin();
         Vec3 draw_at;
-        track->mapPoint2MiniMap(xyz, &draw_at);
+        mapPointToScreenMap(xyz, &draw_at);
 
         video::ITexture* icon = sta ? m_heart_icon :
             kart->getKartProperties()->getMinimapIcon();
@@ -850,7 +1066,15 @@ void RaceGUI::drawGlobalMiniMap()
                 Vec3 direction(trans.getBasis().getColumn(2));
                 // Get the rotation to rotate the icon frame
                 float rotation = atan2f(direction.getZ(),direction.getX());
-                if (track->getMinimapInvert())
+                if (m_moving_map.m_active)
+                {
+                    Vec3 from, to;
+                    mapPointToScreenMap(xyz, &from, /*limit*/false);
+                    mapPointToScreenMap(xyz + direction, &to, /*limit*/false);
+                    rotation = atan2f(to.getY() - from.getY(),
+                                      to.getX() - from.getX());
+                }
+                else if (track->getMinimapInvert())
                 {   // correct the direction due to invert minimap for blue
                     rotation = rotation + M_PI;
                 }
@@ -872,7 +1096,7 @@ void RaceGUI::drawGlobalMiniMap()
     for(unsigned int i = 0; i != wormholes.size(); i++)
     {
         Vec3 draw_at;
-        track->mapPoint2MiniMap(wormholes[i], &draw_at);
+        mapPointToScreenMap(wormholes[i], &draw_at);
 
         video::ITexture* icon = m_wormhole_icon;
 
@@ -890,7 +1114,7 @@ void RaceGUI::drawGlobalMiniMap()
     if (soccer_world)
     {
         Vec3 draw_at;
-        track->mapPoint2MiniMap(soccer_world->getBallPosition(), &draw_at);
+        mapPointToScreenMap(soccer_world->getBallPosition(), &draw_at);
 
         core::rect<s32> source(core::position2di(0, 0), m_soccer_ball->getSize());
         core::rect<s32> position(m_map_left+(int)(draw_at.getX()-(m_minimap_player_size/2.5f)),
@@ -1022,233 +1246,6 @@ void RaceGUI::drawEnergyMeter(int x, int y, const AbstractKart *kart,
 }   // drawEnergyMeter
 
 //-----------------------------------------------------------------------------
-/** Draws the rank of a player.
- *  \param kart The kart of the player.
- *  \param offset Offset of top left corner for this display (for splitscreen).
- *  \param min_ratio Scaling of the screen (for splitscreen).
- *  \param meter_width Width of the meter (inside which the rank is shown).
- *  \param meter_height Height of the meter (inside which the rank is shown).
- *  \param dt Time step size.
- */
-void RaceGUI::drawRank(const AbstractKart *kart,
-                      const core::vector2df &offset,
-                      float min_ratio, int meter_width,
-                      int meter_height, float dt)
-{
-    // Draw rank
-    World *world = World::getWorld();
-    if (!world || !world->shouldDrawSpeedometerDigit())
-        return;
-
-    std::pair<int, video::SColor> digit_data = world->getSpeedometerDigit(kart);
-
-    int number = digit_data.first;
-    video::SColor color = digit_data.second;
-
-    int id = kart->getWorldKartId();
-
-    if (m_animation_states.find(id) == m_animation_states.end())
-    {
-        m_animation_duration[id] = 0.0f;
-        m_animation_states[id] = AS_NONE;
-        m_last_digit[id] = number;
-    }
-
-    if (m_animation_states[id] == AS_NONE)
-    {
-        if (m_last_digit[id] != number)
-        {
-            m_animation_duration[id] = 0.0f;
-            m_animation_states[id] = AS_SMALLER;
-        }
-    }
-    else
-    {
-        m_animation_duration[id] += dt;
-    }
-
-    float scale = 1.0f;
-    int shown_number = number;
-    const float DURATION = 0.4f;
-    const float MIN_SHRINK = 0.3f;
-    if (m_animation_states[id] == AS_SMALLER)
-    {
-        scale = 1.0f - m_animation_duration[id]/ DURATION;
-        shown_number = m_last_digit[id];
-        if (scale < MIN_SHRINK)
-        {
-            m_animation_states[id] = AS_BIGGER;
-            m_animation_duration[id] = 0.0f;
-            // Store the new rank
-            m_last_digit[id] = number;
-            scale = MIN_SHRINK;
-        }
-    }
-    else if (m_animation_states[id] == AS_BIGGER)
-    {
-        scale = m_animation_duration[id] / DURATION + MIN_SHRINK;
-        shown_number = m_last_digit[id];
-        if (scale > 1.0f)
-        {
-            m_animation_states[id] = AS_NONE;
-            scale = 1.0f;
-        }
-
-    }
-    else
-    {
-        m_last_digit[id] = number;
-    }
-
-    gui::ScalableFont* font = GUIEngine::getHighresDigitFont();
-    
-    int font_height = font->getDimension(L"X").Height;
-    font->setScale((float)meter_height / font_height * 0.4f * scale);
-    std::ostringstream oss;
-    oss << shown_number; // the current font has no . :(   << ".";
-
-    core::recti pos;
-    pos.LowerRightCorner = core::vector2di(int(offset.X + 0.64f*meter_width),
-                                           int(offset.Y - 0.49f*meter_height));
-    pos.UpperLeftCorner = core::vector2di(int(offset.X + 0.64f*meter_width),
-                                          int(offset.Y - 0.49f*meter_height));
-
-    font->setBlackBorder(true);
-    font->draw(oss.str().c_str(), pos, color, true, true);
-    font->setBlackBorder(false);
-    font->setScale(1.0f);
-}   // drawRank
-
-//-----------------------------------------------------------------------------
-/** Draws the speedometer, the display of available nitro, and
- *  the rank of the kart (inside the speedometer).
- *  \param kart The kart for which to show the data.
- *  \param viewport The viewport to use.
- *  \param scaling Which scaling to apply to the speedometer.
- *  \param dt Time step size.
- */
-void RaceGUI::drawSpeedEnergyRank(const AbstractKart* kart,
-                                 const core::recti &viewport,
-                                 const core::vector2df &scaling,
-                                 float dt)
-{
-#ifndef SERVER_ONLY
-    float min_ratio         = std::min(scaling.X, scaling.Y);
-    const int SPEEDWIDTH   = 128;
-    int meter_width        = (int)(SPEEDWIDTH*min_ratio);
-    int meter_height       = (int)(SPEEDWIDTH*min_ratio);
-
-    drawEnergyMeter(viewport.LowerRightCorner.X ,
-                    (int)(viewport.LowerRightCorner.Y),
-                    kart, viewport, scaling);
-
-    // First draw the meter (i.e. the background )
-    // -------------------------------------------------------------------------
-    core::vector2df offset;
-    offset.X = (float)(viewport.LowerRightCorner.X-meter_width) - 24.0f*scaling.X;
-    offset.Y = viewport.LowerRightCorner.Y-10.0f*scaling.Y;
-
-    const core::rect<s32> meter_pos((int)offset.X,
-                                    (int)(offset.Y-meter_height),
-                                    (int)(offset.X+meter_width),
-                                    (int)offset.Y);
-    const core::rect<s32> meter_texture_coords(core::position2d<s32>(0,0),
-                                               m_speed_meter_icon->getSize());
-    draw2DImage(m_speed_meter_icon, meter_pos, meter_texture_coords, NULL,
-                       NULL, true);
-    // TODO: temporary workaround, shouldn't have to use
-    // draw2DVertexPrimitiveList to render a simple rectangle
-
-    const float speed =  kart->getSpeed();
-
-    drawRank(kart, offset, min_ratio, meter_width, meter_height, dt);
-
-
-    if(speed <=0) return;  // Nothing to do if speed is negative.
-
-    // Draw the actual speed bar (if the speed is >0)
-    // ----------------------------------------------
-    float speed_ratio = speed/40.0f; //max displayed speed of 40
-    if(speed_ratio>1) speed_ratio = 1;
-
-    // see computeVerticesForMeter for the detail of the drawing
-    // If increasing this, update drawMeterTexture
-
-    const int vertices_count = 12;
-
-    video::S3DVertex vertices[vertices_count];
-
-    // The positions for A to J2 are defined here.
-
-    // They are calculated from speedometer.png
-    // A is the center of the speedometer's circle
-    // B2, C, D, E, F, G, H, I and J1 are points on the line
-    // from A to their respective 1/8th threshold division
-    // B2 is 36.9 degrees clockwise from the vertical (on bottom-left)
-    // J1 is 70.7 degrees clockwise from the vertical (on upper-right)
-    // B1 and J2 are used for correct display of the 3D effect
-    // They are 1,13* further than the speedometer farther position because
-    // the lines between them would otherwise cut through the outside circle.
-
-    core::vector2df position[vertices_count];
-
-    position[0].X = 0.546f;//A
-    position[0].Y = 0.566f;//A
-    position[1].X = 0.216f;//B1
-    position[1].Y = 1.036f;//B1
-    position[2].X = 0.201f;//B2
-    position[2].Y = 1.023f;//B2
-    position[3].X = 0.036f;//C
-    position[3].Y = 0.831f;//C
-    position[4].X = -0.029f;//D
-    position[4].Y = 0.589f;//D
-    position[5].X = 0.018f;//E
-    position[5].Y = 0.337f;//E
-    position[6].X = 0.169f;//F
-    position[6].Y = 0.134f;//F
-    position[7].X = 0.391f;//G
-    position[7].Y = 0.014f;//G
-    position[8].X = 0.642f;//H
-    position[8].Y = 0.0f;//H
-    position[9].X = 0.878f;//I
-    position[9].Y = 0.098f;//I
-    position[10].X = 1.046f;//J1
-    position[10].Y = 0.285f;//J1
-    position[11].X = 1.052f;//J2
-    position[11].Y = 0.297f;//J2
-
-    // The speed ratios at which different triangles must be used.
-
-    float threshold[vertices_count-2];
-    threshold[0] = 0.00001f;//for the 3D margin
-    threshold[1] = 0.125f;
-    threshold[2] = 0.25f;
-    threshold[3] = 0.375f;
-    threshold[4] = 0.50f;
-    threshold[5] = 0.625f;
-    threshold[6] = 0.750f;
-    threshold[7] = 0.875f;
-    threshold[8] = 0.99999f;//for the 3D margin
-    threshold[9] = 1.0f;
-
-    //3D effect : wait for the full border to appear before drawing
-    for (int i=0;i<8;i++)
-    {
-        if ((speed_ratio-0.125f*i < 0.00625f && speed_ratio-0.125f*i >= 0.0f) || (0.125f*i-speed_ratio < 0.0045f && 0.125f*i-speed_ratio >= 0.0f) )
-        {
-            speed_ratio = 0.125f*i-0.0045f;
-            break;
-        }
-    }
-
-    unsigned int count = computeVerticesForMeter(position, threshold, vertices, vertices_count,
-                                                     speed_ratio, meter_width, meter_height, offset);
-
-
-    drawMeterTexture(m_speed_bar_icon, vertices, count);
-#endif
-}   // drawSpeedEnergyRank
-
 void RaceGUI::drawMeterTexture(video::ITexture *meter_texture, video::S3DVertex vertices[], unsigned int count, bool reverse)
 {
 #ifndef SERVER_ONLY
@@ -1403,7 +1400,10 @@ void RaceGUI::drawLap(const AbstractKart* kart,
         viewport.LowerRightCorner.X == (int)(irr_driver->getActualScreenSize().Width) &&
         !RaceManager::get()->getIfEmptyScreenSpaceExists())
     {
-        pos.UpperLeftCorner.Y = irr_driver->getActualScreenSize().Height*12/100;
+        // There is a time difference below the timer in races with ghosts
+        const int y = isTimeOnDashboard() &&
+                      !RaceManager::get()->hasGhostKarts() ? 3 : 12;
+        pos.UpperLeftCorner.Y = irr_driver->getActualScreenSize().Height*y/100;
     }
     pos.LowerRightCorner.Y  = viewport.LowerRightCorner.Y+20;
     pos.UpperLeftCorner.X   = viewport.LowerRightCorner.X
@@ -1499,7 +1499,9 @@ void RaceGUI::drawLap(const AbstractKart* kart,
     // due to waiting for final race result from server
     if (lap + 1> RaceManager::get()->getNumLaps())
         lap--;
-    const bool show_lap_counter = lap >= 0;
+    const TutorialWorld* lesson = TutorialWorld::isRelativityLesson() ?
+        dynamic_cast<TutorialWorld*>(world) : NULL;
+    const bool show_lap_counter = lap >= 0 && !lesson;
 
     int icon_width = irr_driver->getActualScreenSize().Height/19;
     if (show_lap_counter)
@@ -1529,7 +1531,9 @@ void RaceGUI::drawLap(const AbstractKart* kart,
         font->setScale(1.0f);
     }
 
-    if (Relativity::isEnabled())
+    // Otherwise these values are on the dashboard
+    if (Relativity::isEnabled() && m_multitouch_gui != NULL &&
+        !m_multitouch_gui->isSpectatorMode())
     {
         const Kart* sr_kart = dynamic_cast<const Kart*>(kart);
         if (sr_kart)
@@ -1550,7 +1554,10 @@ void RaceGUI::drawLap(const AbstractKart* kart,
                 (double)state.m_speed, (double)c_light);
             const core::stringw v_line = formatActualVLine(state.m_speed);
             const core::stringw beta_line = formatBetaLine(display_beta);
-            const core::stringw proper_time_line =
+            // In the lesson it can be compared with the timer above
+            const core::stringw proper_time_line = lesson ?
+                StringUtils::utf8ToWide("\xcf\x84 " + StringUtils::timeToString(
+                    (float)lesson->getLessonKartTime())) :
                 formatProperLapTimeLine(state.m_proper_time_s);
             const core::stringw c_light_line =
                 formatCLightLine(c_light);

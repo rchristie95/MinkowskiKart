@@ -12,4 +12,6 @@
   <material name="nbr_parking.png" ignore="Y" backface-culling="N"/>
   <material name="nbr_access.png" ignore="Y" backface-culling="N"/>
   <material name="nbr_water.png" ignore="Y" backface-culling="N"/>
+  <material name="lesson_start_gate.png" gloss-map="lesson_gate_glow.png" ignore="Y" backface-culling="N"/>
+  <material name="lesson_finish_gate.png" gloss-map="lesson_gate_glow.png" ignore="Y" backface-culling="N"/>
 </materials>

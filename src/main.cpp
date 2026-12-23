@@ -243,7 +243,9 @@ extern "C" {
 #include "karts/kart_properties_manager.hpp"
 #include "karts/official_karts.hpp"
 #include "modes/cutscene_world.hpp"
+#include "modes/tutorial_world.hpp"
 #include "modes/demo_world.hpp"
+#include "modes/standard_race.hpp"
 #include "network/protocols/connect_to_server.hpp"
 #include "network/crypto.hpp"
 #include "network/protocols/client_lobby.hpp"
@@ -268,6 +270,7 @@ extern "C" {
 #include "online/request_manager.hpp"
 #include "race/grand_prix_manager.hpp"
 #include "race/highscore_manager.hpp"
+#include "race/highscores.hpp"
 #include "race/history.hpp"
 #include "race/race_manager.hpp"
 #include "relativity/relativity_math.hpp"
@@ -552,6 +555,20 @@ void setupRaceStart()
     StateManager::get()->createActivePlayer(
         PlayerManager::get()->getPlayer(0), device);
 
+    // Debug: MK_TEST_PLAYERS=n starts a split screen race with n players
+    if (const char* test_players = getenv("MK_TEST_PLAYERS"))
+    {
+        const int players = std::max(1, std::min(4, atoi(test_players)));
+        RaceManager::get()->setNumPlayers(players);
+        for (int i = 1; i < players; i++)
+        {
+            StateManager::get()->createActivePlayer(
+                PlayerManager::get()->getPlayer(0), device);
+            RaceManager::get()->setPlayerKart(i,
+                UserConfigParams::m_default_kart);
+        }
+    }
+
     if (!kart_properties_manager->getKart(UserConfigParams::m_default_kart))
     {
         Log::warn("main", "Kart '%s' is unknown so will use the "
@@ -772,6 +789,10 @@ void cmdDebugHelp()
     "                                   s=memory Log memory usage, s=misc Log other events.\n"
     "       --gamepad-visuals           Debug gamepads by visualising their values.\n"
     "       --no-high-scores            Disable writing high scores.\n"
+    "       --tutorial                  Start the tutorial.\n"
+    "       --relativity-lesson         Start the last part of the tutorial.\n"
+    "       --proper-time-trial         Start a time trial that is won by the lowest\n"
+    "                                   proper time.\n"
     "       --unit-testing              Run unit tests and exit.\n"
     "       --gamepad-debug             Enable verbose logging of gamepad button presses.\n"
     "       --keyboard-debug            Enable verbose logging of keyboard key presses.\n"
@@ -1327,6 +1348,12 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
         }
     }   // --mode
 
+    if (CommandLine::has("--proper-time-trial"))
+    {
+        RaceManager::get()->setMinorMode(RaceManager::MINOR_MODE_TIME_TRIAL);
+        RaceManager::get()->setProperTimeTrial(true);
+    }
+
     const bool is_soccer =
         RaceManager::get()->getMinorMode() == RaceManager::MINOR_MODE_SOCCER;
     const bool is_battle = RaceManager::get()->isBattleMode();
@@ -1731,8 +1758,22 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
             // Add 1 for the player kart
             RaceManager::get()->setNumKarts(1);
             RaceManager::get()->setMinorMode(RaceManager::MINOR_MODE_SOCCER);
+            // Without a goal limit the match would be over at once
+            RaceManager::get()->setMaxGoal(std::max(1,
+                (int)UserConfigParams::m_num_goals));
         }
     }   // --track
+
+    const bool relativity_lesson = CommandLine::has("--relativity-lesson");
+    if (CommandLine::has("--tutorial") || relativity_lesson)
+    {
+        UserConfigParams::m_no_start_screen = true;
+        RaceManager::get()->setMinorMode(RaceManager::MINOR_MODE_TUTORIAL);
+        RaceManager::get()->setTrack(relativity_lesson ?
+            TutorialWorld::LESSON_TRACK : "tutorial");
+        RaceManager::get()->setNumKarts(1);
+        RaceManager::get()->setNumLaps(1);
+    }   // --tutorial or --relativity-lesson
 
     // used only for debugging/testing
     if (CommandLine::has("--cutscene", &s))
@@ -1769,6 +1810,12 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
             numKarts = stk_config->m_max_karts;
         }
         RaceManager::get()->setNumKarts( numKarts );
+        if (RaceManager::get()->isSoccerMode() && numKarts > 1)
+        {
+            // Local players are in the blue team, see World::setAITeam
+            RaceManager::get()->setNumRedAI(numKarts / 2);
+            RaceManager::get()->setNumBlueAI(numKarts - numKarts / 2 - 1);
+        }
         Log::verbose("main", "%d karts will be used.", numKarts);
     }   // --numkarts
 
@@ -3006,6 +3053,15 @@ void runUnitTests()
 
     Log::info("UnitTest", "PowerupManager");
     PowerupManager::unitTesting();
+
+    Log::info("UnitTest", "SFXManager");
+    SFXManager::unitTesting();
+
+    Log::info("UnitTest", "Highscores");
+    Highscores::unitTesting();
+
+    Log::info("UnitTest", "StandardRace");
+    StandardRace::unitTesting();
 
     Log::info("UnitTest", "Kart characteristics");
     CombinedCharacteristic::unitTesting();

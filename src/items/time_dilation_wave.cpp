@@ -114,6 +114,13 @@ void TimeDilationWaveProjectile::affectKart(AbstractKart* kart, float distance)
         kart->isEliminated() || kart->isInvulnerable())
         return;
 
+    // Don't slow down teammates in team world
+    World* world = World::getWorld();
+    if (world->hasTeam() &&
+        world->getKartTeam(kart->getWorldKartId()) ==
+        world->getKartTeam(m_owner->getWorldKartId()))
+        return;
+
     const unsigned int kart_id = kart->getWorldKartId();
     if (kart_id >= m_affected.size() || m_affected[kart_id])
         return;
@@ -132,8 +139,11 @@ void TimeDilationWaveProjectile::affectKart(AbstractKart* kart, float distance)
         distance / TimeDilationWave::RADIUS);
     const float c_factor = 0.5f + 0.5f * distance_fraction;
 
+    // Positions only describe who is ahead in a race, not in an arena.
+    const bool is_arena = RaceManager::get()->isBattleMode() ||
+                          RaceManager::get()->isSoccerMode();
     float rank_mult = 1.0f;
-    if (m_owner->getPosition() > kart->getPosition())
+    if (!is_arena && m_owner->getPosition() > kart->getPosition())
     {
         float position_factor = 1.0f;
         if (kart->getPosition() != 1 && m_owner->getPosition() > 2)

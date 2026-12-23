@@ -41,6 +41,47 @@
 
 namespace
 {
+/** Selects the kart hit by the Maxwell-Boltzmann powerup: the leader in a
+ *  race. Arenas have no meaningful leader (e.g. soccer positions are only a
+ *  kart order), so there the closest active opponent is hit instead.
+ *  \param owner The kart that uses the powerup.
+ *  \return The kart to affect, or NULL if there is no valid one.
+ */
+AbstractKart* getMaxwellBoltzmannTarget(const AbstractKart *owner)
+{
+    World *world = World::getWorld();
+    const bool is_arena = RaceManager::get()->isBattleMode() ||
+                          RaceManager::get()->isSoccerMode();
+    AbstractKart *target = NULL;
+    float min_dist_2 = 0.0f;
+    for (unsigned int i = 0; i < world->getNumKarts(); i++)
+    {
+        AbstractKart *kart = world->getKart(i);
+        if (kart == owner || kart->isEliminated() || kart->isInvulnerable())
+            continue;
+        if (!is_arena)
+        {
+            if (kart->getPosition() == 1)
+                return kart;
+            continue;
+        }
+        if (kart->isGhostKart() ||
+            (world->hasTeam() &&
+             world->getKartTeam(kart->getWorldKartId()) ==
+             world->getKartTeam(owner->getWorldKartId())))
+            continue;
+        const float dist_2 =
+            (float)(kart->getXYZ() - owner->getXYZ()).length2();
+        if (!target || dist_2 < min_dist_2)
+        {
+            target = kart;
+            min_dist_2 = dist_2;
+        }
+    }
+    return target;
+}   // getMaxwellBoltzmannTarget
+
+// ----------------------------------------------------------------------------
 uint64_t mixItemCollectionSeed(uint64_t value)
 {
     value = (1664525L * value + 1013904223L);
@@ -284,6 +325,15 @@ void Powerup::use()
     else
         m_played_sound_ticks.insert(ticks);
 
+    // Debug: show which items are used if they are granted by MK_GIVE_POWERUP
+    static const bool log_use = getenv("MK_GIVE_POWERUP") != NULL;
+    if (log_use)
+    {
+        Log::info("Powerup", "Kart %d uses item %d at %f.",
+                  m_kart->getWorldKartId(), (int)m_type,
+                  World::getWorld()->getTime());
+    }
+
     const KartProperties *kp = m_kart->getKartProperties();
 
     // The player gets an achievement point for using a powerup
@@ -411,14 +461,12 @@ void Powerup::use()
         break;
 
     case PowerupManager::POWERUP_MAXWELL_BOLTZMANN:
-        // Maxwell-Boltzmann: punish the leader with deterministic Brownian
-        // velocity kicks in the local track-tangent plane.
-        for(unsigned int i = 0 ; i < world->getNumKarts(); ++i)
+        // Maxwell-Boltzmann: punish the leader (or in an arena the closest
+        // opponent) with deterministic Brownian velocity kicks in the local
+        // track-tangent plane.
         {
-            AbstractKart *kart=world->getKart(i);
-            if(kart->isEliminated() || kart->isInvulnerable()) continue;
-            if(kart == m_kart) continue;
-            if(kart->getPosition() == 1)
+            AbstractKart *kart = getMaxwellBoltzmannTarget(m_kart);
+            if (kart)
             {
                 kart->getAttachment()->set(Attachment::ATTACH_MAXWELL_BOLTZMANN,
                                            stk_config->time2Ticks(
@@ -438,7 +486,6 @@ void Powerup::use()
 
                     m_sound_use->play();
                 }
-                break;
             }
         }
 

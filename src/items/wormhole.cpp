@@ -34,6 +34,8 @@
 #include "network/network_string.hpp"
 #include "physics/triangle_mesh.hpp"
 #include "physics/btKart.hpp"
+#include "tracks/arena_graph.hpp"
+#include "tracks/arena_node.hpp"
 #include "tracks/drive_graph.hpp"
 #include "tracks/check_manager.hpp"
 #include "tracks/check_line.hpp"
@@ -55,6 +57,59 @@
 #include <cmath>
 #include <memory>
 #include <sstream>
+
+namespace
+{
+/** Preferred driving distance between the two mouths in an arena. */
+const float ARENA_EXIT_DISTANCE = 60.0f;
+/** Mouths closer than this would not be a useful shortcut. */
+const float ARENA_MIN_MOUTH_DISTANCE = 15.0f;
+
+// ----------------------------------------------------------------------------
+/** Returns the arena node with its centre closest to a position. */
+int findClosestArenaNode(const ArenaGraph *graph, const btVector3 &position)
+{
+    int closest = Graph::UNKNOWN_SECTOR;
+    float min_dist_2 = 0.0f;
+    for (unsigned int i = 0; i < graph->getNumNodes(); i++)
+    {
+        const float dist_2 =
+            (float)(graph->getNode(i)->getCenter() - position).length2();
+        if (closest == Graph::UNKNOWN_SECTOR || dist_2 < min_dist_2)
+        {
+            closest = (int)i;
+            min_dist_2 = dist_2;
+        }
+    }
+    return closest;
+}   // findClosestArenaNode
+
+// ----------------------------------------------------------------------------
+/** Finds a direction in which a kart leaving the given node has room to
+ *  drive: the longest way that is about as short as the straight line, up to
+ *  a reasonable distance. */
+btVector3 findOpenArenaDirection(const ArenaGraph *graph, int from,
+                                 const btVector3 &fallback)
+{
+    const btVector3 origin = graph->getNode(from)->getCenter();
+    btVector3 best = fallback;
+    float best_distance = 0.0f;
+    for (unsigned int i = 0; i < graph->getNumNodes(); i++)
+    {
+        const float driving = graph->getDistance(from, (int)i);
+        if ((int)i == from || driving > 40.0f)
+            continue;
+        const btVector3 delta = graph->getNode(i)->getCenter() - origin;
+        const float straight = (float)delta.length();
+        if (straight > best_distance && driving <= straight * 1.1f)
+        {
+            best = delta;
+            best_distance = straight;
+        }
+    }
+    return best;
+}   // findOpenArenaDirection
+}   // namespace
 
 float Wormhole::m_st_entry_distance = 20.0f;
 float Wormhole::m_st_exit_distance = 100.0f;
@@ -281,6 +336,107 @@ bool Wormhole::sampleTrackPlacement(float distance_ahead,
 }   // sampleTrackPlacement
 
 // ----------------------------------------------------------------------------
+/** Places both mouths in an arena. There is no driveline to follow there, and
+ *  a fixed distance ahead can be outside of the walls, so nodes of the
+ *  navigation mesh are used. All distances are taken from the mesh, which
+ *  keeps the result identical on all computers in a network game.
+ *  \return False if this is not an arena, or no suitable nodes exist.
+ */
+bool Wormhole::sampleArenaPlacement(btTransform *out_entry,
+                                    btTransform *out_exit) const
+{
+    const ArenaGraph *graph = ArenaGraph::get();
+    if (!graph || graph->getNumNodes() < 2)
+        return false;
+
+    const btVector3 owner_position = m_owner->getXYZ();
+    const btVector3 owner_forward = getForward(m_owner->getTrans());
+    const int owner_node = findClosestArenaNode(graph, owner_position);
+    const btVector3 wanted_entry =
+        owner_position + owner_forward * m_st_entry_distance;
+
+    // Entry: closest reachable node to the usual place ahead of the kart,
+    // but never on top of the kart that fired.
+    const float unreachable = 9999.0f;
+    const float min_owner_distance = m_st_trigger_radius * 2.0f;
+    int entry = Graph::UNKNOWN_SECTOR;
+    float best_score = 0.0f;
+    for (unsigned int i = 0; i < graph->getNumNodes(); i++)
+    {
+        const btVector3 center = graph->getNode(i)->getCenter();
+        if (graph->getDistance(owner_node, (int)i) >= unreachable ||
+            (center - owner_position).length() < min_owner_distance)
+            continue;
+        const float score = (float)(center - wanted_entry).length();
+        if (entry == Graph::UNKNOWN_SECTOR || score < best_score)
+        {
+            entry = (int)i;
+            best_score = score;
+        }
+    }
+    if (entry == Graph::UNKNOWN_SECTOR)
+        return false;
+
+    // Exit: about ARENA_EXIT_DISTANCE away (or as far as a small arena
+    // allows), and preferably not right next to a wall.
+    const btVector3 entry_center = graph->getNode(entry)->getCenter();
+    int exit = Graph::UNKNOWN_SECTOR;
+    for (unsigned int i = 0; i < graph->getNumNodes(); i++)
+    {
+        const float driving = graph->getDistance(entry, (int)i);
+        const btVector3 center = graph->getNode(i)->getCenter();
+        if (driving >= unreachable ||
+            (center - entry_center).length() < ARENA_MIN_MOUTH_DISTANCE ||
+            (center - owner_position).length() < min_owner_distance)
+            continue;
+        const float score = fabsf(driving - ARENA_EXIT_DISTANCE)
+                          + (graph->getNode(i)->isNearEdge() ? 10.0f : 0.0f);
+        if (exit == Graph::UNKNOWN_SECTOR || score < best_score)
+        {
+            exit = (int)i;
+            best_score = score;
+        }
+    }
+    if (exit == Graph::UNKNOWN_SECTOR)
+        return false;
+
+    // The center of a node can be far off the path of the kart. Use the place
+    // straight ahead if it is part of the arena.
+    btVector3 entry_position = entry_center;
+    int wanted_node = Graph::UNKNOWN_SECTOR;
+    graph->findRoadSector(Vec3(wanted_entry), &wanted_node);
+    if (wanted_node != Graph::UNKNOWN_SECTOR &&
+        graph->getDistance(owner_node, wanted_node) < unreachable)
+    {
+        const btVector3 up = graph->getNode(wanted_node)->getNormal();
+        const btVector3 center = graph->getNode(wanted_node)->getCenter();
+        entry_position = wanted_entry - up * (wanted_entry - center).dot(up);
+        entry = wanted_node;
+    }
+
+    const int nodes[2] = { entry, exit };
+    const btVector3 positions[2] =
+        { entry_position, graph->getNode(exit)->getCenter() };
+    const btVector3 forwards[2] =
+    {
+        entry_position - owner_position,
+        findOpenArenaDirection(graph, exit, owner_forward)
+    };
+    btTransform *transforms[2] = { out_entry, out_exit };
+    for (int i = 0; i < 2; i++)
+    {
+        const btVector3 up = graph->getNode(nodes[i])->getNormal();
+        // Keep the forward direction in the plane of the ground
+        const btVector3 forward = forwards[i] - up * forwards[i].dot(up);
+        transforms[i]->setIdentity();
+        transforms[i]->setOrigin(positions[i]
+                               + up * (m_st_visual_radius * 0.12f));
+        transforms[i]->setRotation(buildOrientation(forward, up));
+    }
+    return true;
+}   // sampleArenaPlacement
+
+// ----------------------------------------------------------------------------
 void Wormhole::alignBodyToEndpoints()
 {
     btTransform midpoint = m_endpoint_transforms[0];
@@ -354,6 +510,24 @@ void Wormhole::teleportKart(AbstractKart *kart, int source_index)
                             + destination.getBasis() * planar_offset
                             + dst_forward * (m_st_trigger_radius
                                             + kart->getKartLength() * 0.6f);
+    if (const ArenaGraph *arena = ArenaGraph::get())
+    {
+        // The mouth itself is always inside of the arena. If the usual place
+        // in front of it is not, leave from the mouth instead: the cooldown
+        // prevents the kart from being sent straight back.
+        int sector = Graph::UNKNOWN_SECTOR;
+        arena->findRoadSector(Vec3(exit_position), &sector);
+        if (sector == Graph::UNKNOWN_SECTOR)
+            exit_position = destination.getOrigin();
+    }
+    static const bool log_use = getenv("MK_GIVE_POWERUP") != NULL;
+    if (log_use)
+    {
+        Log::info("Wormhole", "Kart %d teleported from %f %f %f to %f %f %f.",
+                  kart->getWorldKartId(), kart->getXYZ().getX(),
+                  kart->getXYZ().getY(), kart->getXYZ().getZ(),
+                  exit_position.x(), exit_position.y(), exit_position.z());
+    }
     new_transform.setOrigin(exit_position);
     new_transform.setRotation(destination.getRotation()
                             * source.getRotation().inverse()
@@ -457,8 +631,24 @@ void Wormhole::updateTeleporters()
     {
         AbstractKart *kart = world->getKart(i);
         if (!kart || kart->isGhostKart() || kart->isEliminated() || kart->hasFinishedRace() ||
-            kart->getKartAnimation() || m_kart_cooldowns[i] > now)
+            kart->getKartAnimation())
         {
+            continue;
+        }
+
+        if (m_kart_cooldowns[i] > now)
+        {
+            // A kart has to leave the mouth before it can be used again,
+            // otherwise a slow kart is sent back and forth.
+            for (const btTransform &endpoint : m_endpoint_transforms)
+            {
+                if ((kart->getXYZ() - endpoint.getOrigin()).length2() <=
+                    trigger_radius_sq)
+                {
+                    m_kart_cooldowns[i] = std::max((int)m_kart_cooldowns[i],
+                        now + stk_config->time2Ticks(m_st_reentry_cooldown));
+                }
+            }
             continue;
         }
 
@@ -692,12 +882,25 @@ void Wormhole::onFireFlyable()
     getBody()->setLinearVelocity(btVector3(0.0f, 0.0f, 0.0f));
     getBody()->setAngularVelocity(btVector3(0.0f, 0.0f, 0.0f));
 
-    m_endpoint_transforms[0] = buildEntryTransform();
-    sampleTrackPlacement(m_st_entry_distance, &m_endpoint_transforms[0]);
-    if (!sampleTrackPlacement(m_st_exit_distance, &m_endpoint_transforms[1]))
-        m_endpoint_transforms[1] = buildFallbackExitTransform();
+    if (!sampleArenaPlacement(&m_endpoint_transforms[0],
+                              &m_endpoint_transforms[1]))
+    {
+        m_endpoint_transforms[0] = buildEntryTransform();
+        sampleTrackPlacement(m_st_entry_distance, &m_endpoint_transforms[0]);
+        if (!sampleTrackPlacement(m_st_exit_distance,
+                                  &m_endpoint_transforms[1]))
+            m_endpoint_transforms[1] = buildFallbackExitTransform();
+    }
 
     rebuildCheckpointPath();
+    if (getenv("MK_GIVE_POWERUP"))
+    {
+        const btVector3 &a = m_endpoint_transforms[0].getOrigin();
+        const btVector3 &b = m_endpoint_transforms[1].getOrigin();
+        const btVector3 k = m_owner->getXYZ();
+        Log::info("Wormhole", "Kart at %f %f %f opened %f %f %f and %f %f %f.",
+            k.x(), k.y(), k.z(), a.x(), a.y(), a.z(), b.x(), b.y(), b.z());
+    }
 
     alignBodyToEndpoints();
     m_have_endpoints = true;

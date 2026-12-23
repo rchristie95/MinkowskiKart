@@ -144,14 +144,14 @@
 
   <battle-weight-list>
     <weights num-karts="1">
-      <weight single  ="10   30    61     0       0       9     30     0       0      0"
+      <weight single  ="10   30    61     0      14       9     30    12      14     14"
               multi   =" 0    0     5     0       0       0      0     0       0      0" />
     </weights>
   </battle-weight-list>
 
   <soccer-weight-list>
     <weights num-karts="1">
-      <weight single  =" 0   30    61     0       0       9     30     0       0      0"
+      <weight single  =" 0   30    61     0      14       9     30    12      14     14"
               multi   =" 0    0     5     0       0       0      0     0       0      0" />
     </weights>
   </soccer-weight-list>

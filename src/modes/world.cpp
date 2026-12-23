@@ -50,6 +50,7 @@
 #include "karts/controller/network_player_controller.hpp"
 #include "karts/kart.hpp"
 #include "karts/kart_model.hpp"
+#include "karts/kart_properties.hpp"
 #include "karts/kart_properties_manager.hpp"
 #include "karts/kart_rewinder.hpp"
 #include "main_loop.hpp"
@@ -91,6 +92,28 @@
 #include <ISceneManager.h>
 
 World* World::m_world[PT_COUNT];
+
+//-----------------------------------------------------------------------------
+namespace
+{
+/** Debug: an AI which drives the kart of a player, see World::update. The kart
+ *  still counts as the kart of the player, e.g. for results and records. */
+template<typename AI> class PlayerTestAI : public AI
+{
+private:
+    /** The controller of the player, owned by the kart. */
+    Controller *m_player;
+public:
+    PlayerTestAI(AbstractKart *kart, Controller *player)
+        : AI(kart), m_player(player) {}
+    virtual bool isPlayerController() const OVERRIDE
+                                   { return m_player->isPlayerController(); }
+    virtual bool isLocalPlayerController() const OVERRIDE
+                              { return m_player->isLocalPlayerController(); }
+    virtual core::stringw getName(bool include_handicap_string = true) const
+        OVERRIDE       { return m_player->getName(include_handicap_string); }
+};   // PlayerTestAI
+}   // namespace
 
 /** The main world class is used to handle the track and the karts.
  *  The end of the race is detected in two phases: first the (abstract)
@@ -140,6 +163,7 @@ World::World() : WorldStatus()
     m_schedule_unpause   = false;
     m_schedule_exit_race = false;
     m_schedule_tutorial  = false;
+    m_schedule_relativity_lesson = false;
     m_is_network_world   = false;
     m_restart_camera        = false;
 
@@ -367,6 +391,8 @@ void World::reset(bool restart)
         m_race_gui       = m_saved_race_gui;
         m_saved_race_gui = NULL;
     }
+
+    Relativity::resetRulesChangedInRace();
 
     m_ended_early = false;
     m_schedule_pause = false;
@@ -773,6 +799,8 @@ void World::terminateRace()
         }
     }   // i<kart_amount
 
+    updateFinalPositions();
+
     /** Only update high scores when these conditions are met:
      *  * The race is not over a network
      *  * There is at least 1 real kart in play
@@ -1128,6 +1156,12 @@ void World::updateWorld(int ticks)
                 delete this;
                 TutorialUtils::startTutorial(true /*from overworld*/);
             }
+            else if (m_schedule_relativity_lesson)
+            {
+                delete this;
+                TutorialUtils::startRelativityLesson(
+                    RaceManager::get()->raceWasStartedFromOverworld());
+            }
             else
             {
                 delete this;
@@ -1151,6 +1185,16 @@ void World::scheduleTutorial()
     m_schedule_exit_race = true;
     m_schedule_tutorial = true;
 }   // scheduleTutorial
+
+//-----------------------------------------------------------------------------
+/** Ends this race and starts the relativity lesson, the last part of the
+ *  tutorial, which is on another track.
+ */
+void World::scheduleRelativityLesson()
+{
+    m_schedule_exit_race = true;
+    m_schedule_relativity_lesson = true;
+}   // scheduleRelativityLesson
 
 //-----------------------------------------------------------------------------
 /** This updates all only graphical elements. It is only called once per
@@ -1207,6 +1251,30 @@ void World::updateGraphics(float dt)
  */
 void World::update(int ticks)
 {
+    // Debug: MK_TEST_AI_PLAYER=1 lets the computer drive for the players, so
+    // that results, records and the tutorial can be tested without input.
+    static const bool test_ai_player = getenv("MK_TEST_AI_PLAYER") != NULL;
+    if (test_ai_player && isRacePhase())
+    {
+        for (auto &kart : m_karts)
+        {
+            Controller *controller = kart->getController();
+            if (!dynamic_cast<LocalPlayerController*>(controller) ||
+                kart->hasFinishedRace() || kart->isEliminated())
+                continue;
+            if (RaceManager::get()->isBattleMode())
+                controller = new PlayerTestAI<BattleAI>(kart.get(), controller);
+            else if (RaceManager::get()->isSoccerMode())
+                controller = new PlayerTestAI<SoccerAI>(kart.get(), controller);
+            else
+                controller = new PlayerTestAI<SkiddingAI>(kart.get(), controller);
+            kart->setController(controller);
+            // MK_GIVE_NITRO=1 also fills the tank
+            if (getenv("MK_GIVE_NITRO"))
+                kart->setEnergy(kart->getKartProperties()->getNitroMax());
+        }
+    }
+
 #ifdef DEBUG
     assert(m_magic_number == 0xB01D6543);
 #endif
@@ -1342,7 +1410,9 @@ Highscores* World::getHighscores() const
 {
     if (isNetworkWorld() || !m_use_highscores) return NULL;
 
-    const Highscores::HighscoreType type = "HST_" + getIdent();
+    const Highscores::HighscoreType type =
+        RaceManager::get()->isProperTimeTrial() ? Highscores::PROPER_TIME_TYPE
+                                                : "HST_" + getIdent();
 
     Highscores * highscores =
         highscore_manager->getHighscores(type,
@@ -1376,6 +1446,9 @@ Highscores* World::getGPHighscores() const
 void World::updateHighscores(int* best_highscore_rank)
 {
     if(!m_use_highscores) return;
+
+    // Times are only comparable if the whole race used the same rules.
+    if (Relativity::haveRulesChangedInRace()) return;
 
     // Add times to highscore list. First compute the order of karts,
     // so that the timing of the fastest kart is added first (otherwise
@@ -1425,6 +1498,7 @@ void World::updateHighscores(int* best_highscore_rank)
 
         Highscores* highscores = getHighscores();
         float highscore_value = RaceManager::get()->isLapTrialMode() ? static_cast<float>(getFinishedLapsOfKart(index[pos]))
+                                 : RaceManager::get()->isProperTimeTrial() ? k->getFinishProperTime()
                                                                      : k->getFinishTime();
         // The player is a local player, so there is a name:
         int highscore_rank = highscores->addData(k->getIdent(), k->getController()->getName(), highscore_value);

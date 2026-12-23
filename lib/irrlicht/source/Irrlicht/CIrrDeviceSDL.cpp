@@ -1060,6 +1060,9 @@ bool CIrrDeviceSDL::run()
 
 void CIrrDeviceSDL::handleNewSize(u32 width, u32 height)
 {
+	// Minimized window, keep the last valid size
+	if (width == 0 || height == 0)
+		return;
 	if (width != Width || height != Height)
 	{
 		Width = width;

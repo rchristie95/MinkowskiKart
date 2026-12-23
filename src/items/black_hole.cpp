@@ -261,7 +261,10 @@ bool BlackHole::updateAndDelete(int ticks)
     }
 
     if (m_roll_sfx && m_roll_sfx->getStatus()==SFXBase::SFX_PLAYING)
-        m_roll_sfx->setPosition(getXYZ());
+    {
+        m_roll_sfx->setSpeedPosition(SFXManager::get()->getDopplerFactor(
+            getXYZ(), Vec3(getVelocity())), getXYZ());
+    }
 
     return false;
 }   // updateAndDelete

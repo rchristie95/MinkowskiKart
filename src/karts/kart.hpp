@@ -231,6 +231,9 @@ protected:
 
     float           m_finish_time;
 
+    /** The time a clock on this kart shows when it finishes the race. */
+    float           m_finish_proper_time;
+
      /** The amount of energy collected with nitro cans. Note that it
       *  must be float, since dt is subtraced in each timestep. */
     float         m_collected_energy;
@@ -573,6 +576,10 @@ public:
     /** Returns the finished time for a kart. */
     virtual float getFinishTime () const OVERRIDE { return m_finish_time; }
     // ----------------------------------------------------------------------------------------
+    /** Returns the proper time this kart needed to finish the race. Only
+     *  defined if hasFinishedRace() is true. */
+    float getFinishProperTime() const           { return m_finish_proper_time; }
+    // ----------------------------------------------------------------------------------------
     /** Returns true if this kart has finished the race. */
     virtual bool hasFinishedRace () const OVERRIDE { return m_finished_race; }
     // -----------------------------------------------------------------------------------------
@@ -606,6 +613,9 @@ public:
     // ----------------------------------------------------------------------------------------
     /** Set this kart race result. */
     void setRaceResult();
+    // ----------------------------------------------------------------------------------------
+    /** Must be called if the position changed after the end of the race. */
+    void updateRaceResult();
     // ----------------------------------------------------------------------------------------
     /** Returns whether this kart is a ghost (replay) kart. */
     virtual bool isGhostKart() const OVERRIDE { return false;  }

@@ -45,6 +45,18 @@ std::unique_ptr<SkinWidgetContainer> g_static_container;
 /** Stores the height of an static container to allow showing both. */
 int s_msg_raise = 0;
 
+/** Parts of the bottom corners which messages should not cover. */
+struct UsedCorners
+{
+    int m_left, m_right, m_height;
+    bool operator!=(const UsedCorners& o) const
+    {
+        return m_left != o.m_left || m_right != o.m_right ||
+            m_height != o.m_height;
+    }
+};
+UsedCorners g_used_corners = { 0, 0, 0 };
+
 // ============================================================================
 /** A base class for any messages. */
 class Message
@@ -111,6 +123,24 @@ protected:
     /** Font and screen size used to detect if re-initialization is needed */
     gui::IGUIFont* m_font;
     core::dimension2du m_screen_size;
+
+    /** Used corners for which the position was computed. */
+    UsedCorners m_used_corners;
+
+    // ------------------------------------------------------------------------
+    /** Breaks the message into lines.
+     *  \return Number of lines. */
+    int layoutLines(int max_width)
+    {
+        m_font->initGlyphLayouts(m_message, m_gls);
+        gui::removeHighlightedURL(m_gls);
+        gui::breakGlyphLayouts(m_gls, (float)max_width,
+            m_font->getInverseShaping(), m_font->getScale());
+        const core::dimension2du dim = gui::getGlyphLayoutsDimension(m_gls,
+            m_font->getHeightPerLine(), m_font->getInverseShaping(),
+            m_font->getScale());
+        return (int)dim.Height / std::max(1, (int)m_font->getHeightPerLine());
+    }   // layoutLines
 public:
     TextMessage(MessageQueue::MessageType mt, const core::stringw &message) :
         Message(5.0f, message)
@@ -146,8 +176,7 @@ public:
         const unsigned width = m_screen_size.Width;
         const unsigned height = m_screen_size.Height;
         m_font = GUIEngine::getFont();
-        m_font->initGlyphLayouts(m_message, m_gls);
-        gui::removeHighlightedURL(m_gls);
+        m_used_corners = g_used_corners;
         // Reserve space for 3 lines of text, it will occupy the circle
         const int max_width = width - (brp.m_left_border +
             brp.m_right_border) - (m_font->getHeightPerLine() * 3);
@@ -157,8 +186,30 @@ public:
             return;
         }
 
-        gui::breakGlyphLayouts(m_gls, (float)max_width,
-            m_font->getInverseShaping(), m_font->getScale());
+        // During a race use the space between minimap and dashboard if the
+        // message fits there, otherwise display it above of them.
+        int left = 0;
+        int right = (int)width;
+        int raise = 0;
+        if (m_used_corners.m_height > 0)
+        {
+            const int gap = (int)width - m_used_corners.m_left -
+                m_used_corners.m_right;
+            const int gap_width = gap - ((int)width - max_width);
+            if (gap_width > m_font->getHeightPerLine() * 6 &&
+                layoutLines(gap_width) <= 3)
+            {
+                left = m_used_corners.m_left;
+                right = left + gap;
+            }
+            else
+            {
+                layoutLines(max_width);
+                raise = m_used_corners.m_height;
+            }
+        }
+        else
+            layoutLines(max_width);
         core::dimension2du dim = gui::getGlyphLayoutsDimension(m_gls,
             m_font->getHeightPerLine(), m_font->getInverseShaping(),
             m_font->getScale());
@@ -184,8 +235,9 @@ public:
         int left_icon_size = dim.Height;
         int total_width = dim.Width + brp.m_left_border + brp.m_right_border +
             left_icon_size;
-        int x = (width - total_width) / 2;
-        int y = height - int(dim.Height) - m_font->getHeightPerLine() / 2;
+        int x = left + (right - left - total_width) / 2;
+        int y = height - int(dim.Height) - m_font->getHeightPerLine() / 2 -
+            raise;
 
         if (x < 0 || y < 0)
         {
@@ -214,7 +266,8 @@ public:
         // This happen when GUIEngine is reset (when font size changed for
         // example)
         if (m_font != GUIEngine::getFont() ||
-            m_screen_size != irr_driver->getActualScreenSize())
+            m_screen_size != irr_driver->getActualScreenSize() ||
+            m_used_corners != g_used_corners)
             init();
         int pos_transform = 0;
         if (m_container == g_container.get())
@@ -349,6 +402,14 @@ void updatePosition()
     if (g_static_message)
         g_static_message->init();
 }   // updatePosition
+
+// ----------------------------------------------------------------------------
+void setUsedCorners(int left, int right, int height)
+{
+    g_used_corners.m_left = left;
+    g_used_corners.m_right = right;
+    g_used_corners.m_height = height;
+}   // setUsedCorners
 
 // ----------------------------------------------------------------------------
 /** Adds a Text message to the message queue.

@@ -29,6 +29,7 @@
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
 #include "karts/kart_properties.hpp"
+#include "modes/world.hpp"
 #include "network/network_string.hpp"
 #include "physics/physical_object.hpp"
 #include "physics/physics.hpp"
@@ -198,6 +199,18 @@ bool Photon::hit(AbstractKart *kart, PhysicalObject *obj)
 {
     if (isOwnerImmunity(kart) || m_moved_to_infinity || !m_has_server_state)
         return false;
+
+    // A teammate absorbs the photon without being blinded or pulled back.
+    World *world = World::getWorld();
+    if (kart && world->hasTeam() &&
+        world->getKartTeam(kart->getWorldKartId()) ==
+        world->getKartTeam(m_owner->getWorldKartId()))
+    {
+        m_keep_alive = 0;
+        moveToInfinity(false/*set_moveable_trans*/);
+        m_moved_to_infinity = true;
+        return false;
+    }
 
     // pulling back makes no sense in battle mode, since this mode is not a race.
     // so in battle mode, always hide view

@@ -26,6 +26,39 @@ typedef double progress_t;
 #include "utils/file_utils.hpp"
 #include "utils/log.hpp"
 
+#ifdef FIX_CURL_MBEDTLS_PROFILE
+#include <mbedtls/ssl.h>
+#include <curl/curl.h>
+#include <cstring>
+
+// ----------------------------------------------------------------------------
+/** The libcurl for Windows that is part of our dependencies reads the default
+ *  certificate profile of mbedTLS from a wrong address. No hash or key type
+ *  is accepted then, so every https connection failed. Set the profile here,
+ *  with the same values as mbedtls_x509_crt_profile_default. Certificates are
+ *  still fully verified.
+ */
+static CURLcode setCertificateProfile(CURL* curl, void* ssl_config, void* data)
+{
+    static const mbedtls_x509_crt_profile profile =
+    {
+        MBEDTLS_X509_ID_FLAG(MBEDTLS_MD_SHA256) |
+        MBEDTLS_X509_ID_FLAG(MBEDTLS_MD_SHA384) |
+        MBEDTLS_X509_ID_FLAG(MBEDTLS_MD_SHA512),
+        0xFFFFFFF, // Any key type
+        MBEDTLS_X509_ID_FLAG(MBEDTLS_ECP_DP_SECP256R1) |
+        MBEDTLS_X509_ID_FLAG(MBEDTLS_ECP_DP_SECP384R1) |
+        MBEDTLS_X509_ID_FLAG(MBEDTLS_ECP_DP_SECP521R1) |
+        MBEDTLS_X509_ID_FLAG(MBEDTLS_ECP_DP_BP256R1) |
+        MBEDTLS_X509_ID_FLAG(MBEDTLS_ECP_DP_BP384R1) |
+        MBEDTLS_X509_ID_FLAG(MBEDTLS_ECP_DP_BP512R1),
+        2048
+    };
+    mbedtls_ssl_conf_cert_profile((mbedtls_ssl_config*)ssl_config, &profile);
+    return CURLE_OK;
+}   // setCertificateProfile
+#endif
+
 // ============================================================================
 bool Online::globalHTTPRequestInit()
 {
@@ -184,6 +217,15 @@ void Online::HTTPRequest::operation()
         Log::error("HTTPRequest", "Error %d: '%s'.", error,
             curl_easy_strerror(error));
     }
+#ifdef FIX_CURL_MBEDTLS_PROFILE
+    // The game can be built with mbedTLS while curl uses something else
+    const curl_version_info_data* info = curl_version_info(CURLVERSION_NOW);
+    if (info->ssl_version && strstr(info->ssl_version, "mbedTLS"))
+    {
+        curl_easy_setopt(curl_session, CURLOPT_SSL_CTX_FUNCTION,
+            &setCertificateProfile);
+    }
+#endif
     curl_easy_setopt(curl_session, CURLOPT_SSL_VERIFYPEER, 1L);
     curl_easy_setopt(curl_session, CURLOPT_SSL_VERIFYHOST, 2L);
 

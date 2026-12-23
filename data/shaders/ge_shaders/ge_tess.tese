@@ -32,6 +32,7 @@ layout(location = 5) out vec3  f_normal;
 layout(location = 6) out vec3  f_tangent;
 layout(location = 7) out vec3  f_bitangent;
 layout(location = 8) out vec4  f_world_position;
+layout(location = 9) out float f_facing;
 
 #include "utils/camera.glsl"
 #include "utils/relativity_bridge.glsl"
@@ -97,6 +98,8 @@ void main()
 
     f_world_position = deformed_pos;
     f_normal    = deformed_normal;
+    f_facing    = dot(deformed_normal,
+        u_camera.m_inverse_view_matrix[3].xyz - world_pos.xyz);
     f_tangent   = deformed_tangent;
     f_bitangent = normalize(raw_bitangent);
     f_material_id = tc_material_id[0];

@@ -383,6 +383,7 @@ void Kart::reset()
     m_finished_race        = false;
     m_eliminated           = false;
     m_finish_time          = 0.0f;
+    m_finish_proper_time   = 0.0f;
     m_bubblegum_ticks      = 0;
     m_bubblegum_torque_sign = true;
     m_invulnerable_ticks   = 0;
@@ -1016,6 +1017,19 @@ void Kart::finishedRace(float time, bool from_server)
 
     m_finish_time   = time;
 
+    // The proper time of karts that are still driving when the race ends has
+    // to be estimated like their finish time: assume that they continue at
+    // the average pace. A kart that did finish can have crossed the line a
+    // fraction of a time step ago, which then has to be removed again.
+    const double proper_time = m_relativistic_state.m_proper_time_s;
+    const double remaining =
+        (double)time - m_relativistic_state.m_coordinate_time_s;
+    double rate = 1.0 / m_relativistic_state.m_gamma;
+    if (remaining > 0.1 && m_relativistic_state.m_coordinate_time_s > 0.0)
+        rate = proper_time / m_relativistic_state.m_coordinate_time_s;
+    m_finish_proper_time =
+        (float)std::max(0.0, proper_time + remaining * rate);
+
     m_controller->finishedRace(time);
     m_kart_model->finishedRace();
     RaceManager::get()->kartFinishedRace(this, time);
@@ -1034,8 +1048,10 @@ void Kart::finishedRace(float time, bool from_server)
             if (RaceManager::get()->getMinorMode() == RaceManager::MINOR_MODE_FOLLOW_LEADER)
                 win_position = 2;
 
-            // There is no win if there is no possibility of losing
-            if (RaceManager::get()->getNumberOfKarts() == 1)
+            // There is no win if there is no possibility of losing, and a
+            // proper time trial is not decided by who finishes first.
+            if (RaceManager::get()->getNumberOfKarts() == 1 ||
+                RaceManager::get()->isProperTimeTrial())
                 one_kart = true;
 
             if ((getPosition() == (int)win_position &&
@@ -1075,6 +1091,15 @@ void Kart::finishedRace(float time, bool from_server)
             KartModel::AF_WIN_START : KartModel::AF_LOSE_START);
     }
 }   // finishedRace
+
+//-----------------------------------------------------------------------------
+void Kart::updateRaceResult()
+{
+    setRaceResult();
+    if (m_eliminated || isGhostKart()) return;
+    m_kart_model->setAnimation(m_race_result ?
+        KartModel::AF_WIN_START : KartModel::AF_LOSE_START);
+}   // updateRaceResult
 
 //-----------------------------------------------------------------------------
 void Kart::setRaceResult()
@@ -2885,10 +2910,19 @@ void Kart::updateEngineSFX(float dt)
     if(!SFXManager::get()->sfxAllowed())
         return;
     
-    if (m_skid_sound)
-        m_skid_sound->setPosition(getSmoothedXYZ());
-    if (m_nitro_sound)
-        m_nitro_sound->setPosition(getSmoothedXYZ());
+    // The pitch of all sounds changes if this kart approaches or passes the
+    // listener. It can only be set while a sound is played.
+    const float doppler = SFXManager::get()->getDopplerFactor(
+        getSmoothedXYZ(), Vec3(getVelocity()));
+    for (SFXBase *sfx : { m_skid_sound, m_nitro_sound })
+    {
+        if (!sfx)
+            continue;
+        if (sfx->getStatus() == SFXBase::SFX_PLAYING)
+            sfx->setSpeedPosition(doppler, getSmoothedXYZ());
+        else
+            sfx->setPosition(getSmoothedXYZ());
+    }
 
     if (!m_engine_sound)
         return;
@@ -2912,13 +2946,13 @@ void Kart::updateEngineSFX(float dt)
         float gears = 3.0f * fmod(fc, 0.333334f);
         assert(!std::isnan(f));
         m_last_factor_engine_sound = (0.9f*f + gears) * 0.35f;
-        m_engine_sound->setSpeedPosition(0.6f + m_last_factor_engine_sound, getSmoothedXYZ());
+        m_engine_sound->setSpeedPosition((0.6f + m_last_factor_engine_sound) * doppler, getSmoothedXYZ());
     }
     else
       {
         // When flying, reduce progressively the sound engine (since we can't accelerate)
         m_last_factor_engine_sound *= (1.0f-0.1f*dt);
-        m_engine_sound->setSpeedPosition(0.6f + m_last_factor_engine_sound, getSmoothedXYZ());
+        m_engine_sound->setSpeedPosition((0.6f + m_last_factor_engine_sound) * doppler, getSmoothedXYZ());
         if (m_speed < 0.1f) m_last_factor_engine_sound = 0.0f;
       }
 }   // updateEngineSFX

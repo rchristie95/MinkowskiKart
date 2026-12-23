@@ -84,6 +84,18 @@
                         <spacer width="3%"/>
                         <label id="record-race-text" proportion="3" I18N="In the track info screen" text="Record the race for ghost replay" text_align="left" align="center"/>
                     </div>
+
+                    <spacer width="1" height="1%"/>
+
+                    <div width="100%" height="fit" layout="horizontal-row" id="proper-time-div">
+                        <div proportion="1" height="fit" layout="horizontal-row">
+                            <div width="100%" height="fit" text-align="center" layout="vertical-row" >
+                                <checkbox id="proper-time" align="center"/>
+                            </div>
+                        </div>
+                        <spacer width="3%"/>
+                        <label id="proper-time-text" proportion="3" I18N="In the track info screen" text="Proper Time Trial: least aged kart wins" text_align="left" align="center"/>
+                    </div>
                 </box><!-- Race options box -->
                 
                 <spacer width="1" height="2%"/>

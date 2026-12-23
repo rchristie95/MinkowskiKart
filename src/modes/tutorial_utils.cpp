@@ -17,6 +17,7 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "modes/tutorial_utils.hpp"
+#include "modes/tutorial_world.hpp"
 
 #include "config/player_manager.hpp"
 #include "config/user_config.hpp"
@@ -27,13 +28,15 @@
 
 namespace TutorialUtils
 {
-    void startTutorial(bool from_overworld)
+    static void startTutorialTrack(const std::string& track,
+                                   bool from_overworld)
     {
         RaceManager::get()->setNumPlayers(1);
         RaceManager::get()->setMajorMode (RaceManager::MAJOR_MODE_SINGLE);
         RaceManager::get()->setMinorMode (RaceManager::MINOR_MODE_TUTORIAL);
         RaceManager::get()->setNumKarts( 1 );
-        RaceManager::get()->setTrack( "tutorial" );
+        RaceManager::get()->setTrack( track );
+        RaceManager::get()->setNumLaps(1);
         RaceManager::get()->setDifficulty(RaceManager::DIFFICULTY_EASY);
         RaceManager::get()->setReverseTrack(false);
 
@@ -66,5 +69,18 @@ namespace TutorialUtils
         StateManager::get()->enterGameState();
         RaceManager::get()->setupPlayerKartInfo();
         RaceManager::get()->startNew(from_overworld);
-    }
+    }   // startTutorialTrack
+
+    // ------------------------------------------------------------------------
+    void startTutorial(bool from_overworld)
+    {
+        startTutorialTrack("tutorial", from_overworld);
+    }   // startTutorial
+
+    // ------------------------------------------------------------------------
+    /** Starts the last part of the tutorial, see TutorialWorld. */
+    void startRelativityLesson(bool from_overworld)
+    {
+        startTutorialTrack(TutorialWorld::LESSON_TRACK, from_overworld);
+    }   // startRelativityLesson
 }

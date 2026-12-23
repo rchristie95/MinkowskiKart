@@ -611,6 +611,7 @@ namespace GE
         std::string getDriverVersionString() const;
         void destroySwapChainRelated(bool handle_surface);
         void createSwapChainRelated(bool handle_surface);
+    void createSwapChainWhenVisible();
         void buildCommandBuffers();
         void createBillboardQuad();
     };

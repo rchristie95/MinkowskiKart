@@ -15,7 +15,7 @@
         </properties>
         <shaders>
             <vertex>spm.vert</vertex>
-            <fragment>solid.frag</fragment>
+            <fragment>solid_twosided.frag</fragment>
             <depth>depth_only.frag</depth>
             <skinning-vertex>spm_skinning.vert</skinning-vertex>
         </shaders>

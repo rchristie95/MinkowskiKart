@@ -51,6 +51,7 @@
 #include "network/protocol_manager.hpp"
 #include "network/network_config.hpp"
 #include "network/network_string.hpp"
+#include "relativity/relativity_math.hpp"
 #include "replay/replay_play.hpp"
 #include "scriptengine/property_animator.hpp"
 #include "states_screens/grand_prix_cutscene.hpp"
@@ -127,6 +128,7 @@ RaceManager::RaceManager()
     m_difficulty         = DIFFICULTY_MEDIUM;
     m_major_mode         = MAJOR_MODE_SINGLE;
     m_minor_mode         = MINOR_MODE_NORMAL_RACE;
+    m_proper_time_trial  = false;
     m_ai_superpower      = SUPERPOWER_NONE;
     m_track_number       = 0;
     m_coin_target        = 0;
@@ -373,6 +375,17 @@ void RaceManager::computeRandomKartList()
 }   // computeRandomKartList
 
 //---------------------------------------------------------------------------------------------
+/** Sets the minor mode. This also resets all options which are only valid
+ *  for one race started in a certain way: they have to be set afterwards.
+ */
+void RaceManager::setMinorMode(MinorRaceModeType mode)
+{
+    m_minor_mode = mode;
+    m_proper_time_trial = false;
+    Relativity::clearRaceRules();
+}   // setMinorMode
+
+//---------------------------------------------------------------------------------------------
 /** \brief Starts a new race or GP (or other mode).
  *  It sets up the list of player karts, AI karts, GP tracks if relevant
  *  etc.
@@ -432,6 +445,15 @@ void RaceManager::startNew(bool from_overworld)
                     Log::info("RaceManager","%d",isLapTrialMode());
                     if (isLapTrialMode())
                         m_gp_time_target = m_saved_gp->getTimeTarget();
+                    // Continue with the same speed of light, otherwise the
+                    // overall time can't be compared. Not known if the GP
+                    // was saved by an old version.
+                    if (m_saved_gp->getCLight() > 0)
+                    {
+                        Relativity::setRaceRules(
+                            (float)m_saved_gp->getCLight(),
+                            m_saved_gp->getMaxBeta());
+                    }
                 }   // if m_saved_gp==NULL
             }   // if m_continue_saved_gp
         }   // if !network_world
@@ -778,6 +800,9 @@ void RaceManager::saveGP()
     {
         m_saved_gp->setKarts(m_kart_status);
         m_saved_gp->setNextTrack(m_track_number);
+        m_saved_gp->setRelativityRules(
+            (int)Relativity::getConfiguredNormalCLight(),
+            Relativity::getConfiguredMaxBeta());
     }
     else  if(!m_grand_prix.isRandomGP())
     {
@@ -792,6 +817,8 @@ void RaceManager::saveGP()
             m_skipped_tracks_in_gp,
             isLapTrialMode() ? m_gp_time_target : 0.0f,
             0,
+            (int)Relativity::getConfiguredNormalCLight(),
+            Relativity::getConfiguredMaxBeta(),
             m_kart_status);
 
         // If a new GP is saved, delete any other saved data for this
@@ -1040,6 +1067,7 @@ void RaceManager::exitRace(bool delete_world)
     track_manager->onDemandLoadTrackScreenshots();
     m_saved_gp = NULL;
     m_track_number = 0;
+    Relativity::clearRaceRules();
 
     RichPresenceNS::RichPresence::get()->update(true);
 }   // exitRace

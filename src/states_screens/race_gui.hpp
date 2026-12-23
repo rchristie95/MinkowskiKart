@@ -28,6 +28,7 @@
 using namespace irr;
 
 #include "states_screens/race_gui_base.hpp"
+#include "states_screens/relativity_dashboard.hpp"
 
 class AbstractKart;
 class InputMap;
@@ -101,20 +102,25 @@ private:
     /** Texture for the hit limit icon*/
     irr::video::ITexture* m_champion;
 
-    /** Texture for speedometer. */
-    irr::video::ITexture *m_speed_meter_icon;
-    irr::video::ITexture *m_speed_bar_icon;
+    /** Speed, clocks, position and nitro of each player. */
+    RelativityDashboard m_dashboard;
 
-    /** Animation state: none, getting smaller (old value),
-     *  getting bigger (new number). */
-    enum AnimationState {AS_NONE, AS_SMALLER, AS_BIGGER};
-    std::map<int, AnimationState> m_animation_states;
-
-    /** How long the speedometer digit animation has been shown for this number. */
-    std::map<int, float> m_animation_duration;
-
-    /** Stores the previous digit on the center of the speedometer for each number. */
-    std::map<int, int> m_last_digit;
+    /** The minimap around the kart, see updateMovingMiniMap. */
+    struct MovingMiniMap
+    {
+        bool  m_active;
+        /** Position of the kart on the image of the track, in pixels. */
+        irr::core::vector2df m_center;
+        /** Direction on the image that is up on the screen. */
+        irr::core::vector2df m_up;
+        float m_zoom;
+        /** Factor for all distances in the direction of travel. */
+        float m_contraction;
+        MovingMiniMap() : m_active(false), m_center(0.0f, 0.0f),
+                          m_up(0.0f, 1.0f), m_zoom(1.0f), m_contraction(1.0f)
+        {}
+    };
+    MovingMiniMap m_moving_map;
 
     bool m_is_tutorial;
 
@@ -122,16 +128,9 @@ private:
     void drawEnergyMeter       (int x, int y, const AbstractKart *kart,
                                 const core::recti &viewport,
                                 const core::vector2df &scaling);
-    void drawSpeedEnergyRank   (const AbstractKart* kart,
-                                const core::recti &viewport,
-                                const core::vector2df &scaling, float dt);
     void drawLap               (const AbstractKart* kart,
                                 const core::recti &viewport,
                                 const core::vector2df &scaling);
-    void drawRank              (const AbstractKart *kart,
-                                const core::vector2df &offset,
-                                float min_ratio, int meter_width,
-                                int meter_height, float dt);
 
     /* Helper functions for drawing meters */
 
@@ -142,7 +141,13 @@ private:
                                          int gauge_height, core::vector2df offset);
 
     /** Display items that are shown once only (for all karts). */
-    void drawGlobalMiniMap     ();
+    void drawGlobalMiniMap     (float dt);
+    void updateMovingMiniMap   (float dt);
+    void drawMovingMiniMap     (int lower_y);
+    void mapPointToScreenMap   (const Vec3& xyz, Vec3* draw_at,
+                                bool limit = true) const;
+    bool isTimeOnDashboard     () const;
+    void updateUsedCorners     ();
     void drawGlobalTimer       ();
     void drawLiveDifference    ();
 

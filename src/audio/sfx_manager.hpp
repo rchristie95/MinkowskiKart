@@ -195,6 +195,9 @@ private:
     /** Up vector of the listener. */
     Vec3                      m_listener_up;
 
+    /** Velocity of the listener. Only used by the main thread. */
+    Vec3                      m_listener_velocity;
+
 
     /** The buffers and info for all sound effects. These are shared among all
      *  instances of SFXOpenal. */
@@ -288,7 +291,16 @@ public:
     static const std::string getErrorString(int err);
 
     void                     positionListener(const Vec3 &position,
-                                              const Vec3 &front, const Vec3 &up);
+                                              const Vec3 &front, const Vec3 &up,
+                                              const Vec3 &velocity = Vec3(0, 0, 0));
+    float                    getDopplerFactor(const Vec3 &position,
+                                              const Vec3 &velocity) const;
+    static float             computeDopplerFactor(const Vec3 &source,
+                                              const Vec3 &source_velocity,
+                                              const Vec3 &listener,
+                                              const Vec3 &listener_velocity,
+                                              float c_light);
+    static void              unitTesting();
     SFXBase*                 quickSound(const std::string &soundName);
 
     /** Called when sound was muted/unmuted */

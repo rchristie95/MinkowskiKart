@@ -1983,6 +1983,9 @@ def create_textures(track_dir):
         return tuple(color)
 
     write_texture(track_dir / "mobius_road_visual.png", 128, 128, road)
+    # Blue is emission: keeps the road readable where the sun is behind it.
+    write_texture(track_dir / "mobius_road_glow.png", 16, 16,
+                  lambda u, v: (0.0, 0.0, 36.0 / 255.0, 1.0))
     write_texture(track_dir / "mobius_collision.png", 8, 8, collision)
     write_texture(track_dir / "mobius_safety_collision.png", 8, 8, collision)
     write_texture(track_dir / "mobius_wall_collision.png", 8, 8, wall)
@@ -2035,7 +2038,7 @@ def write_materials_xml(track_dir):
     (track_dir / "materials.xml").write_text(
         f"""<?xml version="1.0"?>
 <materials>
-  <material name="mobius_road_visual.png" ignore="Y" backface-culling="N"/>
+  <material name="mobius_road_visual.png" gloss-map="mobius_road_glow.png" ignore="Y" backface-culling="N"/>
   <material name="mobius_collision.png" high-adhesion="Y" has-gravity="Y" backface-culling="N"/>
   <material name="mobius_safety_collision.png" high-adhesion="Y" has-gravity="Y" backface-culling="N"/>
   <material name="mobius_wall_collision.png" high-adhesion="Y" backface-culling="N"/>
@@ -2043,7 +2046,7 @@ def write_materials_xml(track_dir):
   <material name="mobius_guardrail.png" ignore="Y" backface-culling="N"/>
   <material name="mobius_start_gate.png" shader="additive" ignore="Y" backface-culling="N"/>
   <material name="mobius_seam_ramp.png" high-adhesion="Y" has-gravity="Y" backface-culling="N"/>
-  <material name="mobius_seam_ramp_visual.png" ignore="Y" backface-culling="N"/>
+  <material name="mobius_seam_ramp_visual.png" gloss-map="mobius_road_glow.png" ignore="Y" backface-culling="N"/>
   <material name="mobius_sun_core.png" shader="additive" ignore="Y" backface-culling="N"/>
   <material name="mobius_sun_corona.png" shader="additive" ignore="Y" backface-culling="N"/>
   <material name="mobius_black_hole_core.png" shader="additive" ignore="Y" backface-culling="N"/>
@@ -2179,7 +2182,7 @@ def write_scene_xml(track_dir):
         # and casts a fixed-direction highlight that detaches from the sun ball
         # while driving. Tune brightness via the point light / ambient, not here.
         '  <!-- directional sun zeroed: the central point light (mobius_sun_light) is the real sun -->',
-        '  <sun xyz="0 0 0" sun-diffuse="0 0 0" sun-specular="0 0 0" ambient="54 48 40" fog="false"/>',
+        '  <sun xyz="0 0 0" sun-diffuse="0 0 0" sun-specular="0 0 0" ambient="205 205 215" fog="false"/>',
         '  <lightshaft opacity="1.35" color="255 225 150" xyz="0 0 0"/>',
         '  <track model="mobius_visual.spm" x="0" y="0" z="0">',
         '    <static-object model="mobius_star_sphere.spm" xyz="0 0 0" hpr="0 0 0" scale="1 1 1" interaction="ghost"/>',

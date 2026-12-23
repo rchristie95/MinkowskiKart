@@ -45,6 +45,10 @@ namespace MessageQueue
     void addStatic(MessageType mt, const core::stringw &message);
     void showProgressBar(int progress, const core::stringw& msg);
     void updatePosition();
+    /** Sets how much of the bottom corners of the screen is in use, e.g. by
+     *  the minimap and the dashboard of a race. Messages avoid these areas.
+     *  All values are in pixels, 0 if nothing is displayed. */
+    void setUsedCorners(int left, int right, int height);
     void update(float dt);
     void discardStatic();
     void resetGlobalVariables();

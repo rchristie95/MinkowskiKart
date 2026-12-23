@@ -463,6 +463,9 @@ namespace UserConfigParams
     PARAM_PREFIX IntUserConfigParam          m_lap_trial_time_limit
         PARAM_DEFAULT(IntUserConfigParam(3, "lap-trial-time-limit",
             &m_race_setup_group, "Time limit in lap trial mode."));
+    PARAM_PREFIX BoolUserConfigParam         m_proper_time_trial
+        PARAM_DEFAULT(BoolUserConfigParam(false, "proper-time-trial",
+            &m_race_setup_group, "Whether the lowest proper time wins a time trial."));
     PARAM_PREFIX IntUserConfigParam          m_num_goals
             PARAM_DEFAULT(  IntUserConfigParam(3, "numgoals",
             &m_race_setup_group, "Default number of goals in soccer mode.") );
@@ -1327,6 +1330,10 @@ namespace UserConfigParams
     PARAM_PREFIX IntUserConfigParam        m_minimap_display
         PARAM_DEFAULT(IntUserConfigParam(0, "display",
                      &m_minimap_setup_group, "display: 0 bottom-left, 1 middle-right, 2 hidden, 3 center"));
+
+    PARAM_PREFIX BoolUserConfigParam       m_minimap_relativistic
+        PARAM_DEFAULT(BoolUserConfigParam(true, "relativistic",
+                     &m_minimap_setup_group, "Turn the minimap to the direction of travel, and show the Lorentz contraction (only with one local player)"));
 
     PARAM_PREFIX FloatUserConfigParam      m_minimap_size
             PARAM_DEFAULT(  FloatUserConfigParam(180.0f, "size",

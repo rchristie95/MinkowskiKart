@@ -51,6 +51,25 @@
   <start position="9" x="444.145" y="36.840" z="226.539" h="-135.39"/>
   <start position="10" x="441.867" y="36.840" z="228.787" h="-135.39"/>
   <start position="11" x="439.589" y="36.840" z="231.034" h="-135.39"/>
+  <!-- Gates of the relativity lesson, only visible in the tutorial -->
+  <object id="lesson_start_gate" type="animation" model="lesson_start_gate.spm" xyz="542.478 33.800 332.044" hpr="0 -135.80 0" scale="1 1 1" interaction="ghost" if="isRelativityLesson"/>
+  <object id="lesson_finish_gate" type="animation" model="lesson_finish_gate.spm" xyz="194.700 30.720 -22.365" hpr="0 -135.71 0" scale="1 1 1" interaction="ghost" if="isRelativityLesson"/>
+  <!-- Nitro of the relativity lesson, only used in the tutorial -->
+  <big-nitro x="520.155" y="36.080" z="309.086" surface-normal="0.049 0.998 0.050" drop="false" lesson="true"/>
+  <small-nitro x="487.936" y="37.480" z="273.368" surface-normal="-0.007 1.000 -0.007" drop="false" lesson="true"/>
+  <small-nitro x="485.355" y="37.480" z="275.877" surface-normal="-0.007 1.000 -0.007" drop="false" lesson="true"/>
+  <big-nitro x="453.106" y="36.800" z="240.207" surface-normal="-0.017 1.000 -0.018" drop="false" lesson="true"/>
+  <small-nitro x="420.631" y="35.960" z="204.744" surface-normal="-0.014 1.000 -0.014" drop="false" lesson="true"/>
+  <small-nitro x="418.070" y="35.960" z="207.274" surface-normal="-0.014 1.000 -0.014" drop="false" lesson="true"/>
+  <big-nitro x="385.598" y="35.080" z="171.806" surface-normal="-0.011 1.000 -0.011" drop="false" lesson="true"/>
+  <small-nitro x="353.135" y="34.000" z="136.329" surface-normal="-0.018 1.000 -0.018" drop="false" lesson="true"/>
+  <small-nitro x="350.572" y="34.000" z="138.857" surface-normal="-0.018 1.000 -0.018" drop="false" lesson="true"/>
+  <big-nitro x="318.118" y="33.600" z="103.389" surface-normal="0.021 1.000 0.021" drop="false" lesson="true"/>
+  <small-nitro x="285.660" y="35.880" z="67.918" surface-normal="0.042 0.998 0.043" drop="false" lesson="true"/>
+  <small-nitro x="283.097" y="35.880" z="70.446" surface-normal="0.042 0.998 0.043" drop="false" lesson="true"/>
+  <big-nitro x="250.642" y="36.320" z="34.927" surface-normal="-0.045 0.998 -0.046" drop="false" lesson="true"/>
+  <small-nitro x="218.350" y="32.640" z="-0.702" surface-normal="-0.045 0.998 -0.046" drop="false" lesson="true"/>
+  <small-nitro x="215.774" y="32.640" z="1.812" surface-normal="-0.045 0.998 -0.046" drop="false" lesson="true"/>
   <!-- Pickups: bonus boxes, nitro, bananas (compactifications) -->
   <item x="320.395" y="33.600" z="101.141" surface-normal="0.016 1.000 0.016" drop="false"/>
   <item x="318.117" y="33.600" z="103.388" surface-normal="0.016 1.000 0.016" drop="false"/>

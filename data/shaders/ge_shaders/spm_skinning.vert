@@ -54,5 +54,7 @@ void main()
     f_bitangent = cross(world_normal, world_tangent) * v_tangent.w;
     f_tangent = world_tangent;
     f_normal = world_normal;
+    f_facing = dot(world_normal,
+        u_camera.m_inverse_view_matrix[3].xyz - raw_world_position.xyz);
 #endif
 }

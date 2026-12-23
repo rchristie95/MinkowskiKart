@@ -1080,10 +1080,21 @@ EventPropagation InputManager::input(const SEvent& event)
             return false;
         }
 
+        const bool rules_changed_before = Relativity::haveRulesChangedInRace();
         float new_c_light = 0.0f;
         if (!Relativity::scaleCurrentCLight(
                 factor, &new_c_light))
         {
+            World* locked_world = World::getWorld();
+            if (Relativity::areRulesLocked() && locked_world &&
+                locked_world->getRaceGUI())
+            {
+                locked_world->getRaceGUI()->addMessage(
+                    _("The speed of light can't be changed in this race."),
+                    NULL, 1.25f, video::SColor(255, 255, 220, 220),
+                    false, false, true);
+                return true;
+            }
             return false;
         }
 
@@ -1105,6 +1116,15 @@ EventPropagation InputManager::input(const SEvent& event)
                 core::stringw(oss.str().c_str()), NULL, 1.25f,
                 video::SColor(255, 220, 255, 220),
                 false, false, true);
+            if (Relativity::haveRulesChangedInRace() &&
+                RaceManager::get()->modeHasHighscores() &&
+                !rules_changed_before)
+            {
+                world->getRaceGUI()->addMessage(
+                    _("This race no longer counts for the high scores."),
+                    NULL, 3.0f, video::SColor(255, 255, 220, 220),
+                    false, false, true);
+            }
         }
         return true;
     };

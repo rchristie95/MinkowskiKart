@@ -24,6 +24,7 @@
 #include "karts/abstract_kart.hpp"
 #include "karts/kart_properties.hpp"
 #include "modes/world.hpp"
+#include "network/network_config.hpp"
 #include "physics/triangle_mesh.hpp"
 #include "race/race_manager.hpp"
 #include "relativity/observer_snapshot.hpp"
@@ -71,6 +72,11 @@ bool  g_network_rules_active = false;
 float g_network_normal_c_light = DEFAULT_NORMAL_C_LIGHT;
 float g_network_max_beta = 0.98f;
 float g_network_powerup_multiplier = 10.0f;
+
+bool  g_race_rules_active = false;
+float g_race_normal_c_light = DEFAULT_NORMAL_C_LIGHT;
+float g_race_max_beta = 0.98f;
+bool  g_rules_changed_in_race = false;
 
 bool isFiniteVector(const btVector3& v)
 {
@@ -209,6 +215,8 @@ float getConfiguredNormalCLightValue()
 {
     if (g_network_rules_active)
         return g_network_normal_c_light;
+    if (g_race_rules_active)
+        return g_race_normal_c_light;
     return clampFiniteCLight(
         (float)UserConfigParams::m_relativity_normal_c_light,
         DEFAULT_NORMAL_C_LIGHT);
@@ -339,6 +347,85 @@ bool hasNetworkRules()
 {
     return g_network_rules_active;
 }   // hasNetworkRules
+
+// ----------------------------------------------------------------------------
+void setRaceRules(float normal_c_light, float max_beta)
+{
+    g_race_normal_c_light = std::max(getMinimumAdjustableCLight(),
+        std::min(getMaximumAdjustableCLight(),
+                 clampFiniteCLight(normal_c_light, DEFAULT_NORMAL_C_LIGHT)));
+    g_race_max_beta = std::isfinite((double)max_beta) && max_beta > 0.0f
+                    ? std::min(max_beta, 0.99f) : 0.98f;
+    g_race_rules_active = true;
+    resetCurrentCLight();
+}   // setRaceRules
+
+// ----------------------------------------------------------------------------
+void clearRaceRules()
+{
+    if (!g_race_rules_active)
+        return;
+    g_race_rules_active = false;
+    resetCurrentCLight();
+}   // clearRaceRules
+
+// ----------------------------------------------------------------------------
+bool hasRaceRules()
+{
+    return g_race_rules_active;
+}   // hasRaceRules
+
+// ----------------------------------------------------------------------------
+bool areRulesLocked()
+{
+    if (g_network_rules_active || g_race_rules_active)
+        return true;
+    if (!World::getWorld())
+        return false;
+
+    const RaceManager* rm = RaceManager::get();
+    return NetworkConfig::get()->isNetworking()                       ||
+           rm->isTimeTrialMode() || rm->isLapTrialMode()              ||
+           rm->isTutorialMode()  || rm->raceWasStartedFromOverworld() ||
+           rm->getMajorMode() == RaceManager::MAJOR_MODE_GRAND_PRIX;
+}   // areRulesLocked
+
+// ----------------------------------------------------------------------------
+/** Remembers a change of the rules, unless the clock is not running yet. */
+static void noteRulesChange()
+{
+    const World* world = World::getWorld();
+    if (world && !world->isStartPhase())
+        g_rules_changed_in_race = true;
+}   // noteRulesChange
+
+// ----------------------------------------------------------------------------
+void resetRulesChangedInRace()
+{
+    g_rules_changed_in_race = false;
+}   // resetRulesChangedInRace
+
+// ----------------------------------------------------------------------------
+bool haveRulesChangedInRace()
+{
+    return g_rules_changed_in_race;
+}   // haveRulesChangedInRace
+
+// ----------------------------------------------------------------------------
+void handleConfigReset(int old_c_light, float old_max_beta)
+{
+    if (areRulesLocked())
+    {
+        UserConfigParams::m_relativity_normal_c_light = old_c_light;
+        UserConfigParams::m_relativity_max_beta = old_max_beta;
+    }
+    else if (old_c_light != (int)UserConfigParams::m_relativity_normal_c_light ||
+        old_max_beta != (float)UserConfigParams::m_relativity_max_beta)
+    {
+        noteRulesChange();
+    }
+    resetCurrentCLight();
+}   // handleConfigReset
 
 // ----------------------------------------------------------------------------
 float getPhysicsCLightForKart(const AbstractKart* kart)
@@ -622,9 +709,11 @@ bool setCurrentCLight(float c_light,
         return false;
 
     // The server's c_light is authoritative online. Keep local controls from
-    // silently changing a setting which cannot affect the active race.
-    if (g_network_rules_active)
+    // silently changing a setting which cannot affect the active race, and
+    // from changing the rules of a race which is compared with others.
+    if (areRulesLocked())
         return false;
+    const int old_c_light = UserConfigParams::m_relativity_normal_c_light;
 
     const float min_c_light = getMinimumAdjustableCLight();
     const float max_c_light = getMaximumAdjustableCLight();
@@ -646,6 +735,8 @@ bool setCurrentCLight(float c_light,
     const float baseline_c_light = clamped_c_light;
     UserConfigParams::m_relativity_normal_c_light = snapToStep(
         std::max(min_c_light, std::min(max_c_light, baseline_c_light)));
+    if (old_c_light != (int)UserConfigParams::m_relativity_normal_c_light)
+        noteRulesChange();
 
     resetCurrentCLight();
     const float current_c_light = getCurrentCLight();
@@ -669,10 +760,25 @@ bool scaleCurrentCLight(float factor,
 }   // scaleCurrentCLight
 
 // ----------------------------------------------------------------------------
+bool setConfiguredMaxBeta(float max_beta)
+{
+    if (!std::isfinite((double)max_beta) || areRulesLocked())
+        return false;
+    const float old_max_beta = UserConfigParams::m_relativity_max_beta;
+    UserConfigParams::m_relativity_max_beta =
+        std::max(0.1f, std::min(0.99f, max_beta));
+    if (old_max_beta != (float)UserConfigParams::m_relativity_max_beta)
+        noteRulesChange();
+    return true;
+}   // setConfiguredMaxBeta
+
+// ----------------------------------------------------------------------------
 float getConfiguredMaxBeta()
 {
     if (g_network_rules_active)
         return g_network_max_beta;
+    if (g_race_rules_active)
+        return g_race_max_beta;
     const float beta = (float)UserConfigParams::m_relativity_max_beta;
     if (!std::isfinite((double)beta) || beta <= 0.0f)
         return 0.95f;
@@ -1061,6 +1167,30 @@ void unitTesting()
 
         UserConfigParams::m_relativity_normal_c_light = original_baseline;
         resetCurrentCLight();
+    }
+
+    // Race rules replace the settings without changing them, and block
+    // changes till they are cleared.
+    {
+        const int original_c_light =
+            UserConfigParams::m_relativity_normal_c_light;
+        const float original_max_beta =
+            UserConfigParams::m_relativity_max_beta;
+        setRaceRules(120.0f, 0.9f);
+        MK_CHECK(hasRaceRules() && areRulesLocked());
+        MK_CHECK(std::fabs((double)getConfiguredNormalCLight() - 120.0)
+                 < 0.0001);
+        MK_CHECK(std::fabs((double)getConfiguredMaxBeta() - 0.9) < 0.0001);
+        MK_CHECK(!setCurrentCLight(40.0f));
+        MK_CHECK(!setConfiguredMaxBeta(0.5f));
+        MK_CHECK((int)UserConfigParams::m_relativity_normal_c_light ==
+                 original_c_light);
+        MK_CHECK((float)UserConfigParams::m_relativity_max_beta ==
+                 original_max_beta);
+        clearRaceRules();
+        MK_CHECK(!hasRaceRules());
+        MK_CHECK(std::fabs((double)getConfiguredMaxBeta() -
+                           original_max_beta) < 0.0001);
     }
 
     // Two observer ramps must not share target or transition state. Reversing

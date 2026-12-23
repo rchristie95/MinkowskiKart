@@ -46,6 +46,8 @@ private:
     GUIEngine::RibbonWidget*   m_mode_tabs;
     bool                       m_active_mode_is_linear;
     bool                       m_reverse_sort;
+    /** True if the time trials decided by proper time are displayed. */
+    bool                       m_proper_time_trial;
     RaceManager::MajorRaceModeType m_major_mode;
     RaceManager::MinorRaceModeType m_active_mode;
     int                         m_selected_index;

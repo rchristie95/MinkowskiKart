@@ -1396,7 +1396,27 @@ void SkiddingAI::handleItems(const float dt, const Vec3 *aim_point, int last_nod
         }// POWERUP_TIME_DILATION
 
     case PowerupManager::POWERUP_MAXWELL_BOLTZMANN:
-        break;   // POWERUP_MAXWELL_BOLTZMANN
+        {
+            // If the kart has a shield, do not break it by firing a weapon.
+            if((m_kart->getShieldTime() > min_bubble_time) && (stk_config->m_shield_restrict_weapons == true))
+                break;
+
+            // Leave some time between two uses, so that one leader is not
+            // hit again before the previous effect becomes obvious.
+            if(m_time_since_last_shot < 3.0f) break;
+
+            // This powerup always hits the kart in first position, so it is
+            // useless for the leader, and wasted on a leader that can't be
+            // affected, has finished or is already being kicked around.
+            const AbstractKart *leader = m_world->getKartAtPosition(1);
+            if(!leader || leader == m_kart || leader->isGhostKart() ||
+                leader->isEliminated() || leader->isInvulnerable()  ||
+                leader->hasFinishedRace())
+                break;
+            m_controls->setFire(leader->getAttachment()->getType() !=
+                                Attachment::ATTACH_MAXWELL_BOLTZMANN);
+            break;
+        }   // POWERUP_MAXWELL_BOLTZMANN
 
     case PowerupManager::POWERUP_ANTI_KARTICLE:
         {

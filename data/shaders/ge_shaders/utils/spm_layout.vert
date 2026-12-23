@@ -16,3 +16,7 @@ layout(location = 5) out vec3 f_normal;
 layout(location = 6) out vec3 f_tangent;
 layout(location = 7) out vec3 f_bitangent;
 layout(location = 8) out vec4 f_world_position;
+// Positive if the camera is on the side of the surface the normal points to.
+// Uses the real position: the relativistic warp doesn't change which side of a
+// surface is visible, but it does change the apparent orientation.
+layout(location = 9) out float f_facing;

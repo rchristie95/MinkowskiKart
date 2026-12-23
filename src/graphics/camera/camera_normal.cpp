@@ -1097,7 +1097,8 @@ void CameraNormal::positionCamera(float dt, float above_kart, float cam_angle,
         {
             SFXManager::get()->positionListener(m_camera->getPosition(),
                                       wanted_target - m_camera->getPosition(),
-                                      Vec3(0, 1, 0));
+                                      Vec3(0, 1, 0),
+                                      Vec3(m_kart->getVelocity()));
         }
     }
 
