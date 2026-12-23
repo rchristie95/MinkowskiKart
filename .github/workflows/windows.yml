@@ -395,8 +395,8 @@ jobs:
           if ($userConfigHeader -match 'IntUserConfigParam\(\s*1000,\s*"c_light_normal"') {
             throw "FAILED: user_config.hpp still defaults c_light_normal to 1000"
           }
-          if ($userConfigHeader -notmatch 'IntUserConfigParam\(\s*35,\s*"c_light_normal"') {
-            throw "FAILED: user_config.hpp does not default c_light_normal to 35"
+          if ($userConfigHeader -notmatch 'IntUserConfigParam\(\s*20,\s*"c_light_normal"') {
+            throw "FAILED: user_config.hpp does not default c_light_normal to 20"
           }
           if ($userConfigHeader -notmatch '\{\s*0u,\s*9u\s*\}') {
             throw "FAILED: user_config.hpp does not default normal races to 9 total karts"
@@ -561,8 +561,8 @@ jobs:
           if ($freshConfig -match 'c_light_normal="1000"') {
             throw "FAILED: fresh generated config.xml still contains c_light_normal=1000"
           }
-          if ($freshConfig -notmatch 'c_light_normal="35"') {
-            throw "FAILED: fresh generated config.xml does not contain c_light_normal=35"
+          if ($freshConfig -notmatch 'c_light_normal="20"') {
+            throw "FAILED: fresh generated config.xml does not contain c_light_normal=20"
           }
           if ($freshConfig -notmatch '<gamemode-list gamemode="0" num-karts="9"') {
             throw "FAILED: fresh generated config.xml does not default normal races to 9 total karts"
