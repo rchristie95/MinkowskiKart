@@ -141,4 +141,35 @@
   <banana x="-52.094" y="-4.856" z="-66.356" surface-normal="-0.580 0.437 -0.687" drop="false"/>
   <banana x="-5.131" y="3.941" z="-78.141" surface-normal="-0.013 0.683 -0.730" drop="false"/>
   <banana x="73.723" y="0.742" z="-21.709" surface-normal="0.146 0.989 -0.008" drop="false"/>
+  <!-- Only in the tutorial, see TutorialWorld. Its items replace the ones of a race. -->
+  <object type="movable" id="tutorial_box_0" xyz="-41.940 -3.101 -70.702" hpr="126.23 -25.01 73.76" scale="1 1 1"
+          shape="box" mass="10.0" model="tutorial_box.spm" skeletal-animation="false" lesson="true"/>
+  <object type="movable" id="tutorial_box_1" xyz="-41.230 -0.665 -69.518" hpr="126.23 -25.01 73.76" scale="1 1 1"
+          shape="box" mass="10.0" model="tutorial_box.spm" skeletal-animation="false" lesson="true"/>
+  <object type="movable" id="tutorial_box_2" xyz="-40.521 1.771 -68.334" hpr="126.23 -25.01 73.76" scale="1 1 1"
+          shape="box" mass="10.0" model="tutorial_box.spm" skeletal-animation="false" lesson="true"/>
+  <object type="movable" id="tutorial_box_3" xyz="-38.700 -1.893 -71.787" hpr="124.15 -26.64 74.13" scale="1 1 1"
+          shape="box" mass="10.0" model="tutorial_box.spm" skeletal-animation="false" lesson="true"/>
+  <object type="movable" id="tutorial_box_4" xyz="-38.015 0.515 -70.532" hpr="124.15 -26.64 74.13" scale="1 1 1"
+          shape="box" mass="10.0" model="tutorial_box.spm" skeletal-animation="false" lesson="true"/>
+  <banana x="-25.122" y="-1.183" z="77.085" surface-normal="0.216 0.589 -0.779" drop="false" lesson="true"/>
+  <banana x="-35.192" y="1.712" z="75.208" surface-normal="0.324 0.538 -0.778" drop="false" lesson="true"/>
+  <banana x="-44.564" y="-0.415" z="68.495" surface-normal="0.449 0.478 -0.755" drop="false" lesson="true"/>
+  <item x="-81.619" y="-3.596" z="5.683" surface-normal="0.994 0.037 -0.105" drop="false" lesson="true"/>
+  <item x="-81.707" y="-1.197" z="5.689" surface-normal="0.994 0.037 -0.105" drop="false" lesson="true"/>
+  <item x="-81.795" y="1.201" z="5.695" surface-normal="0.994 0.037 -0.105" drop="false" lesson="true"/>
+  <item x="-81.883" y="3.599" z="5.702" surface-normal="0.994 0.037 -0.105" drop="false" lesson="true"/>
+  <item x="48.744" y="-1.715" z="-69.836" surface-normal="-0.240 -0.885 0.398" drop="false" lesson="true"/>
+  <item x="47.534" y="-0.601" z="-68.088" surface-normal="-0.240 -0.885 0.398" drop="false" lesson="true"/>
+  <item x="46.324" y="0.513" z="-66.340" surface-normal="-0.240 -0.885 0.398" drop="false" lesson="true"/>
+  <item x="45.114" y="1.626" z="-64.592" surface-normal="-0.240 -0.885 0.398" drop="false" lesson="true"/>
+  <small-nitro x="60.853" y="0.615" z="57.457" surface-normal="0.245 -0.930 0.275" drop="false" lesson="true"/>
+  <small-nitro x="58.409" y="-0.708" z="55.168" surface-normal="0.245 -0.930 0.275" drop="false" lesson="true"/>
+  <big-nitro x="49.664" y="-0.045" z="65.277" surface-normal="0.243 -0.896 0.371" drop="false" lesson="true"/>
+  <small-nitro x="19.949" y="1.068" z="81.030" surface-normal="0.115 -0.788 0.605" drop="false" lesson="true"/>
+  <small-nitro x="19.260" y="-1.147" z="78.276" surface-normal="0.115 -0.788 0.605" drop="false" lesson="true"/>
+  <big-nitro x="6.368" y="-0.037" z="81.786" surface-normal="0.022 -0.735 0.678" drop="false" lesson="true"/>
+  <small-nitro x="-39.408" y="1.518" z="73.011" surface-normal="-0.438 -0.514 0.738" drop="false" lesson="true"/>
+  <small-nitro x="-38.535" y="-1.570" z="71.379" surface-normal="-0.438 -0.514 0.738" drop="false" lesson="true"/>
+  <big-nitro x="-50.213" y="-0.022" z="64.884" surface-normal="-0.575 -0.442 0.688" drop="false" lesson="true"/>
 </scene>

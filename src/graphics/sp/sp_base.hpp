@@ -41,6 +41,8 @@ namespace irr
     namespace video { class SColor; class SColorf; class SMaterial; }
 }
 
+class AbstractKart;
+class btVector3;
 class ShaderBasedRenderer;
 
 class Camera;
@@ -141,6 +143,9 @@ void setGravWave(const irr::core::vector3df& pos, float radius);
 void clearGravWave();
 // ----------------------------------------------------------------------------
 void updateRelativityKartVelocities(unsigned player_index);
+// ----------------------------------------------------------------------------
+bool getOwnKartSeenFrom(const AbstractKart* kart, const btVector3& eye,
+                        const btVector3& offset, btVector3* position);
 // ----------------------------------------------------------------------------
 irr::core::vector3df getApparentKartPosition(const Camera* camera);
 // ----------------------------------------------------------------------------

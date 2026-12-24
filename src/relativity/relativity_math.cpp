@@ -917,11 +917,11 @@ double getTimeScale(int difficulty, double c_light, double max_beta)
 // ----------------------------------------------------------------------------
 double getRaceTimeScale()
 {
-    // The lesson compares the same kart with different speeds of light, and
-    // its straight is easy to drive
+    // The first runs of the lesson compare the same kart with different speeds
+    // of light, and its straight is easy to drive
     if (NetworkConfig::get()->isNetworking() ||
         TutorialWorld::isRelativityLesson())
-        return 1.0;
+        return TutorialWorld::getLessonTimeScale();
     if (g_driver_clock_scale > 0.0)
         return g_driver_clock_scale;
     return getTimeScale(RaceManager::get()->getDifficulty(),
@@ -1020,7 +1020,9 @@ double updateDriverClockRate(double real_dt)
                                     slowdown);
         racing++;
     }
-    const double target = racing > 0 ? sum / racing : slowdown;
+    double target = racing > 0 ? sum / racing : slowdown;
+    if (TutorialWorld::isNothingToSee())
+        target = 1.0;
     // Karts are at rest at the start, so a sudden change can't be seen
     if (racing > 0 && g_driver_clock_real_time <= 0.0)
     {

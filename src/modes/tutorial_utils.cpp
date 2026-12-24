@@ -34,7 +34,9 @@ namespace TutorialUtils
         RaceManager::get()->setNumPlayers(1);
         RaceManager::get()->setMajorMode (RaceManager::MAJOR_MODE_SINGLE);
         RaceManager::get()->setMinorMode (RaceManager::MINOR_MODE_TUTORIAL);
-        RaceManager::get()->setNumKarts( 1 );
+        // The second kart passes by at the end of the relativity lesson
+        const bool is_lesson = track == TutorialWorld::LESSON_TRACK;
+        RaceManager::get()->setNumKarts( is_lesson ? 2 : 1 );
         RaceManager::get()->setTrack( track );
         RaceManager::get()->setNumLaps(1);
         RaceManager::get()->setDifficulty(RaceManager::DIFFICULTY_EASY);
@@ -68,13 +70,15 @@ namespace TutorialUtils
 
         StateManager::get()->enterGameState();
         RaceManager::get()->setupPlayerKartInfo();
+        if (is_lesson && kart_properties_manager->getKart("maxwell"))
+            RaceManager::get()->setAIKartList({ "maxwell" });
         RaceManager::get()->startNew(from_overworld);
     }   // startTutorialTrack
 
     // ------------------------------------------------------------------------
     void startTutorial(bool from_overworld)
     {
-        startTutorialTrack("tutorial", from_overworld);
+        startTutorialTrack(TutorialWorld::DRIVING_TRACK, from_overworld);
     }   // startTutorial
 
     // ------------------------------------------------------------------------

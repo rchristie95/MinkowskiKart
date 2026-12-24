@@ -2550,6 +2550,11 @@ void Track::loadObjects(const XMLNode* root, const std::string& path,
         if (name == "track" || name == "default-start") continue;
         if (name == "object" || name == "library")
         {
+            // Objects that only exist in the tutorial
+            bool lesson = false;
+            if (node->get("lesson", &lesson) && lesson &&
+                !TutorialWorld::hasOwnItems())
+                continue;
             m_track_object_manager->add(*node, parent, model_def_loader, parent_library);
         }
         else if (name == "water")
@@ -2868,11 +2873,11 @@ void Track::itemCommand(const XMLNode *node)
 {
     const std::string &name = node->getName();
 
-    // The relativity lesson has its own items, since e.g. bananas would make
-    // its runs hard to compare
+    // The tutorial has its own items, since e.g. bananas would make the runs of
+    // the relativity lesson hard to compare
     bool lesson = false;
     node->get("lesson", &lesson);
-    if (lesson != TutorialWorld::isRelativityLesson())
+    if (lesson != TutorialWorld::hasOwnItems())
         return;
 
     const bool is_mode_ctf = m_is_ctf && RaceManager::get()->isCTFMode();

@@ -47,6 +47,7 @@
 #include "graphics/sp/sp_uniform_assigner.hpp"
 #include "guiengine/engine.hpp"
 #include "io/file_manager.hpp"
+#include "items/attachment.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/kart.hpp"
 #include "modes/world.hpp"
@@ -133,6 +134,8 @@ struct KartSample
     btVector3    m_velocity;
     btQuaternion m_rotation;
     float        m_gamma;
+    // If it was in a warp bubble
+    bool         m_shielded;
 };   // struct KartSample
 
 // Longest time (in seconds) for which the movement of karts is remembered. The
@@ -150,6 +153,8 @@ struct KartImage
     // Frequency of the light that is seen divided by the emitted one, or 0 if
     // the kart is not tinted
     float         m_doppler;
+    // The node of the warp bubble, if this image is older than the bubble
+    const scene::ISceneNode* m_hidden_bubble;
 };   // struct KartImage
 std::unordered_map<const scene::ISceneNode*, KartImage> g_kart_images;
 
@@ -389,11 +394,11 @@ btVector3 getImageVelocity(const btVector3& velocity, float c_light)
 // only one such place. But a kart in a warp bubble overtakes its own light: once
 // it has passed the eye, it is seen driving away in both directions, and the
 // light from before it was that fast can arrive as well. All of them are
-// returned, the most recent one first.
+// returned, the most recent one first. now is the time at the eye.
 std::vector<KartSample> findSeenSamples(const std::deque<KartSample>& history,
-                                        const btVector3& eye, float c_light)
+                                        const btVector3& eye, float c_light,
+                                        double now)
 {
-    const double now = history.back().m_time;
     // > 0 if light emitted at that sample already passed the eye
     auto lead = [&](const KartSample& s)
     {
@@ -411,6 +416,7 @@ std::vector<KartSample> findSeenSamples(const std::deque<KartSample>& history,
         seen.m_velocity = a.m_velocity.lerp(b.m_velocity, f);
         seen.m_gamma = a.m_gamma + (b.m_gamma - a.m_gamma) * f;
         seen.m_rotation = a.m_rotation.slerp(b.m_rotation, f);
+        seen.m_shielded = a.m_shielded;
         return seen;
     };
 
@@ -460,6 +466,23 @@ std::vector<KartSample> findSeenSamples(const std::deque<KartSample>& history,
     return result;
 }   // findSeenSamples
 
+// Where the driver sees the own kart, for a camera that moves with it. There is
+// only one image: a bubble that just ended would otherwise leave copies of the
+// own kart behind. Returns false, and doesn't change seen, if it is not known.
+bool getOwnSeenSample(const std::deque<KartSample>& history,
+                      const btVector3& eye, float c_light, double now,
+                      KartSample* seen)
+{
+    if (history.size() < 2)
+        return false;
+    // Not known yet, e.g. directly after a rescue
+    const KartSample& first = history.front();
+    if (c_light * (now - first.m_time) < first.m_position.distance(eye))
+        return false;
+    *seen = findSeenSamples(history, eye, c_light, now)[0];
+    return true;
+}   // getOwnSeenSample
+
 // Returns how many times longer a kart looks than the shader draws it. approach
 // is its velocity towards the eye, drawn_approach the one that the shader uses.
 float getImageLength(float approach, float drawn_approach, float c_light)
@@ -492,6 +515,7 @@ KartImage updateKartImage(const KartSample& now, const KartSample& seen,
 {
     KartImage image;
     image.m_doppler = 0.0f;
+    image.m_hidden_bubble = NULL;
     image.m_velocity = getImageVelocity(seen.m_velocity, c_light);
     image.m_centre = seen.m_position +
         image.m_velocity * (btScalar)(now.m_time - seen.m_time);
@@ -540,6 +564,22 @@ float getKartDoppler(const KartSample& seen,
     return std::isfinite(doppler) ?
         std::max(0.05f, std::min(doppler, 20.0f)) : 0.0f;
 }   // getKartDoppler
+
+// The nodes of all warp bubbles that exist now
+std::unordered_set<const scene::ISceneNode*> g_warp_bubble_nodes;
+
+bool isWarpBubbleNode(const scene::ISceneNode* node,
+                      const scene::ISceneNode* kart_root)
+{
+    if (g_warp_bubble_nodes.empty())
+        return false;
+    for (; node && node != kart_root; node = node->getParent())
+    {
+        if (g_warp_bubble_nodes.count(node))
+            return true;
+    }
+    return false;
+}   // isWarpBubbleNode
 
 // The relativity flag of a part of a kart for the shaders, see
 // getKartDopplerTint in relativity_visual.vert.
@@ -794,6 +834,33 @@ double getSeenKart(const scene::ISceneNode* root, core::vector3df* position)
 }   // getSeenKart
 
 // ----------------------------------------------------------------------------
+/** Returns in which direction the driver sees a point of the own kart when
+ *  looking back, see updateRelativityKartVelocities.
+ *  \param kart The kart of the camera.
+ *  \param eye Position of the camera.
+ *  \param offset The point, relative to the kart.
+ *  \param position Set to a position in that direction.
+ *  \return False if the kart is seen where it is. */
+bool getOwnKartSeenFrom(const AbstractKart* kart, const btVector3& eye,
+                        const btVector3& offset, btVector3* position)
+{
+    const Relativity::ObserverVisualState state =
+        Relativity::buildObserverVisualState(kart, eye);
+    auto it = g_kart_histories.find(kart->getNode());
+    if (!state.m_valid || !state.m_item_active || !World::getWorld() ||
+        it == g_kart_histories.end())
+        return false;
+    KartSample seen;
+    if (!getOwnSeenSample(it->second, eye, state.m_c_light,
+                          getDrawnWorldTime(), &seen))
+        return false;
+    *position = Relativity::applyVisualPosition(
+        seen.m_position + quatRotate(seen.m_rotation, offset), state,
+        btVector3(0.0f, 0.0f, 0.0f));
+    return true;
+}   // getOwnKartSeenFrom
+
+// ----------------------------------------------------------------------------
 /** Refreshes the per-camera kart root -> visual velocity cache. Called from
  *  prepareDrawCalls() for the SP pipeline and from FixedPipelineRenderer for
  *  the GE Vulkan pipeline (which does not run prepareDrawCalls). */
@@ -803,6 +870,7 @@ void updateRelativityKartVelocities(unsigned player_index)
     g_kart_images.clear();
     g_extra_kart_images.clear();
     g_warp_bubble_lenses.clear();
+    g_warp_bubble_nodes.clear();
     if (player_index == 0)
         g_seen_karts.clear();
     g_kart_contraction_c_light = 0.0f;
@@ -869,6 +937,7 @@ void updateRelativityKartVelocities(unsigned player_index)
                     visual_velocity.Y, visual_velocity.Z);
                 sample.m_gamma = kart ?
                     (float)kart->getRelativisticState().m_gamma : 1.0f;
+                sample.m_shielded = kart && kart->isShielded();
                 btMatrix3x3(m[0] / s.X, m[4] / s.Y, m[8] / s.Z,
                             m[1] / s.X, m[5] / s.Y, m[9] / s.Z,
                             m[2] / s.X, m[6] / s.Y, m[10] / s.Z)
@@ -880,15 +949,34 @@ void updateRelativityKartVelocities(unsigned player_index)
                 // position avoids that the kart moves relative to the camera.
                 const bool chased = camera->getKart() == kart &&
                     camera->getType() != Camera::CM_TYPE_END;
-                const std::vector<KartSample> seen_samples = chased ?
-                    std::vector<KartSample>(1, sample) :
-                    findSeenSamples(history, eye, g_kart_contraction_c_light);
+                std::vector<KartSample> seen_samples(1, sample);
+                if (!chased)
+                {
+                    seen_samples = findSeenSamples(history, eye,
+                        g_kart_contraction_c_light, now);
+                }
+                else if (camera->getMode() == Camera::CM_REVERSE)
+                {
+                    // But looking back, the light has to catch up with the
+                    // camera. The kart is seen where it was up to a second
+                    // ago, which on a winding or hilly road is not on the
+                    // straight line that the shader follows.
+                    getOwnSeenSample(history, eye, g_kart_contraction_c_light,
+                                     now, &seen_samples[0]);
+                }
                 KartImage image = updateKartImage(sample,
                     seen_samples[0], eye, g_kart_contraction_c_light);
+                // The bubble can't be seen before its light arrives
+                const scene::ISceneNode* bubble = !chased && sample.m_shielded ?
+                    kart->getAttachment()->getNode() : NULL;
+                if (bubble)
+                    g_warp_bubble_nodes.insert(bubble);
                 if (!chased)
                 {
                     image.m_doppler = getKartDoppler(seen_samples[0], state,
                         eye, g_kart_contraction_c_light);
+                    if (!seen_samples[0].m_shielded)
+                        image.m_hidden_bubble = bubble;
                 }
                 g_kart_images[root] = image;
                 for (size_t j = 1; j < seen_samples.size(); j++)
@@ -897,6 +985,8 @@ void updateRelativityKartVelocities(unsigned player_index)
                         seen_samples[j], eye, g_kart_contraction_c_light);
                     extra.m_doppler = getKartDoppler(seen_samples[j], state,
                         eye, g_kart_contraction_c_light);
+                    if (!seen_samples[j].m_shielded)
+                        extra.m_hidden_bubble = bubble;
                     g_extra_kart_images[root].push_back(extra);
                 }
                 // Not the own bubble, it would distort the view all the time.
@@ -904,6 +994,8 @@ void updateRelativityKartVelocities(unsigned player_index)
                 for (size_t j = 0; !chased && kart && kart->isShielded() &&
                      j < seen_samples.size(); j++)
                 {
+                    if (!seen_samples[j].m_shielded)
+                        continue;
                     g_warp_bubble_lenses.push_back(std::make_pair(
                         Relativity::applyVisualPosition(
                         seen_samples[j].m_position, state,
@@ -979,6 +1071,30 @@ void fillNodeRelativityVelocity(const irr::scene::ISceneNode* node,
     else
         out[3] = moveKartPartToImage(kart_root, transform, image) ?
             getKartRelativityFlag(kart_root, image) : 0.0f;
+
+    auto it = g_kart_images.find(kart_root);
+    if (!transform || it == g_kart_images.end())
+        return;
+    // The colour of the bubble itself hides a weak tint
+    if (isWarpBubbleNode(node, kart_root) && out[3] < -1.0f)
+    {
+        const float doppler = -1.0f - out[3];
+        out[3] = -1.0f - std::max(0.05f,
+            std::min(doppler * doppler * doppler, 20.0f));
+    }
+
+    const scene::ISceneNode* hidden = image > 0 ?
+        g_extra_kart_images.at(kart_root).at(image - 1).m_hidden_bubble :
+        it->second.m_hidden_bubble;
+    for (; hidden && node && node != kart_root; node = node->getParent())
+    {
+        if (node != hidden)
+            continue;
+        // Without a size nothing is drawn
+        for (int i = 0; i < 11; i++)
+            (*transform)[i] = 0.0f;
+        break;
+    }
 }   // fillNodeRelativityVelocity
 
 // ----------------------------------------------------------------------------

@@ -357,7 +357,15 @@ ObserverVisualState buildObserverVisualState(
 
     const btScalar beta_vector_length2 = beta_vector.length2();
     if (beta < 0.0001f || beta_vector_length2 <= btScalar(1.0e-8f))
+    {
+        // Light from moving karts also needs time to reach an observer at rest
+        visual_state.m_valid = true;
+        visual_state.m_item_active = true;
+        visual_state.m_doppler_active = doppler_active;
+        visual_state.m_c_light = c_light;
+        visual_state.m_observer_position = observer_position;
         return cacheResult(visual_state);
+    }
 
     const btVector3 smoothed_direction = getSmoothedVisualDirection(
         observer_kart, observer_position, state.m_coordinate_velocity, beta);

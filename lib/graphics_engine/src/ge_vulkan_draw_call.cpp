@@ -1794,6 +1794,22 @@ void GEVulkanDrawCall::updateSunShadowCamera(GEVulkanCameraSceneNode* cam)
         ubo.m_viewport.LowerRightCorner.Y = res;
         ubo.m_screensize.UpperLeftCorner.X = res;
         ubo.m_screensize.UpperLeftCorner.Y = res;
+        // A camera at rest doesn't warp the road, but still sees karts where
+        // they were when their light was emitted. Their shadows belong there.
+        const GEVulkanCameraUBO* seen = cam->getUBOData();
+        const float* beta = seen->m_relativity_beta;
+        if (seen->m_relativity_params[0] > 0.5f &&
+            beta[0] * beta[0] + beta[1] * beta[1] + beta[2] * beta[2] < 1.0e-6f)
+        {
+            memcpy(ubo.m_relativity_params, seen->m_relativity_params,
+                sizeof(ubo.m_relativity_params));
+            memcpy(ubo.m_relativity_beta, beta, sizeof(ubo.m_relativity_beta));
+            memcpy(ubo.m_relativity_observer_pos,
+                seen->m_relativity_observer_pos,
+                sizeof(ubo.m_relativity_observer_pos));
+        }
+        else
+            memset(ubo.m_relativity_params, 0, sizeof(ubo.m_relativity_params));
         ubo.m_relativity_bubble[0] = 1.0e8f;
         ubo.m_relativity_bubble[1] = 1.0e8f;
         ubo.m_relativity_bubble[2] = 1.0e8f;

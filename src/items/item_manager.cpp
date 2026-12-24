@@ -456,6 +456,10 @@ void  ItemManager::checkItemHit(AbstractKart* kart)
     // Spare tire karts don't collect items
     if ( dynamic_cast<SpareTireAI*>(kart->getController()) ) return;
 
+    // The items of the tutorial are for the player
+    if (RaceManager::get()->isTutorialMode() &&
+        !kart->getController()->isPlayerController()) return;
+
     const Vec3 kart_xyz = kart->getXYZ();
 
     for(AllItemTypes::iterator i =m_all_items.begin();

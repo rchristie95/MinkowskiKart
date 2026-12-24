@@ -64,6 +64,7 @@ private:
     float           m_rescue_camera_blend;
 
     void updateRelativityCamera(float dt);
+    void addRescueView();
     void moveCamera(float dt, bool smooth, float above_kart,
                     float cam_angle, float distance);
 

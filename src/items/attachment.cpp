@@ -949,7 +949,9 @@ void Attachment::update(int ticks)
         float initial_speed = (float)m_initial_speed / 100.f;
         float f = initial_speed / kp->getTimeDilationMaxSpeed();
         if (f > 1.0f) f = 1.0f;   // cap fraction
-        if (m_kart->getSpeed() <= initial_speed *
+        // Not if it was already slow, see Attachment::set
+        if (initial_speed > 1.5f &&
+            m_kart->getSpeed() <= initial_speed *
                                  (kp->getTimeDilationLboundFraction() +
                                   f * (kp->getTimeDilationUboundFraction()
                                      - kp->getTimeDilationLboundFraction())))

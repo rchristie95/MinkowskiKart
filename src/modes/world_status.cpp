@@ -238,7 +238,7 @@ void WorldStatus::updateTime(int ticks)
                 !NetworkConfig::get()->isNetworking() &&
                 RaceManager::get()->getNumberOfKarts() -
                 RaceManager::get()->getNumSpareTireKarts() == 1 &&
-                RaceManager::get()->getTrackName() != "tutorial")
+                !RaceManager::get()->isTutorialMode())
             {
                 m_auxiliary_ticks += 6;
             }
@@ -337,7 +337,7 @@ void WorldStatus::updateTime(int ticks)
                 !NetworkConfig::get()->isNetworking()     &&
                 RaceManager::get()->getNumberOfKarts() -
                 RaceManager::get()->getNumSpareTireKarts() == 1 &&
-                RaceManager::get()->getTrackName() != "tutorial")
+                !RaceManager::get()->isTutorialMode())
             {
                 m_auxiliary_ticks += 6;
             }
@@ -369,7 +369,7 @@ void WorldStatus::updateTime(int ticks)
                     !NetworkConfig::get()->isNetworking()     &&
                     RaceManager::get()->getNumberOfKarts() -
                     RaceManager::get()->getNumSpareTireKarts() == 1 &&
-                    RaceManager::get()->getTrackName() != "tutorial" ?
+                    !RaceManager::get()->isTutorialMode() ?
                     stk_config->time2Ticks(0.2f) :
                     stk_config->time2Ticks(1.0f);
             }
@@ -382,7 +382,7 @@ void WorldStatus::updateTime(int ticks)
                 !NetworkConfig::get()->isNetworking() &&
                 RaceManager::get()->getNumberOfKarts() -
                 RaceManager::get()->getNumSpareTireKarts() == 1 &&
-                RaceManager::get()->getTrackName() != "tutorial")
+                !RaceManager::get()->isTutorialMode())
             {
                 m_auxiliary_ticks += 6;
             }

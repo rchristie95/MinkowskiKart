@@ -23,6 +23,7 @@
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
 #include "graphics/irr_driver.hpp"
+#include "graphics/sp/sp_base.hpp"
 #include "input/device_manager.hpp"
 #include "input/input_manager.hpp"
 #include "input/multitouch_device.hpp"
@@ -77,6 +78,10 @@ const float RESCUE_DROPOFF_HEIGHT_BOOST   = 2.25f;
 const float RESCUE_DROPOFF_PITCH_BOOST    = 14.0f * DEGREE_TO_RAD;
 const float RESCUE_DROPOFF_FOV_BOOST      = 0.32f;
 const float RESCUE_BASE_CAMERA_BLEND      = 0.38f;
+// Close enough to stay in the undistorted region around the kart
+const float RESCUE_FORWARD_OFFSET         = -2.75f;
+const float RESCUE_HEIGHT                 = 1.65f;
+const float RESCUE_TARGET_HEIGHT          = 1.2f;
 const float FIXED_CLOSE_CHASE_MIN_DISTANCE = 2.4f;
 
 float clamp01(float value)
@@ -384,6 +389,28 @@ void enforceRelativityCameraClearance(const Kart* observer_kart,
     }
 }   // enforceRelativityCameraClearance
 
+/** Logs whether the road hides the kart, and the distance to the road. */
+void logRescueCamera(const AbstractKart* kart, const btVector3& position,
+                     float blend)
+{
+    const btTransform t = kart->getSmoothedTrans();
+    const btVector3 anchor = t(btVector3(0.0f, 0.5f, 0.0f));
+    btVector3 hit;
+    const bool hidden = castDriveableSurfaceRay(anchor, position, &hit, NULL);
+    float nearest = 3.0f;
+    for (int i = 0; i < 6; i++)
+    {
+        const btVector3 direction =
+            t.getBasis().getColumn(i / 2) * (i % 2 ? 3.0f : -3.0f);
+        if (castDriveableSurfaceRay(position, position + direction, &hit, NULL))
+            nearest = std::min(nearest, (float)(hit - position).length());
+    }
+    Log::info("RescueCamera", "blend %.2f hidden %d nearest %.2f away %.2f "
+        "height %.2f", blend, hidden ? 1 : 0, nearest,
+        (position - t.getOrigin()).length(),
+        (position - t.getOrigin()).dot(t.getBasis().getColumn(1)));
+}   // logRescueCamera
+
 Vec3 getCameraTargetOffset(float above_kart)
 {
     return Vec3(0.0f, above_kart, 0.0f);
@@ -562,6 +589,40 @@ void CameraNormal::updateRelativityCamera(float dt)
         support_up.getX(), support_up.getY(), support_up.getZ()));
 }   // updateRelativityCamera
 
+// ----------------------------------------------------------------------------
+/** Moves the relativity camera up and turns it to the kart and the helicopter
+ *  during a rescue. The road never gets between the camera and the kart.
+ */
+void CameraNormal::addRescueView()
+{
+    Kart* kart = dynamic_cast<Kart*>(m_kart);
+    if (!kart) return;
+
+    float weight = clamp01(m_rescue_camera_blend / RESCUE_BASE_CAMERA_BLEND);
+    weight = weight * weight * (3.0f - 2.0f * weight);
+
+    const btVector3 kart_pos = kart->getSmoothedTrans().getOrigin();
+    btVector3 position = m_rc_pos.lerp(kart_pos +
+        m_rc_forward * RESCUE_FORWARD_OFFSET + m_rc_up * RESCUE_HEIGHT, weight);
+    const btVector3 target = m_rc_target.lerp(
+        kart_pos + m_rc_up * RESCUE_TARGET_HEIGHT, weight);
+
+    const btVector3 anchor = kart_pos + m_rc_up * 0.5f;
+    btVector3 hit_point;
+    if (castCameraSurfaceRay(kart, position, anchor, position, &hit_point,
+                             NULL))
+    {
+        const btVector3 boom = position - anchor;
+        const float length = boom.length();
+        const float free_length = (hit_point - anchor).length() - RC_CLEARANCE;
+        if (length > 0.01f)
+            position = anchor + boom * (std::max(0.0f, free_length) / length);
+    }
+
+    m_camera->setPosition(Vec3(position).toIrrVector());
+    m_camera->setTarget(Vec3(target).toIrrVector());
+}   // addRescueView
+
 // ============================================================================
 /** Constructor for the normal camera. This is the only camera constructor
  *  except for the base class that takes a camera type as parameter. This is
@@ -635,8 +696,6 @@ void CameraNormal::moveCamera(float dt, bool smooth, float above_kart,
     float skid_factor = ks->getVisualSkidRotation();
 
     float skid_angle = asinf(skid_factor);
-    if (useRelativityCloseChase(getMode()))
-        skid_angle *= 0.15f;
 
     // Distance of camera from kart in x and z plane. Keep it fixed: changing
     // the chase distance with speed is disorienting on relativistic tracks.
@@ -653,10 +712,6 @@ void CameraNormal::moveCamera(float dt, bool smooth, float above_kart,
 
     // Defines how far camera should be from player kart.
     float vertical_offset = 0.85f - tan_up;
-    if (useRelativityCloseChase(getMode()))
-    {
-        vertical_offset = fabsf(camera_distance) * tan_up + above_kart;
-    }
 
     Vec3 wanted_camera_offset(camera_distance * sinf(skid_angle / 2),
         vertical_offset,
@@ -875,26 +930,35 @@ void CameraNormal::update(float dt)
     m_rescue_camera_blend += (rescue_target - m_rescue_camera_blend) *
         getSmoothAlpha(dt, rescue_tc);
     if (!rescue_animation && m_rescue_camera_blend < 0.01f)
-    {
         m_rescue_camera_blend = 0.0f;
-        m_rc_initialized = false;
-    }
-    const bool use_rescue_camera = rescue_animation ||
-        m_rescue_camera_blend > 0.0f;
+    // A kart that fell off the track is followed again when it is rescued
+    if (rescue_animation && getMode() == CM_FALLING)
+        setMode(CM_NORMAL);
 
     // Relativity close-chase uses a dedicated pipeline that bypasses all
     // the legacy offset/smoothing machinery (which causes jitter and clipping).
-    if (useRelativityCloseChase(getMode()) && !use_rescue_camera)
+    if (useRelativityCloseChase(getMode()))
     {
+        m_rc_initialized = false;
         ExplosionAnimation* ea = m_kart->isInExplosionAnimation()
             ? static_cast<ExplosionAnimation*>(m_kart->getKartAnimation())
             : NULL;
         if (!ea || ea->hasResetAlready())
+        {
             updateRelativityCamera(dt);
+            if (m_rescue_camera_blend > 0.0f)
+                addRescueView();
+        }
+        // Debug: measures how close the camera is to the road
+        static const bool test_rescue = getenv("MK_TEST_RESCUE") != NULL;
+        if (test_rescue && m_rescue_camera_blend > 0.0f)
+            logRescueCamera(m_kart, toBt(m_camera->getPosition()),
+                            m_rescue_camera_blend);
         m_camera->setNearValue(getCameraSurfaceAwareNearPlane(
             dynamic_cast<Kart*>(m_kart), toBt(m_camera->getPosition()),
             toBt(m_camera->getTarget() - m_camera->getPosition())));
-        m_camera->setFOV(getBaseFov());
+        m_camera->setFOV(getBaseFov() *
+            (1.0f + RESCUE_DROPOFF_FOV_BOOST * m_rescue_camera_blend));
         return;
     }
 
@@ -1086,6 +1150,25 @@ void CameraNormal::positionCamera(float dt, float above_kart, float cam_angle,
         t.setBasis(t.getBasis() * btMatrix3x3(q));
     }
     wanted_position = t(relative_position);
+#ifndef SERVER_ONLY
+    Kart* relativistic_kart = dynamic_cast<Kart*>(m_kart);
+    if (getMode() == CM_REVERSE && relativistic_kart &&
+        Relativity::isEnabled())
+    {
+        // Contracted like the chase camera, see updateRelativityCamera
+        const Relativity::RelativisticState& state =
+            relativistic_kart->getRelativisticState();
+        const btVector3 origin = m_kart->getSmoothedTrans().getOrigin();
+        wanted_position = origin + Relativity::contractMovingOffset(
+            wanted_position - origin, state.m_coordinate_velocity,
+            Relativity::getCurrentCLight(m_kart));
+        // On a winding or hilly road the kart is not seen straight behind
+        btVector3 seen_target;
+        if (SP::getOwnKartSeenFrom(m_kart, wanted_position,
+            getCameraTargetOffset(above_kart), &seen_target))
+            wanted_target = seen_target;
+    }
+#endif
     
     if (!smoothing)
     {

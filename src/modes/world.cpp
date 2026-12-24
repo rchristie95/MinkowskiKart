@@ -38,6 +38,7 @@
 #include "input/keyboard_device.hpp"
 #include "items/projectile_manager.hpp"
 #include "graphics/relativistic_vfx.hpp"
+#include "karts/rescue_animation.hpp"
 #include "karts/controller/battle_ai.hpp"
 #include "karts/ghost_kart.hpp"
 #include "karts/controller/end_controller.hpp"
@@ -106,6 +107,19 @@ private:
 public:
     PlayerTestAI(AbstractKart *kart, Controller *player)
         : AI(kart), m_player(player) {}
+    /** Debug: MK_TEST_LOOK_BACK=1 also looks back all the time. */
+    virtual void update(int ticks) OVERRIDE
+    {
+        AI::update(ticks);
+        static const bool look_back = getenv("MK_TEST_LOOK_BACK") != NULL;
+        for (unsigned i = 0; look_back && i < Camera::getNumCameras(); i++)
+        {
+            Camera *camera = Camera::getCamera(i);
+            if (camera->getKart() == this->m_kart &&
+                camera->getType() != Camera::CM_TYPE_END)
+                camera->setMode(Camera::CM_REVERSE);
+        }
+    }   // update
     virtual bool isPlayerController() const OVERRIDE
                                    { return m_player->isPlayerController(); }
     virtual bool isLocalPlayerController() const OVERRIDE
@@ -1272,6 +1286,19 @@ void World::update(int ticks)
             // MK_GIVE_NITRO=1 also fills the tank
             if (getenv("MK_GIVE_NITRO"))
                 kart->setEnergy(kart->getKartProperties()->getNitroMax());
+        }
+    }
+
+    // Debug: MK_TEST_RESCUE=5 rescues the players every 5 seconds
+    static const char* test_rescue = getenv("MK_TEST_RESCUE");
+    if (test_rescue && isRacePhase() && getTicksSinceStart() %
+        std::max(1, stk_config->time2Ticks((float)atof(test_rescue))) == 0)
+    {
+        for (unsigned i = 0; i < RaceManager::get()->getNumLocalPlayers(); i++)
+        {
+            AbstractKart* kart = getLocalPlayerKart(i);
+            if (kart && !kart->getKartAnimation() && !kart->hasFinishedRace())
+                RescueAnimation::create(kart);
         }
     }
 

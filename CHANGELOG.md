@@ -2,6 +2,17 @@
 
 This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart history remains available in Git.
 
+## Unreleased
+
+- Driving is taught on Möbius Trip, with the same handling and extreme relativity as in a normal race. Black holes are fired at crates on the road.
+- The last run of the relativity lesson has the rules of a normal race with extreme relativity.
+- After its three runs, the relativity lesson shows a kart that passes by faster than light: first in a warp bubble, then because time dilation slows down the light of the player. Both times it is seen twice, moving apart.
+- During a rescue, the camera stays above the road. Before, it dropped below it, so that the road hid the kart.
+- Looking back, the own kart no longer floats above the road or sinks into it on hills and banked curves.
+- The tint of the Doppler effect is easier to see on warp bubbles, and a bubble isn't seen before its light arrives.
+- Players who stand still also see other karts with the delay of their light, and shadows below them.
+- Time dilation also affects karts that stand still or are very slow. Before, it ended at once.
+
 ## 2.1 — 2026-12-24
 
 - The tutorial ends with a relativity lesson: a straight road driven at three different speeds of light.

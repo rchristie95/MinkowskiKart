@@ -436,7 +436,9 @@ void RelativityDashboard::drawTape(const AbstractKart* kart, State* state,
     const bool is_rank = RaceManager::get()->isLinearRaceMode() ||
                          RaceManager::get()->isTutorialMode();
     const int first = is_rank ? 1 : 0;
-    const int last  = is_rank ? (int)world->getNumKarts() : 9999;
+    // The other kart of the tutorial doesn't take part in a race
+    const int last  = RaceManager::get()->isTutorialMode() ? 1 :
+                      is_rank ? (int)world->getNumKarts() : 9999;
     const int around = (int)floorf(state->m_position + 0.5f);
     gui::ScalableFont* font = GUIEngine::getHighresDigitFont();
     font->setScale(1.0f);

@@ -1849,8 +1849,13 @@ void Kart::update(int ticks)
         }
         else if(zipper_material)
         {
-            handleZipper(zipper_material);
-            showZipperFire();
+            // The other kart of the tutorial is moved by the world
+            if (!RaceManager::get()->isTutorialMode() ||
+                m_controller->isPlayerController())
+            {
+                handleZipper(zipper_material);
+                showZipperFire();
+            }
         }
         else
         {

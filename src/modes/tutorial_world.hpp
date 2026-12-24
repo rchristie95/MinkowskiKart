@@ -22,8 +22,9 @@
 #include "modes/standard_race.hpp"
 #include "LinearMath/btTransform.h"
 
-/** The tutorial consists of two parts on different tracks: driving is taught by
- *  the script of the tutorial track. It is followed by the relativity lesson:
+/** The tutorial consists of two parts on different tracks: driving is taught
+ *  on Mobius Trip, where messages of the script of the track are displayed at
+ *  certain places. It is followed by the relativity lesson on a straight road:
  *  the player drives along the same straight with three different speeds of
  *  light, and compares the time on the track with the time on the kart. */
 class TutorialWorld : public StandardRace
@@ -31,12 +32,29 @@ class TutorialWorld : public StandardRace
 private:
     enum LessonState
     {
-        LESSON_NONE,        //!< Not in the lesson, i.e. on the tutorial track
+        LESSON_NONE,        //!< Not in the lesson, i.e. learning to drive
         LESSON_APPROACH,    //!< Kart is in front of the start gate
         LESSON_RUN,         //!< Kart is between the gates
-        LESSON_RESULT       //!< The result of the run is displayed
+        LESSON_RESULT,      //!< The result of the run is displayed
+        LESSON_FLYBY,       //!< Another kart becomes faster than light
+        LESSON_END          //!< The last message is displayed
     };
     LessonState m_lesson_state;
+
+    /** Index of the next message when learning to drive. */
+    unsigned int m_next_message;
+
+    /** How far the kart has driven since the start of the track, which can be
+     *  more than one lap, and its position on the lap in the last update (or
+     *  -1). */
+    float       m_driven_distance;
+    float       m_last_position;
+
+    /** World time at which the relativity lesson starts, or 0. */
+    float       m_driving_end;
+
+    /** Where the kart starts to learn driving. */
+    btTransform m_driving_start;
 
     /** Index of the current run, each has a different speed of light. */
     unsigned int m_lesson_run;
@@ -77,18 +95,55 @@ private:
     /** Text with the results of all finished runs. */
     irr::core::stringw m_lesson_results;
 
+    /** How often the other kart has already passed by, when it started this
+     *  time, if its bubble was heard, and if it has used time dilation. */
+    unsigned int m_flyby_pass;
+    int         m_flyby_start_ticks;
+    bool        m_flyby_heard;
+    bool        m_flyby_wave;
+
+    /** Where the other kart passes the player, and where the player is. */
+    Vec3        m_flyby_centre;
+    btTransform m_flyby_player;
+
+    /** Height of the centre of the other kart above the road. */
+    float       m_flyby_height;
+
+    /** Where the other kart waits until it is needed. */
+    btTransform m_flyby_parked;
+
+    void startFlyby();
+    void startFlybyPass(unsigned int pass);
+    void updateFlyby();
+    double getFlybySeenTime(float distance, float c_light) const;
+    float getFlybyEnd() const;
+    AbstractKart* getOtherKart() const;
+
     void findLessonGates();
     void startLessonRun(unsigned int run, bool move_kart);
     void updateLesson();
+    void updateDriving();
+    void updateBoxGravity();
 
 protected:
     virtual void newLap(unsigned int kart_index) OVERRIDE;
+    virtual Controller* loadAIController(AbstractKart *kart) OVERRIDE;
 
 public:
+    /** The track on which driving is taught. */
+    static const char* const DRIVING_TRACK;
     /** The track of the relativity lesson. */
     static const char* const LESSON_TRACK;
 
     static bool isRelativityLesson();
+    static bool isDrivingLesson();
+    static bool hasRaceRules();
+    static double getLessonTimeScale();
+    static bool isNothingToSee();
+    // ------------------------------------------------------------------------
+    /** Tracks contain special items for the tutorial. */
+    static bool hasOwnItems()
+                       { return isRelativityLesson() || isDrivingLesson(); }
 
     TutorialWorld();
     virtual unsigned int getNumberOfRescuePositions() const OVERRIDE;
@@ -106,6 +161,11 @@ public:
     virtual void update(int ticks) OVERRIDE;
     // ------------------------------------------------------------------------
     void startRelativityLesson();
+    // ------------------------------------------------------------------------
+    /** There is no race, so the player doesn't lose positions. */
+    std::pair<int, video::SColor>
+        getSpeedometerDigit(const AbstractKart *kart) const OVERRIDE
+              { return std::make_pair(1, video::SColor(255, 255, 255, 255)); }
     // ------------------------------------------------------------------------
     /** The timer and the proper time show the current run of the lesson. */
     bool shouldDrawTimer() const OVERRIDE

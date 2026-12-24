@@ -136,7 +136,7 @@ protected:
 
     void  updateHighscores  (int* best_highscore_rank);
     void  resetAllKarts     ();
-    Controller*
+    virtual Controller*
           loadAIController  (AbstractKart *kart);
 
     virtual std::shared_ptr<AbstractKart> createKart

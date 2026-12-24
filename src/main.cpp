@@ -1770,8 +1770,8 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
         UserConfigParams::m_no_start_screen = true;
         RaceManager::get()->setMinorMode(RaceManager::MINOR_MODE_TUTORIAL);
         RaceManager::get()->setTrack(relativity_lesson ?
-            TutorialWorld::LESSON_TRACK : "tutorial");
-        RaceManager::get()->setNumKarts(1);
+            TutorialWorld::LESSON_TRACK : TutorialWorld::DRIVING_TRACK);
+        RaceManager::get()->setNumKarts(relativity_lesson ? 2 : 1);
         RaceManager::get()->setNumLaps(1);
     }   // --tutorial or --relativity-lesson
 
