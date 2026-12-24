@@ -33,16 +33,16 @@
     "alternateName": "MinkowskiKart",
     "description": "A free open-source 3D relativistic kart-racing game with time-dilation gameplay, relativistic aberration, Doppler colour effects, and curved-spacetime-inspired power-ups.",
     "url": "https://rchristie95.github.io/MinkowskiKart/",
-    "downloadUrl": "https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.0",
+    "downloadUrl": "https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.1",
     "applicationCategory": "GameApplication",
     "gamePlatform": ["Windows", "macOS", "Linux", "Android"],
     "operatingSystem": "Windows; macOS; Linux; Android 7.0+",
-    "softwareVersion": "2.0",
+    "softwareVersion": "2.1",
     "author": {"@type": "Person", "name": "Robson Christie", "url": "https://robsonchristie.com/"},
     "license": "https://www.gnu.org/licenses/gpl-3.0.html",
     "image": "https://rchristie95.github.io/MinkowskiKart/assets/minkowski-kart-social-preview.png",
     "screenshot": [
-      "https://rchristie95.github.io/MinkowskiKart/assets/minkowski-kart-relativistic-racing-game.webp",
+      "https://rchristie95.github.io/MinkowskiKart/assets/minkowski-kart-contracted-road-dashboard.webp",
       "https://rchristie95.github.io/MinkowskiKart/assets/minkowski-kart-black-hole-lensing.webp"
     ],
     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock"},
@@ -75,7 +75,7 @@
         <p class="subtitle">Relativistic kart racing</p>
         <p class="lede">A 3D arcade racer where adjustable light speed, proper-time telemetry, aberration, Doppler colour effects, and spacetime-inspired power-ups reshape the track.</p>
         <div class="actions">
-          <a class="button primary" href="download.html">Download 2.0</a>
+          <a class="button primary" href="download.html">Download 2.1</a>
           <a class="button" href="https://github.com/rchristie95/MinkowskiKart">View source on GitHub</a>
         </div>
         <ul class="proof-list" aria-label="Project facts">
@@ -86,8 +86,8 @@
         </ul>
       </div>
       <figure class="hero-figure">
-        <img src="assets/minkowski-kart-relativistic-racing-game.webp" width="1920" height="870" alt="Two karts racing on the Möbius Trip track while the HUD shows velocity, beta, proper time, and the configured speed of light">
-        <figcaption>Genuine in-game capture on Möbius Trip. The right-hand telemetry shows velocity, β, proper time τ, and the configured in-game speed of light c.</figcaption>
+        <img src="assets/minkowski-kart-contracted-road-dashboard.webp" width="1920" height="870" alt="Kart racing on the glowing Möbius Trip track, with a turning minimap and a dashboard that shows beta, speed 4.6, speed of light 5.0, track time and kart time">
+        <figcaption>Genuine in-game capture on Möbius Trip. So far, the kart has measured only about 60% of the track’s time and distance.</figcaption>
       </figure>
     </section>
 
@@ -108,8 +108,8 @@
         </article>
         <article class="card">
           <p class="kicker">Colour</p>
-          <h3>Conditional Doppler effects</h3>
-          <p>A directional spectral approximation brings vivid colour shifts to selected item and status effects.</p>
+          <h3>Doppler effects</h3>
+          <p>Other karts are tinted by their motion, and a directional spectral approximation brings vivid colour shifts to selected item and status effects.</p>
         </article>
         <article class="card">
           <p class="kicker">Power-ups</p>
@@ -125,6 +125,38 @@
           <p class="kicker">Controls</p>
           <h3>Keyboard and gamepad</h3>
           <p>Keyboard and configurable gamepad or joystick input are implemented. Bind controls from the in-game Options menu.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="new-heading">
+      <p class="eyebrow">New in 2.1</p>
+      <h2 id="new-heading">Race on your own clock</h2>
+      <p class="section-intro">Offline races now run at the pace of the clock on your kart, so you experience the contracted length of the track. Light is slow by default, and it shows.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Contracted roads and karts</h3>
+          <p>The new dashboard compares your distance and time with those of the track. Other karts are contracted and appear where they were when their light set out.</p>
+        </article>
+        <article class="card">
+          <h3>Faster than your own light</h3>
+          <p>A kart in a warp bubble can overtake its own light. Others then see it twice, driving away in both directions, with the scenery bent around it.</p>
+        </article>
+        <article class="card">
+          <h3>Doppler tints and headlights</h3>
+          <p>Approaching karts look bluer and receding ones redder. Your headlights light up the road more brightly as you speed up. Press <kbd>H</kbd> to switch them.</p>
+        </article>
+        <article class="card">
+          <h3>A relativity lesson</h3>
+          <p>The tutorial ends with a straight road that you drive at three different speeds of light, to see what changes and what does not.</p>
+        </article>
+        <article class="card">
+          <h3>Engine, boost, and nitro</h3>
+          <p>Karts get up to speed sooner. The engine alone reaches 84% of the speed of light, and only boost and nitro together take you to 99%.</p>
+        </article>
+        <article class="card">
+          <h3>All the details</h3>
+          <p>Read the <a href="https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.1">release notes</a> or the updated <a href="physics.html">physics guide</a>.</p>
         </article>
       </div>
     </section>
@@ -147,7 +179,7 @@
     </section>
 
     <section class="section" aria-labelledby="platform-heading">
-      <p class="eyebrow">2.0</p>
+      <p class="eyebrow">2.1</p>
       <h2 id="platform-heading">Download and start racing</h2>
       <p class="section-intro">Working public builds are available for Windows, macOS, Linux, and Android. Choose your platform, grab the latest package, and get onto the grid.</p>
       <div class="grid">
@@ -155,7 +187,7 @@
           <p class="kicker">Stable release</p>
           <h3>Windows x64</h3>
           <p>Unzip the download and open the game launcher.</p>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_2.0/MinkowskiKart-version_2.0-win.zip">Download the Windows archive</a></p>
+          <p><a href="https://github.com/rchristie95/MinkowskiKart/releases/download/version_2.1/MinkowskiKart-version_2.1-win.zip">Download the Windows archive</a></p>
         </article>
         <article class="card success">
           <p class="kicker">Working platforms</p>
