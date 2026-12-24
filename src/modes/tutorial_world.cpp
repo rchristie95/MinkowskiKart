@@ -908,6 +908,7 @@ void TutorialWorld::updateFlyby()
         SFXManager::get()->quickSound("time_dialation");
     }
 
+#ifndef SERVER_ONLY
     if (skipFlybyRuns() && getTicksSinceStart() % 12 == 0)
     {
         core::vector3df seen;
@@ -918,6 +919,7 @@ void TutorialWorld::updateFlyby()
             (Vec3(seen) - m_flyby_centre).dot(m_lesson_direction), delay, c_light,
             getFlybyEnd());
     }
+#endif
     // When both images appear
     if (wave_pass && !is_slowed)
         return;
