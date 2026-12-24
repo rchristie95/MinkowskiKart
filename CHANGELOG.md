@@ -2,8 +2,12 @@
 
 This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart history remains available in Git.
 
-## Unreleased
+## 2.1 — 2026-12-24
 
+- The tutorial ends with a relativity lesson: a straight road driven at three different speeds of light.
+- A digital dashboard shows speed, β, the speed of light, track time, kart time, position and nitro.
+- The minimap turns with the kart and is Lorentz contracted. This can be switched off in the interface options.
+- Time trials can be decided by the time on the kart's own clock.
 - Offline races are played at the pace of the clock on the kart, so that players experience the contracted length of the track. Karts and light are slowed down by the same factor in this mode, so that it stays controllable. Split-screen players share the average pace.
 - Karts are Lorentz contracted, so that they no longer look stretched at high speed, and other karts are drawn where they were when their light was emitted, instead of beside or inside of the road.
 - If motion blur is enabled, there is always mild blur towards the edges of the screen, not only during a boost. The own kart stays sharp.
@@ -20,6 +24,14 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - The karts of local players have headlights on night tracks. They illuminate the road more brightly at high speed, and in split screen the beam of a kart that moves faster than the observer is narrower. The H key (or pressing the right stick of a gamepad) switches them on and off on any track, and can be changed in the controls options.
 - High scores on kart time are kept separately from older ones on track time.
 - The dashboard and the relativity lesson show the driven distance on the track and for the driver.
+- Fixed secure connections in Windows builds, an abort if the window was minimised while a track was loading, sun glare shining through the road of Möbius Trip, and positional stereo sounds.
+- Fixed gameplay, clock, rendering and rollback bugs found in a review.
+
+## 1.91 to 2.0 — 2026-11-28
+
+- The Goldstone boson comes towards the player on Spontaneous Breakdown Sprint.
+- The Online menu shows which modes are available.
+- Added Nintendo Switch homebrew and Linux downloads, and Android builds for API level 36.
 - Reworked the project presentation around verified player-facing information.
 - Added a GitHub Pages website, accessibility and search metadata, marketing material, and clearer platform-status guidance.
 - Added publication validation and improved release-package verification.
@@ -32,4 +44,4 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 
 The original release record and commit comparison are available on the [version_1.9 release page](https://github.com/rchristie95/MinkowskiKart/releases/tag/version_1.9).
 
-> Note: tags named `2.0` through `2.0.3` exist in repository history but do not have corresponding GitHub Releases. Until versioning is normalised, public pages use `version_1.9`, the latest published release.
+> Note: releases are tagged `version_` followed by their number, for example `version_2.1`. Tags named `2.0` through `2.0.3` exist in repository history but do not have corresponding GitHub Releases.

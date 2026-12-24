@@ -26,7 +26,8 @@ Minkowski Kart turns selected ideas from special relativity into readable racing
 - **Adjustable speed of light** with live velocity, beta, Lorentz factor, and proper-time telemetry.
 - **Length contraction you can drive**: offline races run on your kart's own clock, and the dashboard compares the contracted road with its length on the track.
 - **Relativistic aberration and retarded apparent positions** applied to moving scene geometry.
-- **Directional Doppler colour shifting** during selected item and status effects.
+- **Doppler colours**: approaching karts look bluer and brighter, receding ones redder and darker, with a full colour shift during selected item and status effects.
+- **Warp bubbles that outrun their own light**, so that others see the kart twice, with the scenery bent around it.
 - **Time Dilation** waves that temporarily reduce the effective speed of light for nearby opponents.
 - **Black-hole lensing and linked wormholes** as arcade power-ups, alongside photons, warp bubbles, and other physics-themed items.
 - **Solo racing, local split-screen, and LAN play**, with keyboard and configurable gamepad or joystick controls.
@@ -35,15 +36,15 @@ Minkowski Kart is a physics-inspired arcade game built for fast, playful racing.
 
 ## Download and play
 
-**Minkowski Kart 2.0** is available for Windows, Mac, Linux, and 64-bit Android devices running Android 7.0 or later. There are also downloads for iOS developers and Switch homebrew.
+**Minkowski Kart 2.1** is available for Windows, Mac, Linux, and 64-bit Android devices running Android 7.0 or later. There are also downloads for iOS developers and Switch homebrew.
 
 - [Choose your device and see how to start](https://rchristie95.github.io/MinkowskiKart/download.html).
-- [Get the 2.0 release files and checksums](https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.0).
+- [Get the 2.1 release files and checksums](https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.1).
 - [Try the latest development preview](https://github.com/rchristie95/MinkowskiKart/releases/tag/preview).
 
 ## Controls
 
-Controls are configurable in **Options → Controls**. Keyboard and gamepad/joystick input are supported. For local multiplayer, configure a separate input device or distinct keys for each player, choose **Splitscreen Multiplayer**, and press each device's fire control to join.
+Controls are configurable in **Options → Controls**. Keyboard and gamepad/joystick input are supported. **H** (or pressing the right stick of a gamepad) switches your headlights on and off. For local multiplayer, configure a separate input device or distinct keys for each player, choose **Splitscreen Multiplayer**, and press each device's fire control to join.
 
 ## Build from source
 
@@ -61,7 +62,7 @@ cmake -S . -B build -G Ninja `
   -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/Toolchain-llvm-mingw.cmake" `
   -DCHECK_ASSETS=OFF `
   -DUSE_WIIUSE=OFF `
-  -DSTK_RELEASE_VERSION=version_2.0
+  -DSTK_RELEASE_VERSION=version_2.1
 
 cmake --build build --parallel
 ```
@@ -69,7 +70,7 @@ cmake --build build --parallel
 The executable is written to `build/bin/MinkowskiKart.exe`. Match the data marker to the compiled version, then run it with the repository data root:
 
 ```powershell
-Copy-Item ./data/supertuxkart.git ./data/supertuxkart.version_2.0
+Copy-Item ./data/supertuxkart.git ./data/supertuxkart.version_2.1
 $env:SUPERTUXKART_DATADIR = "$PWD"
 ./build/bin/MinkowskiKart.exe
 ```
@@ -80,7 +81,7 @@ Linux, Apple, Android, and Switch build recipes remain in their existing workflo
 
 The game computes beta and the Lorentz factor from each kart's speed and the configured in-game speed of light. It accumulates per-kart proper time and Lorentz-contracted distance, plays offline races at a pace set by the kart's clock, derives a relativistic aberration transform, estimates retarded emission positions, and applies a directional Doppler/searchlight colour transform in the renderer.
 
-The visual pipeline applies aberration and apparent-position transforms while keeping scene positions, normals, and tangents stable for responsive racing. Selected items and status effects activate the directional Doppler colour shift. Bullet physics and a relativistic velocity limit shape the arcade handling.
+The visual pipeline applies aberration and apparent-position transforms while keeping scene positions, normals, and tangents stable for responsive racing. Other karts get a Doppler tint, and selected items and status effects activate the full directional colour shift. Bullet physics and a relativistic velocity limit shape the arcade handling.
 
 Black holes combine a homing projectile with analytic screen-space lensing. Wormholes are linked, bidirectional teleporters whose lensing effects announce a shortcut through the track. Together they turn curved-spacetime inspiration into immediate arcade mechanics.
 
