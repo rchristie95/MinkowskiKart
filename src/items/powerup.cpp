@@ -497,16 +497,18 @@ void Powerup::use()
             // Emit a radial gravitational wave from the user. Gameplay is
             // updated by ProjectileManager each simulation tick, so the
             // wavefront tests current kart motion and is part of rewind state.
+            // It is as fast as light in every direction, so it doesn't matter
+            // how fast the kart is.
             const Vec3 wave_origin = m_kart->getXYZ();
             ProjectileManager::get()->newTimeDilationWave(
-                m_kart, wave_origin, Vec3(m_kart->getVelocity()));
+                m_kart, wave_origin, Vec3(0.0f, 0.0f, 0.0f));
 
             // Spawn the expanding gravitational-wave visual (GE/Vulkan
             // screen-space ring). Graphics-only; the gameplay effect above is
             // fully deterministic.
             if (RelativisticVFXManager::get())
                 RelativisticVFXManager::get()->triggerGravitationalWave(
-                    wave_origin, Vec3(m_kart->getVelocity()));
+                    m_kart, wave_origin);
 
             // should we position the sound at the kart that is hit,
             // or the kart using the powerup? Ideally it should be both.

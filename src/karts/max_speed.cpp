@@ -464,8 +464,8 @@ void MaxSpeed::update(int ticks)
     }
 
     // The engine alone doesn't get close to the speed of light. Not online,
-    // since all computers need the same rules, and not in the runs of the
-    // lesson that compare the same kart with different speeds of light.
+    // since all computers need the same rules, and not in the run of the
+    // lesson with fast light.
     if (Relativity::isEnabled() && !NetworkConfig::get()->isNetworking() &&
         TutorialWorld::hasRaceRules())
     {

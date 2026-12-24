@@ -917,8 +917,8 @@ double getTimeScale(int difficulty, double c_light, double max_beta)
 // ----------------------------------------------------------------------------
 double getRaceTimeScale()
 {
-    // The first runs of the lesson compare the same kart with different speeds
-    // of light, and its straight is easy to drive
+    // The first run of the lesson has fast light, and its straight is easy to
+    // drive
     if (NetworkConfig::get()->isNetworking() ||
         TutorialWorld::isRelativityLesson())
         return TutorialWorld::getLessonTimeScale();

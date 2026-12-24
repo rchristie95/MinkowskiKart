@@ -97,6 +97,9 @@ private:
     scene::IAnimatedMeshSceneNode *m_start_light_node;
     scene::IAnimatedMeshSceneNode *m_rescue_rotor_node;
 
+    /** Where the rescue referee holds the kart, relative to the kart. */
+    core::vector3df m_rescue_position;
+
     scene::ISceneNode* m_light;
 
 public:
@@ -120,7 +123,7 @@ public:
     // ------------------------------------------------------------------------
     void        setAnimationFrameWithCreatedTicks(int created_ticks);
     // ------------------------------------------------------------------------
-    void        updateRescueVisuals(int created_ticks);
+    void        updateRescueVisuals(int created_ticks, const Vec3& offset);
     // ------------------------------------------------------------------------
     /** Returns the graphical offset the referee should be drawn at at the
      *  start of a race. */

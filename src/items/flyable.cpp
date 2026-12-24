@@ -31,6 +31,7 @@
 #include "audio/sfx_base.hpp"
 #include "achievements/achievements_status.hpp"
 #include "config/player_manager.hpp"
+#include "graphics/delayed_hit_effect.hpp"
 #include "graphics/explosion.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/material.hpp"
@@ -280,8 +281,15 @@ void Flyable::init(const XMLNode &node, scene::IMesh *model,
 Flyable::~Flyable()
 {
 #ifndef SERVER_ONLY
+    // It is still seen until its last light arrives
     if (getNode())
+    {
         SP::clearNodeRelativityVelocity(getNode());
+        if (SP::endProjectile(getNode(), false/*keep_node*/))
+            setNode(NULL);
+        else
+            SP::forgetProjectile(getNode());
+    }
 #endif
     removePhysics();
     if (m_animation)
@@ -483,12 +491,18 @@ void Flyable::updateGraphics(float dt)
     Moveable::updateSmoothedGraphics(dt);
     Moveable::updateGraphics();
 #ifndef SERVER_ONLY
-    // Feed the relativistic renderer this projectile's true physics velocity
-    // (like karts use their coordinate velocity) so it warps smoothly instead
-    // of the noisy graphics-delta estimator. Cleared in the destructor.
-    if (getNode() && getBody())
-        SP::setNodeRelativityVelocity(getNode(),
-            Vec3(getVelocity()).toIrrVector());
+    // Like karts, projectiles are drawn where the light that is seen now was
+    // emitted. A wormhole doesn't move, and its node is not used.
+    if (getNode() && getBody() && m_type != PowerupManager::POWERUP_WORMHOLE)
+    {
+        if (m_has_server_state)
+        {
+            SP::setProjectile(getNode(), m_owner,
+                Vec3(getBody()->getLinearVelocity()).toIrrVector());
+        }
+        else
+            SP::endProjectile(getNode(), true/*keep_node*/);
+    }
 #endif
 }   // updateGraphics
 
@@ -750,8 +764,13 @@ HitEffect* Flyable::getHitEffect() const
 {
     if (GUIEngine::isNoGraphics())
         return NULL;
-    return m_deleted_once ? NULL :
-        new Explosion(getXYZ(), "explosion", "explosion_asteroid.xml");
+    if (m_deleted_once)
+        return NULL;
+    const Vec3 position = getXYZ();
+    return new DelayedHitEffect(position, m_owner, [position]()
+    {
+        return new Explosion(position, "explosion", "explosion_asteroid.xml");
+    });
 }   // getHitEffect
 
 // ----------------------------------------------------------------------------

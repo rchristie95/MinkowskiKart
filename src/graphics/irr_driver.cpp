@@ -2145,6 +2145,15 @@ void IrrDriver::doScreenShot()
     if (World::getWorld() == NULL) track_name = "menu";
     std::string path = file_manager->getScreenshotDir()+track_name+"-"
                      + time_buffer+".png";
+    // Several per second, and without stopping the game for long
+    if (getenv("MK_AUTO_SHOT"))
+    {
+        path = file_manager->getScreenshotDir() + track_name + "-" +
+            StringUtils::toString((int)(StkTime::getRealTime() * 100.0)) + ".jpg";
+        irr_driver->getVideoDriver()->writeImageToFile(image, path.c_str(), 0);
+        image->drop();
+        return;
+    }
 
     if (irr_driver->getVideoDriver()->writeImageToFile(image, path.c_str(), 0))
         MessageQueue::add(MessageQueue::MT_GENERIC, _("Screenshot saved to %s", path.c_str()));
@@ -2371,7 +2380,8 @@ void IrrDriver::update(float dt, bool is_loading)
     // periodically once a world is loaded. Used for CLI-driven renderer
     // comparisons (works for OpenGL and the Vulkan swapchain readback).
     static const char* auto_shot = getenv("MK_AUTO_SHOT");
-    if (auto_shot && World::getWorld() && !is_loading)
+    if (auto_shot && !is_loading &&
+        (World::getWorld() || getenv("MK_AUTO_SHOT_MENU")))
     {
         static double next_shot = -1.0;
         static double interval = 10.0;

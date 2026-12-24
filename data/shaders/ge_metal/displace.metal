@@ -1385,7 +1385,6 @@ fragment ColorOut displace_color_main(
     // ---- Time-dilation gravitational wave (expanding ring) ----
     if (u_camera.m_grav_wave.w > 0.0)
     {
-        float wave_r = u_camera.m_grav_wave.w;
         float zc = u_depth.sample(u_depth_s, frag_px / u_camera.m_screensize).x;
         if (zc < 1.0) // ripples live on the ground, not the sky
         {
@@ -1394,9 +1393,26 @@ fragment ColorOut displace_color_main(
             float4 vpos = u_camera.m_inverse_projection_matrix * clip;
             vpos /= vpos.w;
             float3 wpos = (u_camera.m_inverse_view_matrix * vpos).xyz;
-            float d = distance(wpos, u_camera.m_grav_wave.xyz);
+            // As it was when the light was emitted, see displace_color.frag
+            float4 light = u_camera.m_grav_wave_light;
+            float age = light.w;
+            if (relativityVisualsEnabled(u_camera))
+            {
+                float3 eye = u_camera.m_relativity_observer_pos.xyz;
+                float eye_distance = distance(wpos, eye);
+                // The light that arrives now may have been faster before
+                age -= eye_distance < light.x ?
+                    eye_distance * light.y / light.x :
+                    light.y + (eye_distance - light.x) * light.z;
+                wpos = eye + eye_distance *
+                    transformObserverRayToWorldDirection(u_camera, wpos - eye);
+            }
+            float3 wave_centre = u_camera.m_grav_wave.xyz;
+            float wave_r = u_camera.m_grav_wave.w * age;
+            float d = distance(wpos, wave_centre);
 
-            if (d < wave_r + 3.0) // only inside the expanding front
+            // only inside the expanding front
+            if (age > 0.0 && d < wave_r + 3.0)
             {
                 const float K = 6.2831853 / 6.0;        // 6 m wavelength
                 float phase = (d - wave_r) * K;          // crests trail the front
@@ -1409,7 +1425,8 @@ fragment ColorOut displace_color_main(
                 {
                     float slope = cos(phase) * amp;
                     float4 oc = u_camera.m_projection_view_matrix *
-                              float4(u_camera.m_grav_wave.xyz, 1.0);
+                              applyRelativisticVisualPosition(u_camera,
+                                  float4(wave_centre, 1.0));
                     float2 rdir = float2(0.0, 1.0);
                     if (oc.w > 0.001)
                     {

@@ -57,6 +57,7 @@
 #include "main_loop.hpp"
 #include "modes/overworld.hpp"
 #include "modes/tutorial_utils.hpp"
+#include "modes/tutorial_world.hpp"
 #include "network/child_loop.hpp"
 #include "network/protocols/client_lobby.hpp"
 #include "network/network_config.hpp"
@@ -1162,7 +1163,11 @@ void World::updateWorld(int ticks)
             RaceManager::get()->exitRace(false);
             RaceManager::get()->setAIKartOverride("");
 
-            StateManager::get()->resetAndGoToScreen(MainMenuScreen::getInstance());
+            if (!TutorialUtils::returnFromDemo())
+            {
+                StateManager::get()->resetAndGoToScreen(
+                    MainMenuScreen::getInstance());
+            }
 
             if (m_schedule_tutorial)
             {
@@ -1268,7 +1273,7 @@ void World::update(int ticks)
     // Debug: MK_TEST_AI_PLAYER=1 lets the computer drive for the players, so
     // that results, records and the tutorial can be tested without input.
     static const bool test_ai_player = getenv("MK_TEST_AI_PLAYER") != NULL;
-    if (test_ai_player && isRacePhase())
+    if (test_ai_player && isRacePhase() && !TutorialWorld::isShowingDemo())
     {
         for (auto &kart : m_karts)
         {

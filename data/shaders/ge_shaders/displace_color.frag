@@ -1590,11 +1590,14 @@ void main()
     }
 
     // ---- Time-dilation gravitational wave (expanding ring) ----
-    // u_grav_wave.xyz = world-space origin, .w = current radius (<=0 inactive).
+    // u_grav_wave.xyz = world-space origin, .w = speed (0 = inactive).
+    // Each point of the road is seen as it was when its light was emitted, so
+    // the wave has to be evaluated for that time. The wave starts where the kart
+    // fires, and its centre stays there.
     // A spacetime shockwave that rolls outward to ~50 m and fades to nothing
     // there; the c-light drop on each kart lands as this ring passes them.
     // Pond-ripple shockwave: concentric sinusoidal waves trailing an expanding
-    // front (radius m_grav_wave.w, 0 -> 75 m). The wave is evaluated in world
+    // front (radius wave_r, 0 -> 75 m). The wave is evaluated in world
     // space on the track surface (reconstructed from depth) so it looks like
     // ripples spreading across a pond; each ripple slope refracts the scene
     // (gravitational lensing) with radial chromatic aberration. Because it
@@ -1602,7 +1605,6 @@ void main()
     // visible even from the centre, where the firing kart sits.
     if (u_camera.m_grav_wave.w > 0.0)
     {
-        float wave_r = u_camera.m_grav_wave.w;
         float zc = texture(u_depth, frag_px / u_camera.m_screensize).x;
         if (zc < 1.0) // ripples live on the ground, not the sky
         {
@@ -1611,9 +1613,25 @@ void main()
             vec4 vpos = u_camera.m_inverse_projection_matrix * clip;
             vpos /= vpos.w;
             vec3 wpos = (u_camera.m_inverse_view_matrix * vpos).xyz;
-            float d = distance(wpos, u_camera.m_grav_wave.xyz);
+            vec4 light = u_camera.m_grav_wave_light;
+            float age = light.w;
+            if (relativityVisualsEnabled())
+            {
+                vec3 eye = u_camera.m_relativity_observer_pos.xyz;
+                float eye_distance = distance(wpos, eye);
+                // The light that arrives now may have been faster before
+                age -= eye_distance < light.x ?
+                    eye_distance * light.y / light.x :
+                    light.y + (eye_distance - light.x) * light.z;
+                wpos = eye + eye_distance *
+                    transformObserverRayToWorldDirection(wpos - eye);
+            }
+            vec3 wave_centre = u_camera.m_grav_wave.xyz;
+            float wave_r = u_camera.m_grav_wave.w * age;
+            float d = distance(wpos, wave_centre);
 
-            if (d < wave_r + 3.0) // only inside the expanding front
+            // only inside the expanding front
+            if (age > 0.0 && d < wave_r + 3.0)
             {
                 const float K = 6.2831853 / 6.0;        // 6 m wavelength
                 float phase = (d - wave_r) * K;          // crests trail the front
@@ -1631,7 +1649,7 @@ void main()
                     float slope = cos(phase) * amp;
                     // Screen-space radial direction from the wave centre.
                     vec4 oc = u_camera.m_projection_view_matrix *
-                              vec4(u_camera.m_grav_wave.xyz, 1.0);
+                        applyRelativisticVisualPosition(vec4(wave_centre, 1.0));
                     vec2 rdir = vec2(0.0, 1.0);
                     if (oc.w > 0.001)
                     {

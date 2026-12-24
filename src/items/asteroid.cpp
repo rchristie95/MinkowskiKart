@@ -23,6 +23,7 @@
 
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
+#include "graphics/delayed_hit_effect.hpp"
 #include "graphics/explosion.hpp"
 #include "graphics/hit_sfx.hpp"
 #include "graphics/irr_driver.hpp"
@@ -251,62 +252,29 @@ float Asteroid::m_gravity;
 Asteroid::Asteroid (AbstractKart *kart) : Flyable(kart, PowerupManager::POWERUP_ASTEROID)
 {
     m_target = NULL;
-#ifndef SERVER_ONLY
-    m_plasma_emitter = NULL;
-    m_smoke_emitter  = NULL;
-#endif
+    m_has_trail = false;
 }   // Asteroid
 
 // ----------------------------------------------------------------------------
 Asteroid::~Asteroid()
 {
-#ifndef SERVER_ONLY
-    if (m_plasma_emitter && m_plasma_emitter->getNode())
-        SP::clearNodeRelativityVelocity(m_plasma_emitter->getNode());
-    if (m_smoke_emitter && m_smoke_emitter->getNode())
-        SP::clearNodeRelativityVelocity(m_smoke_emitter->getNode());
-    delete m_plasma_emitter;
-    delete m_smoke_emitter;
-#endif
 }   // ~Asteroid
 
 // ----------------------------------------------------------------------------
-/** Per-rendered-frame update. Drags the plasma-tail emitters along the
- *  asteroid's interpolated graphical position (getSmoothedXYZ) so each frame
- *  sheds fresh particles into world space, leaving a glowing re-entry trail
- *  behind the moving rock. Using the smoothed position (not the tick-rate
- *  physics position) keeps the tail glued to the rendered asteroid.
+/** Per-rendered-frame update. Adds the re-entry plasma tail: a bright
+ *  incandescent core and a darker trailing smoke wake. Both are shed into world
+ *  space where the asteroid is seen, so they stream out behind it.
  */
 void Asteroid::updateGraphics(float dt)
 {
     Flyable::updateGraphics(dt);
 
 #ifndef SERVER_ONLY
-    // Render the whole asteroid system as relativity-stationary (velocity 0):
-    // the landing explosion particles are not relativistically warped, so if
-    // the mesh/trail used their real velocity they'd be pulled back to their
-    // retarded position and the explosion would appear to "arrive" ahead of
-    // the still-approaching mesh. Feeding 0 to the mesh AND both trail emitters
-    // keeps them mutually aligned (the base class would otherwise warp the mesh
-    // by the stale launch velocity while the trail uses the estimator) and
-    // co-located with the explosion at the true impact point. Explicit 0 is the
-    // override path, so it's stable - not the noisy estimator that ghosted.
-    const irr::core::vector3df rel_v(0.0f, 0.0f, 0.0f);
-    if (getNode())
-        SP::setNodeRelativityVelocity(getNode(), rel_v);
-    if (m_plasma_emitter)
+    if (!m_has_trail && getNode() && !GUIEngine::isNoGraphics())
     {
-        m_plasma_emitter->setPosition(getSmoothedXYZ());
-        if (m_plasma_emitter->getNode())
-            SP::setNodeRelativityVelocity(m_plasma_emitter->getNode(), rel_v);
-        m_plasma_emitter->update(dt);
-    }
-    if (m_smoke_emitter)
-    {
-        m_smoke_emitter->setPosition(getSmoothedXYZ());
-        if (m_smoke_emitter->getNode())
-            SP::setNodeRelativityVelocity(m_smoke_emitter->getNode(), rel_v);
-        m_smoke_emitter->update(dt);
+        SP::addProjectileTrail(getNode(), "asteroid_plasma.xml");
+        SP::addProjectileTrail(getNode(), "asteroid_smoke.xml");
+        m_has_trail = true;
     }
 #endif
 }   // updateGraphics
@@ -411,7 +379,9 @@ HitEffect* Asteroid::getHitEffect() const
     // smoothed (rendered) position, not the raw physics position, so the
     // explosion spawns exactly where the mesh is drawn rather than slightly
     // ahead of it.
-    return new AsteroidImpact(getSmoothedXYZ());
+    const Vec3 position = getSmoothedXYZ();
+    return new DelayedHitEffect(position, m_owner,
+        [position]() { return new AsteroidImpact(position); });
 #else
     return new Explosion(getXYZ(), "explosion", "explosion_asteroid.xml");
 #endif
@@ -513,21 +483,4 @@ void Asteroid::onFireFlyable()
     m_body->setActivationState(DISABLE_DEACTIVATION);
     m_body->clearForces();
     m_body->applyTorque(btVector3(5.0f, -3.0f, 7.0f));
-
-#ifndef SERVER_ONLY
-    // Light the re-entry plasma tail: a bright incandescent core and a darker
-    // trailing smoke wake. Both are world-space (no parent) and repositioned
-    // each rendered frame in updateGraphics, so the shed particles stay put
-    // and stream out behind the flying rock.
-    if (!GUIEngine::isNoGraphics())
-    {
-        ParticleKindManager* pkm = ParticleKindManager::get();
-        ParticleKind* plasma = pkm->getParticles("asteroid_plasma.xml");
-        if (plasma && !m_plasma_emitter)
-            m_plasma_emitter = new ParticleEmitter(plasma, getXYZ());
-        ParticleKind* smoke = pkm->getParticles("asteroid_smoke.xml");
-        if (smoke && !m_smoke_emitter)
-            m_smoke_emitter = new ParticleEmitter(smoke, getXYZ());
-    }
-#endif
 }   // onFireFlyable

@@ -59,7 +59,8 @@ struct CameraBuffer
     float4   m_relativity_bubble;       // [bubble.xyz, warp_radius]
     float4   m_black_holes[4];          // [wx, wy, wz, radius] (radius=0 = slot inactive)
     float4   m_wormhole;                // [wx, wy, wz, radius] (radius=0 = inactive)
-    float4   m_grav_wave;               // [origin.xyz, radius] (radius<=0 = inactive)
+    float4   m_grav_wave;               // [origin.xyz, speed] (speed=0 = inactive)
+    float4   m_grav_wave_light;        // [see getGravWave in sp_base.cpp, .w = age]
     // Screen-space post effect parameters
     float4x4 m_previous_pv_matrix;      // previous frame projection*view
     float4   m_motion_blur;             // [boost_amount, exposure, blur_limit, 0]

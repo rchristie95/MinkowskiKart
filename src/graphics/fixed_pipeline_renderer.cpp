@@ -138,7 +138,7 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
 
             SP::sp_cur_player = i;
             SP::updateRelativityKartVelocities(i);
-            std::array<float, 42> relativity_tail =
+            std::array<float, 46> relativity_tail =
                 SP::getRelativityUBOTail(i);
             if (test_wave && camera->getKart())
             {
@@ -149,7 +149,8 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
                 relativity_tail[38] = kp.getX();
                 relativity_tail[39] = kp.getY();
                 relativity_tail[40] = kp.getZ();
-                relativity_tail[41] = 35.0f; // mid-expansion radius
+                relativity_tail[41] = 25.0f;
+                relativity_tail[45] = 1.4f; // mid-expansion
             }
             if (test_fx && camera->getKart())
             {

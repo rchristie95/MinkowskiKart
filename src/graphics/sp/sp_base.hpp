@@ -127,20 +127,34 @@ void prepareDrawCalls();
 // Relativity bridge for the GE (Vulkan) renderer. These let the fixed
 // pipeline renderer feed the same relativistic parameters into the GE camera
 // UBO / per-object data that the SP pipeline uploads under OpenGL.
-std::array<float, 42> getRelativityUBOTail(unsigned player_index);
+std::array<float, 46> getRelativityUBOTail(unsigned player_index);
 // ----------------------------------------------------------------------------
-// Registers / removes one live black hole for screen-space lensing. Keyed by
-// owner so several black holes can lens the screen at the same time.
-void setBlackHoleLens(const void* owner, const irr::core::vector3df& pos,
-                      float radius);
+void setBlackHoleLens(const irr::scene::ISceneNode* node,
+                      const irr::core::vector3df& offset, float radius);
 // ----------------------------------------------------------------------------
-void removeBlackHoleLens(const void* owner);
+void addGravWave(const AbstractKart* owner, const btVector3& origin);
 // ----------------------------------------------------------------------------
-// Publishes / clears the time-dilation gravitational wave (expanding ring)
-// for the screen-space effect in displace_color.frag.
-void setGravWave(const irr::core::vector3df& pos, float radius);
+void clearGravWaves();
 // ----------------------------------------------------------------------------
-void clearGravWave();
+void setProjectile(irr::scene::ISceneNode* node, const AbstractKart* owner,
+                   const irr::core::vector3df& velocity);
+// ----------------------------------------------------------------------------
+bool endProjectile(irr::scene::ISceneNode* node, bool keep_node);
+// ----------------------------------------------------------------------------
+void forgetProjectile(irr::scene::ISceneNode* node);
+// ----------------------------------------------------------------------------
+void addProjectileTrail(irr::scene::ISceneNode* node,
+                        const std::string& particles);
+// ----------------------------------------------------------------------------
+void updateProjectiles(float dt);
+// ----------------------------------------------------------------------------
+void clearProjectiles();
+// ----------------------------------------------------------------------------
+bool getSeenProjectile(const irr::scene::ISceneNode* node,
+                       irr::core::vector3df* position);
+// ----------------------------------------------------------------------------
+bool isEventSeen(const btVector3& position, double time,
+                 const AbstractKart* owner);
 // ----------------------------------------------------------------------------
 void updateRelativityKartVelocities(unsigned player_index);
 // ----------------------------------------------------------------------------
@@ -156,6 +170,8 @@ bool moveToSeenKart(const irr::scene::ISceneNode* node,
 // ----------------------------------------------------------------------------
 bool getSeenNodePosition(const irr::scene::ISceneNode* node,
                          irr::core::vector3df* position);
+// ----------------------------------------------------------------------------
+unsigned int getNumKartImages(const irr::scene::ISceneNode* root);
 // ----------------------------------------------------------------------------
 double getSeenKart(const irr::scene::ISceneNode* root,
                    irr::core::vector3df* position);

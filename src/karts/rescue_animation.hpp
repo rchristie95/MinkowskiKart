@@ -36,12 +36,24 @@ friend class KartRewinder;
     /** The velocity with which the kart is moved. */
     float m_velocity;
 
-    /** When world ticks > this, it will move the kart above the
-     *  m_rescue_transform. */
+    /** When world ticks > this, the camera starts to look at the place to
+     *  which the kart is carried. */
     int m_rescue_moment;
+
+    /** Control points of the Bezier curve along which the kart is carried. */
+    Vec3 m_path[4];
+
+    /** How far the kart rolled or fell on while the referee arrives. */
+    Vec3 m_drift;
 
     /** The referee during a rescue operation. */
     Referee* m_referee;
+
+    /** Where the referee comes from, relative to the kart and its rotation. */
+    Vec3 m_arrival_offset;
+
+    /** Time (in seconds) since the start, for smooth graphics. */
+    float m_graphics_time;
 
     /** Helicopter rescue sound played while the animation is active. */
     SFXBase* m_helicopter_sound;
@@ -60,6 +72,14 @@ friend class KartRewinder;
     void restoreData(BareNetworkString* b);
     // ------------------------------------------------------------------------
     void init(const btTransform& rescue_transform, float velocity);
+    // ------------------------------------------------------------------------
+    void findPath(float height);
+    // ------------------------------------------------------------------------
+    Vec3 getPathPosition(float t) const;
+    // ------------------------------------------------------------------------
+    bool isPathFree() const;
+    // ------------------------------------------------------------------------
+    void updateDrift(float dt);
     // ------------------------------------------------------------------------
     void startHelicopterSound();
     // ------------------------------------------------------------------------

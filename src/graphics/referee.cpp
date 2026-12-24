@@ -278,8 +278,9 @@ Referee::Referee(const AbstractKart &kart)
     m_scene_node->grab();
     m_scene_node->setScale(m_st_rescue_scale.toIrrVector());
     m_scene_node->setRotation(m_st_rescue_rotation.toIrrVector());
-    m_scene_node->setPosition(core::vector3df(0, kart.getKartHeight() + 0.4f, 0) +
-                              m_st_rescue_offset.toIrrVector());
+    m_rescue_position = core::vector3df(0, kart.getKartHeight() + 0.4f, 0) +
+                        m_st_rescue_offset.toIrrVector();
+    m_scene_node->setPosition(m_rescue_position);
     m_body_node = m_scene_node;
     m_body_node->setFrameLoop(m_st_first_rescue_frame, m_st_last_rescue_frame);
     m_start_light_node = NULL;
@@ -431,9 +432,10 @@ void Referee::setAnimationFrameWithCreatedTicks(int created_ticks)
 }   // setAnimationFrameWithCreatedTicks
 
 // ----------------------------------------------------------------------------
-void Referee::updateRescueVisuals(int created_ticks)
+void Referee::updateRescueVisuals(int created_ticks, const Vec3& offset)
 {
     setAnimationFrameWithCreatedTicks(created_ticks);
+    m_scene_node->setPosition(m_rescue_position + offset.toIrrVector());
     if (!m_rescue_rotor_node)
         return;
 

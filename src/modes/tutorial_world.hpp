@@ -19,14 +19,17 @@
 #ifndef HEADER_TUTORIAL_MODE_HPP
 #define HEADER_TUTORIAL_MODE_HPP
 
+#include "items/powerup_manager.hpp"
 #include "modes/standard_race.hpp"
 #include "LinearMath/btTransform.h"
 
 /** The tutorial consists of two parts on different tracks: driving is taught
  *  on Mobius Trip, where messages of the script of the track are displayed at
  *  certain places. It is followed by the relativity lesson on a straight road:
- *  the player drives along the same straight with three different speeds of
- *  light, and compares the time on the track with the time on the kart. */
+ *  the player drives along the same straight with two different speeds of
+ *  light, and compares the time on the track with the time on the kart.
+ *  The same road is used by the demonstrations of power-ups that can be started
+ *  from the help screen. */
 class TutorialWorld : public StandardRace
 {
 private:
@@ -36,7 +39,9 @@ private:
         LESSON_APPROACH,    //!< Kart is in front of the start gate
         LESSON_RUN,         //!< Kart is between the gates
         LESSON_RESULT,      //!< The result of the run is displayed
-        LESSON_FLYBY,       //!< Another kart becomes faster than light
+        LESSON_FLYBY,       //!< Demo: another kart becomes faster than light
+        LESSON_DEMO,        //!< Demo: a power-up is used
+        LESSON_TRY,         //!< Demo: the player tries the power-up
         LESSON_END          //!< The last message is displayed
     };
     LessonState m_lesson_state;
@@ -50,8 +55,8 @@ private:
     float       m_driven_distance;
     float       m_last_position;
 
-    /** World time at which the relativity lesson starts, or 0. */
-    float       m_driving_end;
+    /** If the lap is complete, i.e. the relativity lesson will be started. */
+    bool        m_driving_finished;
 
     /** Where the kart starts to learn driving. */
     btTransform m_driving_start;
@@ -95,12 +100,39 @@ private:
     /** Text with the results of all finished runs. */
     irr::core::stringw m_lesson_results;
 
-    /** How often the other kart has already passed by, when it started this
-     *  time, if its bubble was heard, and if it has used time dilation. */
-    unsigned int m_flyby_pass;
-    int         m_flyby_start_ticks;
+    /** The power-up that is demonstrated, or POWERUP_NOTHING. */
+    static PowerupManager::PowerupType m_demo;
+
+    /** False as soon as the player has control in a demo. */
+    static bool m_shows_demo;
+
+    /** If the power-up was used, and the real time at which it was used or at
+     *  which this part of the demo started. */
+    bool        m_demo_used;
+    double      m_demo_time;
+
+    /** Real time at which the player last had a power-up to try. */
+    double      m_try_empty;
+
+    /** Where the kart of the player waits. */
+    btTransform m_demo_player;
+
+    /** When the other kart was last moved, if it was seen twice, and if it has
+     *  used time dilation. */
+    int         m_flyby_ticks;
     bool        m_flyby_heard;
     bool        m_flyby_wave;
+
+    /** Real time at which the pass started, or the wave arrived. */
+    double      m_flyby_time;
+
+    /** If nothing happens at the moment, so that time can run faster. */
+    bool        m_flyby_boring;
+
+    /** Where the other kart is on its way, where it is seen, and its speed. */
+    float       m_flyby_distance;
+    float       m_flyby_seen;
+    float       m_flyby_speed;
 
     /** Where the other kart passes the player, and where the player is. */
     Vec3        m_flyby_centre;
@@ -113,11 +145,20 @@ private:
     btTransform m_flyby_parked;
 
     void startFlyby();
-    void startFlybyPass(unsigned int pass);
+    void startFlybyPass();
     void updateFlyby();
-    double getFlybySeenTime(float distance, float c_light) const;
     float getFlybyEnd() const;
     AbstractKart* getOtherKart() const;
+    btTransform getRoadTransform(float distance) const;
+    void placeDemoItems();
+    void placeDemoKarts();
+    void startDemo();
+    void updateDemo();
+    float updatePhotonDrive();
+    void startTry();
+    void placeOtherKart();
+    void updateTry();
+    void finishDemo();
 
     void findLessonGates();
     void startLessonRun(unsigned int run, bool move_kart);
@@ -140,6 +181,19 @@ public:
     static bool hasRaceRules();
     static double getLessonTimeScale();
     static bool isNothingToSee();
+    // ------------------------------------------------------------------------
+    /** Has to be set before the lesson is started. */
+    static void setDemo(PowerupManager::PowerupType demo)    { m_demo = demo; }
+    // ------------------------------------------------------------------------
+    /** If a demo hasn't handed over the control to the player yet. */
+    static bool isShowingDemo()
+                                { return m_shows_demo && isRelativityLesson(); }
+    // ------------------------------------------------------------------------
+    static bool isDemo()
+                          { return m_demo != PowerupManager::POWERUP_NOTHING; }
+    // ------------------------------------------------------------------------
+    /** The power-up that is demonstrated, or POWERUP_NOTHING. */
+    static PowerupManager::PowerupType getDemo()             { return m_demo; }
     // ------------------------------------------------------------------------
     /** Tracks contain special items for the tutorial. */
     static bool hasOwnItems()

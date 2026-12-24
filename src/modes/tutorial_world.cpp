@@ -23,8 +23,13 @@
 #include "graphics/camera/camera.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "guiengine/message_queue.hpp"
+#include "input/device_manager.hpp"
+#include "input/input.hpp"
+#include "input/input_device.hpp"
+#include "input/input_manager.hpp"
 #include "items/attachment.hpp"
 #include "items/item_manager.hpp"
+#include "items/projectile_manager.hpp"
 #include "items/powerup.hpp"
 #include "karts/controller/controller.hpp"
 #include "karts/controller/kart_control.hpp"
@@ -61,10 +66,10 @@ const char* const TutorialWorld::LESSON_TRACK = "nurburgring_gp";
 
 namespace
 {
-/** Speed of light in each run: effects too small to notice, clearly visible
- *  effects, and the last one is like a race with extreme relativity. */
-const float LESSON_C_LIGHT[] = { 1000.0f, 35.0f, 20.0f };
-const float LESSON_MAX_BETA[] = { 0.98f, 0.98f, 0.99f };
+/** Speed of light in each run: effects too small to notice, and the last one
+ *  is like a race with extreme relativity. */
+const float LESSON_C_LIGHT[] = { 1000.0f, 20.0f };
+const float LESSON_MAX_BETA[] = { 0.98f, 0.99f };
 const unsigned int LESSON_RUNS =
     sizeof(LESSON_C_LIGHT) / sizeof(LESSON_C_LIGHT[0]);
 
@@ -76,19 +81,21 @@ const float LESSON_MAX_OFFSET = 25.0f;
 const float LESSON_RESULT_DURATION = 3.0f;
 const float LESSON_SUMMARY_DURATION = 14.0f;
 
-/** After the runs the player watches a kart that becomes faster than light.
- *  Driving through a warp bubble it overtakes the light it has already sent
- *  out, so the light from two places arrives together: two karts appear at one
- *  point and move apart. The one that moves back meets the image of the kart
- *  from before the bubble, and both disappear.
+/** The demos of the warp bubble and of time dilation: the player watches a kart
+ *  that becomes faster than light. Driving through a warp bubble it overtakes the
+ *  light it has already sent out, so the light from two places arrives together:
+ *  two karts appear at one point and move apart. The one that moves back meets
+ *  the image of the kart from before the bubble, and both disappear.
  *  All distances are relative to where it passes the player. */
 const float FLYBY_C_LIGHT  = 15.0f;
 const float FLYBY_START    = -60.0f;
-const float FLYBY_BUBBLE   = -30.0f;
+/** The player starts to see it here, still slower than light. */
+const float FLYBY_VISIBLE  = -38.0f;
+const float FLYBY_BUBBLE   = -16.0f;
 const float FLYBY_END      = 26.0f;
 /** A pass is over when its last image is this far out of view. */
 const float FLYBY_OUT_OF_VIEW = 1.5f;
-const float FLYBY_SPEED        = 0.8f * FLYBY_C_LIGHT;
+const float FLYBY_SPEED        = 0.6f * FLYBY_C_LIGHT;
 const float FLYBY_BUBBLE_SPEED = 1.8f * FLYBY_C_LIGHT;
 /** It is played this much slower. The displayed speed of light is 2. */
 const double FLYBY_TIME_SCALE = 7.5;
@@ -97,17 +104,66 @@ const float FLYBY_POSITION     = 205.0f;
 const float FLYBY_PLAYER_SIDE  = 6.0f;
 const float FLYBY_OTHER_SIDE   = 0.0f;
 /** The player looks a bit towards the approaching kart (in radians). */
-const float FLYBY_VIEW_ANGLE   = 0.3f;
-/** The last time the other kart doesn't use a bubble. Instead its gravitational
- *  wave slows down the light of the player, which has the same result: it is
- *  faster than that light. It starts the wave a bit after it passed the player,
- *  but by then the player only sees it arrive. */
-const unsigned int FLYBY_PASSES = 3;
-const unsigned int FLYBY_WAVE_PASS = 2;
-const float FLYBY_WAVE_SPEED    = 0.9f * FLYBY_C_LIGHT;
-const float FLYBY_WAVE_START    = 3.0f;
+const float FLYBY_VIEW_ANGLE   = 0.45f;
+/** With time dilation the other kart doesn't use a bubble. Instead its
+ *  gravitational wave slows down the light of the player. The wave is as fast as
+ *  light, so a kart can't follow it. It waits further away, and only drives when
+ *  the wave has arrived: then it approaches faster than the light it sends to
+ *  the player. */
+const float FLYBY_WAVE_START    = -30.0f;
+const float FLYBY_WAVE_SPEED    = 0.97f * FLYBY_C_LIGHT;
+const float FLYBY_WAVE_ACCELERATION = 6.0f * FLYBY_C_LIGHT;
+/** Real time (in seconds) until the wave starts, and to look at it. */
+const float FLYBY_WAVE_DELAY    = 6.0f;
+const float FLYBY_WAVE_DURATION = 5.0f;
+/** Where the kart is a bit before it is seen twice. */
+const float FLYBY_WAVE_SPLIT    = 1.0f;
+
+/** The other demos: the player stands on the road and uses the power-up. */
+struct PowerupDemo
+{
+    PowerupManager::PowerupType m_type;
+    /** How far the other kart is ahead, or 0 if it isn't needed. */
+    float        m_distance;
+    /** Real time (in seconds) from the start to the use, from the use until the
+     *  player starts to drive (or < 0), and from the use to the end. */
+    float        m_intro;
+    float        m_drive_delay;
+    float        m_duration;
+};   // struct PowerupDemo
+const PowerupDemo POWERUP_DEMOS[] =
+{
+    { PowerupManager::POWERUP_ASTEROID,           18.0f, 6.0f, -1.0f, 14.0f },
+    { PowerupManager::POWERUP_BLACK_HOLE,         18.0f, 6.0f, -1.0f, 14.0f },
+    { PowerupManager::POWERUP_ZIPPER,              0.0f, 6.0f,  0.0f, 14.0f },
+    { PowerupManager::POWERUP_PHOTON,             7.0f, 8.0f, -1.0f, 12.0f },
+    { PowerupManager::POWERUP_SUPER_POSITION,      0.0f, 6.0f,  4.0f, 18.0f },
+    { PowerupManager::POWERUP_ANTI_KARTICLE,      -9.0f, 6.0f,  0.0f,  9.0f },
+    { PowerupManager::POWERUP_WORMHOLE,            0.0f, 6.0f,  5.0f, 13.0f },
+    { PowerupManager::POWERUP_MAXWELL_BOLTZMANN,  14.0f, 6.0f, -1.0f, 14.0f }
+};
+/** With the photon both karts drive as fast as they can without help. The one
+ *  behind can only overtake because of the photon. They are this far beside the
+ *  middle of the road. */
+const float DEMO_PHOTON_SIDE  = 1.6f;
+/** The demo is over when the player is this far ahead. */
+const float DEMO_PHOTON_AHEAD = 7.0f;
+
+/** When the player tries a power-up, how long (in real seconds) it takes until
+ *  there is a new one, and until the explanation is removed. */
+const float TRY_REFILL_DELAY = 3.0f;
+const float TRY_TEXT_DURATION = 14.0f;
+/** Where the other kart is then, and how far it can get before it is moved. */
+const float TRY_DISTANCE     = 18.0f;
+const float TRY_MAX_DISTANCE = 60.0f;
+
+/** Where the player waits, after the start gate. */
+const float DEMO_POSITION  = 95.0f;
+/** The boxes for super position are this far ahead of the player. */
+const float DEMO_BOXES     = 16.0f;
+
 /** How long (in seconds) the last message is displayed. */
-const float LESSON_END_DURATION = 6.0f;
+const float LESSON_END_DURATION = 9.0f;
 /** Distance of the waiting kart to the start gate. */
 const float FLYBY_PARKED       = -84.0f;
 
@@ -118,11 +174,10 @@ const float DRIVING_MAX_BETA = 0.99f;
 
 /** The driving lesson starts at this node of the drive graph. */
 const int DRIVING_START_NODE = 48;
-/** The relativity lesson starts this long (in seconds) after the last message. */
-const float DRIVING_END_DURATION = 5.0f;
 
 /** A function of the script of the track that displays a message, and the node
- *  at which it is called. Nodes in the second lap continue counting. */
+ *  at which it is called. All of them fit into one lap, which ends where it was
+ *  started. Then the relativity lesson starts. */
 struct DrivingMessage
 {
     int         m_node;
@@ -131,35 +186,111 @@ struct DrivingMessage
 const DrivingMessage DRIVING_MESSAGES[] =
 {
     {  DRIVING_START_NODE, "tutorial_drive"         },
-    {  150,                "tutorial_bananas"       },
-    {  275,                "tutorial_giftboxes"     },
-    {  545,                "tutorial_backgiftboxes" },
-    {  765,                "tutorial_nitro_collect" },
-    { 1010,                "tutorial_nitro_use"     },
-    { 1200,                "tutorial_skidding"      },
-    { 1390,                "tutorial_skidding2"     },
-    { 1580,                "tutorial_rescue"        },
-    { 1880,                "tutorial_endmessage"    }
+    {  127,                "tutorial_bananas"       },
+    {  224,                "tutorial_giftboxes"     },
+    {  455,                "tutorial_backgiftboxes" },
+    {  605,                "tutorial_nitro_collect" },
+    {  795,                "tutorial_nitro_use"     },
+    {  942,                "tutorial_skidding"      },
+    { 1090,                "tutorial_skidding2"     },
+    { 1237,                "tutorial_rescue"        },
+    { 1440,                "tutorial_endmessage"    }
 };
 const unsigned int NUM_DRIVING_MESSAGES =
     sizeof(DRIVING_MESSAGES) / sizeof(DRIVING_MESSAGES[0]);
 
-/** Debug: MK_TEST_FLYBY=<pass> skips the runs, and logs what is seen. */
-bool skipFlybyRuns()
+/** The current demo, or NULL if it is one of those with a kart passing by. */
+const PowerupDemo* getPowerupDemo(PowerupManager::PowerupType type)
 {
-    static const bool skip_runs = getenv("MK_TEST_FLYBY") != NULL;
-    return skip_runs;
-}   // skipFlybyRuns
+    for (const PowerupDemo& demo : POWERUP_DEMOS)
+    {
+        if (demo.m_type == type)
+            return &demo;
+    }
+    return NULL;
+}   // getPowerupDemo
+
+// ----------------------------------------------------------------------------
+/** What is explained before and after the power-up is used. A message has at
+ *  most three lines. */
+core::stringw getDemoText(PowerupManager::PowerupType type, bool is_used)
+{
+    switch (type)
+    {
+    case PowerupManager::POWERUP_ASTEROID:
+        return is_used ?
+            _("You see the impact late:\nits light has to come back to you.") :
+            _("Asteroid: a big rock that you throw\nat the kart ahead of you.");
+    case PowerupManager::POWERUP_BLACK_HOLE:
+        return is_used ?
+            _("Its gravity bends the light that passes it,\n"
+              "so the road behind it looks distorted.") :
+            _("Black hole: rolls towards the next kart\nand pulls it apart.");
+    case PowerupManager::POWERUP_ZIPPER:
+        return is_used ?
+            _("The closer you are to the speed of light,\n"
+              "the more the view bends forward.") :
+            _("Rocket booster: takes you closer\nto the speed of light.");
+    case PowerupManager::POWERUP_PHOTON:
+        return is_used ?
+            _("Photon! It pulls you forward and dazzles\n"
+              "the other driver, so you can overtake.") :
+            _("Both karts drive as fast as they can,\n"
+              "so you can't catch the one ahead.");
+    case PowerupManager::POWERUP_SUPER_POSITION:
+        return is_used ?
+            _("Each one is a gift and an angry cat,\n"
+              "until you drive into it and find out.") :
+            _("Superposition: for a few seconds,\n"
+              "nobody knows what is in the boxes.");
+    case PowerupManager::POWERUP_ANTI_KARTICLE:
+        return is_used ?
+            _("Look back: as you accelerate, it drives\n"
+              "the other way, into the kart behind you.") :
+            _("Anti-karticle: creates your antiparticle,\n"
+              "which mirrors how you drive.");
+    case PowerupManager::POWERUP_WORMHOLE:
+        return is_used ?
+            _("Drive in here, and come out there.\n"
+              "Other karts can use it too!") :
+            _("Wormhole: a shortcut through spacetime,\n"
+              "to a place further along the road.");
+    case PowerupManager::POWERUP_MAXWELL_BOLTZMANN:
+        return is_used ?
+            _("It is pushed around at random,\n"
+              "like a speck of dust in warm air.") :
+            _("Maxwell-Boltzmann: heats up the kart\nin first place.");
+    default:
+        return "";
+    }
+}   // getDemoText
 
 // ----------------------------------------------------------------------------
 /** For the kart that passes by, which is moved by the world. */
 class ParkedController : public Controller
 {
+private:
+    bool  m_drives;
+    float m_steer;
+
 public:
     ParkedController(AbstractKart* kart) : Controller(kart)
-                                       { setControllerName("ParkedController"); }
+                                       { setControllerName("ParkedController");
+                                         m_drives = false; m_steer = 0.0f; }
     virtual void reset() OVERRIDE                                            {}
-    virtual void update(int ticks) OVERRIDE       { m_controls->setBrake(true); }
+    /** Accelerates in the photon demo, and brakes otherwise. */
+    virtual void update(int ticks) OVERRIDE
+    {
+        m_controls->setBrake(!m_drives);
+        // Drivers can't see much after a photon, and are as careful as in
+        // SkiddingAI::handleAccelerationAndBraking
+        const bool is_careful = m_kart->getBlockedByPhotonTicks() > 0 &&
+            m_kart->getSpeed() > m_kart->getCurrentMaxSpeed() * 0.5f;
+        m_controls->setAccel(m_drives && !is_careful ? 1.0f : 0.0f);
+        m_controls->setSteer(m_drives ? m_steer : 0.0f);
+    }
+    void drive(bool drives, float steer)
+                                     { m_drives = drives; m_steer = steer; }
     virtual void handleZipper(bool play_sound) OVERRIDE                      {}
     virtual void collectedItem(const ItemState &item,
                                float previous_energy=0) OVERRIDE             {}
@@ -180,7 +311,7 @@ public:
 };   // class ParkedController
 
 // ----------------------------------------------------------------------------
-/** The direction to the left of the road, if y points up. */
+/** The direction to the right of the road, if y points up. */
 Vec3 getSideOf(const Vec3& direction)
 {
     Vec3 side = Vec3(0.0f, 1.0f, 0.0f).cross(direction);
@@ -237,14 +368,11 @@ void setKartMotion(AbstractKart* abstract_kart, const btTransform& transform,
     kart->syncPostPhysicsState(0);
 }   // setKartMotion
 
-// ----------------------------------------------------------------------------
-core::stringw toSeconds(double time)
-{
-    char seconds[32];
-    snprintf(seconds, sizeof(seconds), "%.1f", time);
-    return core::stringw(seconds);
-}   // toSeconds
 }   // namespace
+
+bool TutorialWorld::m_shows_demo = false;
+PowerupManager::PowerupType TutorialWorld::m_demo =
+    PowerupManager::POWERUP_NOTHING;
 
 //-----------------------------------------------------------------------------
 /** Returns true if the current race is the second part of the tutorial. */
@@ -269,7 +397,7 @@ TutorialWorld::TutorialWorld()
     m_next_message             = 0;
     m_driven_distance          = 0.0f;
     m_last_position            = -1.0f;
-    m_driving_end              = 0.0f;
+    m_driving_finished         = false;
     m_driving_start.setIdentity();
     m_lesson_state             = LESSON_NONE;
     m_lesson_run               = 0;
@@ -286,30 +414,38 @@ TutorialWorld::TutorialWorld()
     m_lesson_road_time         = 0.0f;
     m_lesson_kart_time         = 0.0;
     m_lesson_result_end        = 0.0f;
-    m_flyby_pass               = 0;
-    m_flyby_start_ticks        = 0;
+    m_flyby_ticks              = 0;
     m_flyby_heard              = false;
     m_flyby_wave               = false;
+    m_flyby_time               = 0.0;
+    m_flyby_boring             = false;
+    m_flyby_distance           = FLYBY_START;
+    m_flyby_seen               = FLYBY_START;
+    m_flyby_speed              = 0.0f;
     m_flyby_height             = 0.0f;
+    m_demo_used                = false;
+    m_demo_time                = 0.0;
+    m_try_empty                = 0.0;
+    m_demo_player.setIdentity();
     m_flyby_player.setIdentity();
     m_flyby_parked.setIdentity();
 }   // TutorialWorld
 
 //-----------------------------------------------------------------------------
-/** Returns false while the lesson compares the same kart with different speeds
- *  of light. The last run is like a normal race. */
+/** Returns false while the lesson shows the kart with fast light. The last run is like a normal race. */
 bool TutorialWorld::hasRaceRules()
 {
     if (!isRelativityLesson())
         return true;
     const TutorialWorld* world = dynamic_cast<TutorialWorld*>(getWorld());
+    if (isDemo())
+        return world && world->m_lesson_state != LESSON_FLYBY;
     return world && (world->m_lesson_state == LESSON_END ||
-        (world->m_lesson_state != LESSON_FLYBY &&
-         world->m_lesson_run + 1 == LESSON_RUNS));
+                     world->m_lesson_run + 1 == LESSON_RUNS);
 }   // hasRaceRules
 
 //-----------------------------------------------------------------------------
-/** The first runs are not slowed down, since they compare the same kart. */
+/** The first run is not slowed down, since fast light needs no slow motion. */
 double TutorialWorld::getLessonTimeScale()
 {
     const TutorialWorld* world = dynamic_cast<TutorialWorld*>(getWorld());
@@ -324,15 +460,13 @@ double TutorialWorld::getLessonTimeScale()
 }   // getLessonTimeScale
 
 //-----------------------------------------------------------------------------
-/** Returns true while the first light of the other kart is on its way, which
- *  doesn't have to be played slowly. */
+/** Returns true e.g. while the first light of the other kart is on its way,
+ *  which doesn't have to be played slowly. */
 bool TutorialWorld::isNothingToSee()
 {
     const TutorialWorld* world = dynamic_cast<TutorialWorld*>(getWorld());
     return world && world->m_lesson_state == LESSON_FLYBY &&
-        stk_config->ticks2Time(world->getTicksSinceStart() -
-            world->m_flyby_start_ticks) <
-        world->getFlybySeenTime(FLYBY_START, FLYBY_C_LIGHT) - 0.05;
+        world->m_flyby_boring;
 }   // isNothingToSee
 
 //-----------------------------------------------------------------------------
@@ -360,14 +494,23 @@ void TutorialWorld::reset(bool restart)
     StandardRace::reset(restart);
     if (isRelativityLesson())
     {
+        m_shows_demo     = isDemo();
         m_lesson_results = "";
         startLessonRun(0, /*move_kart*/false);
+        if (isDemo())
+        {
+            Relativity::setRaceRules(DRIVING_C_LIGHT, DRIVING_MAX_BETA);
+            MessageQueue::discardStatic();
+            const core::stringw text = getDemoText(m_demo, /*is_used*/false);
+            if (!text.empty())
+                MessageQueue::addStatic(MessageQueue::MT_GENERIC, text);
+        }
     }
     else if (isDrivingLesson())
     {
         m_next_message  = 0;
         m_last_position = -1.0f;
-        m_driving_end   = 0.0f;
+        m_driving_finished = false;
         // Karts drive like in any other race
         Relativity::setRaceRules(DRIVING_C_LIGHT, DRIVING_MAX_BETA);
     }
@@ -402,7 +545,60 @@ void TutorialWorld::findLessonGates()
 
     m_flyby_parked = StandardRace::getRescueTransform(findNearestNode(
         m_lesson_gate + m_lesson_direction * FLYBY_PARKED));
+    if (const PowerupDemo* demo = getPowerupDemo(m_demo))
+    {
+        m_lesson_start = getRoadTransform(DEMO_POSITION);
+        if (demo->m_distance != 0.0f)
+            m_flyby_parked = getRoadTransform(DEMO_POSITION + demo->m_distance);
+        if (m_demo == PowerupManager::POWERUP_PHOTON)
+        {
+            const Vec3 offset =
+                getSideOf(m_lesson_direction) * DEMO_PHOTON_SIDE;
+            m_lesson_start.setOrigin(m_lesson_start.getOrigin() - offset);
+            m_flyby_parked.setOrigin(m_flyby_parked.getOrigin() + offset);
+        }
+        if (m_demo == PowerupManager::POWERUP_SUPER_POSITION)
+            placeDemoItems();
+    }
 }   // findLessonGates
+
+//-----------------------------------------------------------------------------
+/** Returns the middle of the straight at a distance from the start gate. */
+btTransform TutorialWorld::getRoadTransform(float distance) const
+{
+    Vec3 position = m_lesson_gate + m_lesson_direction * distance;
+    const Vec3 middle =
+        Graph::get()->getQuad(findNearestNode(position))->getCenter();
+    const Vec3 side = getSideOf(m_lesson_direction);
+    position += side * (middle - position).dot(side);
+    position.setY(middle.getY());
+    Vec3 normal(0.0f, 1.0f, 0.0f);
+    TerrainInfo terrain;
+    terrain.update(position + Vec3(0.0f, 4.0f, 0.0f));
+    if (terrain.getMaterial())
+    {
+        normal = terrain.getNormal();
+        position.setY(terrain.getHoT());
+    }
+    btTransform transform;
+    transform.setOrigin(position);
+    transform.setBasis(getKartRotation(m_lesson_direction, normal));
+    return transform;
+}   // getRoadTransform
+
+//-----------------------------------------------------------------------------
+/** Only possible while the race is set up. */
+void TutorialWorld::placeDemoItems()
+{
+    const btTransform road = getRoadTransform(DEMO_POSITION + DEMO_BOXES);
+    const Vec3 normal = Vec3(road.getBasis().getColumn(1));
+    for (int i = -1; i <= 1; i++)
+    {
+        Track::getCurrentTrack()->getItemManager()->placeItem(
+            ItemState::ITEM_BONUS_BOX,
+            Vec3(road * btVector3(2.5f * i, 0.0f, 0.0f)), normal);
+    }
+}   // placeDemoItems
 
 //-----------------------------------------------------------------------------
 const btTransform &TutorialWorld::getStartTransform(int index)
@@ -488,15 +684,8 @@ void TutorialWorld::updateDriving()
     const DriveGraph* graph = DriveGraph::get();
     if (!isRacePhase() || !graph)
         return;
-    if (m_driving_end > 0.0f)
-    {
-        if (getTime() >= m_driving_end)
-        {
-            m_driving_end = std::numeric_limits<float>::max();
-            scheduleRelativityLesson();
-        }
+    if (m_driving_finished)
         return;
-    }
 
     const float lap = graph->getLapLength();
     const float position = getDistanceDownTrackForKart(0, false);
@@ -515,10 +704,20 @@ void TutorialWorld::updateDriving()
     }
     m_last_position = position;
 
-    const int nodes = (int)graph->getNumNodes();
+    if (m_next_message >= NUM_DRIVING_MESSAGES)
+    {
+        if (m_driven_distance >=
+            graph->getDistanceFromStart(DRIVING_START_NODE) + lap)
+        {
+            m_driving_finished = true;
+            Log::info("TutorialWorld", "One lap was driven in %.1f s.",
+                      getTime());
+            scheduleRelativityLesson();
+        }
+        return;
+    }
     const DrivingMessage& next = DRIVING_MESSAGES[m_next_message];
-    if (m_driven_distance < graph->getDistanceFromStart(next.m_node % nodes) +
-        (next.m_node / nodes) * lap - 0.5f)
+    if (m_driven_distance < graph->getDistanceFromStart(next.m_node) - 0.5f)
         return;
 
     // Whoever missed all gift boxes or nitro can still try to use them
@@ -534,8 +733,6 @@ void TutorialWorld::updateDriving()
         "void " + function + "(int)",
         [](asIScriptContext* ctx) { ctx->SetArgDWord(0, 0); });
     m_next_message++;
-    if (m_next_message >= NUM_DRIVING_MESSAGES)
-        m_driving_end = getTime() + DRIVING_END_DURATION;
 }   // updateDriving
 
 //-----------------------------------------------------------------------------
@@ -575,14 +772,11 @@ void TutorialWorld::startLessonRun(unsigned int run, bool move_kart)
 
     core::stringw text;
     if (run == 0)
-        text = _("Run 1 of 3: light is very fast, like in real life.\n"
+        text = _("Run 1 of 2: light is very fast, like in real life.\n"
                  "Grab the nitro and race to the finish gate!");
-    else if (run == 1)
-        text = _("Run 2 of 3: now light is slow.\n"
-                 "Watch how the road bends around you!");
     else
-        text = _("Run 3 of 3: extreme relativity, like in a race.\n"
-                 "Boosts and nitro get you closest to light speed!");
+        text = _("Run 2 of 2: now light is slow, like in a race.\n"
+                 "Watch how the road bends around you!");
     MessageQueue::discardStatic();
     MessageQueue::addStatic(MessageQueue::MT_GENERIC, text);
 }   // startLessonRun
@@ -604,11 +798,26 @@ void TutorialWorld::updateLesson()
         return;
     }
 
-    if (skipFlybyRuns() && m_lesson_state == LESSON_APPROACH)
-        startFlyby();
+    if (isDemo() && m_lesson_state == LESSON_APPROACH)
+    {
+        if (getPowerupDemo(m_demo))
+            startDemo();
+        else
+            startFlyby();
+    }
     if (m_lesson_state == LESSON_FLYBY)
     {
         updateFlyby();
+        return;
+    }
+    if (m_lesson_state == LESSON_DEMO)
+    {
+        updateDemo();
+        return;
+    }
+    if (m_lesson_state == LESSON_TRY)
+    {
+        updateTry();
         return;
     }
     if (m_lesson_state == LESSON_END)
@@ -631,7 +840,16 @@ void TutorialWorld::updateLesson()
         if (m_lesson_run + 1 < LESSON_RUNS)
             startLessonRun(m_lesson_run + 1, /*move_kart*/true);
         else
-            startFlyby();
+        {
+            m_lesson_state = LESSON_END;
+            m_lesson_result_end =
+                (float)StkTime::getRealTime() + LESSON_END_DURATION;
+            MessageQueue::discardStatic();
+            MessageQueue::addStatic(MessageQueue::MT_ACHIEVEMENT,
+                _("You are now ready to race. Good luck!\n"
+                  "To see what each power-up does, go to\n"
+                  "Help > Powerups in the main menu."));
+        }
         return;
     }
 
@@ -678,19 +896,19 @@ void TutorialWorld::updateLesson()
               m_lesson_road_time, m_lesson_kart_time,
               m_lesson_road_distance, m_lesson_kart_distance);
 
-    //I18N: Result of a run in the tutorial: speed of light, then distance in
-    //I18N: metres and time in seconds, measured on the track and on the kart.
+    //I18N: Result of a run in the tutorial: speed of light in metres per
+    //I18N: second, then distance in metres and time in seconds, measured on the track and on the kart.
     //I18N: Keep it short!
     // As displayed on the dashboard
     const double time_scale = Relativity::getRaceTimeScale();
     const core::stringw result =
-        _("Light %s: track %s m in %s s, kart %s m in %s s",
+        _("c = %s m/s: track %s m, %s s; kart %s m, %s s",
           core::stringw((int)std::lround(
               LESSON_C_LIGHT[m_lesson_run] / time_scale)),
           core::stringw((int)std::lround(m_lesson_road_distance)),
-          toSeconds(m_lesson_road_time * time_scale),
+          core::stringw((int)std::lround(m_lesson_road_time * time_scale)),
           core::stringw((int)std::lround(m_lesson_kart_distance)),
-          toSeconds(m_lesson_kart_time * time_scale));
+          core::stringw((int)std::lround(m_lesson_kart_time * time_scale)));
     if (m_lesson_run > 0)
         m_lesson_results += L"\n";
     m_lesson_results += result;
@@ -724,8 +942,7 @@ void TutorialWorld::startFlyby()
     if (!getOtherKart())
     {
         Log::error("TutorialWorld", "No kart to pass by.");
-        m_lesson_state = LESSON_END;
-        m_lesson_result_end = 0.0f;
+        finishDemo();
         return;
     }
     // The gates are not exactly in the middle of the road
@@ -752,58 +969,39 @@ void TutorialWorld::startFlyby()
     setKartMotion(player, m_flyby_player, Vec3(0.0f, 0.0f, 0.0f));
     moveKartTo(player, m_flyby_player);
     m_flyby_player = player->getBody()->getCenterOfMassTransform();
-    MessageQueue::discardStatic();
-    startFlybyPass(skipFlybyRuns() ?
-        std::min(FLYBY_PASSES, (unsigned)atoi(getenv("MK_TEST_FLYBY"))) - 1 : 0);
+    startFlybyPass();
 }   // startFlyby
 
 //-----------------------------------------------------------------------------
-void TutorialWorld::startFlybyPass(unsigned int pass)
+void TutorialWorld::startFlybyPass()
 {
-    m_flyby_pass        = pass;
-    m_flyby_start_ticks = getTicksSinceStart();
-    m_flyby_heard       = false;
-    m_flyby_wave        = false;
-    m_lesson_state      = LESSON_FLYBY;
+    const bool is_wave = m_demo == PowerupManager::POWERUP_TIME_DILATION;
+    m_flyby_ticks    = getTicksSinceStart();
+    m_flyby_heard    = false;
+    m_flyby_wave     = false;
+    m_flyby_time     = StkTime::getRealTime();
+    m_flyby_distance = is_wave ? FLYBY_WAVE_START : FLYBY_START;
+    m_flyby_seen     = m_flyby_distance;
+    m_flyby_speed    = is_wave ? 0.0f : FLYBY_SPEED;
+    m_flyby_boring   = !is_wave;
+    m_lesson_state   = LESSON_FLYBY;
     Relativity::setRaceRules(FLYBY_C_LIGHT, 0.98f);
     AbstractKart* other = getOtherKart();
+    ProjectileManager::get()->cleanup();
     other->decreaseShieldTime();
     other->getAttachment()->clear();
     getLocalPlayerKart(0)->getAttachment()->clear();
     // The graphics of invisible karts are not moved, but light from this pass
-    // is needed. Nothing can be seen too early: the start is out of view.
+    // is needed. The start is only seen while time runs faster.
     other->getNode()->setVisible(true);
 
     MessageQueue::discardStatic();
-    MessageQueue::addStatic(MessageQueue::MT_GENERIC, pass == FLYBY_WAVE_PASS ?
-        _("Without a bubble: time dilation\n"
-          "slows your light below its speed!") : pass == 0 ?
-        _("Now watch the road: a kart in a\n"
-          "warp bubble will outrun its light!") :
-        _("Once more: one kart looks like two!\n"
-          "Blue runs backwards, red drives on."));
+    MessageQueue::addStatic(MessageQueue::MT_GENERIC, is_wave ?
+        _("Time dilation: the kart on the right sends\n"
+          "a wave that will slow down your light.") :
+        _("Here comes a kart, slower than light. Its warp\n"
+          "bubble will outrun that light: you see it twice!"));
 }   // startFlybyPass
-
-//-----------------------------------------------------------------------------
-/** Returns how long after the start of a pass the player sees the other kart at
- *  a position, if the player has this speed of light. */
-double TutorialWorld::getFlybySeenTime(float distance, float c_light) const
-{
-    double time = 0.0;
-    if (m_flyby_pass == FLYBY_WAVE_PASS)
-        time = (distance - FLYBY_START) / FLYBY_WAVE_SPEED;
-    else
-    {
-        time = (std::min(distance, FLYBY_BUBBLE) - FLYBY_START) / FLYBY_SPEED;
-        if (distance > FLYBY_BUBBLE)
-            time += (distance - FLYBY_BUBBLE) / FLYBY_BUBBLE_SPEED;
-    }
-    const Vec3 position = m_flyby_centre + m_lesson_direction * distance +
-        getSideOf(m_lesson_direction) * -FLYBY_OTHER_SIDE;
-    const Vec3 eye = Camera::getNumCameras() > 0 ?
-        Camera::getCamera(0)->getXYZ() : Vec3(m_flyby_player.getOrigin());
-    return time + (position - eye).length() / c_light;
-}   // getFlybySeenTime
 
 //-----------------------------------------------------------------------------
 /** Returns where on its way the other kart leaves the view of the player. */
@@ -823,7 +1021,7 @@ float TutorialWorld::getFlybyEnd() const
     if (angle > 1.4f)
         return FLYBY_END;
     const float across = -FLYBY_OTHER_SIDE - eye.dot(side);
-    return std::max(FLYBY_WAVE_START, std::min(FLYBY_END, FLYBY_OUT_OF_VIEW +
+    return std::max(0.0f, std::min(FLYBY_END, FLYBY_OUT_OF_VIEW +
         eye.dot(m_lesson_direction) + across * std::tan(angle)));
 }   // getFlybyEnd
 
@@ -835,9 +1033,10 @@ void TutorialWorld::updateFlyby()
     if (!player->getKartAnimation())
         setKartMotion(player, m_flyby_player, Vec3(0.0f, 0.0f, 0.0f));
 
-    const float time =
-        stk_config->ticks2Time(getTicksSinceStart() - m_flyby_start_ticks);
-    const bool wave_pass = m_flyby_pass == FLYBY_WAVE_PASS;
+    const float dt =
+        stk_config->ticks2Time(getTicksSinceStart() - m_flyby_ticks);
+    m_flyby_ticks = getTicksSinceStart();
+    const bool is_wave = m_demo == PowerupManager::POWERUP_TIME_DILATION;
     const float c_light = Relativity::getPhysicsCLightForKart(player);
     const bool is_slowed = c_light < 0.99f * FLYBY_C_LIGHT;
     if (is_slowed)
@@ -845,46 +1044,49 @@ void TutorialWorld::updateFlyby()
         // Until the end of this pass
         player->getAttachment()->setTicksLeft(
             (int16_t)stk_config->time2Ticks(100.0f));
+        m_flyby_speed = std::min(FLYBY_WAVE_SPEED,
+            m_flyby_speed + FLYBY_WAVE_ACCELERATION * dt);
     }
-    if ((!wave_pass || is_slowed) &&
-        time > getFlybySeenTime(getFlybyEnd(), c_light))
+    m_flyby_distance += m_flyby_speed * dt;
+
+    m_flyby_seen = m_flyby_distance;
+    unsigned int num_images = 1;
+#ifndef SERVER_ONLY
+    core::vector3df seen;
+    if (SP::getSeenKart(other->getNode(), &seen) > 0.0)
+        m_flyby_seen = (Vec3(seen) - m_flyby_centre).dot(m_lesson_direction);
+    // Before the first frame of this pass the last one is still seen
+    m_flyby_seen = std::min(m_flyby_seen, m_flyby_distance);
+    num_images = SP::getNumKartImages(other->getNode());
+#endif
+    if (is_wave)
     {
-        if (m_flyby_pass + 1 < FLYBY_PASSES)
-        {
-            startFlybyPass(m_flyby_pass + 1);
-            return;
-        }
-        other->getNode()->setVisible(false);
-        player->getAttachment()->clear();
-        m_lesson_state = LESSON_END;
-        Relativity::setRaceRules(DRIVING_C_LIGHT, DRIVING_MAX_BETA);
-        m_lesson_result_end =
-            (float)StkTime::getRealTime() + LESSON_END_DURATION;
-        MessageQueue::discardStatic();
-        MessageQueue::addStatic(MessageQueue::MT_ACHIEVEMENT,
-            _("Both power-ups work like this in every race.\n"
-              "You are now ready to race. Good luck!"));
+        const double real_time = StkTime::getRealTime() - m_flyby_time;
+        m_flyby_boring = is_slowed ? real_time > FLYBY_WAVE_DURATION &&
+            m_flyby_distance < FLYBY_WAVE_SPLIT : m_flyby_wave;
+    }
+    else
+        m_flyby_boring = m_flyby_seen < FLYBY_VISIBLE;
+    if (m_flyby_seen > getFlybyEnd())
+    {
+        startTry();
         return;
     }
 
-    const float bubble_time = (FLYBY_BUBBLE - FLYBY_START) / FLYBY_SPEED;
-    const bool in_bubble = !wave_pass && time >= bubble_time;
-    const float distance = wave_pass ? FLYBY_START + time * FLYBY_WAVE_SPEED :
-        in_bubble ?
-        FLYBY_BUBBLE + (time - bubble_time) * FLYBY_BUBBLE_SPEED :
-        FLYBY_START + time * FLYBY_SPEED;
-    if (in_bubble && !other->isShielded())
+    if (!is_wave && m_flyby_distance >= FLYBY_BUBBLE && !other->isShielded())
     {
         // Until the end of this pass
         const int ticks = stk_config->time2Ticks(200.0f);
+        m_flyby_speed = FLYBY_BUBBLE_SPEED;
         other->getAttachment()->set(Attachment::ATTACH_WARP_BUBBLE, ticks);
         other->increaseMaxSpeed(MaxSpeed::MS_INCREASE_WARP_BUBBLE, 7.5f, 0.0f,
                                 ticks, stk_config->time2Ticks(0.5f));
     }
 
-    Vec3 position = m_flyby_centre + m_lesson_direction * distance +
+    Vec3 position = m_flyby_centre + m_lesson_direction * m_flyby_distance +
         getSideOf(m_lesson_direction) * -FLYBY_OTHER_SIDE;
-    position.setY(m_flyby_centre.getY() + m_lesson_direction.getY() * distance);
+    position.setY(m_flyby_centre.getY() +
+                  m_lesson_direction.getY() * m_flyby_distance);
     TerrainInfo terrain;
     terrain.update(position + Vec3(0.0f, 4.0f, 0.0f));
     Vec3 normal(0.0f, 1.0f, 0.0f);
@@ -896,46 +1098,338 @@ void TutorialWorld::updateFlyby()
     btTransform transform;
     transform.setBasis(getKartRotation(m_lesson_direction, normal));
     transform.setOrigin(position + normal * m_flyby_height);
-    setKartMotion(other, transform, m_lesson_direction *
-        (wave_pass ? FLYBY_WAVE_SPEED :
-         in_bubble ? FLYBY_BUBBLE_SPEED : FLYBY_SPEED));
-    if (wave_pass && !m_flyby_wave && distance >= FLYBY_WAVE_START)
+    setKartMotion(other, transform, m_lesson_direction * m_flyby_speed);
+    if (is_wave && !m_flyby_wave &&
+        StkTime::getRealTime() - m_flyby_time >= FLYBY_WAVE_DELAY)
     {
         m_flyby_wave = true;
         other->setPowerup(PowerupManager::POWERUP_TIME_DILATION, 1);
         other->getPowerup()->use();
         other->setPowerup(PowerupManager::POWERUP_NOTHING, 0);
-        SFXManager::get()->quickSound("time_dialation");
+        Log::info("TutorialWorld", "Wave started at %.1f m, the kart is seen at "
+                  "%.1f m.", m_flyby_distance, m_flyby_seen);
     }
 
-#ifndef SERVER_ONLY
-    if (skipFlybyRuns() && getTicksSinceStart() % 12 == 0)
+    if (getTicksSinceStart() % 12 == 0)
     {
-        core::vector3df seen;
-        const double delay = SP::getSeenKart(other->getNode(), &seen);
-        Log::info("Flyby", "real %.2f t %.2f x %.1f visible %d seen x %.1f "
-            "delay %.2f c %.2f end %.1f", StkTime::getRealTime(), time, distance,
-            (int)other->getNode()->isVisible(),
-            (Vec3(seen) - m_flyby_centre).dot(m_lesson_direction), delay, c_light,
-            getFlybyEnd());
+        Log::debug("TutorialWorld", "Passing at %.1f m seen at %.1f m, %d images, "
+            "c %.2f, real time %.1f.", m_flyby_distance, m_flyby_seen,
+            num_images, c_light, StkTime::getRealTime());
     }
-#endif
-    // When both images appear
-    if (wave_pass && !is_slowed)
-        return;
-    const float beta =
-        (wave_pass ? FLYBY_WAVE_SPEED : FLYBY_BUBBLE_SPEED) / c_light;
-    const float across = FLYBY_PLAYER_SIDE - FLYBY_OTHER_SIDE;
-    const float appear = -across / std::sqrt(beta * beta - 1.0f);
-    if (!m_flyby_heard && time > getFlybySeenTime(appear, c_light))
+    // When the light of the wave arrives, so does the wave
+    if (is_slowed && !m_flyby_heard)
     {
         m_flyby_heard = true;
-        if (!wave_pass)
-            SFXManager::get()->quickSound("warpbubble_use");
-        Log::info("TutorialWorld", "Pass %d: the kart splits in two.",
-                  m_flyby_pass + 1);
+        m_flyby_time  = StkTime::getRealTime();
+        SFXManager::get()->quickSound("time_dialation");
+        MessageQueue::discardStatic();
+        MessageQueue::addStatic(MessageQueue::MT_GENERIC,
+            _("The wave has slowed your light. Now the kart\n"
+              "outruns it, and you will see it twice!"));
+        Log::info("TutorialWorld", "The wave arrives, the kart is seen at "
+                  "%.1f m.", m_flyby_seen);
+    }
+    if (!is_wave && !m_flyby_heard && num_images > 1)
+    {
+        m_flyby_heard = true;
+        SFXManager::get()->quickSound("warpbubble_use");
+        Log::info("TutorialWorld", "The kart splits in two.");
     }
 }   // updateFlyby
+
+//-----------------------------------------------------------------------------
+/** Puts both karts where the demo starts. */
+void TutorialWorld::placeDemoKarts()
+{
+    const PowerupDemo* demo = getPowerupDemo(m_demo);
+    AbstractKart* player = getLocalPlayerKart(0);
+    ProjectileManager::get()->cleanup();
+    Track::getCurrentTrack()->getItemManager()->reset();
+    for (PlayerAction action : { PA_ACCEL, PA_STEER_LEFT, PA_STEER_RIGHT,
+                                 PA_LOOK_BACK })
+        player->getController()->action(action, 0);
+    for (AbstractKart* kart : { player, getOtherKart() })
+    {
+        if (!kart)
+            continue;
+        kart->setEnergy(0.0f);
+        kart->decreaseShieldTime();
+        kart->getAttachment()->clear();
+        const btTransform& start =
+            kart == player ? m_lesson_start : m_flyby_parked;
+        setKartMotion(kart, start, Vec3(0.0f, 0.0f, 0.0f));
+        moveKartTo(kart, start);
+        kart->getNode()->setVisible(kart == player ||
+            m_lesson_state == LESSON_TRY || demo->m_distance != 0.0f);
+    }
+    m_demo_player = player->getBody()->getCenterOfMassTransform();
+    if (m_demo == PowerupManager::POWERUP_PHOTON && getOtherKart())
+    {
+        // A photon that was just used can still make one of them faster
+        const float speed = std::min(player->getCurrentMaxSpeed(),
+                                     getOtherKart()->getCurrentMaxSpeed());
+        for (AbstractKart* kart : { player, getOtherKart() })
+        {
+            setKartMotion(kart, kart->getBody()->getCenterOfMassTransform(),
+                          m_lesson_direction * speed);
+        }
+    }
+}   // placeDemoKarts
+
+//-----------------------------------------------------------------------------
+/** Puts both karts back, and lets the player read what happens next. */
+void TutorialWorld::startDemo()
+{
+    AbstractKart* player = getLocalPlayerKart(0);
+    m_demo_used    = false;
+    m_demo_time    = StkTime::getRealTime();
+    m_lesson_state = LESSON_DEMO;
+
+    placeDemoKarts();
+    player->setPowerup(m_demo, 1);
+    if (const AbstractKart* other = getOtherKart())
+    {
+        const Vec3 p = Vec3(player->getXYZ()), o = Vec3(other->getXYZ());
+        Log::info("TutorialWorld", "Demo: player %.1f %.1f %.1f (position "
+            "%d), other kart %.1f %.1f %.1f (position %d).", p.getX(), p.getY(),
+            p.getZ(), player->getPosition(), o.getX(), o.getY(), o.getZ(),
+            other->getPosition());
+    }
+
+    MessageQueue::discardStatic();
+    MessageQueue::addStatic(MessageQueue::MT_GENERIC,
+                            getDemoText(m_demo, /*is_used*/false));
+}   // startDemo
+
+//-----------------------------------------------------------------------------
+void TutorialWorld::updateDemo()
+{
+    const PowerupDemo* demo = getPowerupDemo(m_demo);
+    AbstractKart* player = getLocalPlayerKart(0);
+    AbstractKart* other  = getOtherKart();
+    // The messages have to be read, so this is measured in real time
+    const float time = (float)(StkTime::getRealTime() - m_demo_time);
+    const bool drives = m_demo_used && demo->m_drive_delay >= 0.0f &&
+                        time >= demo->m_drive_delay;
+    const bool is_photon = m_demo == PowerupManager::POWERUP_PHOTON;
+    const float ahead = is_photon ? updatePhotonDrive() : 0.0f;
+    if (!is_photon && !drives && !player->getKartAnimation())
+        setKartMotion(player, m_demo_player, Vec3(0.0f, 0.0f, 0.0f));
+    if (drives)
+        player->getController()->action(PA_ACCEL, Input::MAX_VALUE);
+
+    if (!m_demo_used)
+    {
+        // The other kart has to be where the power-up will be used
+        if (!is_photon && other && !other->getKartAnimation())
+            setKartMotion(other, m_flyby_parked, Vec3(0.0f, 0.0f, 0.0f));
+        if (time < demo->m_intro)
+            return;
+#ifndef SERVER_ONLY
+        core::vector3df seen;
+        if (other && SP::getSeenKart(other->getNode(), &seen) > 0.0)
+        {
+            const Vec3 start = Vec3(player->getXYZ());
+            Log::info("TutorialWorld", "Demo: the other kart is %.1f m away "
+                "and seen at %.1f m.",
+                (Vec3(other->getXYZ()) - start).length(),
+                (Vec3(seen) - start).length());
+        }
+#endif
+        m_demo_used = true;
+        m_demo_time = StkTime::getRealTime();
+        player->setPowerup(m_demo, 1);
+        player->getPowerup()->use();
+        player->setPowerup(PowerupManager::POWERUP_NOTHING, 0);
+        if (m_demo == PowerupManager::POWERUP_ANTI_KARTICLE)
+            player->getController()->action(PA_LOOK_BACK, Input::MAX_VALUE);
+        MessageQueue::discardStatic();
+        MessageQueue::addStatic(MessageQueue::MT_GENERIC,
+                                getDemoText(m_demo, /*is_used*/true));
+        Log::info("TutorialWorld", "Demo: used power-up %d.", (int)m_demo);
+        return;
+    }
+
+    if ((time < demo->m_duration && !(is_photon && ahead > DEMO_PHOTON_AHEAD)) ||
+        player->getKartAnimation() ||
+        (other && other->getKartAnimation()))
+        return;
+    Log::info("TutorialWorld", "Demo: over, the player moved %.1f m, the "
+        "other kart %.1f m.",
+        (Vec3(player->getXYZ()) - Vec3(m_demo_player.getOrigin())).length(),
+        other ? (Vec3(other->getXYZ()) -
+                 Vec3(m_flyby_parked.getOrigin())).length() : 0.0f);
+    startTry();
+}   // updateDemo
+
+//-----------------------------------------------------------------------------
+/** Both karts drive along the straight at their highest speed without help. The
+ *  other one is ahead of the player, until the player uses the photon.
+ *  \return How far the player is ahead of the other kart. */
+float TutorialWorld::updatePhotonDrive()
+{
+    AbstractKart* player = getLocalPlayerKart(0);
+    AbstractKart* other  = getOtherKart();
+    if (!other)
+        return 0.0f;
+    const Vec3 side = getSideOf(m_lesson_direction);
+    const float ahead = (Vec3(player->getXYZ()) - Vec3(other->getXYZ()))
+        .dot(m_lesson_direction);
+    // Both stay on their side of the road. Positive values steer to the right.
+    auto get_steering = [&](const AbstractKart* kart, float wanted)
+    {
+        const Vec3 position = Vec3(kart->getXYZ());
+        const Vec3 middle =
+            Graph::get()->getQuad(findNearestNode(position))->getCenter();
+        const float offset = (position - middle).dot(side);
+        const float heading = Vec3(kart->getTrans().getBasis().getColumn(2))
+            .dot(side);
+        const float steer = 0.08f * (wanted - offset) - 1.5f * heading;
+        return std::max(-0.4f, std::min(steer, 0.4f));
+    };
+    const float steer = get_steering(player, -DEMO_PHOTON_SIDE);
+    Controller* controller = player->getController();
+    controller->action(PA_ACCEL, Input::MAX_VALUE);
+    controller->action(PA_STEER_LEFT, 0);
+    controller->action(PA_STEER_RIGHT, 0);
+    controller->action(steer < 0.0f ? PA_STEER_LEFT : PA_STEER_RIGHT,
+                       (int)(std::fabs(steer) * Input::MAX_VALUE));
+    ParkedController* parked =
+        dynamic_cast<ParkedController*>(other->getController());
+    if (parked)
+    {
+        const float distance = getPowerupDemo(m_demo)->m_distance;
+        parked->drive(m_demo_used || -ahead < distance,
+                      get_steering(other, DEMO_PHOTON_SIDE));
+    }
+    static int ticks = 0;
+    if (++ticks % 30 == 0)
+    {
+        Log::debug("TutorialWorld", "Photon demo: %.1f m ahead, speeds %.1f and "
+            "%.1f of %.1f, blinded for %d ticks.", ahead, player->getSpeed(), other->getSpeed(),
+            player->getCurrentMaxSpeed(), other->getBlockedByPhotonTicks());
+    }
+    return ahead;
+}   // updatePhotonDrive
+
+//-----------------------------------------------------------------------------
+/** The demo starts again, but now the player drives and uses the power-up, for
+ *  as long as wanted. The other kart races against the player. */
+void TutorialWorld::startTry()
+{
+    AbstractKart* player = getLocalPlayerKart(0);
+    AbstractKart* other  = getOtherKart();
+    const PowerupDemo* demo = getPowerupDemo(m_demo);
+    const bool was_flyby = m_lesson_state == LESSON_FLYBY;
+    m_lesson_state = LESSON_TRY;
+    m_demo_time    = StkTime::getRealTime();
+    m_try_empty    = m_demo_time;
+
+    if (was_flyby)
+    {
+        // The player was beside the road, looking across it
+        Relativity::setRaceRules(DRIVING_C_LIGHT, DRIVING_MAX_BETA);
+        m_lesson_start = getRoadTransform(DEMO_POSITION);
+    }
+    // The other kart wasn't there if it has nothing to do with the power-up
+    if (was_flyby || (demo && demo->m_distance == 0.0f))
+        m_flyby_parked = getRoadTransform(DEMO_POSITION + TRY_DISTANCE);
+    placeDemoKarts();
+    if (other)
+    {
+        // Replaced again if the race is restarted, see Kart::reset
+        other->setController(StandardRace::loadAIController(other));
+    }
+    player->setPowerup(m_demo, 1);
+
+    InputDevice* device =
+        input_manager->getDeviceManager()->getLatestUsedDevice();
+    const core::stringw key = device && device->getConfiguration() ?
+        device->getConfiguration()->getBindingAsString(PA_FIRE) :
+        core::stringw(L"?");
+    MessageQueue::discardStatic();
+    //I18N: %s is the key to fire a power-up. Keep it short!
+    MessageQueue::addStatic(MessageQueue::MT_ACHIEVEMENT,
+        _("Your turn to drive! Fire with <%s>,\n"
+          "and pause to go back to the guide.", key));
+    m_shows_demo = false;
+    Log::info("TutorialWorld", "Demo: the player has control.");
+}   // startTry
+
+//-----------------------------------------------------------------------------
+/** Moves the other kart ahead of the player, or behind if it is needed there. */
+void TutorialWorld::placeOtherKart()
+{
+    AbstractKart* player = getLocalPlayerKart(0);
+    AbstractKart* other  = getOtherKart();
+    if (!other || other->getKartAnimation())
+        return;
+    const DriveGraph* graph = DriveGraph::get();
+    const float lap = graph->getLapLength();
+    const int player_node = findNearestNode(Vec3(player->getXYZ()));
+    float wanted = graph->getDistanceFromStart(player_node) +
+        (m_demo == PowerupManager::POWERUP_ANTI_KARTICLE ? -0.5f : 1.0f) *
+        TRY_DISTANCE;
+    wanted = std::fmod(wanted + lap, lap);
+    int node = 0;
+    for (int i = 0; i < (int)graph->getNumNodes(); i++)
+    {
+        if (std::fabs(graph->getDistanceFromStart(i) - wanted) <
+            std::fabs(graph->getDistanceFromStart(node) - wanted))
+            node = i;
+    }
+    const btTransform transform = StandardRace::getRescueTransform(node);
+    setKartMotion(other, transform, Vec3(0.0f, 0.0f, 0.0f));
+    moveKartTo(other, transform);
+    // As fast as the player, otherwise the player drives past it at once
+    const btTransform moved = other->getBody()->getCenterOfMassTransform();
+    setKartMotion(other, moved, Vec3(moved.getBasis().getColumn(2)) *
+                  std::max(0.0f, player->getSpeed()));
+    other->getNode()->setVisible(true);
+}   // placeOtherKart
+
+//-----------------------------------------------------------------------------
+void TutorialWorld::updateTry()
+{
+    AbstractKart* player = getLocalPlayerKart(0);
+    const AbstractKart* other = getOtherKart();
+    const double now = StkTime::getRealTime();
+    if (m_demo_time > 0.0 && now >= m_demo_time + TRY_TEXT_DURATION)
+    {
+        m_demo_time = 0.0;
+        MessageQueue::discardStatic();
+    }
+    if (player->getPowerup()->getType() != PowerupManager::POWERUP_NOTHING)
+    {
+        m_try_empty = now;
+        return;
+    }
+    if (now < m_try_empty + TRY_REFILL_DELAY || player->getKartAnimation())
+        return;
+    player->setPowerup(m_demo, 1);
+    Log::info("TutorialWorld", "Demo: new power-up.");
+    if (!other)
+        return;
+
+    // There is nothing to aim at if the other kart is too far away
+    const float lap = DriveGraph::get()->getLapLength();
+    float ahead = getDistanceDownTrackForKart(other->getWorldKartId(), false) -
+                  getDistanceDownTrackForKart(player->getWorldKartId(), false);
+    ahead -= lap * std::floor(ahead / lap + 0.5f);
+    const bool is_behind = m_demo == PowerupManager::POWERUP_ANTI_KARTICLE;
+    if (std::fabs(ahead) > TRY_MAX_DISTANCE ||
+        (is_behind ? ahead : -ahead) > TRY_DISTANCE)
+        placeOtherKart();
+}   // updateTry
+
+//-----------------------------------------------------------------------------
+/** Returns to the help screen, see TutorialUtils::returnFromDemo. */
+void TutorialWorld::finishDemo()
+{
+    m_lesson_state = LESSON_NONE;
+    MessageQueue::discardStatic();
+    scheduleExitRace();
+}   // finishDemo
 
 //-----------------------------------------------------------------------------
 /** The old tutorial track rescues to start positions, i.e. it uses the functions

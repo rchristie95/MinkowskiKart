@@ -27,6 +27,7 @@
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
 #include "karts/max_speed.hpp"
+#include "graphics/delayed_hit_effect.hpp"
 #include "graphics/explosion.hpp"
 #include "graphics/hit_effect.hpp"
 #include "graphics/irr_driver.hpp"
@@ -328,7 +329,12 @@ bool Attachment::applySwatterStyleSquash(AbstractKart* attacker,
         !RewindManager::get()->isRewinding())
     {
         const Vec3& hit_origin = attacker ? attacker->getXYZ() : victim->getXYZ();
-        HitEffect *he = new Explosion(hit_origin, "explosion", "explosion.xml");
+        const Vec3 position = hit_origin;
+        HitEffect *he = new DelayedHitEffect(position,
+            attacker ? attacker : victim, [position]()
+            {
+                return new Explosion(position, "explosion", "explosion.xml");
+            });
         if ((attacker && attacker->getController()->isLocalPlayerController()) ||
             (!attacker && victim->getController()->isLocalPlayerController()))
         {
@@ -420,9 +426,13 @@ void Attachment::applyMaxwellBoltzmannKick()
             kick_dir /= magnitude;
             Vec3 center = m_kart->getXYZ() + Vec3(normal) *
                 std::max(0.25f, m_kart->getHighestPoint() * 0.45f);
+            const float width = m_kart->getKartWidth();
             ProjectileManager::get()->addHitEffect(
-                new BrownianKickEffect(center, kick_dir,
-                                       m_kart->getKartWidth(), magnitude));
+                new DelayedHitEffect(center, m_kart, [=]()
+                {
+                    return new BrownianKickEffect(center, kick_dir, width,
+                                                  magnitude);
+                }));
         }
     }
 }   // applyMaxwellBoltzmannKick
@@ -753,8 +763,12 @@ void Attachment::hitBanana(ItemState *item_state)
         add_a_new_item = false;
         if (!GUIEngine::isNoGraphics() && !RewindManager::get()->isRewinding())
         {
-            HitEffect* he = new Explosion(m_kart->getXYZ(), "explosion",
-                "explosion_bomb.xml");
+            const Vec3 position = m_kart->getXYZ();
+            HitEffect* he = new DelayedHitEffect(position, m_kart, [position]()
+            {
+                return new Explosion(position, "explosion",
+                                     "explosion_bomb.xml");
+            });
             // Rumble!
             Controller* controller = m_kart->getController();
             if (controller && controller->isLocalPlayerController())
@@ -983,8 +997,13 @@ void Attachment::update(int ticks)
         {
             if (!GUIEngine::isNoGraphics() && !RewindManager::get()->isRewinding())
             {
-                HitEffect* he = new Explosion(m_kart->getXYZ(), "explosion",
-                    "explosion_bomb.xml");
+                const Vec3 position = m_kart->getXYZ();
+                HitEffect* he = new DelayedHitEffect(position, m_kart,
+                    [position]()
+                    {
+                        return new Explosion(position, "explosion",
+                                             "explosion_bomb.xml");
+                    });
                 // Rumble!
                 Controller* controller = m_kart->getController();
                 if (controller && controller->isLocalPlayerController())

@@ -1516,6 +1516,11 @@ bool Track::loadMainTrack(const XMLNode &root)
         scene::ISceneNode* scene_node;
         model_name="";
         n->get("model", &model_name);
+        // The photon has to be the only reason why the player can overtake
+        if (TutorialWorld::isRelativityLesson() && TutorialWorld::getDemo() ==
+            PowerupManager::POWERUP_PHOTON &&
+            model_name.find("zippers") != std::string::npos)
+            continue;
         full_path = m_root+model_name;
         std::string interaction;
         n->get("interaction", &interaction);
@@ -2877,7 +2882,12 @@ void Track::itemCommand(const XMLNode *node)
     // the relativity lesson hard to compare
     bool lesson = false;
     node->get("lesson", &lesson);
-    if (lesson != TutorialWorld::hasOwnItems())
+    // With superposition the boxes of a race are needed to try it
+    const bool is_superposition = TutorialWorld::isRelativityLesson() &&
+        TutorialWorld::getDemo() == PowerupManager::POWERUP_SUPER_POSITION;
+    if (is_superposition ? (lesson || node->getName() != "item") :
+        (lesson != TutorialWorld::hasOwnItems() ||
+         (lesson && TutorialWorld::isDemo())))
         return;
 
     const bool is_mode_ctf = m_is_ctf && RaceManager::get()->isCTFMode();

@@ -164,7 +164,7 @@ inline void AntiKarticle::onFireFlyable()
             (uint32_t)(World::getWorld()->getTicksSinceStart() * 1103515245u) ^
             (uint32_t)(m_owner->getWorldKartId() * 2654435761u);
         RelativisticVFXManager::get()->triggerPairProduction(
-            getXYZ(), forward, m_owner->getNormal(), seed);
+            m_owner, getXYZ(), forward, m_owner->getNormal(), seed);
     }
 }   // onFireFlyable
 

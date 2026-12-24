@@ -718,8 +718,17 @@ void RelativityDashboard::draw(const AbstractKart* kart,
     //I18N: In the race dashboard, speed of light (c). Keep it short!
     drawLabel(_("Light c"), 81.0f, 63.0f, 7.0f);
     const double time_scale = Relativity::getRaceTimeScale();
-    drawDigits(formatNumber(speed / time_scale,   1), 13.0f, 74.0f, 16.0f, CYAN);
-    drawDigits(formatNumber(c_light / time_scale, 1), 82.0f, 74.0f, 16.0f, AMBER);
+    auto drawSpeed = [this](double value, float x, const video::SColor& color)
+    {
+        // Large numbers need space for the unit
+        const int decimals = value < 99.95 ? 1 : 0;
+        const float height = value < 999.5 ? 16.0f : 13.0f;
+        const float width = drawDigits(formatNumber(value, decimals), x, 74.0f,
+                                       height, color);
+        drawLabel(L"m/s", x + width + 3.0f, 74.0f + height - 7.0f, 7.0f);
+    };
+    drawSpeed(speed / time_scale,   13.0f, CYAN);
+    drawSpeed(c_light / time_scale, 82.0f, AMBER);
 
     // Clocks, and the distance in the same frame of reference
     drawBox( 8.0f, 98.0f, 65.0f, 55.0f, 3.0f, RECESS);

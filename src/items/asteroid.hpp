@@ -53,12 +53,8 @@ private:
     /** Applies the asteroid's oversized area stun on landing (see .cpp). */
     void applyBigBlast(const AbstractKart* direct_hit);
 
-#ifndef SERVER_ONLY
-    /** Re-entry plasma tail: a bright incandescent core and a darker trailing
-     *  smoke wake, both shed along the asteroid's flight path each frame. */
-    ParticleEmitter* m_plasma_emitter;
-    ParticleEmitter* m_smoke_emitter;
-#endif
+    /** If the plasma tail was already added. */
+    bool m_has_trail;
 
 public:
                  Asteroid (AbstractKart *kart);

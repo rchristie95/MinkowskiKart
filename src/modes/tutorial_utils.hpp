@@ -19,10 +19,14 @@
 #ifndef __HEADER_TUTORIAL_UTILS_HPP__
 #define __HEADER_TUTORIAL_UTILS_HPP__
 
+#include "items/powerup_manager.hpp"
+
 namespace TutorialUtils
 {
     void startTutorial(bool from_overworld = false);
     void startRelativityLesson(bool from_overworld = false);
+    void startDemo(PowerupManager::PowerupType powerup);
+    bool returnFromDemo();
 }
 
 #endif

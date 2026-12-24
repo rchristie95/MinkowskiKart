@@ -5,13 +5,22 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 ## Unreleased
 
 - Driving is taught on Möbius Trip, with the same handling and extreme relativity as in a normal race. Black holes are fired at crates on the road.
-- The last run of the relativity lesson has the rules of a normal race with extreme relativity.
-- After its three runs, the relativity lesson shows a kart that passes by faster than light: first in a warp bubble, then because time dilation slows down the light of the player. Both times it is seen twice, moving apart.
+- The tutorial uses the difficulty chosen for normal races instead of always the easiest one, so its karts are as fast and its speed of light is displayed as in a race.
+- The relativity lesson has two runs instead of three: one with fast light, and one with the rules of a normal race with extreme relativity.
+- Speeds on the dashboard and in the relativity lesson are shown in m/s.
+- Every power-up can be watched in action from the help screen (Help > Powerups), with an explanation. The demonstration of the warp bubble shows a kart that approaches slower than light, then switches on its bubble, passes by faster than light and is seen twice, moving apart. With time dilation the same happens because the light of the player is slowed down. The tutorial ends by pointing there.
+- After each demonstration the same scene starts again, and the player has full control: driving, steering and firing, for as long as wanted. A new power-up is given after each use.
+- The photon is demonstrated by two karts that drive at the same highest speed. The one behind can only overtake because of the photon.
+- The driving part of the tutorial takes one lap of Möbius Trip.
+- Stephen Hawking carries karts back to the road in one continuous flight, instead of dropping them there after a jump. He flies in from above while the kart comes to a stop, instead of appearing at once. The help screen explains when he comes.
 - During a rescue, the camera stays above the road. Before, it dropped below it, so that the road hid the kart.
 - Looking back, the own kart no longer floats above the road or sinks into it on hills and banked curves.
 - The tint of the Doppler effect is easier to see on warp bubbles, and a bubble isn't seen before its light arrives.
+- Power-ups are seen to come from the kart that uses them. The waves of time dilation, black holes, anti-karticles, asteroids and photons are drawn where they were when their light was emitted, and impacts, flashes and wormholes appear when their light arrives. Before, they started where the kart is now, ahead of where it is seen.
 - Players who stand still also see other karts with the delay of their light, and shadows below them.
 - Time dilation also affects karts that stand still or are very slow. Before, it ended at once.
+- The wave of time dilation is as fast as light, so its effect is felt at the moment its start is seen. Before, it could arrive long before that.
+- When time dilation slows down light, only light from then on gets slower for the affected player. Other karts no longer jump back to an earlier position.
 
 ## 2.1 — 2026-12-24
 

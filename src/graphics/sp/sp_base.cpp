@@ -30,9 +30,13 @@
 #include "graphics/shared_gpu_objects.hpp"
 #include "graphics/shader_based_renderer.hpp"
 #include "graphics/post_processing.hpp"
+#include "graphics/particle_emitter.hpp"
+#include "graphics/particle_kind_manager.hpp"
+#include "graphics/relativistic_vfx.hpp"
 #include "graphics/rtts.hpp"
 #include "graphics/shaders.hpp"
 #include "graphics/skybox.hpp"
+#include "graphics/stk_particle.hpp"
 #include "network/smooth_network_body.hpp"
 #include "graphics/sp/sp_dynamic_draw_call.hpp"
 #include "graphics/sp/sp_instanced_data.hpp"
@@ -89,9 +93,9 @@ extern unsigned sp_cur_player;
 namespace
 {
 const size_t SP_MATRIX_UBO_BASE_FLOATS = 16 * 9 + 2;
-const size_t SP_MATRIX_UBO_FLOATS = 188;   // +16 black_holes[4], +4 wormhole, +4 grav_wave
+const size_t SP_MATRIX_UBO_FLOATS = 192;   // +16 black_holes[4], +4 wormhole, +8 grav_wave
 const size_t SP_RELATIVITY_UBO_FLOAT_OFFSET = 146;
-const size_t SP_RELATIVITY_UBO_FLOAT_COUNT = 42; // +16 black_holes[4], +4 wormhole, +4 grav_wave
+const size_t SP_RELATIVITY_UBO_FLOAT_COUNT = 46; // +16 black_holes[4], +4 wormhole, +8 grav_wave
 
 struct RelativityMotionState
 {
@@ -136,7 +140,150 @@ struct KartSample
     float        m_gamma;
     // If it was in a warp bubble
     bool         m_shielded;
+    // Only for the result of findSeenSamples: the speed of light at that time,
+    // and if the light arrives now
+    float        m_c_light = 0.0f;
+    bool         m_is_seen = false;
 };   // struct KartSample
+
+// A powerup can slow down the light of an observer. This only changes how light
+// continues: what is already on its way doesn't jump. So this adds up how far
+// light got since the start. Light is seen if it was emitted when this distance
+// was smaller by the distance to the eye.
+class LightPath
+{
+private:
+    struct LightSample
+    {
+        double m_time;
+        double m_distance;
+        float  m_speed;
+    };   // struct LightSample
+    std::deque<LightSample> m_samples;
+
+    // Index of the last sample before a time, but never the very last one
+    size_t findSample(double time) const
+    {
+        size_t before = 0, after = m_samples.size() - 1;
+        while (after - before > 1)
+        {
+            const size_t middle = (before + after) / 2;
+            (m_samples[middle].m_time <= time ? before : after) = middle;
+        }
+        return before;
+    }   // findSample
+
+public:
+    bool isEmpty() const                          { return m_samples.empty(); }
+    // ------------------------------------------------------------------------
+    void add(double time, float speed)
+    {
+        const double MAX_LIGHT_HISTORY = 60.0;
+        // A new race
+        if (!m_samples.empty() && time < m_samples.back().m_time)
+            m_samples.clear();
+        if (m_samples.empty())
+        {
+            m_samples.push_back({ time, 0.0, speed });
+            return;
+        }
+        LightSample& last = m_samples.back();
+        const double dt = time - last.m_time;
+        // Once per frame, or while the game is paused
+        if (dt < 1.0e-5)
+            return;
+        const LightSample next = { time,
+            last.m_distance + 0.5 * (last.m_speed + speed) * dt, speed };
+        // The speed is constant most of the time
+        const size_t n = m_samples.size();
+        if (n > 1 && speed == last.m_speed &&
+            speed == m_samples[n - 2].m_speed)
+            last = next;
+        else
+            m_samples.push_back(next);
+        while (m_samples.size() > 2 &&
+               time - m_samples[1].m_time > MAX_LIGHT_HISTORY)
+            m_samples.pop_front();
+    }   // add
+    // ------------------------------------------------------------------------
+    double getDistance(double time) const
+    {
+        const LightSample& first = m_samples.front();
+        const LightSample& last = m_samples.back();
+        if (time >= last.m_time)
+            return last.m_distance + last.m_speed * (time - last.m_time);
+        if (time <= first.m_time)
+            return first.m_distance + first.m_speed * (time - first.m_time);
+        const size_t i = findSample(time);
+        const LightSample& a = m_samples[i];
+        const LightSample& b = m_samples[i + 1];
+        return a.m_distance + (b.m_distance - a.m_distance) *
+            (time - a.m_time) / (b.m_time - a.m_time);
+    }   // getDistance
+    // ------------------------------------------------------------------------
+    float getSpeed(double time) const
+    {
+        if (time >= m_samples.back().m_time)
+            return m_samples.back().m_speed;
+        if (time <= m_samples.front().m_time)
+            return m_samples.front().m_speed;
+        const size_t i = findSample(time);
+        const LightSample& a = m_samples[i];
+        const LightSample& b = m_samples[i + 1];
+        return a.m_speed + (b.m_speed - a.m_speed) *
+            (float)((time - a.m_time) / (b.m_time - a.m_time));
+    }   // getSpeed
+    // ------------------------------------------------------------------------
+    // How long light that arrives at a time needed for a distance.
+    double getDelay(double time, double distance) const
+    {
+        const double emitted = getDistance(time) - distance;
+        const LightSample& last = m_samples.back();
+        if (emitted >= last.m_distance)
+            return time - last.m_time -
+                (emitted - last.m_distance) / last.m_speed;
+        for (size_t i = m_samples.size() - 1; i > 0; i--)
+        {
+            const LightSample& a = m_samples[i - 1];
+            const LightSample& b = m_samples[i];
+            if (emitted < a.m_distance)
+                continue;
+            return time - a.m_time - (b.m_time - a.m_time) *
+                (emitted - a.m_distance) / (b.m_distance - a.m_distance);
+        }
+        const LightSample& first = m_samples.front();
+        return time - first.m_time +
+            (first.m_distance - emitted) / first.m_speed;
+    }   // getDelay
+    // ------------------------------------------------------------------------
+    // The last time at which the speed was on the other side of a value, or the
+    // time of the first sample.
+    double getLastChange(float speed) const
+    {
+        const bool above = m_samples.back().m_speed > speed;
+        size_t i = m_samples.size() - 1;
+        while (i > 0 && (m_samples[i].m_speed > speed) == above)
+            i--;
+        return m_samples[i].m_time;
+    }   // getLastChange
+};   // class LightPath
+
+// One for each camera
+std::vector<LightPath> g_light_paths;
+
+// Returns the light of the current time for a camera.
+LightPath& getLightPath(unsigned int camera_index, float c_light)
+{
+    if (g_light_paths.size() <= camera_index)
+        g_light_paths.resize(camera_index + 1);
+    LightPath& light = g_light_paths[camera_index];
+    if (light.isEmpty())
+        light.add(getDrawnWorldTime(), c_light);
+    return light;
+}   // getLightPath
+
+// The camera for which g_kart_images was made
+unsigned int g_kart_image_camera = 0;
 
 // Longest time (in seconds) for which the movement of karts is remembered. The
 // light of karts further away than this is followed back on a straight line.
@@ -185,16 +332,47 @@ std::unordered_map<const scene::ISceneNode*, SeenKart> g_seen_karts;
 std::unordered_map<const scene::ISceneNode*, core::vector3df>
     g_node_velocity_overrides;
 
-// Live black holes that lens the screen, keyed by their BlackHole flyable so
-// several can be active at once. Values are (world position, world radius).
-std::map<const void*, std::pair<core::vector3df, float> >
-    g_black_hole_lenses;
+// A projectile. Like karts it is seen where its light was emitted, so it doesn't
+// appear before its launch is seen. It is also still seen for a while after it
+// hit something, so its node is kept until then.
+struct Projectile
+{
+    const AbstractKart* m_owner;
+    core::vector3df     m_velocity;
+    double              m_launch_time;
+    // < 0 while it exists
+    double              m_end_time;
+    // If the node has to be removed when it isn't seen any more
+    bool                m_owns_node;
+    // If no camera sees it any more after its end
+    bool                m_gone;
+    // If the current launch was seen by a camera
+    bool                m_was_seen;
+    // Particle files of its trail, and the emitters once it is seen
+    std::vector<std::string>                       m_trail_files;
+    std::vector<std::unique_ptr<ParticleEmitter> > m_trail;
+};   // struct Projectile
+std::unordered_map<scene::ISceneNode*, Projectile> g_projectiles;
 
-// Single active time-dilation gravitational wave: expanding ripple centre and
-// current world radius (radius <= 0 means inactive). Published each frame by
-// RelativisticVFXManager and consumed by displace_color.frag.
-core::vector3df g_grav_wave_pos(0.0f, 0.0f, 0.0f);
-float           g_grav_wave_radius = 0.0f;
+// Live black holes that lens the screen, keyed by the node of their projectile
+// so several can be active at once.
+struct BlackHoleLens
+{
+    // Relative to the projectile
+    core::vector3df m_offset;
+    float           m_radius;
+};   // struct BlackHoleLens
+std::map<const scene::ISceneNode*, BlackHoleLens> g_black_hole_lenses;
+
+// The gravitational waves of time dilation. The shader finds out where each
+// point of the road is reached by the wave when its light is emitted.
+struct GravWave
+{
+    const AbstractKart* m_owner;
+    btVector3           m_origin;
+    double              m_time;
+};   // struct GravWave
+std::vector<GravWave> g_grav_waves;
 
 bool isFiniteVector(const core::vector3df& v)
 {
@@ -395,14 +573,17 @@ btVector3 getImageVelocity(const btVector3& velocity, float c_light)
 // it has passed the eye, it is seen driving away in both directions, and the
 // light from before it was that fast can arrive as well. All of them are
 // returned, the most recent one first. now is the time at the eye.
+// The same happens if a kart isn't faster, but the light becomes slower.
 std::vector<KartSample> findSeenSamples(const std::deque<KartSample>& history,
-                                        const btVector3& eye, float c_light,
-                                        double now)
+                                        const btVector3& eye,
+                                        const LightPath& light, double now,
+                                        bool* is_known = NULL)
 {
+    const double light_distance = light.getDistance(now);
     // > 0 if light emitted at that sample already passed the eye
     auto lead = [&](const KartSample& s)
     {
-        return c_light * (now - s.m_time) -
+        return light_distance - light.getDistance(s.m_time) -
             (double)s.m_position.distance(eye);
     };
     auto interpolate = [&](const KartSample& a, const KartSample& b)
@@ -417,6 +598,8 @@ std::vector<KartSample> findSeenSamples(const std::deque<KartSample>& history,
         seen.m_gamma = a.m_gamma + (b.m_gamma - a.m_gamma) * f;
         seen.m_rotation = a.m_rotation.slerp(b.m_rotation, f);
         seen.m_shielded = a.m_shielded;
+        seen.m_c_light = light.getSpeed(seen.m_time);
+        seen.m_is_seen = true;
         return seen;
     };
 
@@ -424,6 +607,7 @@ std::vector<KartSample> findSeenSamples(const std::deque<KartSample>& history,
     bool overtakes_light = false;
     for (const KartSample& s : history)
     {
+        const float c_light = light.getSpeed(s.m_time);
         if (s.m_velocity.length2() > c_light * c_light)
         {
             overtakes_light = true;
@@ -460,6 +644,8 @@ std::vector<KartSample> findSeenSamples(const std::deque<KartSample>& history,
         }
         result.push_back(interpolate(history[before], history[after]));
     }
+    if (is_known)
+        *is_known = !result.empty();
     // The light is older than the history
     if (result.empty())
         result.push_back(history.front());
@@ -470,27 +656,29 @@ std::vector<KartSample> findSeenSamples(const std::deque<KartSample>& history,
 // only one image: a bubble that just ended would otherwise leave copies of the
 // own kart behind. Returns false, and doesn't change seen, if it is not known.
 bool getOwnSeenSample(const std::deque<KartSample>& history,
-                      const btVector3& eye, float c_light, double now,
-                      KartSample* seen)
+                      const btVector3& eye, const LightPath& light,
+                      double now, KartSample* seen)
 {
     if (history.size() < 2)
         return false;
     // Not known yet, e.g. directly after a rescue
     const KartSample& first = history.front();
-    if (c_light * (now - first.m_time) < first.m_position.distance(eye))
+    if (light.getDistance(now) - light.getDistance(first.m_time) <
+        first.m_position.distance(eye))
         return false;
-    *seen = findSeenSamples(history, eye, c_light, now)[0];
+    *seen = findSeenSamples(history, eye, light, now)[0];
     return true;
 }   // getOwnSeenSample
 
 // Returns how many times longer a kart looks than the shader draws it. approach
-// is its velocity towards the eye, drawn_approach the one that the shader uses.
-float getImageLength(float approach, float drawn_approach, float c_light)
+// is its velocity towards the eye, drawn_approach the one that the shader uses,
+// both as parts of the speed of light.
+float getImageLength(float approach, float drawn_approach)
 {
     // A kart is smeared out over its path where its image splits in two
     const float MAX_LENGTH = 4.0f;
-    const float slower = c_light - approach;
-    const float drawn = std::max(0.0f, c_light - drawn_approach);
+    const float slower = 1.0f - approach;
+    const float drawn = std::max(0.0f, 1.0f - drawn_approach);
     if (drawn >= MAX_LENGTH * std::fabs(slower))
         return slower < 0.0f ? -MAX_LENGTH : MAX_LENGTH;
     return drawn / slower;
@@ -510,22 +698,30 @@ float getImageLength(float approach, float drawn_approach, float c_light)
 // light, this is negative: everything arrives in the reverse order, and the kart
 // is seen mirrored, moving away with its front first. Karts are symmetric, so
 // turning them around does the same without turning their meshes inside out.
+//
+// If the speed of light has changed since then, a kart keeps the look it had
+// with the old one. The shader only knows the new one, so it gets a velocity
+// that is the same part of it, and a position for the time it assumes.
 KartImage updateKartImage(const KartSample& now, const KartSample& seen,
                           const btVector3& eye, float c_light)
 {
     KartImage image;
     image.m_doppler = 0.0f;
     image.m_hidden_bubble = NULL;
-    image.m_velocity = getImageVelocity(seen.m_velocity, c_light);
-    image.m_centre = seen.m_position +
-        image.m_velocity * (btScalar)(now.m_time - seen.m_time);
+    const float seen_c_light = seen.m_is_seen ? seen.m_c_light : c_light;
+    image.m_velocity = getImageVelocity(seen.m_velocity, seen_c_light) *
+        (c_light / seen_c_light);
     const btVector3 to_eye = eye - seen.m_position;
     const float distance = to_eye.length();
+    image.m_centre = seen.m_position + image.m_velocity *
+        (seen.m_is_seen ? distance / c_light :
+                          (float)(now.m_time - seen.m_time));
     float length = 1.0f;
     if (distance > 0.01f)
     {
-        length = getImageLength(seen.m_velocity.dot(to_eye) / distance,
-            image.m_velocity.dot(to_eye) / distance, c_light);
+        length = getImageLength(
+            seen.m_velocity.dot(to_eye) / (distance * seen_c_light),
+            image.m_velocity.dot(to_eye) / (distance * c_light));
     }
     const btMatrix3x3 shape(length < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f,
                             0.0f, 1.0f, 0.0f,
@@ -554,6 +750,8 @@ float getKartDoppler(const KartSample& seen,
     if (distance < 0.01f)
         return 0.0f;
     to_eye /= distance;
+    if (seen.m_is_seen)
+        c_light = seen.m_c_light;
     // Negative if the kart is faster than its light. Then it is seen backwards
     // in time, but the light still has a positive frequency.
     const float source = std::max(seen.m_gamma, 1.0f) *
@@ -564,6 +762,228 @@ float getKartDoppler(const KartSample& seen,
     return std::isfinite(doppler) ?
         std::max(0.05f, std::min(doppler, 20.0f)) : 0.0f;
 }   // getKartDoppler
+
+// The camera that follows a kart shows it without the delay of its light. So
+// what this kart fires needs to be seen earlier by the same time, otherwise it
+// would start behind the kart. Returns this time for a camera.
+double getOwnDelay(Camera* camera, const AbstractKart* owner,
+                   const btVector3& eye, float c_light)
+{
+    if (!camera || !owner || camera->getKart() != owner ||
+        camera->getType() == Camera::CM_TYPE_END ||
+        camera->getMode() == Camera::CM_REVERSE || c_light <= 0.0f)
+        return 0.0;
+    return Vec3(owner->getSmoothedXYZ()).distance(Vec3(eye)) / c_light;
+}   // getOwnDelay
+
+// If a camera follows a kart, whatever happens to this kart is shown at once.
+bool isAtOwnKart(Camera* camera, const btVector3& position)
+{
+    return camera && camera->getKart() &&
+        camera->getType() != Camera::CM_TYPE_END &&
+        camera->getMode() != Camera::CM_REVERSE &&
+        Vec3(camera->getKart()->getSmoothedXYZ()).distance(Vec3(position)) <
+        3.0f;
+}   // isAtOwnKart
+
+// Finds out where the current camera sees a projectile, see the same for karts
+// in updateRelativityKartVelocities.
+void updateProjectileImage(scene::ISceneNode* node, Projectile* projectile,
+                           Camera* camera,
+                           const Relativity::ObserverVisualState& state,
+                           const btVector3& eye, double now)
+{
+    const float c_light = g_kart_contraction_c_light;
+    const core::matrix4 m = node->getRelativeTransformation();
+    const core::vector3df s = m.getScale();
+    if (s.X <= 0.0f || s.Y <= 0.0f || s.Z <= 0.0f ||
+        !isFiniteVector(m.getTranslation()) ||
+        !isFiniteVector(projectile->m_velocity))
+        return;
+    KartSample sample;
+    sample.m_time = now;
+    sample.m_position = btVector3(m[12], m[13], m[14]);
+    sample.m_velocity = btVector3(projectile->m_velocity.X,
+        projectile->m_velocity.Y, projectile->m_velocity.Z);
+    sample.m_gamma = (float)Relativity::gammaForSpeed(
+        std::min((float)sample.m_velocity.length(), 0.99f * c_light), c_light);
+    sample.m_shielded = false;
+    btMatrix3x3(m[0] / s.X, m[4] / s.Y, m[8] / s.Z,
+                m[1] / s.X, m[5] / s.Y, m[9] / s.Z,
+                m[2] / s.X, m[6] / s.Y, m[10] / s.Z)
+        .getRotation(sample.m_rotation);
+    std::deque<KartSample>& history = g_kart_histories[node];
+    const bool has_ended = projectile->m_end_time >= 0.0;
+    if (!has_ended)
+        addKartSample(history, sample);
+    if (history.empty())
+        return;
+
+    const double seen_now = now +
+        getOwnDelay(camera, projectile->m_owner, eye, c_light);
+    const LightPath& light = getLightPath(camera->getIndex(), c_light);
+    const double light_distance = light.getDistance(seen_now);
+    auto has_passed = [&](const KartSample& s)
+    {
+        return light_distance - light.getDistance(s.m_time) >
+            s.m_position.distance(eye);
+    };
+    bool is_seen = false;
+    const std::vector<KartSample> seen_samples =
+        findSeenSamples(history, eye, light, seen_now, &is_seen);
+    if (has_ended && has_passed(history.back()) && has_passed(history.front()))
+    {
+        // The light of the end has arrived, unless it was faster than that
+        bool overtakes_light = false;
+        for (const KartSample& s : history)
+        {
+            overtakes_light |=
+                s.m_velocity.length() > light.getSpeed(s.m_time);
+        }
+        if (!overtakes_light)
+            is_seen = false;
+        projectile->m_gone &= !is_seen;
+    }
+    else
+        projectile->m_gone = false;
+    if (has_ended && isAtOwnKart(camera, history.back().m_position))
+        is_seen = false;
+    // A long life is not remembered completely
+    if (!has_ended && !is_seen && now - projectile->m_launch_time >
+        MAX_KART_HISTORY && !has_passed(history.front()))
+        is_seen = true;
+
+    for (size_t i = 0; i < seen_samples.size(); i++)
+    {
+        KartSample at_camera = sample;
+        at_camera.m_time = seen_now;
+        KartImage image = updateKartImage(at_camera, seen_samples[i], eye,
+                                          c_light);
+        image.m_doppler = getKartDoppler(seen_samples[i], state, eye, c_light);
+        if (!is_seen)
+            image.m_hidden_bubble = node;
+        if (i == 0)
+            g_kart_images[node] = image;
+        else
+            g_extra_kart_images[node].push_back(image);
+    }
+    const btVector3& v = g_kart_images[node].m_velocity;
+    g_kart_root_velocities[node] = core::vector3df(v.x(), v.y(), v.z());
+    if (!is_seen)
+        return;
+    if (!projectile->m_was_seen && getenv("MK_GIVE_POWERUP"))
+    {
+        core::vector3df owner;
+        const double delay =
+            getSeenKart(projectile->m_owner->getNode(), &owner);
+        const btVector3& p = seen_samples.back().m_position;
+        Log::info("SP", "Launch of %s seen after %.2f s, %.1f m from the image "
+            "of the kart (delay %.2f s), %.1f m from the kart.",
+            projectile->m_owner->getIdent().c_str(),
+            now - projectile->m_launch_time, Vec3(owner).distance(Vec3(p)),
+            delay, Vec3(projectile->m_owner->getXYZ()).distance(Vec3(p)));
+    }
+    projectile->m_was_seen = true;
+    SeenKart seen;
+    seen.m_position = Vec3(seen_samples[0].m_position).toIrrVector();
+    seen.m_delay = std::max(0.0, now - seen_samples[0].m_time);
+    auto it = g_seen_karts.find(node);
+    if (it == g_seen_karts.end() || seen.m_delay < it->second.m_delay)
+        g_seen_karts[node] = seen;
+}   // updateProjectileImage
+
+// Forgets everything about a projectile.
+void removeProjectile(scene::ISceneNode* node, bool remove_node)
+{
+    auto it = g_projectiles.find(node);
+    if (it != g_projectiles.end())
+    {
+        for (auto& emitter : it->second.m_trail)
+            clearNodeRelativityVelocity(emitter->getNode());
+        g_projectiles.erase(it);
+    }
+    clearNodeRelativityVelocity(node);
+    g_kart_histories.erase(node);
+    g_kart_images.erase(node);
+    g_extra_kart_images.erase(node);
+    g_kart_root_velocities.erase(node);
+    g_seen_karts.erase(node);
+    g_black_hole_lenses.erase(node);
+    if (remove_node)
+        node->remove();
+}   // removeProjectile
+
+// Removes projectiles whose last light arrived everywhere.
+void removeOldProjectiles(double now)
+{
+    std::vector<scene::ISceneNode*> old;
+    for (auto& p : g_projectiles)
+    {
+        if (p.second.m_end_time >= 0.0 && p.second.m_owns_node &&
+            (p.second.m_gone || now < p.second.m_end_time ||
+             now - p.second.m_end_time > MAX_KART_HISTORY))
+            old.push_back(p.first);
+        p.second.m_gone = p.second.m_end_time >= 0.0;
+    }
+    for (scene::ISceneNode* node : old)
+        removeProjectile(node, true/*remove_node*/);
+}   // removeOldProjectiles
+
+// Chooses the wave that a camera saw last, and writes its origin and speed for
+// the shader. It is followed by how the shader finds out when the light from a
+// distance was emitted: up to the first value, light needs a time proportional to
+// the second one, and any further it has the inverse speed of the third one. The
+// last value is the age of the wave.
+void getGravWave(Camera* camera,
+                 const Relativity::ObserverVisualState& state, float* out)
+{
+    const btVector3& eye = state.m_observer_position;
+    const float c_light = state.m_c_light;
+    if (g_grav_waves.empty() || c_light <= 0.0f)
+        return;
+    const LightPath& light = getLightPath(camera->getIndex(), c_light);
+    const float speed = TimeDilationWave::getSpeed();
+    float min_age = 4.0f * TimeDilationWave::RADIUS / speed;
+    for (const GravWave& wave : g_grav_waves)
+    {
+        const double own_delay =
+            getOwnDelay(camera, wave.m_owner, eye, c_light);
+        const double now = getDrawnWorldTime() + own_delay;
+        const float age = (float)(now - wave.m_time);
+        const float seen_age = own_delay > 0.0 ? age : age -
+            (float)light.getDelay(now, wave.m_origin.distance(eye));
+        if (seen_age <= 0.0f || seen_age >= min_age)
+            continue;
+        min_age = seen_age;
+        out[0] = wave.m_origin.x();
+        out[1] = wave.m_origin.y();
+        out[2] = wave.m_origin.z();
+        out[3] = speed;
+        out[4] = 0.0f;
+        out[5] = 0.0f;
+        out[6] = 1.0f / c_light;
+        out[7] = age;
+        // Usually the wave has slowed down the light itself
+        const float old_c_light = light.getSpeed(wave.m_time);
+        if (std::fabs(old_c_light - c_light) < 0.02f * c_light)
+            continue;
+        const double light_distance = light.getDistance(now);
+        const double change =
+            light.getLastChange(0.5f * (old_c_light + c_light));
+        if (change > wave.m_time)
+        {
+            out[4] = (float)(light_distance - light.getDistance(change));
+            out[5] = (float)(now - change);
+            out[6] = 1.0f / old_c_light;
+        }
+        else
+        {
+            // It is still changing
+            out[6] = age / (float)(light_distance -
+                                   light.getDistance(wave.m_time));
+        }
+    }
+}   // getGravWave
 
 // The nodes of all warp bubbles that exist now
 std::unordered_set<const scene::ISceneNode*> g_warp_bubble_nodes;
@@ -696,26 +1116,44 @@ std::array<float, SP_RELATIVITY_UBO_FLOAT_COUNT> buildRelativityUBOTail(
     {
         if (bh_slot >= 4)
             break;
-        tail[18 + bh_slot * 4 + 0] = p.second.first.X;
-        tail[18 + bh_slot * 4 + 1] = p.second.first.Y;
-        tail[18 + bh_slot * 4 + 2] = p.second.first.Z;
-        tail[18 + bh_slot * 4 + 3] = p.second.second;
+        // The shader applies only the aberration
+        core::vector3df hole = p.first->getPosition();
+        auto image = g_kart_images.find(p.first);
+        if (image != g_kart_images.end())
+        {
+            if (image->second.m_hidden_bubble)
+                continue;
+            const btVector3 seen = Relativity::getEmissionPosition(
+                image->second.m_centre - observer_position,
+                image->second.m_velocity, visual_state.m_c_light) +
+                observer_position;
+            hole = Vec3(seen).toIrrVector();
+        }
+        hole += p.second.m_offset;
+        tail[18 + bh_slot * 4 + 0] = hole.X;
+        tail[18 + bh_slot * 4 + 1] = hole.Y;
+        tail[18 + bh_slot * 4 + 2] = hole.Z;
+        tail[18 + bh_slot * 4 + 3] = p.second.m_radius;
         bh_slot++;
     }
     // u_wormhole: world-space position (xyz) + world-space radius (w).
     // A non-zero radius implicitly marks the wormhole as active; the
     // tonemap post-process uses this radius to project the mouth
     // silhouette into screen space for proper Interstellar-style lensing.
-    tail[34] = sp_wormhole_world_pos.X;
-    tail[35] = sp_wormhole_world_pos.Y;
-    tail[36] = sp_wormhole_world_pos.Z;
+    // The shader doesn't know about aberration, so it gets the position where
+    // the road below the mouth is seen.
+    const btVector3 mouth = Relativity::applyVisualPosition(
+        btVector3(sp_wormhole_world_pos.X, sp_wormhole_world_pos.Y,
+                  sp_wormhole_world_pos.Z), visual_state,
+        btVector3(0.0f, 0.0f, 0.0f));
+    tail[34] = mouth.x();
+    tail[35] = mouth.y();
+    tail[36] = mouth.z();
     tail[37] = sp_wormhole_active ? sp_wormhole_radius : 0.0f;
-    // u_grav_wave: time-dilation expanding ripple, world-space centre (xyz) +
-    // current radius (w). w <= 0 marks it inactive.
-    tail[38] = g_grav_wave_pos.X;
-    tail[39] = g_grav_wave_pos.Y;
-    tail[40] = g_grav_wave_pos.Z;
-    tail[41] = g_grav_wave_radius;
+    // u_grav_wave: time-dilation expanding ripple, world-space origin (xyz) +
+    // speed (w), and velocity of its centre (xyz) + age (w). A speed of 0 marks
+    // it inactive.
+    getGravWave(camera, visual_state, &tail[38]);
     return tail;
 }   // buildRelativityUBOTail
 
@@ -724,42 +1162,208 @@ std::array<float, SP_RELATIVITY_UBO_FLOAT_COUNT> buildRelativityUBOTail(
 // ----------------------------------------------------------------------------
 /** Public wrapper so the GE (Vulkan) renderer can build the same relativity
  *  UBO tail that uploadAll() writes for the SP/OpenGL pipeline. */
-std::array<float, 42> getRelativityUBOTail(unsigned player_index)
+std::array<float, 46> getRelativityUBOTail(unsigned player_index)
 {
-    static_assert(SP_RELATIVITY_UBO_FLOAT_COUNT == 42,
+    static_assert(SP_RELATIVITY_UBO_FLOAT_COUNT == 46,
                   "Relativity UBO tail size changed");
     return buildRelativityUBOTail(player_index);
 }   // getRelativityUBOTail
 
 // ----------------------------------------------------------------------------
-/** Registers or refreshes the screen-space lensing data of one live black
- *  hole. Keyed by owner so several black holes can lens at the same time. */
-void setBlackHoleLens(const void* owner, const irr::core::vector3df& pos,
-                      float radius)
+/** Registers or refreshes the screen-space lensing data of one live black hole.
+ *  \param node Node of the projectile, see setProjectile. The lens is seen
+ *         together with it, and disappears with it.
+ *  \param offset Position of the lens relative to the projectile. */
+void setBlackHoleLens(const scene::ISceneNode* node,
+                      const irr::core::vector3df& offset, float radius)
 {
-    g_black_hole_lenses[owner] = std::make_pair(pos, radius);
+    BlackHoleLens lens;
+    lens.m_offset = offset;
+    lens.m_radius = radius;
+    g_black_hole_lenses[node] = lens;
 }   // setBlackHoleLens
 
 // ----------------------------------------------------------------------------
-void removeBlackHoleLens(const void* owner)
+/** Adds the gravitational wave of time dilation, which is drawn by
+ *  displace_color.frag.
+ *  \param velocity Velocity of its centre. */
+void addGravWave(const AbstractKart* owner, const btVector3& origin)
 {
-    g_black_hole_lenses.erase(owner);
-}   // removeBlackHoleLens
+    GravWave wave;
+    wave.m_owner = owner;
+    wave.m_origin = origin;
+    wave.m_time = stk_config->ticks2Time(World::getWorld()->getTicksSinceStart());
+    // Too old, or the same one again after a rewind
+    g_grav_waves.erase(std::remove_if(g_grav_waves.begin(), g_grav_waves.end(),
+        [&](const GravWave& w)
+        {
+            return wave.m_time - w.m_time > 60.0 || w.m_time > wave.m_time ||
+                (w.m_owner == owner && wave.m_time - w.m_time < 0.1);
+        }), g_grav_waves.end());
+    g_grav_waves.push_back(wave);
+}   // addGravWave
 
 // ----------------------------------------------------------------------------
-/** Publishes the current state of the time-dilation gravitational wave so the
- *  screen-space ripple in displace_color.frag can follow it. */
-void setGravWave(const irr::core::vector3df& pos, float radius)
+void clearGravWaves()
 {
-    g_grav_wave_pos = pos;
-    g_grav_wave_radius = radius;
-}   // setGravWave
+    g_grav_waves.clear();
+}   // clearGravWaves
 
 // ----------------------------------------------------------------------------
-void clearGravWave()
+/** Has to be called in each frame for a projectile, so that it is drawn where
+ *  its light was emitted. */
+void setProjectile(scene::ISceneNode* node, const AbstractKart* owner,
+                   const core::vector3df& velocity)
 {
-    g_grav_wave_radius = 0.0f;
-}   // clearGravWave
+    auto it = g_projectiles.find(node);
+    if (it == g_projectiles.end())
+    {
+        Projectile projectile;
+        projectile.m_launch_time = getDrawnWorldTime();
+        projectile.m_owns_node = false;
+        projectile.m_was_seen = false;
+        it = g_projectiles.emplace(node, std::move(projectile)).first;
+        g_kart_histories.erase(node);
+    }
+    it->second.m_owner = owner;
+    it->second.m_velocity = velocity;
+    it->second.m_end_time = -1.0;
+    it->second.m_gone = false;
+}   // setProjectile
+
+// ----------------------------------------------------------------------------
+/** A projectile hit something or was removed. Its last light can still be on
+ *  its way to the cameras.
+ *  \param keep_node If the node is needed by the caller. Otherwise it is
+ *         removed when it is not seen any more.
+ *  \return False if the projectile is not known, or there are no relativistic
+ *          effects. Then the node is not removed. */
+bool endProjectile(scene::ISceneNode* node, bool keep_node)
+{
+    auto it = g_projectiles.find(node);
+    if (it == g_projectiles.end())
+        return false;
+    if (!keep_node && g_kart_contraction_c_light <= 0.0f)
+    {
+        forgetProjectile(node);
+        return false;
+    }
+    if (it->second.m_end_time < 0.0)
+        it->second.m_end_time = getDrawnWorldTime();
+    it->second.m_owns_node = !keep_node;
+    return true;
+}   // endProjectile
+
+// ----------------------------------------------------------------------------
+/** Removes a projectile at once. The node is not removed. */
+void forgetProjectile(scene::ISceneNode* node)
+{
+    removeProjectile(node, false/*remove_node*/);
+}   // forgetProjectile
+
+// ----------------------------------------------------------------------------
+/** Lets a projectile leave particles behind where it is seen. */
+void addProjectileTrail(scene::ISceneNode* node, const std::string& particles)
+{
+    auto it = g_projectiles.find(node);
+    if (it != g_projectiles.end())
+        it->second.m_trail_files.push_back(particles);
+}   // addProjectileTrail
+
+// ----------------------------------------------------------------------------
+/** Has to be called once per frame. */
+void updateProjectiles(float dt)
+{
+    removeOldProjectiles(getDrawnWorldTime());
+    for (auto& p : g_projectiles)
+    {
+        core::vector3df position;
+        if (p.second.m_trail_files.empty() ||
+            !getSeenProjectile(p.first, &position))
+            continue;
+        if (p.second.m_trail.empty())
+        {
+            for (const std::string& file : p.second.m_trail_files)
+            {
+                ParticleKind* kind =
+                    ParticleKindManager::get()->getParticles(file);
+                if (kind)
+                {
+                    p.second.m_trail.emplace_back(
+                        new ParticleEmitter(kind, Vec3(position)));
+                }
+            }
+        }
+        for (auto& emitter : p.second.m_trail)
+        {
+            emitter->setPosition(Vec3(position));
+            setNodeRelativityVelocity(emitter->getNode(),
+                                      core::vector3df(0.0f, 0.0f, 0.0f));
+            emitter->update(dt);
+        }
+    }
+}   // updateProjectiles
+
+// ----------------------------------------------------------------------------
+/** At the end of a race. */
+void clearProjectiles()
+{
+    while (!g_projectiles.empty())
+    {
+        removeProjectile(g_projectiles.begin()->first,
+                         g_projectiles.begin()->second.m_owns_node);
+    }
+    g_black_hole_lenses.clear();
+}   // clearProjectiles
+
+// ----------------------------------------------------------------------------
+/** Finds where a projectile was seen in the last frame.
+ *  \return False if it isn't seen yet, or any more. */
+bool getSeenProjectile(const scene::ISceneNode* node, core::vector3df* position)
+{
+    auto it = g_projectiles.find(const_cast<scene::ISceneNode*>(node));
+    if (it == g_projectiles.end())
+        return false;
+    if (g_kart_contraction_c_light <= 0.0f)
+    {
+        *position = node->getPosition();
+        return it->second.m_end_time < 0.0;
+    }
+    auto seen = g_seen_karts.find(node);
+    if (seen == g_seen_karts.end())
+        return false;
+    *position = seen->second.m_position;
+    return true;
+}   // getSeenProjectile
+
+// ----------------------------------------------------------------------------
+/** Returns if any camera sees an event, i.e. if its light arrived.
+ *  \param position Where it happened.
+ *  \param time World time at which it happened.
+ *  \param owner The kart that caused it, or NULL. */
+bool isEventSeen(const btVector3& position, double time,
+                 const AbstractKart* owner)
+{
+    if (!Relativity::isEnabled() || Camera::getNumCameras() == 0)
+        return true;
+    for (unsigned int i = 0; i < Camera::getNumCameras(); i++)
+    {
+        Camera* camera = Camera::getCamera(i);
+        const btVector3 eye = Vec3(camera->getCameraSceneNode()->getPosition());
+        const Relativity::ObserverVisualState state =
+            Relativity::buildObserverVisualState(camera->getKart(), eye);
+        if (!state.m_valid || !state.m_item_active || state.m_c_light <= 0.0f)
+            return true;
+        const LightPath& light = getLightPath(i, state.m_c_light);
+        const double now = getDrawnWorldTime() +
+            getOwnDelay(camera, owner, eye, state.m_c_light);
+        if (isAtOwnKart(camera, position) ||
+            light.getDistance(now) - light.getDistance(time) >=
+            position.distance(eye))
+            return true;
+    }
+    return false;
+}   // isEventSeen
 
 // ----------------------------------------------------------------------------
 /** The world time at which the karts are drawn. */
@@ -799,7 +1403,10 @@ bool moveToSeenKart(const scene::ISceneNode* node, core::matrix4* transform,
     m[13] = seen.y() + g_kart_image_eye.y();
     m[14] = seen.z() + g_kart_image_eye.z();
     if (delay)
-        *delay = seen.length() / g_kart_contraction_c_light;
+    {
+        *delay = getLightPath(g_kart_image_camera, g_kart_contraction_c_light)
+            .getDelay(getDrawnWorldTime(), seen.length());
+    }
     return true;
 }   // moveToSeenKart
 
@@ -834,6 +1441,15 @@ double getSeenKart(const scene::ISceneNode* root, core::vector3df* position)
 }   // getSeenKart
 
 // ----------------------------------------------------------------------------
+/** Returns how often the current camera sees a kart at the same time. */
+unsigned int getNumKartImages(const scene::ISceneNode* root)
+{
+    auto it = g_extra_kart_images.find(root);
+    return it == g_extra_kart_images.end() ?
+        1 : 1 + (unsigned int)it->second.size();
+}   // getNumKartImages
+
+// ----------------------------------------------------------------------------
 /** Returns in which direction the driver sees a point of the own kart when
  *  looking back, see updateRelativityKartVelocities.
  *  \param kart The kart of the camera.
@@ -850,8 +1466,15 @@ bool getOwnKartSeenFrom(const AbstractKart* kart, const btVector3& eye,
     if (!state.m_valid || !state.m_item_active || !World::getWorld() ||
         it == g_kart_histories.end())
         return false;
+    unsigned int camera_index = 0;
+    for (unsigned int i = 0; i < Camera::getNumCameras(); i++)
+    {
+        if (Camera::getCamera(i)->getKart() == kart)
+            camera_index = i;
+    }
     KartSample seen;
-    if (!getOwnSeenSample(it->second, eye, state.m_c_light,
+    if (!getOwnSeenSample(it->second, eye,
+                          getLightPath(camera_index, state.m_c_light),
                           getDrawnWorldTime(), &seen))
         return false;
     *position = Relativity::applyVisualPosition(
@@ -874,10 +1497,10 @@ void updateRelativityKartVelocities(unsigned player_index)
     if (player_index == 0)
         g_seen_karts.clear();
     g_kart_contraction_c_light = 0.0f;
-    if (!Relativity::isEnabled())
-        return;
     World* world = World::getWorld();
     if (!world)
+        return;
+    if (!Relativity::isEnabled())
         return;
     Camera* camera = player_index < Camera::getNumCameras()
                    ? Camera::getCamera(player_index) : NULL;
@@ -895,6 +1518,12 @@ void updateRelativityKartVelocities(unsigned player_index)
         g_kart_image_eye = eye;
     }
     const double now = getDrawnWorldTime();
+    g_kart_image_camera = player_index;
+    if (g_kart_contraction_c_light > 0.0f)
+    {
+        getLightPath(player_index, g_kart_contraction_c_light)
+            .add(now, g_kart_contraction_c_light);
+    }
 
     // Every kart renders with its true coordinate velocity. Contact is a
     // spacetime event, so a wheel touching the road in world space also
@@ -949,11 +1578,12 @@ void updateRelativityKartVelocities(unsigned player_index)
                 // position avoids that the kart moves relative to the camera.
                 const bool chased = camera->getKart() == kart &&
                     camera->getType() != Camera::CM_TYPE_END;
+                const LightPath& light =
+                    getLightPath(player_index, g_kart_contraction_c_light);
                 std::vector<KartSample> seen_samples(1, sample);
                 if (!chased)
                 {
-                    seen_samples = findSeenSamples(history, eye,
-                        g_kart_contraction_c_light, now);
+                    seen_samples = findSeenSamples(history, eye, light, now);
                 }
                 else if (camera->getMode() == Camera::CM_REVERSE)
                 {
@@ -961,8 +1591,8 @@ void updateRelativityKartVelocities(unsigned player_index)
                     // camera. The kart is seen where it was up to a second
                     // ago, which on a winding or hilly road is not on the
                     // straight line that the shader follows.
-                    getOwnSeenSample(history, eye, g_kart_contraction_c_light,
-                                     now, &seen_samples[0]);
+                    getOwnSeenSample(history, eye, light, now,
+                                     &seen_samples[0]);
                 }
                 KartImage image = updateKartImage(sample,
                     seen_samples[0], eye, g_kart_contraction_c_light);
@@ -1016,6 +1646,12 @@ void updateRelativityKartVelocities(unsigned player_index)
             }
         }
         g_kart_root_velocities[root] = visual_velocity;
+    }
+
+    if (g_kart_contraction_c_light > 0.0f)
+    {
+        for (auto& p : g_projectiles)
+            updateProjectileImage(p.first, &p.second, camera, state, eye, now);
     }
 }   // updateRelativityKartVelocities
 
@@ -1086,7 +1722,12 @@ void fillNodeRelativityVelocity(const irr::scene::ISceneNode* node,
     const scene::ISceneNode* hidden = image > 0 ?
         g_extra_kart_images.at(kart_root).at(image - 1).m_hidden_bubble :
         it->second.m_hidden_bubble;
-    for (; hidden && node && node != kart_root; node = node->getParent())
+    // A projectile that isn't seen
+    if (hidden == kart_root)
+        node = hidden;
+    else if (node == kart_root)
+        return;
+    for (; hidden && node; node = node->getParent())
     {
         if (node != hidden)
             continue;
@@ -2718,6 +3359,7 @@ void resetRelativityNodeCaches()
     g_kart_images.clear();
     g_extra_kart_images.clear();
     g_seen_karts.clear();
+    clearGravWaves();
 }   // resetRelativityNodeCaches
 
 // ----------------------------------------------------------------------------

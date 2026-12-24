@@ -21,6 +21,7 @@
 #include "audio/sfx_base.hpp"
 #include "audio/sfx_manager.hpp"
 #include "config/stk_config.hpp"
+#include "graphics/delayed_hit_effect.hpp"
 #include "graphics/hit_sfx.hpp"
 #include "io/file_manager.hpp"
 #include "ge_render_info.hpp"
@@ -149,9 +150,6 @@ BlackHole::BlackHole(AbstractKart *kart)
  */
 BlackHole::~BlackHole()
 {
-#ifndef SERVER_ONLY
-    SP::removeBlackHoleLens(this);
-#endif
     removeRollSfx();
 }   // ~BlackHole
 
@@ -184,9 +182,6 @@ bool BlackHole::updateAndDelete(int ticks)
     bool can_be_deleted = Flyable::updateAndDelete(ticks);
     if (can_be_deleted)
     {
-#ifndef SERVER_ONLY
-        SP::removeBlackHoleLens(this);
-#endif
         removeRollSfx();
         return true;
     }
@@ -200,9 +195,6 @@ bool BlackHole::updateAndDelete(int ticks)
         isBelowDriveableSurface(getXYZ(), m_body->getGravity(),
                                 BH_MAX_BELOW_ROAD_DISTANCE))
     {
-#ifndef SERVER_ONLY
-        SP::removeBlackHoleLens(this);
-#endif
         removeRollSfx();
         return true;
     }
@@ -271,21 +263,16 @@ bool BlackHole::updateAndDelete(int ticks)
 
 // ----------------------------------------------------------------------------
 /** Per-rendered-frame update. The screen-space lens/disk is registered here
- *  rather than in updateAndDelete so it tracks the *interpolated* graphical
- *  position (getSmoothedXYZ) the rest of the scene renders with. The physics
- *  body only moves at tick rate, so sourcing the lens from getXYZ() made it
- *  visibly detach from the ball on bounces (sudden velocity changes); the
- *  smoothed position keeps it glued every frame.
+ *  rather than in updateAndDelete so it follows the image of the node, which
+ *  is where the light of the black hole was emitted.
  */
 void BlackHole::updateGraphics(float dt)
 {
     Flyable::updateGraphics(dt);
 
 #ifndef SERVER_ONLY
-    if (GUIEngine::isNoGraphics())
+    if (GUIEngine::isNoGraphics() || !m_has_server_state || !getNode())
         return;
-
-    const Vec3& bhpos = getSmoothedXYZ();
 
     // Collapse scale: linearly shrink the lens from 1->0 over the final second.
     const float remaining = stk_config->ticks2Time(
@@ -297,9 +284,8 @@ void BlackHole::updateGraphics(float dt)
     // BH_LENS_VISUAL_SCALE so the lens/disk read bigger than the hitbox.
     const float phys_r = 0.5f * m_extend.getY() * BH_VISUAL_SCALE * collapse;
     const float vis_r  = phys_r * BH_LENS_VISUAL_SCALE;
-    SP::setBlackHoleLens(this, irr::core::vector3df(
-        bhpos.getX(), bhpos.getY() + phys_r * 1.0f, bhpos.getZ()),
-        vis_r);
+    SP::setBlackHoleLens(getNode(),
+                         irr::core::vector3df(0.0f, phys_r, 0.0f), vis_r);
 #endif
 }   // updateGraphics
 
@@ -341,9 +327,6 @@ bool BlackHole::hit(AbstractKart* kart, PhysicalObject* obj)
     bool was_real_hit = Flyable::hit(kart, obj);
     if(was_real_hit)
     {
-#ifndef SERVER_ONLY
-        SP::removeBlackHoleLens(this);
-#endif
         m_has_hit_kart = false;
         explode(kart, obj, /*hit_secondary*/false);
     }
@@ -370,10 +353,10 @@ HitEffect* BlackHole::getHitEffect() const
         return NULL;
     if (m_deleted_once)
         return NULL;
-    if(m_has_hit_kart)
-        return new HitSFX(getXYZ(), "strike");
-    else
-        return new HitSFX(getXYZ(), "crash");
+    const Vec3 position = getXYZ();
+    const char* sound = m_has_hit_kart ? "strike" : "crash";
+    return new DelayedHitEffect(position, m_owner,
+        [position, sound]() { return new HitSFX(position, sound); });
 }   // getHitEffect
 
 // ----------------------------------------------------------------------------
@@ -382,15 +365,6 @@ void BlackHole::onFireFlyable()
     Flyable::onFireFlyable();
 
     m_has_hit_kart = false;
-    // Register this black hole for screen-space lensing in tonemap.frag.
-    // Float the lens above the rolling ball so the disk clears the ground
-    // (see updateAndDelete); visual only, physics unchanged.
-#ifndef SERVER_ONLY
-    const float phys_r = 0.5f * m_extend.getY() * BH_VISUAL_SCALE;
-    const float vis_r  = phys_r * BH_LENS_VISUAL_SCALE;
-    SP::setBlackHoleLens(this, irr::core::vector3df(getXYZ().getX(),
-        getXYZ().getY() + phys_r * 1.0f, getXYZ().getZ()), vis_r);
-#endif
     m_expiry_ticks = World::getWorld()->getTicksSinceStart()
                    + stk_config->time2Ticks(20);
     float y_offset = 0.5f*m_owner->getKartLength() + m_extend.getZ()*0.5f;

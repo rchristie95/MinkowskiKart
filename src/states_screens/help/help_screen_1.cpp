@@ -19,7 +19,12 @@
 #include "states_screens/help/help_common.hpp"
 
 #include "guiengine/widgets/button_widget.hpp"
+#include "input/device_manager.hpp"
+#include "input/input_device.hpp"
+#include "input/input_manager.hpp"
 #include "modes/tutorial_utils.hpp"
+#include "utils/string_utils.hpp"
+#include "utils/translation.hpp"
 
 #ifdef ANDROID
 #include <SDL_system.h>
@@ -86,6 +91,19 @@ void HelpScreen1::init()
 
     tutorial->setActive(StateManager::get()->getGameState() !=
                                                        GUIEngine::INGAME_MENU);
+
+    // Displays the key that is currently used
+    Widget* rescue = getWidget("rescue");
+    InputDevice* device =
+        input_manager->getDeviceManager()->getLatestUsedDevice();
+    if (rescue && device && device->getConfiguration())
+    {
+        rescue->setText(_("Stephen Hawking rescues you if you fall off the "
+            "track: he lifts your kart, carries it back and sets it down on the "
+            "road. You can also call him with <%s> if you are stuck, but this "
+            "costs some time.",
+            device->getConfiguration()->getBindingAsString(PA_RESCUE)));
+    }
 
     if (w != NULL)
     {

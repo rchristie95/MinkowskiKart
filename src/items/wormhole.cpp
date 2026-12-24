@@ -458,6 +458,10 @@ void Wormhole::updateLensingAnchor() const
         return;
     }
 
+    // It opens when its light arrives
+    const double opened = stk_config->ticks2Time(m_expiry_ticks) -
+        m_st_lifetime;
+
     // Pick whichever endpoint is closer to the active camera so the
     // Interstellar-style lens sits on the mouth the player is actually
     // looking at. Falls back to endpoint 0 when no camera is available
@@ -485,7 +489,8 @@ void Wormhole::updateLensingAnchor() const
     SP::sp_wormhole_world_pos =
         Vec3(m_endpoint_transforms[anchor_index].getOrigin()).toIrrVector();
     SP::sp_wormhole_radius  = m_st_visual_radius * collapse;
-    SP::sp_wormhole_active  = true;
+    SP::sp_wormhole_active  = SP::isEventSeen(
+        m_endpoint_transforms[anchor_index].getOrigin(), opened, m_owner);
 #endif
 }   // updateLensingAnchor
 

@@ -34,6 +34,8 @@
 #include "karts/controller/controller.hpp"
 #include "karts/kart.hpp"
 #include "modes/overworld.hpp"
+#include "modes/tutorial_utils.hpp"
+#include "modes/tutorial_world.hpp"
 #include "modes/world.hpp"
 #include "network/protocols/client_lobby.hpp"
 #include "network/network_config.hpp"
@@ -159,7 +161,9 @@ RacePausedDialog::RacePausedDialog(const float percentWidth,
                 if (getWidget<IconButtonWidget>("restart"))
                     getWidget<IconButtonWidget>("restart")->setLabel(_("Restart Race"));
             }
-            getWidget<IconButtonWidget>("exit")->setLabel(_("Exit Race"));
+            getWidget<IconButtonWidget>("exit")->setLabel(
+                RaceManager::get()->isTutorialMode() && TutorialWorld::isDemo() ?
+                _("Back to the Guide") : _("Exit Race"));
         }
     }
     
@@ -350,7 +354,7 @@ GUIEngine::EventPropagation
                     NetworkConfig::get()->getResetScreens().data());
                 NetworkConfig::get()->unsetNetworking();
             }
-            else
+            else if (!TutorialUtils::returnFromDemo())
             {
                 StateManager::get()->resetAndGoToScreen(MainMenuScreen::getInstance());
 

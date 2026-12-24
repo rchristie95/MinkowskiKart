@@ -29,6 +29,7 @@
 #include "font/font_manager.hpp"
 #include "graphics/camera/camera.hpp"
 #include "graphics/central_settings.hpp"
+#include "graphics/delayed_hit_effect.hpp"
 #include "graphics/explosion.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/material.hpp"
@@ -1933,8 +1934,13 @@ void Kart::update(int ticks)
 
         if (!GUIEngine::isNoGraphics() && !has_animation_before)
         {
-            HitEffect *effect =  new Explosion(getXYZ(), "jump",
-                                              "jump_explosion.xml");
+            const Vec3 position = getXYZ();
+            HitEffect *effect = new DelayedHitEffect(position, this,
+                [position]()
+                {
+                    return new Explosion(position, "jump",
+                                         "jump_explosion.xml");
+                });
             ProjectileManager::get()->addHitEffect(effect);
         }
     }

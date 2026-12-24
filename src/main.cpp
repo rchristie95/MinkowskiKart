@@ -791,6 +791,7 @@ void cmdDebugHelp()
     "       --no-high-scores            Disable writing high scores.\n"
     "       --tutorial                  Start the tutorial.\n"
     "       --relativity-lesson         Start the last part of the tutorial.\n"
+    "       --powerup-demo=NAME         Show what a power-up does, e.g. wormhole.\n"
     "       --proper-time-trial         Start a time trial that is won by the lowest\n"
     "                                   proper time.\n"
     "       --unit-testing              Run unit tests and exit.\n"
@@ -1764,16 +1765,22 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
         }
     }   // --track
 
-    const bool relativity_lesson = CommandLine::has("--relativity-lesson");
+    bool relativity_lesson = CommandLine::has("--relativity-lesson");
+    if (CommandLine::has("--powerup-demo", &s))
+    {
+        TutorialWorld::setDemo(powerup_manager->getPowerupType(s));
+        relativity_lesson = true;
+    }
     if (CommandLine::has("--tutorial") || relativity_lesson)
     {
         UserConfigParams::m_no_start_screen = true;
         RaceManager::get()->setMinorMode(RaceManager::MINOR_MODE_TUTORIAL);
         RaceManager::get()->setTrack(relativity_lesson ?
             TutorialWorld::LESSON_TRACK : TutorialWorld::DRIVING_TRACK);
-        RaceManager::get()->setNumKarts(relativity_lesson ? 2 : 1);
+        RaceManager::get()->setNumKarts(
+            TutorialWorld::isDemo() ? 2 : 1);
         RaceManager::get()->setNumLaps(1);
-    }   // --tutorial or --relativity-lesson
+    }   // --tutorial, --relativity-lesson or --powerup-demo
 
     // used only for debugging/testing
     if (CommandLine::has("--cutscene", &s))

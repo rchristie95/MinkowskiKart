@@ -25,6 +25,8 @@
 #include "input/device_manager.hpp"
 #include "input/input_manager.hpp"
 #include "race/race_manager.hpp"
+#include "states_screens/help/help_screen_3.hpp"
+#include "states_screens/main_menu_screen.hpp"
 
 namespace TutorialUtils
 {
@@ -34,12 +36,19 @@ namespace TutorialUtils
         RaceManager::get()->setNumPlayers(1);
         RaceManager::get()->setMajorMode (RaceManager::MAJOR_MODE_SINGLE);
         RaceManager::get()->setMinorMode (RaceManager::MINOR_MODE_TUTORIAL);
-        // The second kart passes by at the end of the relativity lesson
-        const bool is_lesson = track == TutorialWorld::LESSON_TRACK;
-        RaceManager::get()->setNumKarts( is_lesson ? 2 : 1 );
+        // Most demonstrations of power-ups need a second kart
+        const bool is_demo = TutorialWorld::isDemo();
+        RaceManager::get()->setNumKarts( is_demo ? 2 : 1 );
         RaceManager::get()->setTrack( track );
         RaceManager::get()->setNumLaps(1);
-        RaceManager::get()->setDifficulty(RaceManager::DIFFICULTY_EASY);
+        // Karts drive like in the races of the player. The difficulty also
+        // changes the displayed speed of light, see Relativity::getTimeScale
+        RaceManager::Difficulty difficulty =
+            (RaceManager::Difficulty)(int)UserConfigParams::m_difficulty;
+        if (difficulty == RaceManager::DIFFICULTY_BEST &&
+            PlayerManager::getCurrentPlayer()->isLocked("difficulty_best"))
+            difficulty = RaceManager::DIFFICULTY_HARD;
+        RaceManager::get()->setDifficulty(difficulty);
         RaceManager::get()->setReverseTrack(false);
 
         // Use the last used device
@@ -70,7 +79,7 @@ namespace TutorialUtils
 
         StateManager::get()->enterGameState();
         RaceManager::get()->setupPlayerKartInfo();
-        if (is_lesson && kart_properties_manager->getKart("maxwell"))
+        if (is_demo && kart_properties_manager->getKart("maxwell"))
             RaceManager::get()->setAIKartList({ "maxwell" });
         RaceManager::get()->startNew(from_overworld);
     }   // startTutorialTrack
@@ -78,6 +87,7 @@ namespace TutorialUtils
     // ------------------------------------------------------------------------
     void startTutorial(bool from_overworld)
     {
+        TutorialWorld::setDemo(PowerupManager::POWERUP_NOTHING);
         startTutorialTrack(TutorialWorld::DRIVING_TRACK, from_overworld);
     }   // startTutorial
 
@@ -85,6 +95,29 @@ namespace TutorialUtils
     /** Starts the last part of the tutorial, see TutorialWorld. */
     void startRelativityLesson(bool from_overworld)
     {
+        TutorialWorld::setDemo(PowerupManager::POWERUP_NOTHING);
         startTutorialTrack(TutorialWorld::LESSON_TRACK, from_overworld);
     }   // startRelativityLesson
+
+    // ------------------------------------------------------------------------
+    /** Shows what a power-up does, on the track of the relativity lesson. */
+    void startDemo(PowerupManager::PowerupType powerup)
+    {
+        TutorialWorld::setDemo(powerup);
+        startTutorialTrack(TutorialWorld::LESSON_TRACK, false);
+    }   // startDemo
+
+    // ------------------------------------------------------------------------
+    /** After a demo, goes back to the help screen from which it was started.
+     *  \return False if this was not a demo. */
+    bool returnFromDemo()
+    {
+        if (!TutorialWorld::isDemo())
+            return false;
+        TutorialWorld::setDemo(PowerupManager::POWERUP_NOTHING);
+        GUIEngine::Screen* screens[] = { MainMenuScreen::getInstance(),
+                                         HelpScreen3::getInstance(), NULL };
+        StateManager::get()->resetAndSetStack(screens);
+        return true;
+    }   // returnFromDemo
 }

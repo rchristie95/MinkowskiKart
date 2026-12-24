@@ -109,13 +109,13 @@ void tutorial_rescue(int idKart)
     Utils::logInfo("tutorial_rescue(Kart " + idKart + "): Triggered");
     if (GUI::getRaceGUIType() == GUI::KEYBOARD_GAMEPAD)
         GUI::displayStaticMessage(
-            GUI::translate("Oops! When you're in trouble, press <%s> to be rescued.",
+            GUI::translate("Oops! When you're in trouble, press <%s> and Stephen Hawking rescues you.",
                 GUI::getKeyBinding(GUI::PlayerAction::RESCUE)
             ),
         GUI::ERROR);
     else
         GUI::displayStaticMessage(
-            GUI::translate("Oops! When you're in trouble, press the bird icon to be rescued."),
+            GUI::translate("Oops! When you're in trouble, press the bird icon and Stephen Hawking rescues you."),
         GUI::ERROR);
 }
 

@@ -28,8 +28,15 @@
 #include "modes/world.hpp"
 #include "network/network_string.hpp"
 #include "race/race_manager.hpp"
+#include "relativity/relativity_math.hpp"
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"
+
+// ----------------------------------------------------------------------------
+float TimeDilationWave::getSpeed()
+{
+    return Relativity::getConfiguredNormalCLight();
+}   // getSpeed
 
 namespace
 {
@@ -261,9 +268,10 @@ bool TimeDilationWaveProjectile::update(int ticks)
     const float previous_time = stk_config->ticks2Time(m_age_ticks);
     m_age_ticks += ticks;
     const float current_time = stk_config->ticks2Time(m_age_ticks);
-    const float previous_radius = TimeDilationWave::SPEED * previous_time;
+    const float speed = TimeDilationWave::getSpeed();
+    const float previous_radius = speed * previous_time;
     const float current_radius = std::min(TimeDilationWave::RADIUS,
-                                          TimeDilationWave::SPEED * current_time);
+                                          speed * current_time);
     const Vec3 previous_center = m_origin + m_velocity * previous_time;
     const Vec3 current_center = m_origin + m_velocity * current_time;
 
@@ -292,7 +300,7 @@ bool TimeDilationWaveProjectile::update(int ticks)
         m_previous_positions[i] = current_position;
     }
 
-    if (current_time >= TimeDilationWave::TRAVEL_TIME)
+    if (current_radius >= TimeDilationWave::RADIUS)
         m_finished = true;
     return m_finished;
 }   // update

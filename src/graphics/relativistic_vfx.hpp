@@ -29,14 +29,15 @@ class AbstractKart;
 class BlackboardOverlay;
 
 // Time-dilation gravitational wave tuning. Shared by the gameplay path
-// (powerup.cpp computes the per-victim activation delay from this) and the
-// visual path (the screen-space ring expands at the same speed), so the
-// c-light drop lands exactly when the wavefront passes a kart.
+// (which slows down the light of a kart when it is reached) and the visual path
+// (the screen-space ring), so both happen at the same moment.
 namespace TimeDilationWave
 {
-    constexpr float RADIUS      = 75.0f;            // world units (~meters)
-    constexpr float TRAVEL_TIME = 3.0f;             // seconds to reach RADIUS
-    constexpr float SPEED       = RADIUS / TRAVEL_TIME; // 25 u/s
+    constexpr float RADIUS = 75.0f;                 // world units (~meters)
+
+    /** Gravitational waves are as fast as light, so whoever is reached by one
+     *  sees at the same time how it was started. */
+    float getSpeed();
 }
 
 // Per-effect state for a single kart or projectile
@@ -199,13 +200,17 @@ struct PairProductionVFX
     Vec3               axis;
     Vec3               normal;
     bool               flash_stopped;      // emission burst already cut off
+    const AbstractKart *owner;
+    double             event_time;         // world time at which it happened
+    bool               started;            // if its light has arrived
 #ifndef SERVER_ONLY
     std::shared_ptr<SP::SPDynamicDrawCall> wave_draw_call;
     ParticleEmitter   *flash_emitter;       // big blue flash (Vulkan + GL)
 #endif
     PairProductionVFX() : age(0), lifetime(0.75f), wave_time(0),
                           origin(0, 0, 0), axis(1, 0, 0), normal(0, 1, 0),
-                          flash_stopped(false)
+                          flash_stopped(false), owner(nullptr), event_time(0),
+                          started(false)
 #ifndef SERVER_ONLY
                           , flash_emitter(nullptr)
 #endif
@@ -239,10 +244,6 @@ private:
 
     // Time-dilation gravitational wave (transient; no game object owns it, so
     // the manager animates it and publishes origin+radius to the camera UBO).
-    bool  m_grav_wave_active;
-    Vec3  m_grav_wave_origin;
-    Vec3  m_grav_wave_velocity;   // emission-frame drift of the ripple centre
-    float m_grav_wave_age;
 
     float m_global_time;
 
@@ -252,6 +253,7 @@ private:
                             AbstractKart *kart);
     void updateSuperPosition(float dt);
     void updatePairProduction(PairProductionVFX &vfx, float dt);
+    void startPairProduction(PairProductionVFX &vfx);
     void destroyPairProduction(PairProductionVFX &vfx);
 
 public:
@@ -284,10 +286,12 @@ public:
     // by displace_color.frag on the GE/Vulkan renderer). The ripple centre
     // drifts at the emission velocity (the firing kart's velocity when used),
     // so in the shooter's own frame the wave stays centred on them.
-    void triggerGravitationalWave(const Vec3 &origin, const Vec3 &velocity);
+    void triggerGravitationalWave(const AbstractKart *owner,
+                                  const Vec3 &origin);
 
     // Anti-karticle pair-production flash
-    void triggerPairProduction(const Vec3 &origin, const Vec3 &forward,
+    void triggerPairProduction(const AbstractKart *owner,
+                               const Vec3 &origin, const Vec3 &forward,
                                const Vec3 &normal, uint32_t seed);
 
     // Blackboard overlay (Cosmic String backward-fire gag)

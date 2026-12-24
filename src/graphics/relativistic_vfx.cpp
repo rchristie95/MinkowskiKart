@@ -66,11 +66,7 @@ void RelativisticVFXManager::destroy()
 }
 
 RelativisticVFXManager::RelativisticVFXManager()
-    : m_grav_wave_active(false)
-    , m_grav_wave_origin(0.0f, 0.0f, 0.0f)
-    , m_grav_wave_velocity(0.0f, 0.0f, 0.0f)
-    , m_grav_wave_age(0.0f)
-    , m_global_time(0)
+    : m_global_time(0)
 {
 }
 
@@ -145,12 +141,8 @@ void RelativisticVFXManager::reset()
     m_pair_productions.clear();
     m_super_position = SuperPositionVFX();
 
-    m_grav_wave_active = false;
-    m_grav_wave_age = 0.0f;
-    m_grav_wave_origin = Vec3(0.0f, 0.0f, 0.0f);
-    m_grav_wave_velocity = Vec3(0.0f, 0.0f, 0.0f);
 #ifndef SERVER_ONLY
-    SP::clearGravWave();
+    SP::clearGravWaves();
 #endif
 
     m_global_time = 0;
@@ -322,13 +314,13 @@ void RelativisticVFXManager::triggerSuperPosition(const Vec3 &origin)
 // ---------------------------------------------------------------------------
 // Time-dilation gravitational wave
 // ---------------------------------------------------------------------------
-void RelativisticVFXManager::triggerGravitationalWave(const Vec3 &origin,
-                                                      const Vec3 &velocity)
+void RelativisticVFXManager::triggerGravitationalWave(
+    const AbstractKart *owner, const Vec3 &origin)
 {
-    m_grav_wave_active   = true;
-    m_grav_wave_origin   = origin;
-    m_grav_wave_velocity = velocity;
-    m_grav_wave_age      = 0.0f;
+#ifndef SERVER_ONLY
+    if (!GUIEngine::isNoGraphics())
+        SP::addGravWave(owner, origin);
+#endif
 }
 
 void RelativisticVFXManager::updateSuperPosition(float dt)
@@ -366,7 +358,8 @@ void RelativisticVFXManager::destroyPairProduction(PairProductionVFX &vfx)
 #endif
 }
 
-void RelativisticVFXManager::triggerPairProduction(const Vec3 &origin,
+void RelativisticVFXManager::triggerPairProduction(const AbstractKart *owner,
+                                                   const Vec3 &origin,
                                                    const Vec3 &forward,
                                                    const Vec3 &normal,
                                                    uint32_t seed)
@@ -400,7 +393,16 @@ void RelativisticVFXManager::triggerPairProduction(const Vec3 &origin,
     vfx.normal = up;
     vfx.age = 0.0f;
     vfx.wave_time = 0.0f;
+    vfx.owner = owner;
+    vfx.event_time =
+        stk_config->ticks2Time(World::getWorld()->getTicksSinceStart());
+    m_pair_productions.push_back(vfx);
+}
 
+/** Creates the flash and the photon when their light arrives. */
+void RelativisticVFXManager::startPairProduction(PairProductionVFX &vfx)
+{
+    vfx.started = true;
 #ifndef SERVER_ONLY
     if (!GUIEngine::isNoGraphics() && CVS->isGLSL())
     {
@@ -427,13 +429,20 @@ void RelativisticVFXManager::triggerPairProduction(const Vec3 &origin,
             vfx.flash_emitter = new ParticleEmitter(flash, vfx.origin, NULL);
     }
 #endif
-
-    m_pair_productions.push_back(vfx);
 }
 
 void RelativisticVFXManager::updatePairProduction(PairProductionVFX &vfx,
                                                   float dt)
 {
+    if (!vfx.started)
+    {
+#ifndef SERVER_ONLY
+        if (!GUIEngine::isNoGraphics() &&
+            !SP::isEventSeen(vfx.origin, vfx.event_time, vfx.owner))
+            return;
+#endif
+        startPairProduction(vfx);
+    }
     vfx.age += dt;
     vfx.wave_time += dt;
 
@@ -591,37 +600,8 @@ void RelativisticVFXManager::update(float dt)
 
 void RelativisticVFXManager::updateGraphics(float dt)
 {
-    // Graphics-only updates (particle positions already handled in update)
-#ifndef SERVER_ONLY
-    // Animate the time-dilation gravitational wave and publish its current
-    // origin + radius to the camera UBO so displace_color.frag (GE/Vulkan) can
-    // draw the expanding screen-space ring. A short fade tail past RADIUS lets
-    // the ring dissolve instead of popping out at exactly 50 m.
-    if (m_grav_wave_active)
-    {
-        m_grav_wave_age += dt;
-        const float radius = TimeDilationWave::SPEED * m_grav_wave_age;
-        const float fade_tail = 0.25f; // extra seconds after reaching the edge
-        if (m_grav_wave_age >= TimeDilationWave::TRAVEL_TIME + fade_tail)
-        {
-            m_grav_wave_active = false;
-            SP::clearGravWave();
-        }
-        else
-        {
-            // Drift the ripple centre at the emission velocity so the wave is
-            // co-moving with the shooter's frame (relativistic feel).
-            const core::vector3df center(
-                m_grav_wave_origin.getX()
-                    + m_grav_wave_velocity.getX() * m_grav_wave_age,
-                m_grav_wave_origin.getY()
-                    + m_grav_wave_velocity.getY() * m_grav_wave_age,
-                m_grav_wave_origin.getZ()
-                    + m_grav_wave_velocity.getZ() * m_grav_wave_age);
-            SP::setGravWave(center, radius);
-        }
-    }
-#endif
+    // Particle positions are already handled in update, and the gravitational
+    // waves of time dilation are drawn by displace_color.frag.
 }
 
 // ---------------------------------------------------------------------------

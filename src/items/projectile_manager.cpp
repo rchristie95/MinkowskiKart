@@ -19,6 +19,9 @@
 #include "items/projectile_manager.hpp"
 
 #include "graphics/explosion.hpp"
+#ifndef SERVER_ONLY
+#include "graphics/sp/sp_base.hpp"
+#endif
 #include "graphics/hit_effect.hpp"
 #include "items/anti_karticle.hpp"
 #include "items/black_hole.hpp"
@@ -94,6 +97,9 @@ void ProjectileManager::cleanup()
     }
 
     m_active_hit_effects.clear();
+#ifndef SERVER_ONLY
+    SP::clearProjectiles();
+#endif
 }   // cleanup
 
 // -----------------------------------------------------------------------------
@@ -105,6 +111,9 @@ void ProjectileManager::updateGraphics(float dt)
 {
     for (auto& p : m_active_projectiles)
         p.second->updateGraphics(dt);
+#ifndef SERVER_ONLY
+    SP::updateProjectiles(dt);
+#endif
 }   // updateGraphics
 
 // -----------------------------------------------------------------------------

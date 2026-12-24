@@ -18,6 +18,9 @@
 // Manages includes common to all help screens
 #include "states_screens/help/help_common.hpp"
 
+#include "items/powerup_manager.hpp"
+#include "modes/tutorial_utils.hpp"
+
 using namespace GUIEngine;
 
 // -----------------------------------------------------------------------------
@@ -44,6 +47,11 @@ void HelpScreen3::eventCallback(Widget* widget, const std::string& name, const i
         if (selection != "page3")
             HelpCommon::switchTab(selection);
     }
+    else if (name.compare(0, 5, "demo_") == 0)
+    {
+        TutorialUtils::startDemo(
+            powerup_manager->getPowerupType(name.substr(5)));
+    }
     else if (name == "back")
     {
         StateManager::get()->escapePressed();
@@ -56,6 +64,19 @@ void HelpScreen3::init()
 {
     Screen::init();
     RibbonWidget* w = this->getWidget<RibbonWidget>("category");
+
+    // Not while another race is paused
+    const bool can_start = StateManager::get()->getGameState() !=
+                           GUIEngine::INGAME_MENU;
+    const char* const POWERUPS[] = { "warp-bubble", "zipper", "wormhole",
+        "photon", "black-hole", "time-dilation", "super_position", "asteroid",
+        "anti-karticle", "maxwell-boltzmann" };
+    for (const char* powerup : POWERUPS)
+    {
+        Widget* demo = getWidget((std::string("demo_") + powerup).c_str());
+        if (demo)
+            demo->setActive(can_start);
+    }
 
     if (w != NULL)
     {

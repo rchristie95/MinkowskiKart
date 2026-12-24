@@ -201,10 +201,17 @@ void RubberBand::updateGraphics(float dt)
 #ifndef SERVER_ONLY
     m_wave_time += dt;
 
-    const Vec3& k = m_owner->getXYZ();
-    const Vec3& p = m_end_position;
-    const core::vector3df start = p.toIrrVector();
-    const core::vector3df end = k.toIrrVector();
+    // Both ends are drawn where they are seen
+    core::vector3df start = m_end_position.toIrrVector();
+    core::vector3df end = m_owner->getSmoothedXYZ().toIrrVector();
+    bool is_seen = true;
+    if (m_attached_state == RB_TO_KART)
+        SP::getSeenKart(m_hit_kart->getNode(), &start);
+    else if (m_plunger->getNode())
+        is_seen = SP::getSeenProjectile(m_plunger->getNode(), &start);
+    SP::getSeenKart(m_owner->getNode(), &end);
+    if (!is_seen)
+        start = end;
     core::vector3df along = end - start;
     const float line_length = along.getLength();
     core::vector3df wave_axis(0.0f, 0.0f, 1.0f);
