@@ -2,6 +2,10 @@
 
 This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart history remains available in Git.
 
+## Unreleased
+
+- The player can look around while a power-up is demonstrated: by dragging with the left mouse button, or with the keys or the stick for driving. A double click looks ahead again.
+
 ## 2.2 — 2026-12-25
 
 - Driving is taught on Möbius Trip, with the same handling and extreme relativity as in a normal race. Black holes are fired at crates on the road.
