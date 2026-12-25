@@ -63,9 +63,17 @@ private:
     bool            m_rc_initialized;   // false until first update seeds the state
     float           m_rescue_camera_blend;
 
+    /** How far the player has turned the view, to the right and up (radians). */
+    float           m_look_yaw;
+    float           m_look_pitch;
+
+    /** The last target of the relativity camera before the view was turned. */
+    btVector3       m_unturned_target;
+    bool            m_has_unturned_target;
+
     void updateRelativityCamera(float dt);
     void addRescueView();
-    void addDemoLook();
+    void addLook();
     void moveCamera(float dt, bool smooth, float above_kart,
                     float cam_angle, float distance);
 
@@ -100,6 +108,10 @@ private:
 public:
 
     void restart();
+    // ------------------------------------------------------------------------
+    bool canLookAround();
+    void turnLook(float yaw, float pitch);
+    void resetLook();
     // ------------------------------------------------------------------------
     bool isDebug() { return false; }
     // ------------------------------------------------------------------------

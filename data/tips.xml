@@ -5,6 +5,7 @@
         <tip text="You can see other karts' powerups by enabling it in the UI options."/>
         <tip text="The font size can be changed in the UI options."/>
         <tip text="The help menu has lots of useful information."/>
+        <tip text="Drag with the left mouse button to look around while driving. A double click looks ahead again."/>
         <tip text="In single-player, you can watch and challenge recorded time-trials."/>
         <tip type="website_info"/> <!-- This is-managed in-code to avoid embedding an URL in the translatable string -->
     </tipset>

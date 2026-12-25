@@ -106,11 +106,6 @@ private:
     /** False as soon as the player has control in a demo. */
     static bool m_shows_demo;
 
-    /** How far the player has turned the view while watching a demo, to the
-     *  right and up (in radians). */
-    static float m_look_yaw;
-    static float m_look_pitch;
-
     /** How far the keys that turn the view are pressed, between 0 and 1: left,
      *  right, up and down. */
     static float m_look_keys[4];
@@ -195,8 +190,7 @@ public:
     static bool isNothingToSee();
     static void resetLook();
     static bool lookAction(PlayerAction action, int value);
-    static void turnLook(float yaw, float pitch);
-    static bool updateLook(float* yaw, float* pitch);
+    static bool getLookKeys(float* yaw, float* pitch);
     // ------------------------------------------------------------------------
     /** Has to be set before the lesson is started. */
     static void setDemo(PowerupManager::PowerupType demo)    { m_demo = demo; }

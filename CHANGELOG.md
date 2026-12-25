@@ -4,6 +4,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 
 ## Unreleased
 
+- Look around at any time while driving or watching a race: drag with the left mouse button. The view stays turned until a double click looks ahead again. In split screen, the mouse turns the view under the pointer.
 - The player can look around while a power-up is demonstrated: by dragging with the left mouse button, or with the keys or the stick for driving. A double click looks ahead again.
 
 ## 2.2 — 2026-12-25

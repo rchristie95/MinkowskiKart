@@ -74,11 +74,14 @@ private:
     */
     int m_mouse_val_x, m_mouse_val_y;
 
-    /* If the view of a demo is dragged with the mouse, and where it was. */
+    /* If the view of a player is dragged with the mouse, if the pointer is only
+     * shown because of that, the index of the camera, and where the mouse was. */
     bool m_drags_view;
+    bool m_drag_shows_pointer;
+    unsigned int m_drag_camera;
     int m_drag_x, m_drag_y;
 
-    bool   dragDemoView(const irr::SEvent& event);
+    bool   dragView(const irr::SEvent& event);
     void   handleStaticAction(int id0, int value);
     void   inputSensing(Input::InputType type, int deviceID, int btnID,
                         Input::AxisDirection axisDirection,  int value);

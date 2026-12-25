@@ -79,6 +79,8 @@ const float RESCUE_DROPOFF_HEIGHT_BOOST   = 2.25f;
 const float RESCUE_DROPOFF_PITCH_BOOST    = 14.0f * DEGREE_TO_RAD;
 const float RESCUE_DROPOFF_FOV_BOOST      = 0.32f;
 const float RESCUE_BASE_CAMERA_BLEND      = 0.38f;
+// How far the player can turn the view up or down, in radians
+const float LOOK_MAX_PITCH                = 1.2f;
 // Close enough to stay in the undistorted region around the kart
 const float RESCUE_FORWARD_OFFSET         = -2.75f;
 const float RESCUE_HEIGHT                 = 1.65f;
@@ -625,13 +627,46 @@ void CameraNormal::addRescueView()
 }   // addRescueView
 
 // ----------------------------------------------------------------------------
-/** While a power-up is demonstrated the player can look around: the camera stays
- *  where it is, and only its target moves. It must have been set in this frame.
- */
-void CameraNormal::addDemoLook()
+/** Returns if the player can look around with this camera. */
+bool CameraNormal::canLookAround()
 {
-    float yaw, pitch;
-    if (!TutorialWorld::updateLook(&yaw, &pitch))
+    if (getType() != CM_TYPE_NORMAL || !m_kart)
+        return false;
+    // Whoever looks back wants to see what is behind the kart, and from above
+    // there is no direction to turn to.
+    return TutorialWorld::isShowingDemo() ||
+        (getMode() != CM_REVERSE && getMode() != CM_SPECTATOR_TOP_VIEW);
+}   // canLookAround
+
+// ----------------------------------------------------------------------------
+/** Turns the view of the player to the right and up (in radians). It stays
+ *  turned until resetLook is called. */
+void CameraNormal::turnLook(float yaw, float pitch)
+{
+    m_look_yaw   = std::remainder(m_look_yaw + yaw, 2.0f * (float)M_PI);
+    m_look_pitch = std::max(-LOOK_MAX_PITCH,
+                            std::min(m_look_pitch + pitch, LOOK_MAX_PITCH));
+}   // turnLook
+
+// ----------------------------------------------------------------------------
+/** The player looks ahead again. */
+void CameraNormal::resetLook()
+{
+    m_look_yaw   = 0.0f;
+    m_look_pitch = 0.0f;
+}   // resetLook
+
+// ----------------------------------------------------------------------------
+/** The player can look around: the camera stays where it is, and only its target
+ *  moves. The target must have been set in this frame.
+ */
+void CameraNormal::addLook()
+{
+    // While a power-up is demonstrated, the keys turn the view as well
+    float key_yaw, key_pitch;
+    if (TutorialWorld::getLookKeys(&key_yaw, &key_pitch))
+        turnLook(key_yaw, key_pitch);
+    if ((m_look_yaw == 0.0f && m_look_pitch == 0.0f) || !canLookAround())
         return;
 
     const btVector3 position = toBt(m_camera->getPosition());
@@ -642,14 +677,15 @@ void CameraNormal::addDemoLook()
                                                 btVector3(0.0f, 0.0f, 1.0f));
     const btVector3 right = up.cross(ahead);
     const float length = view.length();
-    // Looking back, the camera is already tilted
+    // The camera may already be tilted
     const float max_pitch = 85.0f * DEGREE_TO_RAD;
-    pitch += atan2f(view.dot(up), view.dot(ahead));
+    float pitch = m_look_pitch + atan2f(view.dot(up), view.dot(ahead));
     pitch = std::max(-max_pitch, std::min(pitch, max_pitch));
-    const btVector3 direction = (ahead * cosf(yaw) + right * sinf(yaw)) *
-        cosf(pitch) + up * sinf(pitch);
+    const btVector3 direction =
+        (ahead * cosf(m_look_yaw) + right * sinf(m_look_yaw)) * cosf(pitch) +
+        up * sinf(pitch);
     m_camera->setTarget(Vec3(position + direction * length).toIrrVector());
-}   // addDemoLook
+}   // addLook
 
 // ============================================================================
 /** Constructor for the normal camera. This is the only camera constructor
@@ -690,6 +726,9 @@ CameraNormal::CameraNormal(Camera::CameraType type,  int camera_index,
     m_rc_up          = btVector3(0, 1, 0);
     m_rc_initialized = false;
     m_rescue_camera_blend = 0.0f;
+    m_unturned_target = btVector3(0, 0, 0);
+    m_has_unturned_target = false;
+    resetLook();
     reset();
     m_camera->setNearValue(1.0f);
 
@@ -789,6 +828,8 @@ void CameraNormal::moveCamera(float dt, bool smooth, float above_kart,
 //-----------------------------------------------------------------------------
 void CameraNormal::restart()
 {
+    resetLook();
+    m_has_unturned_target = false;
     if (m_kart)
     {
         btTransform btt = m_kart->getSmoothedTrans();
@@ -976,7 +1017,16 @@ void CameraNormal::update(float dt)
             updateRelativityCamera(dt);
             if (m_rescue_camera_blend > 0.0f)
                 addRescueView();
-            addDemoLook();
+            m_unturned_target = toBt(m_camera->getTarget());
+            m_has_unturned_target = true;
+            addLook();
+        }
+        else if (m_has_unturned_target)
+        {
+            // The camera waits for the end of the explosion, but the player can
+            // still look around.
+            m_camera->setTarget(Vec3(m_unturned_target).toIrrVector());
+            addLook();
         }
         // Debug: measures how close the camera is to the road
         static const bool test_rescue = getenv("MK_TEST_RESCUE") != NULL;
@@ -1059,7 +1109,7 @@ void CameraNormal::update(float dt)
                                               &distance, &smoothing, &cam_roll_angle);
         moveCamera(dt, false, above_kart, cam_angle, distance);
     }
-    addDemoLook();
+    addLook();
     m_camera->setNearValue(1.0f);
     m_camera->setFOV(getBaseFov() *
         (1.0f + RESCUE_DROPOFF_FOV_BOOST * m_rescue_camera_blend));

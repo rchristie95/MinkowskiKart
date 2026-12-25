@@ -21,7 +21,7 @@
 #include "audio/sfx_manager.hpp"
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
-#include "graphics/camera/camera.hpp"
+#include "graphics/camera/camera_normal.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "guiengine/message_queue.hpp"
@@ -166,10 +166,9 @@ const float DEMO_POSITION  = 95.0f;
 const float DEMO_BOXES     = 16.0f;
 
 /** While watching a demo: how fast the keys turn the view (in radians per second
- *  of real time), and how far it can be turned up or down. */
+ *  of real time). */
 const float LOOK_YAW_SPEED   = 1.5f;
 const float LOOK_PITCH_SPEED = 1.1f;
-const float LOOK_MAX_PITCH   = 1.2f;
 
 /** How long (in seconds) the last message is displayed. */
 const float LESSON_END_DURATION = 9.0f;
@@ -412,8 +411,6 @@ void setKartMotion(AbstractKart* abstract_kart, const btTransform& transform,
 }   // namespace
 
 bool TutorialWorld::m_shows_demo = false;
-float TutorialWorld::m_look_yaw = 0.0f;
-float TutorialWorld::m_look_pitch = 0.0f;
 float TutorialWorld::m_look_keys[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 double TutorialWorld::m_look_time = 0.0;
 PowerupManager::PowerupType TutorialWorld::m_demo =
@@ -518,8 +515,12 @@ bool TutorialWorld::isNothingToSee()
 /** The player looks ahead again. */
 void TutorialWorld::resetLook()
 {
-    m_look_yaw   = 0.0f;
-    m_look_pitch = 0.0f;
+    for (unsigned int i = 0; i < Camera::getNumCameras(); i++)
+    {
+        CameraNormal* camera = dynamic_cast<CameraNormal*>(Camera::getCamera(i));
+        if (camera)
+            camera->resetLook();
+    }
 }   // resetLook
 
 //-----------------------------------------------------------------------------
@@ -544,19 +545,11 @@ bool TutorialWorld::lookAction(PlayerAction action, int value)
 }   // lookAction
 
 //-----------------------------------------------------------------------------
-/** Turns the view of the player to the right and up (in radians). */
-void TutorialWorld::turnLook(float yaw, float pitch)
-{
-    m_look_yaw   = std::remainder(m_look_yaw + yaw, 2.0f * (float)M_PI);
-    m_look_pitch = std::max(-LOOK_MAX_PITCH,
-                            std::min(m_look_pitch + pitch, LOOK_MAX_PITCH));
-}   // turnLook
-
-//-----------------------------------------------------------------------------
 /** Called by the camera once per frame. Uses real time, since a demo can be
  *  played in slow motion.
- *  \return False if the view isn't turned. */
-bool TutorialWorld::updateLook(float* yaw, float* pitch)
+ *  \param yaw, pitch How far the keys turn the view in this frame.
+ *  \return False if no demo is shown. */
+bool TutorialWorld::getLookKeys(float* yaw, float* pitch)
 {
     if (!isShowingDemo())
         return false;
@@ -564,12 +557,10 @@ bool TutorialWorld::updateLook(float* yaw, float* pitch)
     // The first frame, or one after a break, must not turn it far
     const float dt = (float)std::max(0.0, std::min(now - m_look_time, 0.1));
     m_look_time = now;
-    turnLook((m_look_keys[1] - m_look_keys[0]) * LOOK_YAW_SPEED * dt,
-             (m_look_keys[2] - m_look_keys[3]) * LOOK_PITCH_SPEED * dt);
-    *yaw   = m_look_yaw;
-    *pitch = m_look_pitch;
-    return m_look_yaw != 0.0f || m_look_pitch != 0.0f;
-}   // updateLook
+    *yaw   = (m_look_keys[1] - m_look_keys[0]) * LOOK_YAW_SPEED * dt;
+    *pitch = (m_look_keys[2] - m_look_keys[3]) * LOOK_PITCH_SPEED * dt;
+    return true;
+}   // getLookKeys
 
 //-----------------------------------------------------------------------------
 Controller* TutorialWorld::loadAIController(AbstractKart *kart)
@@ -1482,6 +1473,7 @@ void TutorialWorld::startTry()
         _("Your turn to drive! Fire with <%s>,\n"
           "and pause to go back to the guide.", key));
     m_shows_demo = false;
+    resetLook();
     irr_driver->hidePointer();
     Log::info("TutorialWorld", "Demo: the player has control.");
 }   // startTry

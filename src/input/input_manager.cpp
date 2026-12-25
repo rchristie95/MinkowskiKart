@@ -20,6 +20,7 @@
 
 #include "config/user_config.hpp"
 #include "graphics/camera/camera_fps.hpp"
+#include "graphics/camera/camera_normal.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/shader_based_renderer.hpp"
 #include "graphics/sp/sp_base.hpp"
@@ -109,7 +110,8 @@ using GUIEngine::EVENT_BLOCK;
  */
 InputManager::InputManager() : m_mode(BOOTSTRAP),
                                m_mouse_val_x(-1), m_mouse_val_y(-1),
-                               m_drags_view(false), m_drag_x(0), m_drag_y(0)
+                               m_drags_view(false), m_drag_shows_pointer(false),
+                               m_drag_camera(0), m_drag_x(0), m_drag_y(0)
 {
     Log::debug("InputManager", "Initialising InputManager!");
     m_device_manager = new DeviceManager();
@@ -1023,45 +1025,81 @@ void InputManager::setMasterPlayerOnly(bool enabled)
 }
 
 //-----------------------------------------------------------------------------
-/** While a power-up is demonstrated, the left mouse button drags the view, and a
- *  double click turns it back.
+/** While driving or watching, the left mouse button drags the view of the player
+ *  under the pointer, and a double click turns it back.
  *  \return True if the event was used. */
-bool InputManager::dragDemoView(const SEvent& event)
+bool InputManager::dragView(const SEvent& event)
 {
     const int type = event.MouseInput.Event;
+    const bool is_game =
+        StateManager::get()->getGameState() == GUIEngine::GAME &&
+        !GUIEngine::ModalDialog::isADialogActive() &&
+        !GUIEngine::ScreenKeyboard::isActive();
     // On a touch screen the same finger may press a button
-    if (type == EMIE_LMOUSE_LEFT_UP || !TutorialWorld::isShowingDemo() ||
-        StateManager::get()->getGameState() != GUIEngine::GAME ||
-        GUIEngine::ModalDialog::isADialogActive() ||
-        GUIEngine::ScreenKeyboard::isActive() ||
-        (UserConfigParams::m_multitouch_draw_gui &&
-         m_device_manager->getMultitouchDevice()))
+    const bool can_drag = is_game &&
+        !(UserConfigParams::m_multitouch_draw_gui &&
+          m_device_manager->getMultitouchDevice());
+
+    // The button can also be released outside of the window
+    if (!can_drag || type == EMIE_LMOUSE_LEFT_UP ||
+        (type == EMIE_MOUSE_MOVED && !event.MouseInput.isLeftPressed()))
     {
         m_drags_view = false;
+        // The menus take care of the pointer themselves
+        if (m_drag_shows_pointer && is_game)
+            irr_driver->hidePointer();
+        m_drag_shows_pointer = false;
         return false;
     }
-    if (type == EMIE_LMOUSE_DOUBLE_CLICK)
+
+    const int x = event.MouseInput.X;
+    const int y = event.MouseInput.Y;
+    if (type == EMIE_LMOUSE_PRESSED_DOWN || type == EMIE_LMOUSE_DOUBLE_CLICK)
     {
-        TutorialWorld::resetLook();
-        return true;
-    }
-    if (type == EMIE_LMOUSE_PRESSED_DOWN)
-        m_drags_view = true;
-    else if (type != EMIE_MOUSE_MOVED || !m_drags_view)
+        m_drags_view = false;
+        for (unsigned int i = 0; i < Camera::getNumCameras(); i++)
+        {
+            CameraNormal* camera =
+                dynamic_cast<CameraNormal*>(Camera::getCamera(i));
+            if (!camera || !camera->canLookAround() ||
+                !camera->getViewport().isPointInside(core::position2di(x, y)))
+                continue;
+            if (type == EMIE_LMOUSE_DOUBLE_CLICK)
+            {
+                // Moving the mouse before the button is released must not turn
+                // the view again.
+                camera->resetLook();
+                return true;
+            }
+            m_drags_view  = true;
+            m_drag_camera = i;
+            m_drag_x      = x;
+            m_drag_y      = y;
+            if (!irr_driver->isPointerShown())
+            {
+                irr_driver->showPointer();
+                m_drag_shows_pointer = true;
+            }
+            return true;
+        }
         return false;
-    else
+    }
+    if (type != EMIE_MOUSE_MOVED || !m_drags_view)
+        return false;
+
+    CameraNormal* camera = m_drag_camera < Camera::getNumCameras() ?
+        dynamic_cast<CameraNormal*>(Camera::getCamera(m_drag_camera)) : NULL;
+    if (camera && camera->canLookAround())
     {
         // The scenery follows the mouse
-        Camera* camera = Camera::getActiveCamera();
-        const float angle = camera ? camera->getCameraSceneNode()->getFOV() /
-            std::max(1u, irr_driver->getActualScreenSize().Height) : 0.0f;
-        TutorialWorld::turnLook((m_drag_x - event.MouseInput.X) * angle,
-                                (event.MouseInput.Y - m_drag_y) * angle);
+        const float angle = camera->getCameraSceneNode()->getFOV() /
+            std::max(1, camera->getViewport().getHeight());
+        camera->turnLook((m_drag_x - x) * angle, (y - m_drag_y) * angle);
     }
-    m_drag_x = event.MouseInput.X;
-    m_drag_y = event.MouseInput.Y;
+    m_drag_x = x;
+    m_drag_y = y;
     return true;
-}   // dragDemoView
+}   // dragView
 
 //-----------------------------------------------------------------------------
 
@@ -1354,7 +1392,7 @@ EventPropagation InputManager::input(const SEvent& event)
     // Use the mouse to change the looking direction when first person view is activated
     else if (event.EventType == EET_MOUSE_INPUT_EVENT)
     {
-        if (dragDemoView(event))
+        if (dragView(event))
             return EVENT_BLOCK;
 
         const int type = event.MouseInput.Event;
