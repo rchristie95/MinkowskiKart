@@ -115,9 +115,15 @@ LRESULT CALLBACK separateProcessProc(_In_ HWND hwnd, _In_ UINT uMsg,
 static void sleepExactly(const std::chrono::nanoseconds& duration)
 {
 #ifdef WIN32
+    // Looked up here because the headers for old versions of Windows, which the
+    // 32 bit build uses, don't declare it
+    typedef HANDLE (WINAPI *CreateTimer)(LPSECURITY_ATTRIBUTES, LPCWSTR, DWORD,
+                                         DWORD);
+    static CreateTimer create_timer = (CreateTimer)(void*)GetProcAddress(
+        GetModuleHandleW(L"kernel32.dll"), "CreateWaitableTimerExW");
     // CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, since Windows 10 1803
-    static HANDLE timer = CreateWaitableTimerExW(NULL, NULL, 0x00000002,
-                                                 TIMER_ALL_ACCESS);
+    static HANDLE timer = create_timer ?
+        create_timer(NULL, NULL, 0x00000002, TIMER_ALL_ACCESS) : NULL;
     LARGE_INTEGER time;
     time.QuadPart = -(LONGLONG)(duration.count() / 100);
     if (timer && time.QuadPart < 0 &&
