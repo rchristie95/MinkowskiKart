@@ -363,6 +363,7 @@ namespace GE
                                                { return m_pre_rotation_matrix; }
         virtual void pauseRendering();
         virtual void unpauseRendering();
+        bool isRemoteScreen() const                { return m_remote_screen; }
         void updateSwapInterval(int value)
         {
             if (m_params.SwapInterval == value)
@@ -538,6 +539,10 @@ namespace GE
         // desktop). Frames are drawn to our own images then and not presented:
         // with NVIDIA driver 610.88 presenting there lost the device at random.
         bool m_offscreen;
+
+        // Waiting for the screen of a remote desktop takes about 90 ms in Vulkan,
+        // so the main loop limits the frame rate instead.
+        bool m_remote_screen;
         VkPhysicalDevice m_physical_device;
         std::vector<const char*> m_device_extensions;
         VkSurfaceCapabilitiesKHR m_surface_capabilities;

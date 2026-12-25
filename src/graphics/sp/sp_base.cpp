@@ -637,7 +637,7 @@ std::vector<KartSample> findSeenSamples(const std::deque<KartSample>& history,
         seen.m_position = a.m_position.lerp(b.m_position, f);
         seen.m_velocity = a.m_velocity.lerp(b.m_velocity, f);
         seen.m_gamma = a.m_gamma + (b.m_gamma - a.m_gamma) * f;
-        seen.m_rotation = a.m_rotation.slerp(b.m_rotation, f);
+        seen.m_rotation = slerpRotation(a.m_rotation, b.m_rotation, f);
         seen.m_shielded = a.m_shielded;
         seen.m_c_light = light.getSpeed(seen.m_time);
         seen.m_is_seen = true;

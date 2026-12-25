@@ -54,13 +54,41 @@ void Moveable::setNode(scene::ISceneNode *n)
 }   // setNode
 
 //-----------------------------------------------------------------------------
+/** Returns how far this object has turned since the last physics step, see
+ *  SmoothNetworkBody::setExtrapolationTime.
+ *  \param only_heading Only around its own vertical axis. The direction of travel
+ *         turns like this, but doesn't follow the wobble of the suspension.
+ */
+btQuaternion Moveable::getTurnSinceStep(bool only_heading) const
+{
+    const float time = SmoothNetworkBody::getExtrapolationTime();
+    if (time > 0.0f && !SmoothNetworkBody::isEnabled() && m_body &&
+        m_body->isInWorld())
+    {
+        btVector3 velocity = m_body->getAngularVelocity();
+        if (only_heading)
+        {
+            const btVector3 up = m_transform.getBasis().getColumn(1);
+            velocity = up * up.dot(velocity);
+        }
+        const btScalar speed = velocity.length();
+        if (speed > btScalar(1.0e-4f))
+            return btQuaternion(velocity / speed, speed * time);
+    }
+    return btQuaternion(0.0f, 0.0f, 0.0f, 1.0f);
+}   // getTurnSinceStep
+
+//-----------------------------------------------------------------------------
 void Moveable::updateSmoothedGraphics(float dt)
 {
     Vec3 velocity;
     // The body is removed from the world during animations
     if (m_body && m_body->isInWorld())
         velocity = m_body->getLinearVelocity();
-    SmoothNetworkBody::updateSmoothedGraphics(m_transform, velocity, dt);
+    btTransform transform = m_transform;
+    if (SmoothNetworkBody::getExtrapolationTime() > 0.0f)
+        transform.setRotation(getTurnSinceStep() * m_transform.getRotation());
+    SmoothNetworkBody::updateSmoothedGraphics(transform, velocity, dt);
 #undef DEBUG_SMOOTHING
 #ifdef DEBUG_SMOOTHING
     // Gnuplot compare command

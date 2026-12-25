@@ -325,7 +325,7 @@ void RescueAnimation::update(int ticks)
     const float t = carried * carried * (3.0f - 2.0f * carried);
     updateDrift(stk_config->ticks2Time(ticks));
     m_kart->setXYZ(getPathPosition(t) + m_drift * (1.0f - t));
-    m_kart->setRotation(m_created_transform.getRotation().slerp(
+    m_kart->setRotation(slerpRotation(m_created_transform.getRotation(),
         m_rescue_transform.getRotation(), t));
     // The picture depends on the speed of the kart, which must not change
     // suddenly at the start or the end of the rescue

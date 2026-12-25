@@ -532,6 +532,7 @@ GEVulkanDriver::GEVulkanDriver(const SIrrlichtCreationParameters& params,
     m_graphics_family = m_present_family = 0;
     m_graphics_queue_count = 0;
     m_offscreen = false;
+    m_remote_screen = false;
     m_properties = {};
     m_features = {};
 
@@ -1385,8 +1386,25 @@ static bool isSessionDisconnected()
 }   // isSessionDisconnected
 
 // ----------------------------------------------------------------------------
+/** Returns true if the screen is the one of a remote desktop in Windows. */
+static bool isRemoteSession()
+{
+#ifdef _WIN32
+    typedef int (__stdcall *GetMetrics)(int);
+    static void* library = SDL_LoadObject("user32.dll");
+    static GetMetrics get_metrics = library ?
+        (GetMetrics)SDL_LoadFunction(library, "GetSystemMetrics") : NULL;
+    const int remote_session = 0x1000;    // SM_REMOTESESSION
+    return get_metrics && get_metrics(remote_session) != 0;
+#else
+    return false;
+#endif
+}   // isRemoteSession
+
+// ----------------------------------------------------------------------------
 void GEVulkanDriver::createSwapChain()
 {
+    m_remote_screen = isRemoteSession();
     VkSurfaceFormatKHR surface_format = m_surface_formats[0];
 
     if (m_surface_formats.size() == 1 &&
@@ -1411,7 +1429,7 @@ void GEVulkanDriver::createSwapChain()
     }
 
     VkPresentModeKHR present_mode = VK_PRESENT_MODE_FIFO_KHR;
-    if (m_params.SwapInterval == 0)
+    if (m_params.SwapInterval == 0 || m_remote_screen)
     {
         // Workaround for https://gitlab.freedesktop.org/mesa/mesa/-/issues/5516
         bool ignore_mailbox_mode = false;
@@ -2093,7 +2111,8 @@ bool GEVulkanDriver::endScene()
         return true;
     }
 
-    if (isSessionDisconnected() != m_offscreen)
+    if (isSessionDisconnected() != m_offscreen ||
+        isRemoteSession() != m_remote_screen)
     {
         video::CNullDriver::endScene();
         GEVulkan2dRenderer::clear();

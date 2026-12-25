@@ -134,9 +134,9 @@ btVector3 getSmoothedVisualDirection(const AbstractKart* observer_kart,
     // dampVerticalMotion was previously applied here, but scaling one axis
     // before normalising tilts the Lorentz axis away from the true velocity
     // direction, which contradicts the filter's stated purpose.
-    const btVector3 desired_direction = normalizedOrZero(coordinate_velocity);
+    btVector3 desired_direction = normalizedOrZero(coordinate_velocity);
 
-    // Only advance the temporal filter once per simulation tick. This function
+    // Only advance the temporal filter once per step. This function
     // is called from rendering code, potentially many times per frame (once
     // per warped object); advancing the blend on every call caused the
     // "smoothing" to collapse to the instantaneous direction and made
@@ -144,7 +144,12 @@ btVector3 getSmoothedVisualDirection(const AbstractKart* observer_kart,
     const World* world = World::getWorld();
     const int current_tick = world ? world->getTicksSinceStart()
                                    : std::numeric_limits<int>::min();
-    const bool new_tick = current_tick != filter.m_last_tick;
+    // Physics steps and frames don't coincide, so the view has to turn with the
+    // frames. Only the experimental warped collisions need the same steps.
+    const bool per_frame = !Relativity::useWarpedTrackCollisionPhysics();
+    const int current_step = per_frame ? (int)Relativity::getFrameNumber()
+                                       : current_tick;
+    const bool new_tick = current_step != filter.m_last_tick;
 
     if (!new_tick)
     {
@@ -154,6 +159,13 @@ btVector3 getSmoothedVisualDirection(const AbstractKart* observer_kart,
             return filter.m_filtered_direction;
         }
         // Fall through and (re)initialise if the cached direction is unusable.
+    }
+
+    const Moveable* moveable = dynamic_cast<const Moveable*>(observer_kart);
+    if (per_frame && moveable)
+    {
+        desired_direction = quatRotate(moveable->getTurnSinceStep(true),
+                                       desired_direction);
     }
 
     btScalar observer_step_length2 = btScalar(0.0f);
@@ -166,7 +178,7 @@ btVector3 getSmoothedVisualDirection(const AbstractKart* observer_kart,
 
     filter.m_last_observer_position = observer_position;
     filter.m_has_position = true;
-    filter.m_last_tick    = current_tick;
+    filter.m_last_tick    = current_step;
 
     if (desired_direction.length2() <= MIN_VISUAL_DIRECTION_LENGTH2)
     {
@@ -191,7 +203,12 @@ btVector3 getSmoothedVisualDirection(const AbstractKart* observer_kart,
         return desired_direction;
     }
 
-    const float blend = std::min(0.40f, std::max(0.12f, 0.16f + beta * 0.22f));
+    float blend = std::min(0.40f, std::max(0.12f, 0.16f + beta * 0.22f));
+    // The same as with 60 frames per second
+    if (per_frame)
+    {
+        blend = 1.0f - powf(1.0f - blend, Relativity::getFrameTime() * 60.0f);
+    }
     btVector3 blended = previous_direction * (1.0f - blend) +
                         desired_direction * blend;
     blended = normalizedOrZero(blended);

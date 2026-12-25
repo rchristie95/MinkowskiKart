@@ -4,6 +4,9 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 
 ## Unreleased
 
+- Driving is smoother: karts, the camera and the relativistic view now turn with every frame instead of with every physics step. The physics hasn't changed.
+- Fixed the low frame rate with Vulkan and vertical sync over a remote desktop (about 11 instead of 60 frames per second), and uneven frames with a frame rate limit in Windows.
+- Fixed single wrong frames on twisted roads, e.g. when looking back on Möbius Trip.
 - Look around at any time while driving or watching a race: drag with the left mouse button. The view stays turned until a double click looks ahead again. In split screen, the mouse turns the view under the pointer.
 - The player can look around while a power-up is demonstrated: by dragging with the left mouse button, or with the keys or the stick for driving. A double click looks ahead again.
 

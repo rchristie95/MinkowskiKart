@@ -219,4 +219,12 @@ public:
     } // sideOfPlane
 };    // Vec3
 
+/** Interpolates between two rotations. The same rotation can be written as q and
+ *  -q, and btQuaternion::slerp divides by almost 0 between these two. */
+inline btQuaternion slerpRotation(const btQuaternion& a, const btQuaternion& b,
+                                  float f)
+{
+    return a.slerp(a.dot(b) < 0.0f ? -b : b, f);
+}   // slerpRotation
+
 #endif

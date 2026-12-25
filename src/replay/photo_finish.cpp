@@ -215,7 +215,7 @@ Sample interpolate(const Sample& a, const Sample& b, float f)
     Sample s = f < 0.5f ? a : b;
     s.m_time     = a.m_time + (b.m_time - a.m_time) * f;
     s.m_position = a.m_position.lerp(b.m_position, f);
-    s.m_rotation = a.m_rotation.slerp(b.m_rotation, f);
+    s.m_rotation = slerpRotation(a.m_rotation, b.m_rotation, f);
     s.m_velocity = a.m_velocity.lerp(b.m_velocity, f);
     s.m_gamma    = a.m_gamma + (b.m_gamma - a.m_gamma) * f;
     s.m_steer    = a.m_steer + (b.m_steer - a.m_steer) * f;

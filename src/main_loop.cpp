@@ -67,6 +67,10 @@
 #include <stdexcept>
 
 #include <IrrlichtDevice.h>
+#ifndef SERVER_ONLY
+#include <ge_main.hpp>
+#include <ge_vulkan_driver.hpp>
+#endif
 
 #ifndef WIN32
 #include <unistd.h>
@@ -104,6 +108,27 @@ LRESULT CALLBACK separateProcessProc(_In_ HWND hwnd, _In_ UINT uMsg,
     return DefWindowProc(hwnd, uMsg, wParam, lParam);
 };
 #endif
+
+// ----------------------------------------------------------------------------
+/** Sleeps for a part of a frame. A normal sleep in Windows can take up to 16 ms
+ *  longer than requested. */
+static void sleepExactly(const std::chrono::nanoseconds& duration)
+{
+#ifdef WIN32
+    // CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, since Windows 10 1803
+    static HANDLE timer = CreateWaitableTimerExW(NULL, NULL, 0x00000002,
+                                                 TIMER_ALL_ACCESS);
+    LARGE_INTEGER time;
+    time.QuadPart = -(LONGLONG)(duration.count() / 100);
+    if (timer && time.QuadPart < 0 &&
+        SetWaitableTimer(timer, &time, 0, NULL, NULL, FALSE))
+    {
+        WaitForSingleObject(timer, INFINITE);
+        return;
+    }
+#endif
+    std::this_thread::sleep_for(duration);
+}   // sleepExactly
 
 // ----------------------------------------------------------------------------
 MainLoop::MainLoop(unsigned parent_pid, bool download_assets)
@@ -598,8 +623,14 @@ void MainLoop::run()
         if (!m_abort)
         {
             // Duration in the race, and for everything that is not part of it
-            const float race_duration = num_steps * dt;
-            const float frame_duration = (float)(race_duration / clock_rate);
+            float race_duration = num_steps * dt;
+            float frame_duration = (float)(race_duration / clock_rate);
+            // What is drawn moves with the real time, not in physics steps
+            if (Relativity::isDriverClockActive())
+            {
+                race_duration = (float)(real_dt * clock_rate);
+                frame_duration = (float)real_dt;
+            }
             if (!GUIEngine::isNoGraphics())
             {
                 PROFILER_PUSH_CPU_MARKER("Update race", 0, 255, 255);
@@ -774,24 +805,45 @@ void MainLoop::run()
             TimePoint frame_end = std::chrono::steady_clock::now();
             double frame_time = convertToTime(frame_end, frame_start) * 0.001;
             const double current_fps = 1.0 / frame_time;
-            const double max_fps =
+            double max_fps =
                 (irr_driver->isRecording() && UserConfigParams::m_limit_game_fps) ?
                 UserConfigParams::m_record_fps : UserConfigParams::m_max_fps;
+
+            bool vsync = UserConfigParams::m_swap_interval != 0 &&
+                !GUIEngine::isNoGraphics();
+#ifndef SERVER_ONLY
+            // Vulkan can't wait for the screen of a remote desktop. It shows
+            // 60 pictures per second.
+            if (vsync && GE::getVKDriver() &&
+                GE::getVKDriver()->isRemoteScreen())
+            {
+                vsync = false;
+                max_fps = std::min(max_fps, 60.0);
+            }
+#endif
 
             // Throttle fps if more than maximum, which can reduce
             // the noise the fan on a graphics card makes.
             // No need to throttle if vsync is on (m_swap_interval == 1) as
             // endScene handles fps according to monitor refresh rate
-            if ((UserConfigParams::m_swap_interval == 0 ||
-                GUIEngine::isNoGraphics()) &&
-                m_throttle_fps && !ProfileWorld::isProfileMode() &&
+            if (!vsync && m_throttle_fps && !ProfileWorld::isProfileMode() &&
                 current_fps > max_fps)
             {
-                double wait_time = 1.0 / max_fps - 1.0 / current_fps;
+                // The time by which a sleep was too long is made up for in the
+                // next frame, so that the frame rate stays even
+                const double interval = 1.0 / max_fps;
+                const double late =
+                    convertToTime(frame_start, m_next_frame) * 0.001;
+                double wait_time = interval - 1.0 / current_fps;
+                if (late > 0.0 && late < 0.5 * interval)
+                    wait_time = std::max(wait_time - late, 0.0);
+                m_next_frame = frame_end +
+                    std::chrono::duration_cast<TimePoint::duration>(
+                    std::chrono::duration<double>(wait_time));
                 std::chrono::nanoseconds wait_time_ns(
                     (uint64_t)(wait_time * 1000.0 * 1000.0 * 1000.0));
                 PROFILER_PUSH_CPU_MARKER("Throttle framerate", 0, 0, 0);
-                std::this_thread::sleep_for(wait_time_ns);
+                sleepExactly(wait_time_ns);
                 PROFILER_POP_CPU_MARKER();
             }
         }

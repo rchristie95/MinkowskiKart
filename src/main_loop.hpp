@@ -59,6 +59,9 @@ private:
      *  "not yet primed". Only used for non-networked play. */
     float m_graphics_dt_smoothed;
 
+    /** When the next frame should start if the frame rate is limited. */
+    TimePoint m_next_frame;
+
     Synchronised<int> m_ticks_adjustment;
 
     TimePoint m_curr_time;

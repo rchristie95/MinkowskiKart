@@ -35,6 +35,7 @@
 #include "tracks/track.hpp"
 #include "tracks/track_object_manager.hpp"
 #include "utils/log.hpp"
+#include "utils/vec3.hpp"
 #include "utils/time.hpp"
 
 #include <cmath>
@@ -99,6 +100,9 @@ bool  g_rules_changed_in_race = false;
 
 double g_driver_clock_rate = 1.0;
 bool   g_driver_clock_active = false;
+unsigned int g_frame_number = 0;
+float  g_frame_time = 0.0f;
+double g_next_frame_time = 0.0;
 // Displayed seconds per simulated second in the current race, or 0 if unknown
 double g_driver_clock_scale = 0.0;
 // Real duration of the current race, to compare it with the clocks
@@ -969,8 +973,25 @@ static double approachDriverClockRate(double rate, double target,
 }   // approachDriverClockRate
 
 // ----------------------------------------------------------------------------
+unsigned int getFrameNumber()
+{
+    return g_frame_number;
+}   // getFrameNumber
+
+// ----------------------------------------------------------------------------
+float getFrameTime()
+{
+    return g_frame_time;
+}   // getFrameTime
+
+// ----------------------------------------------------------------------------
 double updateDriverClockRate(double real_dt)
 {
+    g_frame_number++;
+    // The physics steps of a frame are only simulated after it is drawn, so the
+    // picture has moved by the duration of the previous frame.
+    g_frame_time = (float)std::max(0.0, std::min(g_next_frame_time, 0.1));
+    g_next_frame_time = real_dt;
     World* world = World::getWorld();
     if (!world || NetworkConfig::get()->isNetworking())
     {
@@ -1366,6 +1387,14 @@ void unitTesting()
     MK_CHECK(std::fabs(gammaForSpeed(0.0, c_light) - 1.0) < 0.000001);
     MK_CHECK(std::fabs(gamma_06c - 1.25) < 0.000001);
     MK_CHECK(std::fabs(properDt(1.0, 2.0) - 0.5) < 0.000001);
+
+    // Two ways to write almost the same rotation
+    const btQuaternion turn(btVector3(0.0f, 1.0f, 0.0f), 1.0f);
+    const btQuaternion turn2(btVector3(0.0f, 1.0f, 0.0f), 1.0001f);
+    MK_CHECK(std::fabs((double)slerpRotation(turn, -turn, 0.5f).length() -
+                       1.0) < 0.001);
+    MK_CHECK(std::fabs((double)slerpRotation(turn, -turn2, 0.5f).length() -
+                       1.0) < 0.001);
 
     bool was_clamped = false;
     btVector3 v = clampVelocityToC(btVector3(100.0f, 0.0f, 0.0f),

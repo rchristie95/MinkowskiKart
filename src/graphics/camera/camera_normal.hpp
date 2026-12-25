@@ -55,7 +55,9 @@ private:
 
     // Relativity close-chase camera state (world-space, bypasses the
     // kart-local offset pipeline to avoid pitch-induced clipping).
-    btVector3       m_rc_pos;           // smoothed world-space camera position
+    btVector3       m_rc_pos;           // world-space camera position
+    btVector3       m_rc_kart_pos;      // where the kart was in the last frame
+    btVector3       m_rc_motion;        // smoothed direction of travel, or 0
     btVector3       m_rc_target;        // smoothed world-space look-at target
     float           m_rc_heading;       // smoothed heading to prevent turn-snap
     btVector3       m_rc_forward;       // smoothed support-frame forward

@@ -123,6 +123,11 @@ double properDt(double coordinate_dt, double gamma);
 // Online, all computers have to follow the clock of the track.
 // Call once per frame. real_dt is the real duration of the frame.
 double updateDriverClockRate(double real_dt);
+// Number of the current frame, and the real time (in seconds, at most 0.1) by
+// which its picture is ahead of the previous one. For smoothing of what is drawn:
+// the number of physics steps per frame varies, and is often 0.
+unsigned int getFrameNumber();
+float getFrameTime();
 // Displayed seconds for each simulated second in the current race. The
 // simulation keeps the original speed of karts and light, but with the driver's
 // clock both are slower for the players. So all displayed times have to be

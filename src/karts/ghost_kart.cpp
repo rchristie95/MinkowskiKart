@@ -152,8 +152,9 @@ void GhostKart::update(int ticks)
     {
         setXYZ((1- rd)*m_all_transform[idx    ].getOrigin()
                +  rd  *m_all_transform[idx + 1].getOrigin() );
-        const btQuaternion q = m_all_transform[idx].getRotation()
-            .slerp(m_all_transform[idx + 1].getRotation(), rd);
+        const btQuaternion q =
+            slerpRotation(m_all_transform[idx].getRotation(),
+                          m_all_transform[idx + 1].getRotation(), rd);
         setRotation(q);
     }
 

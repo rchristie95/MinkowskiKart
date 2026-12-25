@@ -73,6 +73,7 @@ public:
     scene::ISceneNode
                  *getNode() const { return m_node; }
     void          setNode(scene::ISceneNode *n);
+    btQuaternion  getTurnSinceStep(bool only_heading = false) const;
     virtual const btVector3
                  &getVelocity()   const        {return m_body->getLinearVelocity();}
     const btVector3

@@ -222,6 +222,9 @@ protected:
     /** Current leaning of the kart. */
     float        m_current_lean;
 
+    /** The visual rotation while skidding, smoothed for drawing. */
+    float        m_drawn_skid_rotation;
+
     /** To prevent using nitro in too short bursts */
     int8_t        m_min_nitro_ticks;
 

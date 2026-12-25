@@ -401,6 +401,7 @@ void Kart::reset()
     m_clock_ticks          = 0;
     m_clock_ticks_fraction = 0.0;
     m_current_lean         = 0.0f;
+    m_drawn_skid_rotation  = 0.0f;
     m_falling_time         = 0.0f;
     m_view_blocked_by_plunger = 0;
     m_has_caught_nolok_bubblegum = false;
@@ -3674,7 +3675,11 @@ void Kart::updateGraphics(float dt)
     center_shift.setY(jump_height + fabsf(lean_height) + m_graphical_y_offset + height_correction);
     center_shift = getSmoothedTrans().getBasis() * center_shift;
 
-    float heading = m_skidding->getVisualSkidRotation();
+    // The skid rotation only changes with the physics steps
+    const float skid_rotation = m_skidding->getVisualSkidRotation();
+    m_drawn_skid_rotation = skid_rotation + (m_drawn_skid_rotation -
+        skid_rotation) * expf(-Relativity::getFrameTime() / 0.03f);
+    float heading = m_drawn_skid_rotation;
     const btQuaternion turn(btVector3(0, 1, 0), heading);
     if (!m_kart_model->isBoard())
     {
