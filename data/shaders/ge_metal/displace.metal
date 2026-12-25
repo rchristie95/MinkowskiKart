@@ -53,6 +53,7 @@ using namespace metal;
 #include "shared/relativity_bridge.h"     // CameraBuffer + u_* field aliases
 #include "common/relativity_visual.h"     // applyRelativisticVisualPosition
 #include "common/sample_mesh_texture.h"   // sampleMeshTexture0 / sampleMeshTexture2
+#include "common/doppler_view.h"
 #ifdef PBR_ENABLED
 #include "shared/handle_pbr.h"            // ge_convertColor (constants_utils.glsl convertColor)
 #endif
@@ -1834,14 +1835,17 @@ fragment ColorOut displace_transparent_main(
 
 #ifdef BIND_MESH_TEXTURES_AT_ONCE
     float4 color = sampleMeshTexture0(mesh_textures, mesh_sampler, in.f_material_id, in.f_uv) *
-        in.f_vertex_color;
+        float4(in.f_vertex_color.rgb,
+            getUnmarkedAlpha(in.f_vertex_color.a));
 #else
     float4 color = sampleMeshTexture0(f_mesh_texture_0, f_mesh_sampler_0, in.f_material_id, in.f_uv) *
-        in.f_vertex_color;
+        float4(in.f_vertex_color.rgb,
+            getUnmarkedAlpha(in.f_vertex_color.a));
 #endif
     float3 mixed_color = color.xyz;
     float alpha = color.w;
-    mixed_color = ge_convertColor(mixed_color);
+    mixed_color = shiftTransparentColor(u_camera, in.gl_FragCoord.xy,
+        ge_convertColor(mixed_color), in.f_vertex_color.a);
     if (u_ssr)
     {
 #ifdef BIND_MESH_TEXTURES_AT_ONCE

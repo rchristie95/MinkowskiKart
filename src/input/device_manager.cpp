@@ -523,6 +523,12 @@ bool DeviceManager::load()
         }
     }   // for i < getNumNodes
 
+    for (unsigned int i = 0; i < m_keyboard_configs.size(); i++)
+    {
+        for (unsigned int j = 0; j < m_keyboard_configs.size(); j++)
+            m_keyboard_configs[i].removeNewConflicts(m_keyboard_configs[j]);
+    }
+
     if (UserConfigParams::logMisc())
     {
         Log::info("Device manager",

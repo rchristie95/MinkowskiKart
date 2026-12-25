@@ -510,7 +510,7 @@ namespace UserConfigParams
             PARAM_DEFAULT(  BoolUserConfigParam(false, "reduce-flashing",
             &m_race_setup_group, "Soften bright flashes, e.g. when hit by a photon.") );
     PARAM_PREFIX BoolUserConfigParam          m_photo_finish
-            PARAM_DEFAULT(  BoolUserConfigParam(false, "photo-finish",
+            PARAM_DEFAULT(  BoolUserConfigParam(true, "photo-finish",
             &m_race_setup_group, "Show the finish again in slow motion.") );
     PARAM_PREFIX BoolUserConfigParam          m_soccer_player_list
             PARAM_DEFAULT(  BoolUserConfigParam(false, "soccer-player-list",
@@ -1434,6 +1434,11 @@ namespace UserConfigParams
             PARAM_DEFAULT( FloatUserConfigParam(0.99f, "max_beta",
                                                &m_relativity_group,
                                                "Maximum kart speed as a fraction of c (0.1-0.99)") );
+
+    PARAM_PREFIX BoolUserConfigParam       m_relativity_true_doppler
+            PARAM_DEFAULT( BoolUserConfigParam(false, "true_doppler",
+                                             &m_relativity_group,
+                                             "Always show the red- and blueshift of the light at the speed of the kart") );
 
     PARAM_PREFIX IntUserConfigParam        m_relativity_track_clipping_mode
             PARAM_DEFAULT( IntUserConfigParam(

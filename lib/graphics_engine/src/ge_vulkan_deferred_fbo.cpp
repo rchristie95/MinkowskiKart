@@ -215,13 +215,16 @@ GEVulkanDeferredFBO::~GEVulkanDeferredFBO()
 void GEVulkanDeferredFBO::initConvertColorDescriptor(GEVulkanDriver* vk)
 {
     // m_descriptor_layout[GVDFP_CONVERT_COLOR]
-    std::array<VkDescriptorSetLayoutBinding, 1> texture_layout_binding = {};
+    std::array<VkDescriptorSetLayoutBinding, 2> texture_layout_binding = {};
     texture_layout_binding[0].binding = 0;
     texture_layout_binding[0].descriptorCount = 1;
     texture_layout_binding[0].descriptorType =
         VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
     texture_layout_binding[0].pImmutableSamplers = NULL;
     texture_layout_binding[0].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+    // The Doppler shift of moving objects, see doppler_mark.frag
+    texture_layout_binding[1] = texture_layout_binding[0];
+    texture_layout_binding[1].binding = 1;
 
     VkDescriptorSetLayoutCreateInfo setinfo = {};
     setinfo.flags = 0;
@@ -271,11 +274,14 @@ void GEVulkanDeferredFBO::initConvertColorDescriptor(GEVulkanDriver* vk)
             "GVDFP_CONVERT_COLOR in GEVulkanDeferredFBO");
     }
 
-    std::array<VkDescriptorImageInfo, 1> image_infos = {};
+    std::array<VkDescriptorImageInfo, 2> image_infos = {};
     image_infos[0].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
     image_infos[0].imageView =
         (VkImageView)m_attachments[GVDFT_HDR]->getTextureHandler();
     image_infos[0].sampler = m_vk->getSampler(GVS_NEAREST);
+    image_infos[1] = image_infos[0];
+    image_infos[1].imageView =
+        (VkImageView)m_attachments[GVDFT_COLOR]->getTextureHandler();
 
     VkWriteDescriptorSet write_descriptor_set = {};
     write_descriptor_set.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;

@@ -79,6 +79,8 @@ void main()
         u_object_buffer.m_objects[gl_InstanceIndex].m_custom_vertex_color);
     tcs_vertex_color.rgb *= getKartDopplerTint(
         u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.w);
+    tcs_vertex_color.a = getMarkedAlpha(tcs_vertex_color.a,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.w);
     tcs_uv       = v_uv + u_object_buffer.m_objects[gl_InstanceIndex].m_texture_trans;
     tcs_uv_two   = v_uv_two;
     tcs_material_id  = u_object_buffer.m_objects[gl_InstanceIndex].m_material_id;

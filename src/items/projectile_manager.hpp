@@ -26,7 +26,7 @@
 
 namespace irr
 {
-    namespace scene { class IMesh; }
+    namespace scene { class IMesh; class ISceneNode; }
 }
 
 #include "items/powerup_manager.hpp"
@@ -80,6 +80,7 @@ public:
     void             cleanup          ();
     void             update           (int ticks);
     void             updateGraphics   (float dt);
+    void             getNodes(std::vector<irr::scene::ISceneNode*>* nodes) const;
     void             removeTextures   ();
     bool             projectileIsClose(const AbstractKart * const kart,
                                        float radius);

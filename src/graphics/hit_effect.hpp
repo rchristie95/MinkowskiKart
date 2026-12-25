@@ -23,6 +23,8 @@
 
 class Vec3;
 
+namespace irr { namespace scene { class ISceneNode; } }
+
 /**
  *  \ingroup graphics
  *  A small interface for effects to be used when  a kart is hit. That
@@ -44,6 +46,10 @@ public:
      *  \param dt Time step size.
      *  \return True if the hit effect is finished and can be removed. */
     virtual bool updateAndDelete(int ticks) = 0;
+
+    // ------------------------------------------------------------------------
+    /** Returns the scene node of this effect, or NULL if there is none. */
+    virtual irr::scene::ISceneNode* getNode() const { return nullptr; }
 
     // ------------------------------------------------------------------------
     /** Sets that this SFX affects a player kart, which can be used to

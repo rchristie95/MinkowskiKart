@@ -23,6 +23,8 @@
 using namespace metal;
 
 #include "shared/ge_metal_bindings.h"
+#include "shared/relativity_bridge.h"
+#include "common/doppler_view.h"
 #include "common/sample_mesh_texture.h"
 #ifdef PBR_ENABLED
 // Provides ge_convertColor() (the MSL name for constants_utils.glsl convertColor).
@@ -37,6 +39,7 @@ using namespace metal;
 // ---------------------------------------------------------------------------
 struct FragIn
 {
+    float4 frag_coord [[position]];
     float4 f_vertex_color [[user(locn0)]];
     float2 f_uv           [[user(locn1)]];
     int    f_material_id  [[user(locn3)]] [[flat]];
@@ -71,6 +74,7 @@ fragment FragOut transparent_main(
     texture2d<float> f_mesh_texture_0 [[texture(GE_MTL_TEX_MESH0 + 0)]],
     sampler          f_mesh_sampler_0 [[sampler(GE_MTL_TEX_MESH0 + 0)]]
 #endif
+    , constant CameraBuffer& u_camera [[buffer(GE_MTL_BUF_CAMERA)]]
     )
 {
     FragOut out;
@@ -79,17 +83,20 @@ fragment FragOut transparent_main(
 #ifdef BIND_MESH_TEXTURES_AT_ONCE
     float4 color =
         sampleMeshTexture0(mesh_textures, mesh_sampler, in.f_material_id, in.f_uv) *
-        in.f_vertex_color;
+        float4(in.f_vertex_color.rgb,
+            getUnmarkedAlpha(in.f_vertex_color.a));
 #else
     float4 color =
         sampleMeshTexture0(f_mesh_texture_0, f_mesh_sampler_0, in.f_material_id, in.f_uv) *
-        in.f_vertex_color;
+        float4(in.f_vertex_color.rgb,
+            getUnmarkedAlpha(in.f_vertex_color.a));
 #endif
 
     float3 mixed_color = color.xyz;
     float alpha = color.w;
 #ifdef PBR_ENABLED
-    mixed_color = ge_convertColor(mixed_color);
+    mixed_color = shiftTransparentColor(u_camera, in.frag_coord.xy,
+        ge_convertColor(mixed_color), in.f_vertex_color.a);
 #endif
     out.o_color = float4(mixed_color * alpha, alpha);
 

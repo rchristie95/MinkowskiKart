@@ -366,6 +366,7 @@ namespace Scripting
             engine->RegisterEnumValue("PlayerAction", "LOOK_BACK", PA_LOOK_BACK);
             engine->RegisterEnumValue("PlayerAction", "PAUSE_RACE", PA_PAUSE_RACE);
             engine->RegisterEnumValue("PlayerAction", "HEADLIGHTS", PA_HEADLIGHTS);
+            engine->RegisterEnumValue("PlayerAction", "TRUE_DOPPLER", PA_TRUE_DOPPLER);
             engine->RegisterEnumValue("PlayerAction", "CHANGE_VIEW", PA_CHANGE_VIEW);
             engine->RegisterEnumValue("PlayerAction", "MENU_UP", PA_MENU_UP);
             engine->RegisterEnumValue("PlayerAction", "MENU_DOWN", PA_MENU_DOWN);

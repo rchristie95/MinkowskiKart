@@ -26,6 +26,7 @@
 #include "network/network_config.hpp"
 #include "race/race_manager.hpp"
 #include "relativity/relativity_math.hpp"
+#include "guiengine/widgets/check_box_widget.hpp"
 #include "utils/log.hpp"
 
 #include <cmath>
@@ -209,6 +210,16 @@ void OptionsScreenRelativity::init()
     preset_w->addLabel(_("Custom"));
     updatePreset();
 
+    // Only changes the picture, so it is available in every race
+    CheckBoxWidget* doppler_w = getWidget<CheckBoxWidget>("true_doppler");
+    if (doppler_w == NULL)
+    {
+        Log::error("OptionsScreenRelativity",
+            "Missing true_doppler widget in options_relativity.stkgui.");
+        return;
+    }
+    doppler_w->setState(UserConfigParams::m_relativity_true_doppler);
+
     const bool active = !Relativity::areRulesLocked();
     normal_w->setActive(active);
     beta_w->setActive(active);
@@ -303,6 +314,12 @@ void OptionsScreenRelativity::eventCallback(Widget* widget,
         }
         updateCLightSpinner(getWidget<SpinnerWidget>("normal_c_light"));
         updateRulesInfo();
+    }
+    else if (name == "true_doppler")
+    {
+        CheckBoxWidget* w = dynamic_cast<CheckBoxWidget*>(widget);
+        assert(w != NULL);
+        UserConfigParams::m_relativity_true_doppler = w->getState();
     }
     else if (name == "max_beta")
     {

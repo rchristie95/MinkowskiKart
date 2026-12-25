@@ -136,7 +136,7 @@ void finishFrameUnitTesting()
     const btVector3 v(0.0f, 0.0f, 24.0f);          // gamma = 5/3
     const auto near = [](double a, double b) { return std::fabs(a - b) < 1e-3; };
 
-    // The clock of the winner is slower by gamma, and the frames agree about
+    // The clock of the player is slower by gamma, and the frames agree about
     // the one event at which they were synchronized
     MK_CHECK(near(getFrameTime({ 0.0, btVector3(0, 0, 0) }, v, c), 0.0));
     MK_CHECK(near(getFrameTime({ 1.0, v }, v, c), 0.6));
@@ -151,7 +151,7 @@ void finishFrameUnitTesting()
         btVector3(3, 4, 5));
     MK_CHECK(near(same.distance(btVector3(3, 4, 5)), 0.0));
 
-    // The winner has its length at rest in its own frame
+    // The player has its length at rest in its own frame
     btVector3 kart = shorter * (getSimultaneousShape(v, v, c) *
         btVector3(1, 1, 2));
     MK_CHECK(near(kart.distance(btVector3(1, 1, 2)), 0.0));
@@ -159,7 +159,7 @@ void finishFrameUnitTesting()
     kart = shorter * (getSimultaneousShape(btVector3(0, 0, 0), v, c) *
         btVector3(1, 1, 2));
     MK_CHECK(near(kart.distance(btVector3(1, 1, 1.2f)), 0.0));
-    // Another kart is shortened for its velocity relative to the winner
+    // Another kart is shortened for its velocity relative to the player
     const double u = 15.0;
     const double w = (u - 24.0) / (1.0 - u * 24.0 / (c * c));
     kart = shorter * (getSimultaneousShape(btVector3(0, 0, (float)u), v, c) *
@@ -167,8 +167,8 @@ void finishFrameUnitTesting()
     MK_CHECK(near(kart.z(), 2.0 * std::sqrt(1.0 - w * w / (c * c))));
     MK_CHECK(near(kart.x(), 1.0));
 
-    // A kart 15 m behind the winner with the same speed: it is found at the
-    // time of the track that belongs to the time of the winner
+    // A kart 15 m behind the player with the same speed: it is found at the
+    // time of the track that belongs to the time of the player
     std::vector<FrameEvent> path;
     for (int i = -30; i <= 10; i++)
         path.push_back({ i * 0.1, btVector3(2, 0, -15.0f + 2.4f * i) });
@@ -181,12 +181,12 @@ void finishFrameUnitTesting()
     MK_CHECK(near(getFrameTime(found, v, c), 0.0));
     // t = v x / c^2 and x = -15 + v t
     MK_CHECK(near(found.m_position.z(), -15.0 / 0.36));
-    // In the frame of the winner the gap is longer by gamma: 25 m
+    // In the frame of the player the gap is longer by gamma: 25 m
     MK_CHECK(near((shorter * found.m_position).z(), -25.0));
     MK_CHECK(!findFrameTime(path, v, c, 5.0, &segment, &fraction));
 
     // One that is faster than light for a while: 40 m/s from -1 s to 0 s. In the
-    // frame of the winner time runs backwards on that part.
+    // frame of the player time runs backwards on that part.
     path.clear();
     for (int i = -30; i <= 20; i++)
     {

@@ -3,10 +3,11 @@ layout(location = 1) in vec2 f_uv;
 layout(location = 3) flat in int f_material_id;
 
 #include "utils/sample_mesh_texture.glsl"
+#include "../utils/doppler_mark.frag"
 
 void main()
 {
     vec4 tex_color = sampleMeshTexture0(f_material_id, f_uv);
-    if (tex_color.a * f_vertex_color.a < 0.5)
+    if (tex_color.a * getUnmarkedAlpha(f_vertex_color.a) < 0.5)
         discard;
 }

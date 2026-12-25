@@ -24,6 +24,7 @@
 #include "graphics/particle_emitter.hpp"
 #include "graphics/camera/camera.hpp"
 #include "graphics/particle_kind_manager.hpp"
+#include "graphics/stk_particle.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "io/file_manager.hpp"
 #include "karts/abstract_kart.hpp"
@@ -223,6 +224,8 @@ void RocketBoosters::fire(float duration)
 void RocketBoosters::hide()
 {
     m_state = RB_HIDDEN;
+    if (m_paused)
+        setParticlesVisible(true);
     m_paused = false;
     for (Booster& b : m_boosters)
     {
@@ -233,6 +236,20 @@ void RocketBoosters::hide()
 }   // hide
 
 // ----------------------------------------------------------------------------
+/** Shows or hides the particles that already exist. */
+void RocketBoosters::setParticlesVisible(bool visible)
+{
+    for (Booster& b : m_boosters)
+    {
+        for (ParticleEmitter* emitter : { b.m_flame.get(), b.m_smoke.get() })
+        {
+            if (emitter && emitter->getNode())
+                emitter->getNode()->setVisible(visible);
+        }
+    }
+}   // setParticlesVisible
+
+// ----------------------------------------------------------------------------
 /** Hides the boosters, their flames, smoke and light while the race stands
  *  still, and shows them again as they were.
  */
@@ -241,6 +258,8 @@ void RocketBoosters::setPaused(bool paused)
     if (paused == m_paused)
         return;
     m_paused = paused;
+    // Smoke can still be there if the boosters are gone
+    setParticlesVisible(!paused);
     if (m_state == RB_HIDDEN)
         return;
     for (Booster& b : m_boosters)

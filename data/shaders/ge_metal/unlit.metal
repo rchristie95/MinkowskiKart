@@ -36,6 +36,7 @@ using namespace metal;
 #ifdef PBR_ENABLED
 #include "shared/handle_pbr.h"
 #include "common/encode_normal.h"
+#include "common/doppler_mark.h"
 #endif
 
 // ---------------------------------------------------------------------------
@@ -52,6 +53,7 @@ using namespace metal;
 // ---------------------------------------------------------------------------
 struct FragIn
 {
+    float4 frag_coord [[position]];
     float4 f_vertex_color   [[user(locn0)]];
     float2 f_uv             [[user(locn1)]];
     int    f_material_id    [[user(locn3)]] [[flat]];
@@ -124,7 +126,7 @@ fragment FragOut unlit_main(
   #endif
 
     // if (tex_color.a * f_vertex_color.a < 0.5) discard;
-    if (tex_color.a * in.f_vertex_color.a < 0.5)
+    if (tex_color.a * getUnmarkedAlpha(in.f_vertex_color.a) < 0.5)
         discard_fragment();
 
     if (in.f_hue_change > 0.0)
@@ -139,7 +141,9 @@ fragment FragOut unlit_main(
     float3 normal = normalize(in.f_normal.xyz);
     if (u_deferred)
     {
-        out.o_color = float4(diffuse_color, 0.4);
+        out.o_color = float4(diffuse_color, packGlow(
+            u_camera.m_relativity_params.y, 0.4,
+            in.f_vertex_color.a, in.frag_coord.xy));
         out.o_normal.xy = EncodeNormal(normal);
         out.o_normal.zw = float2(0.0);
     }

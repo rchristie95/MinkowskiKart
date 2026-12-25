@@ -5,6 +5,7 @@ in vec2 uv;
 layout(location = 0) out vec4 o_diffuse_color;
 layout(location = 1) out vec4 o_normal_color;
 
+#stk_include "utils/doppler_mark.frag"
 #stk_include "utils/encode_normal.frag"
 #stk_include "utils/sp_texture_sampling.frag"
 
@@ -20,7 +21,8 @@ void main(void)
     o_diffuse_color = vec4(final_color, 1.0);
 
 #if defined(Advanced_Lighting_Enabled)
-    o_diffuse_color = vec4(final_color, 0.4);
+    o_diffuse_color = vec4(final_color, packGlow(u_relativity_params.y,
+        0.4, color.a));
 
     o_normal_color.xy = EncodeNormal(normalize(normal));
     o_normal_color.zw = vec2(0.0);

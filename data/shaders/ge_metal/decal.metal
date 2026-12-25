@@ -30,16 +30,19 @@ using namespace metal;
 #ifdef PBR_ENABLED
 #include "shared/handle_pbr.h"
 #include "common/encode_normal.h"
+#include "common/doppler_mark.h"
 #endif
 
 // ---------------------------------------------------------------------------
 // Interpolants coming from spm.vert (the SPM vertex shader that feeds the decal
 // pass). Locations match the GLSL `in` declarations in decal.frag:
-//   location 1 f_uv, 2 f_uv_two, 3 flat f_material_id,
+//   location 0 f_vertex_color, 1 f_uv, 2 f_uv_two, 3 flat f_material_id,
 //   5 f_normal, 8 f_world_position (PBR only).
 // ---------------------------------------------------------------------------
 struct DecalVaryings
 {
+    float4 frag_coord [[position]];
+    float4 f_vertex_color [[user(locn0)]];
     float2 f_uv          [[user(locn1)]];
     float2 f_uv_two      [[user(locn2)]];
     int    f_material_id [[user(locn3)]] [[flat]];
@@ -135,7 +138,9 @@ decal_main(
     DecalOut out;
     if (u_deferred)
     {
-        out.o_color = float4(final_color, pbr.z);
+        out.o_color = float4(final_color, packGlow(
+            u_camera.m_relativity_params.y, pbr.z,
+            in.f_vertex_color.a, in.frag_coord.xy));
         out.o_normal.xy = EncodeNormal(normal);
         out.o_normal.zw = pbr.xy;
     }

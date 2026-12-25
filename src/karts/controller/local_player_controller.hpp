@@ -49,6 +49,9 @@ private:
     bool           m_has_started;
     /** If the headlight button is held, to ignore its repeated events. */
     bool           m_headlights_pressed;
+
+    /** The same for the key for the true redshift. */
+    bool           m_true_doppler_pressed;
     bool           m_is_above_nitro_target;
 
 #ifndef SERVER_ONLY

@@ -1,11 +1,13 @@
 uniform sampler2D tex;
 uniform sampler2D dtex;
+uniform sampler2D diffuse_color;
 uniform float vignette_weight;
 
 out vec4 FragColor;
 
 #stk_include "utils/getCIEXYZ.frag"
 #stk_include "utils/getRGBfromCIEXxy.frag"
+#stk_include "utils/doppler_mark.frag"
 #stk_include "utils/relativity_color.frag"
 
 void main()
@@ -231,7 +233,8 @@ void main()
     tmp /= tmp.w;
     eyedir = normalize((u_inverse_view_matrix * vec4(tmp.xyz, 0.0)).xyz);
 
-    col.xyz = applyDopplerShift(col.xyz, eyedir);
+    col.xyz = applyDopplerShift(col.xyz, eyedir,
+        texture(diffuse_color, uv).w);
 
     // Uncharted2 tonemap with Auria's custom coefficients
     vec4 perChannel = (col * (6.9 * col + .5)) / (col * (5.2 * col + 1.7) + 0.06);

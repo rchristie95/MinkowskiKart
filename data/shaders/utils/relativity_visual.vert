@@ -43,16 +43,40 @@ float getRelativityInverseGamma()
     return inv_gamma > 0.0 ? inv_gamma : 1.0;
 }
 
-// Colour of a kart because of its movement towards or away from the observer.
-// relativity_flag is -1 - doppler for parts of karts, where doppler is the
-// observed frequency divided by the emitted one, or 0 for no change. This is a
-// tint of the surface and not the real spectrum, and it is limited, so that
-// karts can still be recognised. The brightness changes much less than in
-// reality for the same reason.
+// Observed frequency of the light of a moving object divided by the emitted one,
+// or 0 if it is not known. relativity_flag is -1 - doppler for karts and
+// projectiles, and 0.25 + log2(doppler) / 25 for other objects, which are not
+// contracted. See getDopplerFlag in sp_base.cpp.
+float getObjectDoppler(float relativity_flag)
+{
+    if (relativity_flag < -1.01)
+        return -1.0 - relativity_flag;
+    if (relativity_flag > 0.1 && relativity_flag < 0.4)
+        return exp2((relativity_flag - 0.25) * 25.0);
+    return 0.0;
+}
+
+// Tells the fragment shader the frequency by adding a number to the alpha of the
+// vertex color, see doppler_mark.frag.
+float getMarkedAlpha(float alpha, float relativity_flag)
+{
+    float doppler = getObjectDoppler(relativity_flag);
+    if (doppler < 0.01 || !relativityVisualsEnabled() ||
+        u_relativity_params.y < 1.0005 || u_relativity_params.y > 2.5)
+        return alpha;
+    float steps = floor(log2(doppler) * 10.0 + 0.5);
+    float mark = abs(steps) < 0.5 ? 49.0 : clamp(steps + 25.0, 1.0, 48.0);
+    return min(alpha, 1.0) + 2.0 * mark;
+}
+
+// Without advanced lighting there is no final pass that shifts the colors. Then
+// only moving objects are tinted. This is not the real spectrum, and it is
+// limited, so that karts can still be recognised.
 vec3 getKartDopplerTint(float relativity_flag)
 {
-    float doppler = -1.0 - relativity_flag;
-    if (doppler < 0.01 || !relativityVisualsEnabled())
+    float doppler = getObjectDoppler(relativity_flag);
+    if (doppler < 0.01 || !relativityVisualsEnabled() ||
+        u_relativity_params.y < 2.5)
         return vec3(1.0);
     float shift = clamp(log2(doppler), -1.3, 1.3);
     return exp2(shift * vec3(0.05, 0.5, 1.05));

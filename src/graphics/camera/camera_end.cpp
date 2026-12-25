@@ -21,11 +21,14 @@
 #include "config/user_config.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "karts/abstract_kart.hpp"
+#include "physics/triangle_mesh.hpp"
 #include "race/race_manager.hpp"
 #include "tracks/drive_graph.hpp"
+#include "tracks/track.hpp"
 
 #include "ICameraSceneNode.h"
 
+#include <algorithm>
 #include <cstdlib>
 
 AlignedArray<CameraEnd::EndCameraInformation> CameraEnd::m_end_cameras;
@@ -97,6 +100,39 @@ void CameraEnd::readEndCamera(const XMLNode &root)
     }   // for i<getNumNodes()
 }   // readEndCamera
 
+
+//-----------------------------------------------------------------------------
+/** The camera ahead of the kart tilts with it, so it would be below the road if
+ *  the kart leans forward. Moves the camera up in this case.
+ */
+void CameraEnd::keepAboveRoad()
+{
+    const float MIN_HEIGHT = 0.8f;
+    const Vec3 position(m_camera->getPosition());
+    // Up is not always the y axis, e.g. on a Moebius strip
+    btVector3 up = m_kart->getNormal();
+    // At its seam the road can point to its other side for a moment
+    if (up.dot(m_kart->getSmoothedTrans().getBasis().getColumn(1)) < 0.0f)
+        up = -up;
+    const float above_kart =
+        (float)(position - m_kart->getSmoothedXYZ()).dot(up);
+    // Start close to the height of the kart, there may be a road above it
+    const btVector3 from = position + up * std::max(1.5f - above_kart, 0.0f);
+    const btVector3 to = position - up * MIN_HEIGHT;
+    btVector3 hit;
+    const Material* material;
+    if (Track::getCurrentTrack()->getTriangleMesh().castRay(from, to, &hit,
+        &material))
+    {
+        m_camera->setPosition(Vec3(hit + up * MIN_HEIGHT).toIrrVector());
+    }
+    else if (above_kart < MIN_HEIGHT)
+    {
+        // Next to the road, or too far above it: not below the kart
+        m_camera->setPosition(Vec3(position + up * (MIN_HEIGHT - above_kart))
+                              .toIrrVector());
+    }
+}   // keepAboveRoad
 
 //-----------------------------------------------------------------------------
 /** Called once per time frame to move the camera to the right position.
@@ -200,6 +236,7 @@ void CameraEnd::update(float dt)
             positionCamera(dt, /*above_kart*/0.75f,
                            cam_angle, /*side_way*/0,
                            2.0f*getDistanceToKart(), /*smoothing*/false, 0.0f);
+            keepAboveRoad();
             break;
         }
     default: break;

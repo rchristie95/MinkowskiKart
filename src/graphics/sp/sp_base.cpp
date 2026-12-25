@@ -132,6 +132,23 @@ std::unordered_map<const scene::ISceneNode*, core::vector3df>
 // don't apply relativistic effects.
 float g_kart_contraction_c_light = 0.0f;
 
+// If the realistic Doppler effect is active for the current camera, then moving
+// objects need to know the frequency of their light, see doppler_mark.frag.
+bool g_shows_object_doppler = false;
+Relativity::ObserverVisualState g_doppler_observer;
+
+// Animated track objects are drawn as if they didn't move, see above. But their
+// velocity matters for the color of their light. This is measured with the time
+// in the race, so it stays the same when the game is paused.
+struct DopplerMotionState
+{
+    double    m_time = -1.0;
+    btVector3 m_position;
+    btVector3 m_velocity;
+};   // struct DopplerMotionState
+std::unordered_map<const scene::ISceneNode*, DopplerMotionState>
+    g_doppler_motion_states;
+
 // Where and how a kart was drawn in the world frame at some time
 struct KartSample
 {
@@ -763,12 +780,14 @@ KartImage updateKartImage(const KartSample& now, const KartSample& seen,
 // The light of an approaching kart has a higher frequency, that of a receding
 // one a lower frequency. The clock of the kart matters, too: it is slower at
 // high speed, but not in a warp bubble, so its measured Lorentz factor is used.
-// If the whole view is shifted anyway, that already contains the movement of
-// the observer.
+// The observer moves as well, so this is the observed frequency divided by the
+// emitted one, and 1 for a kart that moves like the observer.
 float getKartDoppler(const KartSample& seen,
                      const Relativity::ObserverVisualState& observer,
                      const btVector3& eye, float c_light)
 {
+    if (!g_shows_object_doppler)
+        return 0.0f;
     btVector3 to_eye = eye - seen.m_position;
     const float distance = to_eye.length();
     if (distance < 0.01f)
@@ -780,12 +799,82 @@ float getKartDoppler(const KartSample& seen,
     // in time, but the light still has a positive frequency.
     const float source = std::max(seen.m_gamma, 1.0f) *
         std::max(0.05f, std::fabs(1.0f - seen.m_velocity.dot(to_eye) / c_light));
-    const float receiver = observer.m_doppler_active ? 1.0f :
+    const float receiver =
         observer.m_gamma * (1.0f - observer.m_beta_vector.dot(to_eye));
     const float doppler = receiver / source;
     return std::isfinite(doppler) ?
         std::max(0.05f, std::min(doppler, 20.0f)) : 0.0f;
 }   // getKartDoppler
+
+// The velocity of an animated track object, only for its color
+btVector3 getAnimatedVelocity(const scene::ISceneNode* node,
+                              const btVector3& position)
+{
+    DopplerMotionState& state = g_doppler_motion_states[node];
+    const double now = getDrawnWorldTime();
+    const double dt = now - state.m_time;
+    // Nothing has changed since the last camera or mesh buffer, or in a pause
+    if (state.m_time >= 0.0 && dt >= 0.0 && dt < 0.0001)
+        return state.m_velocity;
+    btVector3 velocity(0.0f, 0.0f, 0.0f);
+    if (state.m_time >= 0.0 && dt > 0.0 && dt < 0.5)
+        velocity = (position - state.m_position) / (float)dt;
+    // Some objects are faster than the slow light, although this is impossible.
+    // A jump to another place isn't a movement.
+    const float limit = 0.95f * g_kart_contraction_c_light;
+    const float speed = velocity.length();
+    if (!(speed < 10.0f * limit))
+        velocity = state.m_velocity;
+    else if (speed > limit)
+        velocity *= limit / speed;
+    const float blend = std::min(1.0f, std::max(0.0f, (float)dt * 10.0f));
+    if (state.m_time < 0.0 || dt < 0.0 || dt >= 0.5)
+        state.m_velocity = velocity;
+    else
+        state.m_velocity = state.m_velocity.lerp(velocity, blend);
+    state.m_time = now;
+    state.m_position = position;
+    return state.m_velocity;
+}   // getAnimatedVelocity
+
+// The relativity flag for everything that isn't a kart or a projectile, see
+// getObjectDoppler in relativity_visual.vert. velocity is the one that the
+// shader uses for the position.
+float getDopplerFlag(const scene::ISceneNode* node,
+                     const core::matrix4& transform,
+                     const core::vector3df& velocity)
+{
+    const float c_light = g_kart_contraction_c_light;
+    if (!g_shows_object_doppler || c_light <= 0.0f)
+        return 0.0f;
+    const btVector3& eye = g_doppler_observer.m_observer_position;
+    KartSample sample;
+    sample.m_position = btVector3(transform[12], transform[13], transform[14]);
+    sample.m_velocity = btVector3(velocity.X, velocity.Y, velocity.Z);
+    if (!isFiniteVector(transform.getTranslation()) ||
+        !isFiniteVector(velocity))
+        return 0.0f;
+    if (sample.m_velocity.length2() > 0.0f)
+    {
+        sample.m_position = eye + Relativity::getEmissionPosition(
+            sample.m_position - eye, sample.m_velocity, c_light);
+    }
+    else if (isAnimatedTrackNode(node))
+        sample.m_velocity = getAnimatedVelocity(node, sample.m_position);
+    // Slow objects look like the track. This is more exact for large ones,
+    // because only one frequency is calculated for each object.
+    const float speed = sample.m_velocity.length();
+    if (speed < 0.03f * c_light)
+        return 0.0f;
+    sample.m_gamma = (float)Relativity::gammaForSpeed(
+        std::min(speed, 0.99f * c_light), c_light);
+    const float doppler =
+        getKartDoppler(sample, g_doppler_observer, eye, c_light);
+    if (doppler <= 0.0f)
+        return 0.0f;
+    return 0.25f + 0.04f *
+        std::max(-2.5f, std::min(std::log2(doppler), 2.5f));
+}   // getDopplerFlag
 
 // The camera that follows a kart shows it without the delay of its light. So
 // what this kart fires needs to be seen earlier by the same time, otherwise it
@@ -810,6 +899,16 @@ Relativity::ObserverVisualState getCameraVisualState(Camera* camera,
         return Relativity::ObserverVisualState();
     if (camera->isStanding() || PhotoFinish::isPlaying())
         state.setAtRest();
+    if (PhotoFinish::isPlaying())
+    {
+        state.m_c_light = PhotoFinish::getLightSpeed();
+        // Off for the karts that finished, but this camera stands at the line
+        if (UserConfigParams::m_relativity_true_doppler)
+        {
+            state.m_doppler_active = true;
+            state.m_doppler_strength = 2.0f;
+        }
+    }
     return state;
 }   // getCameraVisualState
 
@@ -1022,22 +1121,6 @@ void getGravWave(Camera* camera,
     }
 }   // getGravWave
 
-// The nodes of all warp bubbles that exist now
-std::unordered_set<const scene::ISceneNode*> g_warp_bubble_nodes;
-
-bool isWarpBubbleNode(const scene::ISceneNode* node,
-                      const scene::ISceneNode* kart_root)
-{
-    if (g_warp_bubble_nodes.empty())
-        return false;
-    for (; node && node != kart_root; node = node->getParent())
-    {
-        if (g_warp_bubble_nodes.count(node))
-            return true;
-    }
-    return false;
-}   // isWarpBubbleNode
-
 // Remembers the wheels of a kart for getWheelTwist in relativity_visual.vert
 void addKartWheels(AbstractKart* kart, const core::matrix4& transform,
                    const btVector3& velocity)
@@ -1065,7 +1148,7 @@ float getKartWheelRadius(const scene::ISceneNode* node)
 }   // getKartWheelRadius
 
 // The relativity flag of a part of a kart for the shaders, see
-// getKartDopplerTint in relativity_visual.vert.
+// getObjectDoppler in relativity_visual.vert.
 float getKartRelativityFlag(const scene::ISceneNode* kart_root, int image)
 {
     btVector3 centre, direction;
@@ -1135,6 +1218,14 @@ bool shouldDisableRelativityVisualsForNode(const scene::ISceneNode* node)
     return false;
 }   // shouldDisableRelativityVisualsForNode
 
+// If the renderer can shift the colors of the whole picture
+bool hasDopplerPass()
+{
+    if (irr_driver->getVideoDriver()->getDriverType() == video::EDT_VULKAN)
+        return GE::needsDeferredRendering();
+    return CVS->isDeferredEnabled();
+}   // hasDopplerPass
+
 std::array<float, SP_RELATIVITY_UBO_FLOAT_COUNT> buildRelativityUBOTail(
     unsigned player_index)
 {
@@ -1157,6 +1248,10 @@ std::array<float, SP_RELATIVITY_UBO_FLOAT_COUNT> buildRelativityUBOTail(
     tail[2] = visual_state.m_item_active ? 1.0f : 0.0f;
     tail[3] = visual_state.m_doppler_active ?
         visual_state.m_doppler_strength : 0.0f;
+    // Only advanced lighting has a pass that shifts the colors of the picture.
+    // Without it moving objects are tinted instead.
+    if (tail[3] > 1.0005f && !hasDopplerPass())
+        tail[3] = 3.0f;
     tail[4] = visual_state.m_gamma;
     tail[5] = visual_state.m_inverse_gamma;
     tail[6] = visual_state.m_beta_vector.x();
@@ -1596,13 +1691,13 @@ void updateRelativityKartVelocities(unsigned player_index)
     g_kart_wheels.clear();
     g_extra_kart_images.clear();
     g_warp_bubble_lenses.clear();
-    g_warp_bubble_nodes.clear();
     if (player_index == 0)
     {
         g_seen_karts.clear();
         g_fast_karts.clear();
     }
     g_kart_contraction_c_light = 0.0f;
+    g_shows_object_doppler = false;
     World* world = World::getWorld();
     if (!world)
         return;
@@ -1622,6 +1717,9 @@ void updateRelativityKartVelocities(unsigned player_index)
         if (state.m_valid && state.m_item_active)
             g_kart_contraction_c_light = state.m_c_light;
         g_kart_image_eye = eye;
+        g_doppler_observer = state;
+        g_shows_object_doppler = state.m_valid && state.m_doppler_active &&
+            state.m_doppler_strength > 1.0005f;
     }
     const double now = getDrawnWorldTime();
     g_kart_image_camera = player_index;
@@ -1717,11 +1815,11 @@ void updateRelativityKartVelocities(unsigned player_index)
                 }
                 KartImage image = updateKartImage(sample,
                     seen_samples[0], eye, g_kart_contraction_c_light);
+                // The camera moves with it
+                image.m_doppler = g_shows_object_doppler ? 1.0f : 0.0f;
                 // The bubble can't be seen before its light arrives
                 const scene::ISceneNode* bubble = !chased && sample.m_shielded ?
                     kart->getAttachment()->getNode() : NULL;
-                if (bubble)
-                    g_warp_bubble_nodes.insert(bubble);
                 if (!chased)
                 {
                     image.m_doppler = getKartDoppler(seen_samples[0], state,
@@ -1821,6 +1919,7 @@ void fillNodeRelativityVelocity(const irr::scene::ISceneNode* node,
                                        model_matrix[14]);
         velocity = estimateNodeVelocity(node, position);
     }
+    const core::vector3df own_velocity = velocity;
     if (image > 0)
     {
         const btVector3& v =
@@ -1841,19 +1940,12 @@ void fillNodeRelativityVelocity(const irr::scene::ISceneNode* node,
         out[3] = 1.0f;
     else
         out[3] = moveKartPartToImage(kart_root, transform, image) ?
-            getKartRelativityFlag(kart_root, image) : 0.0f;
+            getKartRelativityFlag(kart_root, image) : getDopplerFlag(node,
+            node->getAbsoluteTransformation(), own_velocity);
 
     auto it = g_kart_images.find(kart_root);
     if (!transform || it == g_kart_images.end())
         return;
-    // The colour of the bubble itself hides a weak tint
-    if (isWarpBubbleNode(node, kart_root) && out[3] < -1.0f)
-    {
-        const float doppler = -1.0f - out[3];
-        out[3] = -1.0f - std::max(0.05f,
-            std::min(doppler * doppler * doppler, 20.0f));
-    }
-
     const scene::ISceneNode* hidden = image > 0 ?
         g_extra_kart_images.at(kart_root).at(image - 1).m_hidden_bubble :
         it->second.m_hidden_bubble;
@@ -2837,6 +2929,8 @@ void addObject(SPMeshNode* node)
         if (!disable_relativity_visual &&
             moveKartPartToImage(kart_root, &instance_matrix))
             relativity_flag = getKartRelativityFlag(kart_root, 0);
+        else if (!disable_relativity_visual)
+            relativity_flag = getDopplerFlag(node, model_matrix, node_velocity);
         // Wheels are not skinned, so the shader gets their radius here
         const float wheel_radius = getKartWheelRadius(node);
         const short skinning_offset = (short)(wheel_radius != 0.0f ?
@@ -3493,6 +3587,7 @@ void resetRelativityNodeCaches()
 {
     g_no_warp_texture_cache.clear();
     g_relativity_motion_states.clear();
+    g_doppler_motion_states.clear();
     g_node_velocity_overrides.clear();
     g_kart_histories.clear();
     g_kart_images.clear();

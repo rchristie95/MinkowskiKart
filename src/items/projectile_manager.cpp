@@ -117,6 +117,23 @@ void ProjectileManager::updateGraphics(float dt)
 }   // updateGraphics
 
 // -----------------------------------------------------------------------------
+/** Adds the scene nodes of all flying projectiles and of all explosions. */
+void ProjectileManager::getNodes(
+    std::vector<irr::scene::ISceneNode*>* nodes) const
+{
+    for (auto& p : m_active_projectiles)
+    {
+        if (p.second->getNode())
+            nodes->push_back(p.second->getNode());
+    }
+    for (HitEffect* effect : m_active_hit_effects)
+    {
+        if (effect->getNode())
+            nodes->push_back(effect->getNode());
+    }
+}   // getNodes
+
+// -----------------------------------------------------------------------------
 /** General projectile update call. */
 void ProjectileManager::update(int ticks)
 {

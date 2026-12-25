@@ -17,6 +17,7 @@ layout(location = 0) out vec4 o_color;
 layout(location = 9) in float f_facing;
 #endif
 #include "../utils/encode_normal.frag"
+#include "../utils/doppler_mark.frag"
 layout(location = 1) out vec4 o_normal;
 #endif
 
@@ -57,7 +58,8 @@ void main()
     vec3 pbr = sampleMeshTexture2(f_material_id, f_uv).xyz;
     if (u_deferred)
     {
-        o_color = vec4(diffuse_color, pbr.z);
+        o_color = vec4(diffuse_color, packGlow(
+            u_camera.m_relativity_params.y, pbr.z, f_vertex_color.a));
         o_normal.xy = EncodeNormal(normal);
         o_normal.zw = pbr.xy;
     }

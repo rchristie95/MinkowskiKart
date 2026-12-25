@@ -87,6 +87,16 @@ Explosion::~Explosion()
 }   // ~Explosion
 
 //-----------------------------------------------------------------------------
+irr::scene::ISceneNode* Explosion::getNode() const
+{
+#ifndef SERVER_ONLY
+    if (m_emitter)
+        return m_emitter->getNode();
+#endif
+    return NULL;
+}   // getNode
+
+//-----------------------------------------------------------------------------
 /** Updates the explosion, called one per time step.
  *  \param dt Time step size.
  *  \return true If the explosion is finished.

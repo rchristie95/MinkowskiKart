@@ -73,6 +73,7 @@ void main()
 
     v_color = i_color.zyxw;
     v_color.rgb *= getKartDopplerTint(i_scale.w);
+    v_color.a = getMarkedAlpha(v_color.a, i_scale.w);
     v_hue_change = float(i_misc_data.y) * 0.01;
     v_velocity = i_velocity;
     v_disable_relativity_visual = i_scale.w;

@@ -28,6 +28,7 @@
 #include "graphics/particle_emitter.hpp"
 #include "graphics/particle_kind.hpp"
 #include "graphics/particle_kind_manager.hpp"
+#include "graphics/stk_particle.hpp"
 #include "guiengine/engine.hpp"
 #include "items/attachment.hpp"
 #include "karts/abstract_kart.hpp"
@@ -810,8 +811,13 @@ void KartGFX::setPaused(bool paused)
         {
             m_paused_rates.push_back(
                 emitter ? emitter->getCreationRateFloat() : 0.0f);
-            if (emitter)
-                emitter->setCreationRateAbsolute(0.0f);
+            if (!emitter)
+                continue;
+            emitter->setCreationRateAbsolute(0.0f);
+            // Particles that already exist would wait where they are until the
+            // kart is visible
+            if (emitter->getNode())
+                emitter->getNode()->setVisible(false);
         }
         for (scene::ISceneNode* light : { m_nitro_light, m_skidding_light_1,
                                           m_skidding_light_2, m_doppler_light })
@@ -826,8 +832,11 @@ void KartGFX::setPaused(bool paused)
     {
         for (unsigned int i = 0; i < m_all_emitters.size(); i++)
         {
-            if (m_all_emitters[i])
-                m_all_emitters[i]->setCreationRateAbsolute(m_paused_rates[i]);
+            if (!m_all_emitters[i])
+                continue;
+            m_all_emitters[i]->setCreationRateAbsolute(m_paused_rates[i]);
+            if (m_all_emitters[i]->getNode())
+                m_all_emitters[i]->getNode()->setVisible(true);
         }
         for (scene::ISceneNode* light : m_paused_lights)
             light->setVisible(true);

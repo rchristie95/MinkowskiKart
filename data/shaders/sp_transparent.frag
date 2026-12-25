@@ -5,6 +5,7 @@ in vec2 uv;
 in vec4 color;
 out vec4 o_diffuse_color;
 
+#stk_include "utils/doppler_mark.frag"
 #stk_include "utils/sp_texture_sampling.frag"
 
 void main()
@@ -15,12 +16,12 @@ void main()
     {
         finalcolor = diffusecolor;
         finalcolor.xyz *= color.xyz;
-        finalcolor.a *= color.a;
+        finalcolor.a *= getUnmarkedAlpha(color.a);
     }
     else
     {
         diffusecolor.xyz *= color.xyz;
-        diffusecolor.a *= color.a;
+        diffusecolor.a *= getUnmarkedAlpha(color.a);
         vec3 tmp = vec3(gl_FragCoord.xy / u_screen, gl_FragCoord.z);
         tmp = 2. * tmp - 1.;
         vec4 xpos = vec4(tmp, 1.0);

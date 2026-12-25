@@ -44,7 +44,7 @@ Minkowski Kart is a physics-inspired arcade game built for fast, playful racing.
 
 ## Controls
 
-Controls are configurable in **Options → Controls**. Keyboard and gamepad/joystick input are supported. **H** (or pressing the right stick of a gamepad) switches your headlights on and off. For local multiplayer, configure a separate input device or distinct keys for each player, choose **Splitscreen Multiplayer**, and press each device's fire control to join.
+Controls are configurable in **Options → Controls**. Keyboard and gamepad/joystick input are supported. **H** (or pressing the right stick of a gamepad) switches your headlights on and off. **R** (or pressing the left stick) switches the true redshift and blueshift on and off, see **Options → Relativity**. For local multiplayer, configure a separate input device or distinct keys for each player, choose **Splitscreen Multiplayer**, and press each device's fire control to join.
 
 ## Build from source
 

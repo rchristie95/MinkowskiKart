@@ -107,6 +107,8 @@ private:
     friend class Camera;   // Give Camera access to constructor
              CameraEnd(int camera_index, AbstractKart* kart);
     virtual ~CameraEnd() {}
+    void keepAboveRoad();
+
 public:
 
     static void readEndCamera(const XMLNode &root);

@@ -67,12 +67,14 @@ struct ObserverVisualStateCacheEntry
 {
     bool                            m_valid;
     int                             m_tick;
+    bool                            m_true_doppler;
     btVector3                       m_observer_position;
     Relativity::ObserverVisualState m_state;
 
     ObserverVisualStateCacheEntry()
         : m_valid(false),
           m_tick(std::numeric_limits<int>::min()),
+          m_true_doppler(false),
           m_observer_position(0.0f, 0.0f, 0.0f),
           m_state()
     {
@@ -308,7 +310,10 @@ ObserverVisualState buildObserverVisualState(
     {
         const ObserverVisualStateCacheEntry& cached =
             g_observer_visual_state_cache[kart_id];
+        // The option can be changed while the race is paused
         if (cached.m_valid && cached.m_tick == current_tick &&
+            cached.m_true_doppler ==
+                UserConfigParams::m_relativity_true_doppler &&
             (cached.m_observer_position - observer_position).length2()
                 <= btScalar(1.0e-8f))
         {
@@ -323,6 +328,7 @@ ObserverVisualState buildObserverVisualState(
             getKartIndexedEntry(g_observer_visual_state_cache, kart_id);
         cache.m_valid = true;
         cache.m_tick = current_tick;
+        cache.m_true_doppler = UserConfigParams::m_relativity_true_doppler;
         cache.m_observer_position = observer_position;
         cache.m_state = state;
         return state;
@@ -365,6 +371,15 @@ ObserverVisualState buildObserverVisualState(
     {
         doppler_active = true;
         doppler_strength = 1.0f;
+    }
+    // Always the realistic effect, which also replaces the one of the items.
+    // After the finish the camera looks back at the kart, and with a high speed
+    // almost everything would be black.
+    if (UserConfigParams::m_relativity_true_doppler &&
+        !observer_kart->hasFinishedRace())
+    {
+        doppler_active = true;
+        doppler_strength = 2.0f;
     }
     // c_light is observer-local: split-screen karts may be under different
     // time-dilation or warp-bubble effects in the same simulation tick.

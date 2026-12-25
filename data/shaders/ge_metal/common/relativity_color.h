@@ -207,7 +207,8 @@ inline float3 applyScannerOverlay(constant CameraBuffer& u_camera,
                dopplerScannerRing(u_camera, frag_coord));
 }
 
-// The realistic Doppler effect for a broad spectrum, used after a photon hit.
+// The realistic Doppler effect for a broad spectrum, used after a photon hit and
+// with the option for true redshift and blueshift.
 // Sunlight and what surfaces reflect are continuous, so other parts of the
 // spectrum move into view instead of leaving rings of pure colors.
 
@@ -248,9 +249,19 @@ inline float3 getBroadDopplerShift(float3 color, float doppler)
 
 inline float3 applyDopplerShift(constant CameraBuffer& u_camera,
                                 float2 frag_coord, float3 color,
-                                float3 view_dir)
+                                float3 view_dir, float packed_glow)
 {
     if (!dopplerVisualsEnabled(u_camera)) return color;
+
+    // Moving objects, also seen by an observer at rest
+    float object_doppler = unpackDoppler(u_relativity_params.y, packed_glow);
+    if (object_doppler > 0.0)
+    {
+        if (object_doppler == 1.0) return color;
+        return mix(color, getBroadDopplerShift(color,
+            clamp(object_doppler, 0.2, 5.0)),
+            min(u_relativity_params.y - 1.0, 1.0));
+    }
 
     float3 beta = u_relativity_beta.xyz;
     float beta2 = dot(beta, beta);

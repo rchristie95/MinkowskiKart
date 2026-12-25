@@ -75,6 +75,13 @@
                     </div>
                     -->
                     <spacer width="5" height="4%"/>
+                    <div layout="horizontal-row" width="90%" height="fit" align="center">
+                        <spacer width="5%" height="100%"/>
+                        <checkbox id="true_doppler"/>
+                        <spacer width="1%" height="100%"/>
+                        <label height="100%" I18N="In the relativity options" text="True redshift and blueshift" word_wrap="true"/>
+                    </div>
+                    <spacer width="5" height="3%"/>
                     <label id="rules-info" width="90%" height="10%" align="center" word_wrap="true"
                            text_align="center"/>
                     <spacer width="5" height="4%"/>

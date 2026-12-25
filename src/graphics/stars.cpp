@@ -98,6 +98,14 @@ void Stars::reset()
 }   // reset
 
 // ----------------------------------------------------------------------------
+/** Hides the stars for a while, or shows them again if they are enabled. */
+void Stars::setVisible(bool visible)
+{
+    for (scene::ISceneNode* node : m_nodes)
+        node->setVisible(visible && m_enabled);
+}   // setVisible
+
+// ----------------------------------------------------------------------------
 
 void Stars::update(float delta_t)
 {

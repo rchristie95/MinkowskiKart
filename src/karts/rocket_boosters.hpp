@@ -88,6 +88,7 @@ private:
     bool m_paused = false;
 
     void setBurning(bool burning);
+    void setParticlesVisible(bool visible);
     void drop();
     void logState(const char* state) const;
     void updateDropped(float dt);

@@ -12,6 +12,7 @@ in float camdist;
 layout(location = 0) out vec4 o_diffuse_color;
 layout(location = 1) out vec4 o_normal_color;
 
+#stk_include "utils/doppler_mark.frag"
 #stk_include "utils/encode_normal.frag"
 #stk_include "utils/rgb_conversion.frag"
 #stk_include "utils/sp_texture_sampling.frag"
@@ -75,7 +76,8 @@ void main()
 #if defined(Advanced_Lighting_Enabled)
     vec4 layer_2 = multi_sampleTextureLayer2(uv, camdist);
     vec4 layer_3 = multi_sampleTextureLayer3(uv, camdist);
-    o_diffuse_color = vec4(final_color, layer_2.z);
+    o_diffuse_color = vec4(final_color, packGlow(u_relativity_params.y,
+        layer_2.z, color.a));
 
     vec3 tangent_space_normal = 2.0 * layer_3.xyz - 1.0;
     vec3 frag_tangent = normalize(tangent);

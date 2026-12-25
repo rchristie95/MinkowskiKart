@@ -12,6 +12,7 @@ layout(push_constant) uniform Constants
 #include "utils/camera.glsl"
 #include "utils/constants_utils.glsl"
 #include "utils/sample_mesh_texture.glsl"
+#include "utils/doppler_view.glsl"
 #include "../utils/displace_utils.frag"
 
 layout (set = 3, binding = 0) uniform sampler2D u_displace_mask;
@@ -28,10 +29,12 @@ layout (set = 3, binding = 1) uniform sampler2D u_displace_ssr;
 void main()
 {
 #ifdef PBR_ENABLED
-    vec4 color = sampleMeshTexture0(f_material_id, f_uv) * f_vertex_color;
+    vec4 color = sampleMeshTexture0(f_material_id, f_uv) *
+        vec4(f_vertex_color.rgb, getUnmarkedAlpha(f_vertex_color.a));
     vec3 mixed_color = color.xyz;
     float alpha = color.w;
-    mixed_color = convertColor(mixed_color);
+    mixed_color = shiftTransparentColor(convertColor(mixed_color),
+        f_vertex_color.a);
     if (u_ssr)
     {
         float alpha = sampleMeshTexture0(f_material_id, f_uv).a;

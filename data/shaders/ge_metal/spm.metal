@@ -156,6 +156,8 @@ vertex VOut ge_spm_vertex(
 
     o.f_vertex_color = in.v_color.zyxw * getVertexColor(obj.m_custom_vertex_color);
     o.f_vertex_color.rgb *= getKartDopplerTint(u_camera, obj.m_velocity.w);
+    o.f_vertex_color.a = getMarkedAlpha(u_camera, o.f_vertex_color.a,
+        obj.m_velocity.w);
     o.f_uv           = in.v_uv + obj.m_texture_trans;
     o.f_uv_two       = in.v_uv_two;
     o.f_material_id  = obj.m_material_id;
@@ -222,6 +224,8 @@ vertex VOut ge_spm_skinning_vertex(
 
     o.f_vertex_color = in.v_color.zyxw * getVertexColor(obj.m_custom_vertex_color);
     o.f_vertex_color.rgb *= getKartDopplerTint(u_camera, obj.m_velocity.w);
+    o.f_vertex_color.a = getMarkedAlpha(u_camera, o.f_vertex_color.a,
+        obj.m_velocity.w);
     o.f_uv           = in.v_uv + obj.m_texture_trans;
     o.f_uv_two       = in.v_uv_two;
     o.f_material_id  = obj.m_material_id;

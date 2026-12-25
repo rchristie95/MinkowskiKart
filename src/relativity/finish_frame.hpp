@@ -25,10 +25,10 @@
 
 #include <vector>
 
-/** The finish of a race in the frame of the winner. Everything here compares two
+/** The finish of a race in the frame of the player. Everything here compares two
  *  inertial frames: that of the track, and one that moves with a constant
  *  velocity v in it. All positions and times are relative to one event, the
- *  winner crossing the line, which has the time and position 0 in both. */
+ *  player crossing the line, which has the time and position 0 in both. */
 namespace Relativity
 {
 

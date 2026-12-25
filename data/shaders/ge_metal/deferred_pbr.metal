@@ -53,6 +53,7 @@ using namespace metal;
 #include "shared/handle_pbr.h"          // handlePBRDeferred (+ accumulateLights via pbr_light.h)
 #include "common/sun_shadow.h"          // getSunShadowFactor
 #include "common/decode_normal.h"       // DecodeNormal
+#include "common/doppler_mark.h"
 
 // ---------------------------------------------------------------------------
 // Sun-shadow atlas texture/sampler slots. shared/ge_metal_bindings.h maps the
@@ -127,7 +128,8 @@ fragment FragOut deferred_pbr_main(
     float4 color_data  = u_color.read(px, 0);
     float4 normal_data = u_normal.read(px, 0);
     float3 diffuse_color = color_data.xyz;
-    float3 pbr = float3(normal_data.zw, color_data.w);
+    float3 pbr = float3(normal_data.zw,
+        unpackGlow(u_camera.m_relativity_params.y, color_data.w));
     float3 world_normal = DecodeNormal(normal_data.xy);
 
     // GLSL feeds gl_FragCoord.xy (with the sampled device depth as z) into

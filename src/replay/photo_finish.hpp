@@ -30,9 +30,9 @@ namespace irr
     struct SEvent;
 }
 
-/** Shows the finish of a race again in slow motion before the results: first as
- *  a camera next to the line sees it, then in the frame of the winner, as places
- *  of the karts at the same time of that frame.
+/** Shows the player crossing the line again in slow motion before the results:
+ *  first as a camera at rest next to the line sees it, then in the frame of the
+ *  player, as places of the karts at the same time of that frame.
  *
  *  The world stands still meanwhile, and only scene nodes are moved, so this
  *  can't change the race or its results. */
@@ -61,12 +61,15 @@ namespace PhotoFinish
     // For the renderer, only while isPlaying()
     /** The time of the track that is shown by the camera at the line. */
     double getDrawnTime();
+    /** The speed of light on the track. Items that change it for the kart of the
+     *  player don't matter for a camera next to the line. */
+    float getLightSpeed();
     /** If light needs time. Otherwise the picture is what is measured, not what
      *  is seen, so the renderer must not add any effects of relativity. */
     bool showsLight();
     void getKartMotion(const AbstractKart* kart, btVector3* velocity,
                        float* gamma, bool* shielded);
-    /** The shape of a kart in the frame of the winner: it is this many times
+    /** The shape of a kart in the frame of the player: it is this many times
      *  longer along the direction of its movement, before the view matrix
      *  contracts everything.
      *  \return False if node is not the root of a kart, or without this frame. */

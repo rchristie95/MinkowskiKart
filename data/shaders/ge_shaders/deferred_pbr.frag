@@ -14,6 +14,7 @@ layout(push_constant) uniform Constants
 #include "utils/handle_pbr.glsl"
 #include "utils/sun_shadow.glsl"
 #include "../utils/decodeNormal.frag"
+#include "../utils/doppler_mark.frag"
 
 void main()
 {
@@ -24,7 +25,8 @@ void main()
     vec4 color_data = texelFetch(u_color, px, 0);
     vec4 normal_data = texelFetch(u_normal, px, 0);
     vec3 diffuse_color = color_data.xyz;
-    vec3 pbr = vec3(normal_data.zw, color_data.w);
+    vec3 pbr = vec3(normal_data.zw,
+        unpackGlow(u_camera.m_relativity_params.y, color_data.w));
     vec3 world_normal = DecodeNormal(normal_data.xy);
     makeWet(diffuse_color, pbr, world_normal);
     vec3 xpos = getPosFromUVDepth(vec3(gl_FragCoord.xy, depth),

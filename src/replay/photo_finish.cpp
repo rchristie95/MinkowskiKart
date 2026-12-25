@@ -42,9 +42,13 @@ namespace PhotoFinish
 #include "graphics/2dutils.hpp"
 #include "graphics/camera/camera.hpp"
 #include "graphics/irr_driver.hpp"
+#include "graphics/slip_stream.hpp"
 #include "graphics/sp/sp_base.hpp"
+#include "graphics/stars.hpp"
+#include "graphics/stk_particle.hpp"
 #include "guiengine/engine.hpp"
 #include "guiengine/scalable_font.hpp"
+#include "items/projectile_manager.hpp"
 #include "karts/controller/controller.hpp"
 #include "karts/kart.hpp"
 #include "karts/kart_gfx.hpp"
@@ -80,16 +84,19 @@ namespace PhotoFinish
 {
 namespace
 {
-/** How long before the first kart crosses the line everything is recorded, in
+/** How long before the player crosses the line everything is recorded, in
  *  seconds of the track. Much longer than what is shown: light from karts far
- *  away was emitted earlier, and the winner's frame also shows them earlier. */
+ *  away was emitted earlier, and the player's frame also shows them earlier. */
 const double RECORD_BEFORE = 6.0;
 const double RECORD_AFTER  = 2.0;
-/** What is shown before and after the winner crosses the line. */
-const double SHOW_BEFORE = 0.8;
-const double SHOW_AFTER  = 0.5;
-/** No replay if the winner was in a warp bubble in this time before the line. */
+/** What is shown before and after the player crosses the line. */
+const double SHOW_BEFORE = 0.45;
+const double SHOW_AFTER  = 0.35;
+/** No replay if the player was in a warp bubble in this time before the line. */
 const double WARP_BEFORE = 2.0;
+/** The longest and shortest time for one of the two views, in real seconds. The
+ *  results have to wait for both. */
+const double MIN_DURATION = 3.0, MAX_DURATION = 4.8;
 /** Speed compared with that of the race. */
 const double SLOW_MOTION = 0.25;
 
@@ -101,6 +108,8 @@ struct Sample
     btQuaternion m_rotation;
     btVector3    m_velocity;
     float        m_gamma;
+    /** The speed of light for this kart. */
+    float        m_c_light;
     float        m_steer;
     bool         m_shielded;
     bool         m_visible;
@@ -109,7 +118,7 @@ struct Sample
 struct KartRecord
 {
     std::deque<Sample> m_samples;
-    /** When it crossed the line, or < 0. */
+    /** When it crossed the line at the end of the race, or < 0. */
     double             m_finish_time;
     /** What is shown now. */
     Sample             m_shown;
@@ -117,7 +126,7 @@ struct KartRecord
     float              m_stretch;
     /** Whether it was visible before the replay. */
     bool               m_was_visible;
-    /** Its path relative to the finish of the winner. */
+    /** Its path relative to the finish of the player. */
     std::vector<Relativity::FrameEvent> m_path;
     KartModel::AnimationFrameType       m_animation;
 
@@ -125,35 +134,44 @@ struct KartRecord
                    m_animation(KartModel::AF_DEFAULT) {}
 };   // struct KartRecord
 
-enum State { RECORDING, AT_THE_LINE, WINNERS_FRAME, DONE };
+enum State { RECORDING, AT_THE_LINE, PLAYERS_FRAME, DONE };
 
 State  g_state = RECORDING;
 bool   g_skip = false;
 /** One for each kart of the world. */
 std::vector<KartRecord> g_records;
-double g_first_finish = -1.0;
-
-int          g_winner = -1;
-Sample       g_winner_at_line;
-float        g_c_light = 0.0f;
+/** When the player crossed the line, or < 0. */
+double g_finish = -1.0;
+/** The kart of the player. */
+int          g_player = -1;
+Sample       g_player_at_line;
+/** For the player at the line, and for the camera next to it. */
+float        g_c_light = 0.0f, g_track_c_light = 0.0f;
+/** From the time since the start to the clock of the race. */
+double       g_clock_offset = 0.0;
 /** Directions at the line. */
 btVector3    g_forward, g_up, g_right;
-/** What is shown: seconds since the winner crossed the line. The time on the
- *  track at the camera, or the time in the frame of the winner. */
+/** What is shown: seconds since the player crossed the line. The time on the
+ *  track at the camera, or the time in the frame of the player. */
 double       g_time = 0.0, g_end = 0.0;
 /** Shown seconds for each real second. */
 double       g_rate = 1.0;
 double       g_last_real_time = 0.0;
 btVector3    g_eye;
-/** On which side of the winner the camera is, 1 or -1. */
+/** On which side of the player the camera is, 1 or -1. */
 float        g_side = 1.0f;
-core::stringw g_title, g_text, g_text2;
+core::stringw g_title, g_text;
+/** Explains the clock that is shown. */
+core::stringw g_clock_text;
 
 struct SavedCamera
 {
     core::vector3df m_position, m_target, m_up;
     float           m_fov, m_near;
 } g_saved_camera;
+
+/** Things of the moment when the world stopped, which are hidden. */
+std::vector<scene::ISceneNode*> g_hidden_nodes;
 
 // ----------------------------------------------------------------------------
 /** The time at which the karts are drawn in the race. */
@@ -171,17 +189,12 @@ bool isSuitableRace()
         !RaceManager::get()->isLinearRaceMode() ||
         RaceManager::get()->isTutorialMode() ||
         RaceManager::get()->isBenchmarking() ||
+        world->getClockMode() != WorldStatus::CLOCK_CHRONO ||
         NetworkConfig::get()->isNetworking() || ProfileWorld::isProfileMode() ||
         RaceManager::get()->getNumLocalPlayers() != 1 ||
         Camera::getNumCameras() != 1)
         return false;
-    int real_karts = 0;
-    for (unsigned int i = 0; i < world->getNumKarts(); i++)
-    {
-        if (!world->getKart(i)->isGhostKart())
-            real_karts++;
-    }
-    return real_karts > 1;
+    return true;
 }   // isSuitableRace
 
 // ----------------------------------------------------------------------------
@@ -260,16 +273,46 @@ btVector3 findEye(const btVector3& from, const btVector3& to)
 }   // findEye
 
 // ----------------------------------------------------------------------------
+/** Returns a time in seconds of the simulation like the other times of the race
+ *  are displayed. */
+core::stringw getClock(double time)
+{
+    return StringUtils::toWString(StringUtils::timeToString(
+        (float)(time * Relativity::getRaceTimeScale()), 2));
+}   // getClock
+
+// ----------------------------------------------------------------------------
+/** Returns the time of the track or the clock of the player at a shown time. */
+double getClockTime(double time)
+{
+    if (g_state == AT_THE_LINE)
+        return g_finish - g_clock_offset + time;
+    // The player is at rest in its frame, so this is the time of its own clock
+    const Kart* kart =
+        dynamic_cast<const Kart*>(World::getWorld()->getKart(g_player));
+    return time + (kart ? kart->getFinishProperTime() : 0.0);
+}   // getClockTime
+
+// ----------------------------------------------------------------------------
+/** Returns how fast this is shown compared with the race. */
+core::stringw getSlowMotion()
+{
+    return StringUtils::toWString(StringUtils::toString((int)std::round(
+        g_rate * 100.0)) + "%");
+}   // getSlowMotion
+
+// ----------------------------------------------------------------------------
 void setLength(double begin, double end)
 {
     // The race is not shown at the speed at which it is simulated
-    const double MIN_DURATION = 4.0, MAX_DURATION = 9.0;
     const double length = end - begin;
     g_rate = SLOW_MOTION / Relativity::getRaceTimeScale();
     g_rate = std::max(length / MAX_DURATION,
                       std::min(length / MIN_DURATION, g_rate));
     g_time = begin;
     g_end  = end;
+    // The first frame can take longer and doesn't count
+    g_last_real_time = 0.0;
     Log::info("PhotoFinish", "Show %.2f s to %.2f s in %.1f s, time scale %.2f.",
               begin, end, length / g_rate, Relativity::getRaceTimeScale());
 }   // setLength
@@ -277,7 +320,7 @@ void setLength(double begin, double end)
 // ----------------------------------------------------------------------------
 double getRecordEnd()
 {
-    return g_records[g_winner].m_samples.back().m_time;
+    return g_records[g_player].m_samples.back().m_time;
 }   // getRecordEnd
 
 // ----------------------------------------------------------------------------
@@ -287,10 +330,71 @@ core::stringw getName(int id)
 }   // getName
 
 // ----------------------------------------------------------------------------
+/** Adds the visible particles below a node. */
+void findParticles(scene::ISceneNode* node,
+                   std::vector<scene::ISceneNode*>* found)
+{
+    const core::array<scene::ISceneNode*>& children = node->getChildren();
+    for (unsigned int i = 0; i < children.size(); i++)
+    {
+        if (dynamic_cast<STKParticle*>(children[i]))
+            found->push_back(children[i]);
+        findParticles(children[i], found);
+    }
+}   // findParticles
+
+// ----------------------------------------------------------------------------
+/** Shows everything again that was hidden by hideLeftOvers. */
+void showLeftOvers()
+{
+    for (scene::ISceneNode* node : g_hidden_nodes)
+    {
+        node->setVisible(true);
+        node->drop();
+    }
+    g_hidden_nodes.clear();
+}   // showLeftOvers
+
+// ----------------------------------------------------------------------------
+/** Hides sparks of collisions, slipstreams, projectiles and explosions. They
+ *  belong to the moment when the world stopped, not to the finish. */
+void hideLeftOvers()
+{
+    std::vector<scene::ISceneNode*> nodes;
+    for (unsigned int i = 0; i < World::getWorld()->getNumKarts(); i++)
+    {
+        AbstractKart* kart = World::getWorld()->getKart(i);
+        findParticles(kart->getNode(), &nodes);
+        if (kart->getSlipstream())
+            kart->getSlipstream()->getNodes(&nodes);
+    }
+    ProjectileManager::get()->getNodes(&nodes);
+    for (scene::ISceneNode* node : nodes)
+    {
+        if (!node->isVisible())
+            continue;
+        node->setVisible(false);
+        node->grab();
+        g_hidden_nodes.push_back(node);
+    }
+}   // hideLeftOvers
+
+// ----------------------------------------------------------------------------
+/** Hides effects that belong to the moment when the world stopped. */
+void setEffectsPaused(AbstractKart* abstract_kart, bool paused)
+{
+    if (abstract_kart->getKartGFX())
+        abstract_kart->getKartGFX()->setPaused(paused);
+    Kart* kart = dynamic_cast<Kart*>(abstract_kart);
+    if (kart && kart->getStarsEffect())
+        kart->getStarsEffect()->setVisible(!paused);
+}   // setEffectsPaused
+
+// ----------------------------------------------------------------------------
 void startAtTheLine()
 {
     g_state = AT_THE_LINE;
-    const btVector3& line = g_winner_at_line.m_position;
+    const btVector3& line = g_player_at_line.m_position;
     const btVector3 from = line + g_up;
     // A bit behind the line, looking towards the karts
     const btVector3 ahead = line + g_forward * 3.5f + g_up * 1.6f;
@@ -300,17 +404,9 @@ void startAtTheLine()
     g_eye = g_side > 0.0f ? right : left;
 
     // The camera sees the finish when its light arrives
-    const double delay = g_eye.distance(line) / g_c_light;
-    double after = SHOW_AFTER;
-    for (const KartRecord& r : g_records)
-    {
-        // Also the next kart, if it isn't far behind
-        const double t = r.m_finish_time - g_first_finish + 0.25;
-        if (r.m_finish_time >= 0.0 && t > after && t < 1.2)
-            after = t;
-    }
-    const double record_end = getRecordEnd() - g_first_finish;
-    setLength(delay - SHOW_BEFORE, std::min(record_end, delay + after));
+    const double delay = g_eye.distance(line) / g_track_c_light;
+    const double record_end = getRecordEnd() - g_finish;
+    setLength(delay - SHOW_BEFORE, std::min(record_end, delay + SHOW_AFTER));
 
     // The light that arrives first was emitted before that
     SP::clearKartHistories();
@@ -320,7 +416,7 @@ void startAtTheLine()
         const std::deque<Sample>& samples = g_records[i].m_samples;
         size_t begin = 0, end = 0;
         while (end < samples.size() &&
-               samples[end].m_time < g_first_finish + g_time)
+               samples[end].m_time < g_finish + g_time)
         {
             // As in the race, the light from before a jump is ignored.
             // Otherwise the kart could be seen only there, far from the line.
@@ -337,61 +433,56 @@ void startAtTheLine()
         }
     }
     g_title = _("Photo finish");
-    //I18N: In the replay of the finish. %s is the name of a kart.
-    g_text  = _("%s wins, seen by a camera at the line.", getName(g_winner));
-    g_text2 = _("Light needs time to get here, so distant karts are seen later "
-                "than close ones.");
+    //I18N: In the replay of the finish. The values are two times, and the speed
+    //I18N: compared with the race, like 15%
+    g_clock_text = _("You crossed the line at %s, seen here at %s. Slow motion: "
+        "%s", getClock(getClockTime(0.0)), getClock(getClockTime(delay)),
+        getSlowMotion());
+    g_text = _("Light needs time to get here, so distant karts are seen later.");
 }   // startAtTheLine
 
 // ----------------------------------------------------------------------------
 /** \return False if there is no such frame. */
-bool startWinnersFrame()
+bool startPlayersFrame()
 {
-    const btVector3& v = g_winner_at_line.m_velocity;
+    const btVector3& v = g_player_at_line.m_velocity;
     const float beta = v.length() / g_c_light;
     // In a warp bubble it isn't an inertial frame, and at low speed the same
     // would be shown twice
-    if (beta > 0.995f || beta < 0.1f || g_winner_at_line.m_shielded)
+    if (beta > 0.995f || beta < 0.1f || g_player_at_line.m_shielded)
         return false;
-    g_state = WINNERS_FRAME;
+    g_state = PLAYERS_FRAME;
     SP::clearKartHistories();
 
-    std::vector<std::pair<int, Relativity::FrameEvent> > finishes;
     for (unsigned int i = 0; i < g_records.size(); i++)
     {
         KartRecord& r = g_records[i];
         r.m_path.clear();
         for (const Sample& s : r.m_samples)
         {
-            r.m_path.push_back({ s.m_time - g_first_finish,
-                                 s.m_position - g_winner_at_line.m_position });
-        }
-        if (r.m_finish_time >= 0.0)
-        {
-            finishes.push_back({ (int)i, { r.m_finish_time - g_first_finish,
-                getSample(r, r.m_finish_time).m_position -
-                g_winner_at_line.m_position } });
+            r.m_path.push_back({ s.m_time - g_finish,
+                                 s.m_position - g_player_at_line.m_position });
         }
     }
 
-    // In a warp bubble the winner can be faster than light, which would be
+    // In a warp bubble the player can be faster than light, which would be
     // backwards in time in this frame. Only show the part around the line
     // before that. The recorded times are not perfectly smooth, so leave out
-    // samples that would be a bit backwards, or the winner would flicker.
-    KartRecord& winner = g_records[g_winner];
+    // samples that would be a bit backwards, or the player would flicker.
+    KartRecord& player = g_records[g_player];
     const double TOLERANCE = 0.01;
     size_t line = 0;
-    while (line + 2 < winner.m_path.size() &&
-           winner.m_path[line + 1].m_time < 0.0)
+    while (line + 2 < player.m_path.size() &&
+           player.m_path[line + 1].m_time < 0.0)
         line++;
     std::deque<size_t> shown(1, line);
     double first_shown =
-        Relativity::getFrameTime(winner.m_path[line], v, g_c_light);
+        Relativity::getFrameTime(player.m_path[line], v, g_c_light);
     double last_shown = first_shown;
-    for (size_t i = line + 1; i < winner.m_path.size(); i++)
+    for (size_t i = line + 1; i < player.m_path.size(); i++)
     {
         const double t =
-            Relativity::getFrameTime(winner.m_path[i], v, g_c_light);
+            Relativity::getFrameTime(player.m_path[i], v, g_c_light);
         if (t < last_shown - TOLERANCE)
             break;
         if (t <= last_shown + 1.0e-5)
@@ -402,7 +493,7 @@ bool startWinnersFrame()
     for (size_t i = line; i > 0; i--)
     {
         const double t =
-            Relativity::getFrameTime(winner.m_path[i - 1], v, g_c_light);
+            Relativity::getFrameTime(player.m_path[i - 1], v, g_c_light);
         if (t > first_shown + TOLERANCE)
             break;
         if (t >= first_shown - 1.0e-5)
@@ -417,45 +508,51 @@ bool startWinnersFrame()
     std::deque<Sample> samples;
     for (size_t i : shown)
     {
-        path.push_back(winner.m_path[i]);
-        samples.push_back(winner.m_samples[i]);
+        path.push_back(player.m_path[i]);
+        samples.push_back(player.m_samples[i]);
     }
-    winner.m_path.swap(path);
-    winner.m_samples.swap(samples);
+    player.m_path.swap(path);
+    player.m_samples.swap(samples);
 
-    // The same part of the race. The clock of the winner shows less time for it
+    // The same part of the race. The clock of the player shows less time for it
     // than that of the track.
     const double clock = std::sqrt(1.0 - beta * beta);
     setLength(std::max(-SHOW_BEFORE * clock, first_shown),
               std::min(SHOW_AFTER * clock, last_shown));
 
-    g_title = _("The same finish in the winner's frame at the line");
-    //I18N: In the replay of the finish. The values are the name of a kart, a
-    //I18N: percentage like 84%, and a number like 1.8
-    g_text = _("%s is at rest. The line arrives with %s of the speed of "
-               "light, and the road is %s times shorter.", getName(g_winner),
-               (StringUtils::toString((int)(beta * 100.0f + 0.5f)) + "%")
-               .c_str(),
-               StringUtils::toString(std::round(10.0f /
-               std::sqrt(1.0f - beta * beta)) / 10.0f).c_str());
-    g_text2 = _("Distant karts are shown at other moments of the race, but the "
-                "order at the line is the same.");
-    for (size_t i = 0; i < finishes.size(); i++)
+    //I18N: In the replay of the finish. The values are a time, and the speed
+    //I18N: compared with the race, like 8%
+    g_clock_text = _("At the line it shows %s. Slow motion: %s",
+                     getClock(getClockTime(0.0)), getSlowMotion());
+    g_title = _("The same moment in your frame");
+    const float gamma = std::round(10.0f / std::sqrt(1.0f - beta * beta)) /
+        10.0f;
+    if (gamma > 1.05f)
     {
-        for (size_t j = i + 1; j < finishes.size(); j++)
-        {
-            if (!Relativity::isOrderReversed(finishes[i].second,
-                                             finishes[j].second, v, g_c_light))
-                continue;
-            //I18N: In the replay of the finish. %s are the names of two karts.
-            g_text2 = _("%s and %s crossed the line too close together for "
-                "light to get from one to the other, so their order is reversed "
-                "here. The result stays the same.",
-                getName(finishes[i].first), getName(finishes[j].first));
-        }
+        //I18N: In the replay of the finish. %s is a number like 1.8
+        g_text = _("You are at rest, and the road is %s times shorter.",
+                   StringUtils::toString(gamma).c_str());
+    }
+    else
+        g_text = _("You are at rest, and the line comes to you.");
+    const Relativity::FrameEvent own = { 0.0, btVector3(0.0f, 0.0f, 0.0f) };
+    for (unsigned int i = 0; i < g_records.size(); i++)
+    {
+        const KartRecord& r = g_records[i];
+        // Where it crossed the line is only known while everything is recorded
+        if ((int)i == g_player || r.m_finish_time < r.m_samples.front().m_time)
+            continue;
+        const Relativity::FrameEvent other = { r.m_finish_time - g_finish,
+            getSample(r, r.m_finish_time).m_position -
+            g_player_at_line.m_position };
+        if (!Relativity::isOrderReversed(own, other, v, g_c_light))
+            continue;
+        //I18N: In the replay of the finish. %s is the name of a kart.
+        g_text = _("You and %s were so close that your order is reversed here, "
+                   "but not in the result.", getName(i));
     }
     return true;
-}   // startWinnersFrame
+}   // startPlayersFrame
 
 // ----------------------------------------------------------------------------
 /** Writes the state of the race to the log, which has to be the same before and
@@ -481,39 +578,33 @@ bool start()
 {
     World* world = World::getWorld();
     if (!isSuitableRace() || world->hasRaceEndedEarly() ||
-        g_first_finish < 0.0 || g_records.size() != world->getNumKarts())
+        g_finish < 0.0 || g_records.size() != world->getNumKarts())
         return false;
-    // The finishes of one step of the simulation are not in order
-    g_winner = -1;
-    for (unsigned int i = 0; i < g_records.size(); i++)
+    for (const KartRecord& r : g_records)
     {
-        const KartRecord& r = g_records[i];
         if (r.m_samples.size() < 2)
             return false;
-        if (r.m_finish_time >= 0.0 && (g_winner < 0 ||
-            r.m_finish_time < g_records[g_winner].m_finish_time))
-            g_winner = i;
     }
-    g_first_finish   = g_records[g_winner].m_finish_time;
-    g_winner_at_line = getSample(g_records[g_winner], g_first_finish);
-    if (g_winner_at_line.m_velocity.length() < 0.5f)
+    g_player_at_line = getSample(g_records[g_player], g_finish);
+    if (g_player_at_line.m_velocity.length() < 0.5f)
         return false;
-    // In a warp bubble the winner is faster than its own light. The camera would
+    // In a warp bubble the player is faster than its own light. The camera would
     // show an empty road, and then the kart for only a moment.
-    for (const Sample& s : g_records[g_winner].m_samples)
+    for (const Sample& s : g_records[g_player].m_samples)
     {
-        if (s.m_shielded && s.m_time > g_first_finish - WARP_BEFORE &&
-            s.m_time <= g_first_finish)
+        if (s.m_shielded && s.m_time > g_finish - WARP_BEFORE &&
+            s.m_time <= g_finish)
         {
-            Log::info("PhotoFinish", "Not shown, the winner used the warp drive.");
+            Log::info("PhotoFinish", "Not shown, the player used the warp drive.");
             return false;
         }
     }
-    g_c_light = Relativity::getPhysicsCLightForKart(world->getKart(g_winner));
+    g_c_light = g_player_at_line.m_c_light;
+    g_track_c_light = Relativity::getConfiguredNormalCLight();
 
-    const btMatrix3x3 rotation(g_winner_at_line.m_rotation);
+    const btMatrix3x3 rotation(g_player_at_line.m_rotation);
     g_up      = rotation.getColumn(1).normalized();
-    g_forward = g_winner_at_line.m_velocity;
+    g_forward = g_player_at_line.m_velocity;
     g_forward = (g_forward - g_up * g_forward.dot(g_up)).normalized();
     g_right   = g_up.cross(g_forward);
 
@@ -532,13 +623,12 @@ bool start()
         if (!kart->isGhostKart())
             kart->getKartModel()->setAnimation(KartModel::AF_DEFAULT);
         // Particles would stay behind where the karts really are
-        if (kart->getKartGFX())
-            kart->getKartGFX()->setPaused(true);
+        setEffectsPaused(kart, true);
     }
+    hideLeftOvers();
     logRace("Start");
     SFXManager::get()->pauseAll();
     g_skip = false;
-    g_last_real_time = StkTime::getRealTime();
     startAtTheLine();
     return true;
 }   // start
@@ -555,9 +645,9 @@ void stop()
         kart->getNode()->setVisible(g_records[i].m_was_visible);
         if (!kart->isGhostKart())
             kart->getKartModel()->setAnimation(g_records[i].m_animation);
-        if (kart->getKartGFX())
-            kart->getKartGFX()->setPaused(false);
+        setEffectsPaused(kart, false);
     }
+    showLeftOvers();
     SP::clearKartHistories();
     scene::ICameraSceneNode* camera =
         Camera::getCamera(0)->getCameraSceneNode();
@@ -577,14 +667,14 @@ void showAtTheLine()
     for (unsigned int i = 0; i < g_records.size(); i++)
     {
         // The renderer finds out when the light was emitted
-        showKart(i, getSample(g_records[i], g_first_finish + g_time),
+        showKart(i, getSample(g_records[i], g_finish + g_time),
                  !World::getWorld()->getKart(i)->isGhostKart());
     }
     scene::ICameraSceneNode* camera =
         Camera::getCamera(0)->getCameraSceneNode();
     camera->setViewMatrixAffector(core::matrix4());
     camera->setPosition(Vec3(g_eye).toIrrVector());
-    camera->setTarget(Vec3(g_winner_at_line.m_position - g_forward * 1.5f +
+    camera->setTarget(Vec3(g_player_at_line.m_position - g_forward * 1.5f +
         g_up * 0.5f).toIrrVector());
     camera->setUpVector(Vec3(g_up).toIrrVector());
     camera->setFOV(1.1f);
@@ -603,15 +693,15 @@ core::matrix4 toMatrix(const btMatrix3x3& basis, const btVector3& origin)
 }   // toMatrix
 
 // ----------------------------------------------------------------------------
-/** At one time of the winner's frame each part of the track is at a different
+/** At one time of the player's frame each part of the track is at a different
  *  time, but it doesn't move, so it can be drawn as usual. The karts are drawn
- *  where they are on the track at that time of the winner's frame. Then the view
- *  matrix contracts everything, and moves it past the winner. */
-void showWinnersFrame()
+ *  where they are on the track at that time of the player's frame. Then the view
+ *  matrix contracts everything, and moves it past the player. */
+void showPlayersFrame()
 {
-    const btVector3& line = g_winner_at_line.m_position;
-    const btVector3& v    = g_winner_at_line.m_velocity;
-    btVector3 winner(0.0f, 0.0f, 0.0f);
+    const btVector3& line = g_player_at_line.m_position;
+    const btVector3& v    = g_player_at_line.m_velocity;
+    btVector3 player(0.0f, 0.0f, 0.0f);
     const btMatrix3x3 contraction =
         Relativity::getFrameContraction(v, g_c_light);
     const btVector3 moved = v * (float)g_time;
@@ -630,20 +720,20 @@ void showWinnersFrame()
         const bool moves = !s.m_shielded &&
             s.m_velocity.length() < 0.999f * g_c_light;
         // One length along its velocity is only exact if it drives parallel to
-        // the winner. Otherwise it is contracted along the velocity relative to
-        // the winner, which is about the same close to the line.
+        // the player. Otherwise it is contracted along the velocity relative to
+        // the player, which is about the same close to the line.
         r.m_stretch = moves && s.m_velocity.length() > 0.1f ?
             (Relativity::getSimultaneousShape(s.m_velocity, v, g_c_light) *
             s.m_velocity.normalized()).length() : 1.0f;
         // The shader gets 2 + this as a 16-bit float, and 2 is no length
         r.m_stretch = std::max(0.01f, std::min(8.0f, r.m_stretch));
-        if ((int)i == g_winner && found)
-            winner = contraction * (s.m_position - line) - moved;
+        if ((int)i == g_player && found)
+            player = contraction * (s.m_position - line) - moved;
     }
 
-    // Relative to the winner in its own frame
-    const btVector3 target = winner + g_up * 0.4f + g_forward * 1.0f;
-    const btVector3 eye = winner + g_right * (g_side * 3.4f) + g_up * 2.9f -
+    // Relative to the player in its own frame
+    const btVector3 target = player + g_up * 0.4f + g_forward * 1.0f;
+    const btVector3 eye = player + g_right * (g_side * 3.4f) + g_up * 2.9f -
         g_forward * 4.4f;
     // The same as places on the track
     const btMatrix3x3 expansion =
@@ -669,7 +759,7 @@ void showWinnersFrame()
     track_view.getInverse(inverse);
     camera->setViewMatrixAffector(inverse * frame_view *
         toMatrix(contraction, -(contraction * line) - moved));
-}   // showWinnersFrame
+}   // showPlayersFrame
 
 }   // anonymous namespace
 
@@ -678,10 +768,11 @@ void reset()
 {
     if (isPlaying())
         SFXManager::get()->resumeAll();
+    showLeftOvers();
     g_records.clear();
     g_state = RECORDING;
-    g_first_finish = -1.0;
-    g_winner = -1;
+    g_finish = -1.0;
+    g_player = -1;
     g_skip = false;
 }   // reset
 
@@ -695,9 +786,10 @@ void record()
         world->getPhase() != WorldStatus::DELAY_FINISH_PHASE)
         return;
     const double now = getRaceTime();
-    if (g_first_finish >= 0.0 && now > g_first_finish + RECORD_AFTER)
+    if (g_finish >= 0.0 && now > g_finish + RECORD_AFTER)
         return;
     g_records.resize(world->getNumKarts());
+    g_player = world->getLocalPlayerKart(0)->getWorldKartId();
     for (unsigned int i = 0; i < g_records.size(); i++)
     {
         const AbstractKart* kart = world->getKart(i);
@@ -718,6 +810,7 @@ void record()
             .getRotation(s.m_rotation);
         s.m_velocity = btVector3(0.0f, 0.0f, 0.0f);
         s.m_gamma    = 1.0f;
+        s.m_c_light  = Relativity::getPhysicsCLightForKart(kart);
         if (const Kart* k = dynamic_cast<const Kart*>(kart))
         {
             s.m_velocity = k->getRelativisticState().m_coordinate_velocity;
@@ -727,7 +820,7 @@ void record()
         s.m_shielded = kart->isShielded();
         s.m_visible  = node->isVisible();
         samples.push_back(s);
-        while (g_first_finish < 0.0 && samples.size() > 2 &&
+        while (g_finish < 0.0 && samples.size() > 2 &&
                now - samples[1].m_time > RECORD_BEFORE)
             samples.pop_front();
     }
@@ -740,13 +833,14 @@ void onFinish(const AbstractKart* kart, float finish_time)
     if (g_state != RECORDING || id >= g_records.size() || kart->isGhostKart())
         return;
     World* world = World::getWorld();
-    // From the clock of the race to the time since the start
-    const double time = stk_config->ticks2Time(world->getTicksSinceStart()) -
-        (double)(world->getTime() - finish_time);
-    if (g_first_finish < 0.0)
-        g_first_finish = time;
-    if (time <= g_first_finish + RECORD_AFTER)
-        g_records[id].m_finish_time = time;
+    // From the clock of the race, which is the time of the track for all karts,
+    // to the time since the start
+    g_clock_offset = stk_config->ticks2Time(world->getTicksSinceStart()) -
+        (double)world->getTime();
+    const double time = finish_time + g_clock_offset;
+    g_records[id].m_finish_time = time;
+    if ((int)id == g_player)
+        g_finish = time;
 }   // onFinish
 
 // ----------------------------------------------------------------------------
@@ -758,7 +852,7 @@ bool update()
         return false;
     if (!g_skip && g_time < g_end)
         return true;
-    if (!g_skip && g_state == AT_THE_LINE && startWinnersFrame())
+    if (!g_skip && g_state == AT_THE_LINE && startPlayersFrame())
         return true;
     stop();
     return false;
@@ -767,7 +861,7 @@ bool update()
 // ----------------------------------------------------------------------------
 bool isPlaying()
 {
-    return g_state == AT_THE_LINE || g_state == WINNERS_FRAME;
+    return g_state == AT_THE_LINE || g_state == PLAYERS_FRAME;
 }   // isPlaying
 
 // ----------------------------------------------------------------------------
@@ -803,14 +897,18 @@ bool handleButton()
 // ----------------------------------------------------------------------------
 void updateGraphics()
 {
+    // The clock has to run at a constant rate, also with a low frame rate
     const double now = StkTime::getRealTime();
-    g_time = std::min(g_end, g_time + g_rate *
-        std::max(0.0, std::min(0.1, now - g_last_real_time)));
+    if (g_last_real_time > 0.0)
+    {
+        g_time = std::min(g_end, g_time + g_rate *
+            std::max(0.0, std::min(1.0, now - g_last_real_time)));
+    }
     g_last_real_time = now;
     if (g_state == AT_THE_LINE)
         showAtTheLine();
     else
-        showWinnersFrame();
+        showPlayersFrame();
 }   // updateGraphics
 
 // ----------------------------------------------------------------------------
@@ -821,35 +919,66 @@ void renderCaption()
     gui::ScalableFont* font  = GUIEngine::getFont();
     gui::ScalableFont* title = GUIEngine::getTitleFont();
     const int line = GUIEngine::getFontHeight();
-    const int top = GUIEngine::getTitleFontHeight() + line / 2;
-    const int bottom = line * 4;
+    const int title_height = GUIEngine::getTitleFontHeight() + line / 2;
+    const int top = title_height + line * 9 / 4;
+    const int bottom = line * 3 / 2;
     const video::SColor black(170, 0, 0, 0), white(255, 255, 255, 255),
         grey(255, 190, 190, 190), yellow(255, 255, 220, 100);
     GL32_draw2DRectangle(black, core::recti(0, 0, width, top));
     GL32_draw2DRectangle(black, core::recti(0, height - bottom, width, height));
 
-    const auto draw = [width](gui::ScalableFont* f, const core::stringw& text,
-                              int y, int h, const video::SColor& color)
+    const auto draw = [](gui::ScalableFont* f, const core::stringw& text, int x,
+                         int w, int y, int h, const video::SColor& color)
     {
         // Long translations have to fit, too
         const float size = (float)f->getDimension(text.c_str()).Width;
         const float scale = f->getScale();
-        if (size > width * 0.96f)
-            f->setScale(scale * width * 0.96f / size);
-        f->draw(text, core::recti(0, y, width, y + h), color, true, true);
+        if (size > w * 0.96f)
+            f->setScale(scale * w * 0.96f / size);
+        f->draw(text, core::recti(x, y, x + w, y + h), color, true, true);
         f->setScale(scale);
     };
-    draw(title, g_title, 0, top, yellow);
-    draw(font, g_text, height - bottom + line / 4, line, white);
-    draw(font, g_text2, height - bottom + line * 5 / 4, line, white);
-    draw(font, _("Press any key to skip"), height - line * 3 / 2, line, grey);
+    draw(title, g_title, 0, width, 0, title_height, yellow);
+    core::stringw clock = getClock(getClockTime(g_time));
+    if (g_state == AT_THE_LINE)
+    {
+        //I18N: In the replay of the finish. %s is the time of a clock at rest.
+        clock = _("Track time %s", clock);
+    }
+    else
+    {
+        //I18N: In the replay of the finish. %s is the time of the clock on the
+        //I18N: kart of the player.
+        clock = _("Kart time %s", clock);
+    }
+    // Running digits must not move the rest of the text
+    core::stringw widest = clock;
+    for (u32 i = 0; i < widest.size(); i++)
+    {
+        if (widest[i] >= L'0' && widest[i] <= L'9')
+            widest[i] = L'0';
+    }
+    const int clock_width = (int)font->getDimension(widest.c_str()).Width;
+    font->draw(clock, core::recti((width - clock_width) / 2, title_height,
+        width, title_height + line), white, false, true);
+    draw(font, g_clock_text, 0, width, title_height + line, line, grey);
+    const int side = width / 5;
+    draw(font, g_text, side, width - 2 * side, height - bottom, bottom, white);
+    draw(font, _("Press any key to skip"), width - side, side, height - bottom,
+         bottom, grey);
 }   // renderCaption
 
 // ----------------------------------------------------------------------------
 double getDrawnTime()
 {
-    return g_first_finish + g_time;
+    return g_finish + g_time;
 }   // getDrawnTime
+
+// ----------------------------------------------------------------------------
+float getLightSpeed()
+{
+    return g_track_c_light;
+}   // getLightSpeed
 
 // ----------------------------------------------------------------------------
 bool showsLight()
@@ -874,7 +1003,7 @@ bool getKartShape(const scene::ISceneNode* node, btVector3* centre,
                   btVector3* direction, float* stretch)
 {
     World* world = World::getWorld();
-    if (g_state != WINNERS_FRAME || !node || !world)
+    if (g_state != PLAYERS_FRAME || !node || !world)
         return false;
     for (unsigned int i = 0; i < g_records.size(); i++)
     {

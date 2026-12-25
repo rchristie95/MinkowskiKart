@@ -37,6 +37,7 @@ using namespace metal;
 #ifdef PBR_ENABLED
 #include "shared/handle_pbr.h"             // handlePBR (forward PBR path)
 #include "common/encode_normal.h"          // EncodeNormal (deferred G-buffer)
+#include "common/doppler_mark.h"
 #endif
 
 // ---------------------------------------------------------------------------
@@ -47,6 +48,7 @@ using namespace metal;
 // ---------------------------------------------------------------------------
 struct NormalMapIn
 {
+    float4 frag_coord [[position]];
     float4 f_vertex_color [[user(loc0)]];
     float2 f_uv           [[user(loc1)]];
     int    f_material_id  [[user(loc3)]] [[flat]];
@@ -166,7 +168,9 @@ fragment NormalMapOut normalmap_fragment(
 
     if (u_deferred)
     {
-        out.o_color = float4(diffuse_color, pbr.z);
+        out.o_color = float4(diffuse_color, packGlow(
+            u_camera.m_relativity_params.y, pbr.z,
+            in.f_vertex_color.a, in.frag_coord.xy));
         out.o_normal.xy = EncodeNormal(normal);
         out.o_normal.zw = pbr.xy;
     }

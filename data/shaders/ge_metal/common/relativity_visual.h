@@ -76,14 +76,36 @@ inline float getRelativisticVisualFade(constant CameraBuffer& u_camera,
 }
 
 // ---------------------------------------------------------------------------
-// getKartDopplerTint: colour of a kart because of its movement towards or away
-// from the observer (flag -1 - doppler), see relativity_visual.vert
+// getObjectDoppler, getMarkedAlpha and getKartDopplerTint: color of a moving
+// object, see relativity_visual.vert and doppler_mark.h
 // ---------------------------------------------------------------------------
+inline float getObjectDoppler(float relativity_flag)
+{
+    if (relativity_flag < -1.01)
+        return -1.0 - relativity_flag;
+    if (relativity_flag > 0.1 && relativity_flag < 0.4)
+        return exp2((relativity_flag - 0.25) * 25.0);
+    return 0.0;
+}
+
+inline float getMarkedAlpha(constant CameraBuffer& u_camera, float alpha,
+                            float relativity_flag)
+{
+    float doppler = getObjectDoppler(relativity_flag);
+    if (doppler < 0.01 || !relativityVisualsEnabled(u_camera) ||
+        u_relativity_params.y < 1.0005 || u_relativity_params.y > 2.5)
+        return alpha;
+    float steps = floor(log2(doppler) * 10.0 + 0.5);
+    float mark = abs(steps) < 0.5 ? 49.0 : clamp(steps + 25.0, 1.0, 48.0);
+    return min(alpha, 1.0) + 2.0 * mark;
+}
+
 inline float3 getKartDopplerTint(constant CameraBuffer& u_camera,
                                  float relativity_flag)
 {
-    float doppler = -1.0 - relativity_flag;
-    if (doppler < 0.01 || !relativityVisualsEnabled(u_camera))
+    float doppler = getObjectDoppler(relativity_flag);
+    if (doppler < 0.01 || !relativityVisualsEnabled(u_camera) ||
+        u_relativity_params.y < 2.5)
         return float3(1.0);
     float shift = clamp(log2(doppler), -1.3, 1.3);
     return exp2(shift * float3(0.05, 0.5, 1.05));

@@ -12,12 +12,13 @@ layout(location = 1) out vec4 o_normal;
 #include "../utils/rgb_conversion.frag"
 #include "utils/handle_pbr.glsl"
 #include "../utils/encode_normal.frag"
+#include "../utils/doppler_mark.frag"
 
 void main()
 {
 #ifdef PBR_ENABLED
     vec4 tex_color = sampleMeshTexture0(f_material_id, f_uv);
-    if (tex_color.a * f_vertex_color.a < 0.5)
+    if (tex_color.a * getUnmarkedAlpha(f_vertex_color.a) < 0.5)
         discard;
 
     if (f_hue_change > 0.0)
@@ -31,7 +32,8 @@ void main()
     vec3 normal = normalize(f_normal.xyz);
     if (u_deferred)
     {
-        o_color = vec4(diffuse_color, 0.4);
+        o_color = vec4(diffuse_color, packGlow(
+            u_camera.m_relativity_params.y, 0.4, f_vertex_color.a));
         o_normal.xy = EncodeNormal(normal);
         o_normal.zw = vec2(0.0);
     }

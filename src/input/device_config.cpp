@@ -28,6 +28,7 @@
 #include <SKeyMap.h>
 
 #include <assert.h>
+#include <algorithm>
 
 using namespace irr;
 
@@ -313,6 +314,7 @@ bool DeviceConfig::load(const XMLNode *config)
     config->get("enabled", &m_enabled);
     config->getAndDecode("configName", &m_config_name);
     bool error = false;
+    std::vector<bool> is_saved(PA_COUNT, false);
     for(unsigned int i=0; i<config->getNumNodes(); i++)
     {
         const XMLNode *action = config->getNode(i);
@@ -341,6 +343,7 @@ bool DeviceConfig::load(const XMLNode *config)
             continue;
         }
 
+        is_saved[binding_id] = true;
         if(!m_bindings[binding_id].load(action))
         {
             Log::error("Device manager",
@@ -348,8 +351,36 @@ bool DeviceConfig::load(const XMLNode *config)
             error=true;
         }
     }   // for i in nodes
+
+    m_new_actions.clear();
+    for (int i = PA_FIRST_GAME_ACTION; i <= PA_LAST_GAME_ACTION; i++)
+    {
+        if (!is_saved[i])
+            m_new_actions.push_back((PlayerAction)i);
+    }
+    removeNewConflicts(*this);
     return !error;
 }   // load
+
+//------------------------------------------------------------------------------
+/** The configuration may be older than some game actions. They get their default
+ *  binding, unless the player already uses it for something else.
+ *  \param other The configuration to compare with, which can be this one.
+ */
+void DeviceConfig::removeNewConflicts(const DeviceConfig &other)
+{
+    for (PlayerAction action : m_new_actions)
+    {
+        const irr::core::stringw binding = getMappingIdString(action);
+        for (int i = PA_FIRST_GAME_ACTION; i <= PA_LAST_GAME_ACTION; i++)
+        {
+            const std::vector<PlayerAction> &others = other.m_new_actions;
+            if (std::find(others.begin(), others.end(), i) == others.end() &&
+                other.getMappingIdString((PlayerAction)i) == binding)
+                setBinding(action, Input::IT_NONE, 0);
+        }
+    }
+}   // removeNewConflicts
 
 
 //-----------------------------------------------------------------------------

@@ -27,6 +27,7 @@
 #include <iosfwd>
 #include <irrString.h>
 #include <string>
+#include <vector>
 
 /**
   * \ingroup config
@@ -54,6 +55,10 @@ private:
 
     /** Name of this configuration (given by the user). */
     irr::core::stringw m_config_name;
+
+    /** Game actions that didn't exist yet when this configuration was saved, so
+     *  they have their default bindings. */
+    std::vector<PlayerAction> m_new_actions;
 
 protected:
 
@@ -101,6 +106,7 @@ public:
 
     virtual void save(std::ofstream& stream);
     virtual bool load(const XMLNode *config);
+    void removeNewConflicts(const DeviceConfig &other);
 
     // ------------------------------------------------------------------------
     /** Returns true if this device has analog axis, so that steering values

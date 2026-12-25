@@ -13,6 +13,7 @@ uniform vec4 bg_color;
 
 out vec4 o_final_color;
 
+#stk_include "utils/doppler_mark.frag"
 #stk_include "utils/getPosFromUVDepth.frag"
 
 void main()
@@ -25,7 +26,7 @@ void main()
     // Emit map is stored in diffuse color framebuffer.w
     float metallicMapValue = texture(normal_color, tc).w;
     float specMapValue = texture(normal_color, tc).z;
-    float emitMapValue = diffuseMatColor.w;
+    float emitMapValue = unpackGlow(u_relativity_params.y, diffuseMatColor.w);
 
     vec3 DiffuseComponent = texture(diffuse_map, tc).xyz;
     vec3 SpecularComponent = texture(specular_map, tc).xyz;

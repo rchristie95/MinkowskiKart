@@ -15,7 +15,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - Stephen Hawking carries karts back to the road in one continuous flight, instead of dropping them there after a jump. He flies in from above while the kart comes to a stop, instead of appearing at once. The help screen explains when he comes.
 - During a rescue, the camera stays above the road. Before, it dropped below it, so that the road hid the kart.
 - Looking back, the own kart no longer floats above the road or sinks into it on hills and banked curves.
-- The tint of the Doppler effect is easier to see on warp bubbles, and a bubble isn't seen before its light arrives.
+- A warp bubble isn't seen before its light arrives.
 - Power-ups are seen to come from the kart that uses them. The waves of time dilation, black holes, anti-karticles, asteroids and photons are drawn where they were when their light was emitted, and impacts, flashes and wormholes appear when their light arrives. Before, they started where the kart is now, ahead of where it is seen.
 - Players who stand still also see other karts with the delay of their light, and shadows below them.
 - Time dilation also affects karts that stand still or are very slow. Before, it ended at once.
@@ -28,6 +28,9 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - The zipper power-up fires two boosters like those of the Space Shuttle.
 - Karts faster than light in a warp bubble are followed by a cone of Cherenkov light, and explosions send a shell of light over the landscape.
 - Photons are twisting waves. A hit starts with a flash in the color in which the photon arrives, red- or blueshifted by the motion of both karts. A realistic Doppler effect for a continuous spectrum follows, through which the road and other karts can be seen.
+- New option "True redshift and blueshift" (Options > Relativity, or **R** while driving): colors change with the speed of the kart as in reality. The road is blue ahead and red behind. Karts, projectiles and other moving objects are shifted by their speed relative to the player, so a kart at the same speed looks normal. The tutorial explains it. Without this option, karts are no longer tinted by their speed.
+- After the race, a photo finish shows the player crossing the line again in slow motion: first as a camera at the line sees it, in track time, then in the frame of the player, in kart time. Any key skips it, and it can be switched off in Options > Interface. There is none in split screen and online.
+- The camera after the finish no longer drops below the road when the kart leans forward.
 - Tracks with a picture of the sky, such as Scotland, are no longer too bright with Vulkan.
 - With OpenGL, Möbius Trip and the tutorial are no longer overexposed: the sun appeared several times as white discs, the ambient light was too strong, and the headlights of a fast kart shone at its own rear.
 - The Vulkan renderer no longer crashes while the Windows session is disconnected, e.g. after closing a remote desktop.

@@ -43,6 +43,7 @@ void main()
     f_vertex_color = v_color.zyxw * getVertexColor(
         u_object_buffer.m_objects[gl_InstanceIndex].m_custom_vertex_color);
     f_vertex_color.rgb *= getKartDopplerTint(disable_rel);
+    f_vertex_color.a = getMarkedAlpha(f_vertex_color.a, disable_rel);
     f_uv = v_uv + u_object_buffer.m_objects[gl_InstanceIndex].m_texture_trans;
     f_uv_two = v_uv_two;
     f_material_id = u_object_buffer.m_objects[gl_InstanceIndex].m_material_id;

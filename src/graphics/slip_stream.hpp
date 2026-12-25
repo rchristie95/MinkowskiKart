@@ -36,6 +36,7 @@ namespace SP
 #include "graphics/moving_texture.hpp"
 #include "utils/no_copy.hpp"
 #include <memory>
+#include <vector>
 
 class AbstractKart;
 class Quad;
@@ -130,6 +131,7 @@ public:
     void         update(int ticks);
     bool         isSlipstreamReady() const;
     void         updateSpeedIncrease();
+    void         getNodes(std::vector<scene::ISceneNode*>* nodes) const;
     // ------------------------------------------------------------------------
     /** Returns the quad in which slipstreaming is effective for
      *  this kart. */

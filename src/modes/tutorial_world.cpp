@@ -211,6 +211,26 @@ const PowerupDemo* getPowerupDemo(PowerupManager::PowerupType type)
 }   // getPowerupDemo
 
 // ----------------------------------------------------------------------------
+/** How to turn the true redshift on and off. */
+core::stringw getRedshiftText()
+{
+    InputDevice* device =
+        input_manager->getDeviceManager()->getLatestUsedDevice();
+    const DeviceConfig* config = device ? device->getConfiguration() : NULL;
+    if (!config || config->getMappingIdString(PA_TRUE_DOPPLER) == L"none")
+    {
+        return _("Light also changes its color: blue ahead, red behind.\n"
+                 "Turn it on in the options for relativity,\n"
+                 "where you can also turn it off again.");
+    }
+    //I18N: %s is the key for the true redshift. Keep it short!
+    return _("Press <%s> to see how light changes its color:\n"
+             "blue ahead of you, red behind you.\n"
+             "Press it again to turn this off.",
+             config->getBindingAsString(PA_TRUE_DOPPLER));
+}   // getRedshiftText
+
+// ----------------------------------------------------------------------------
 /** What is explained before and after the power-up is used. A message has at
  *  most three lines. */
 core::stringw getDemoText(PowerupManager::PowerupType type, bool is_used)
@@ -877,6 +897,13 @@ void TutorialWorld::updateLesson()
         m_lesson_start_proper_time = proper_time;
         m_lesson_start_road_distance = state.m_track_distance;
         m_lesson_start_kart_distance = state.m_contracted_distance;
+        // Only where light is slow enough to see it
+        if (m_lesson_run + 1 == LESSON_RUNS)
+        {
+            MessageQueue::discardStatic();
+            MessageQueue::addStatic(MessageQueue::MT_GENERIC,
+                                    getRedshiftText());
+        }
         return;
     }
     if (m_lesson_state != LESSON_RUN)

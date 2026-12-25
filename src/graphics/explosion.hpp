@@ -57,6 +57,7 @@ public:
          Explosion(const Vec3& coord, const char* explosion_sound, const char * particle_file );
         ~Explosion();
     bool updateAndDelete(int ticks) OVERRIDE;
+    virtual irr::scene::ISceneNode* getNode() const OVERRIDE;
     bool hasEnded ()
     {
         return  m_remaining_ticks <= -m_explosion_ticks;

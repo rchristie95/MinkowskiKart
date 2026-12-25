@@ -62,6 +62,7 @@ private:
     void   showFor(float time);
     void   reset();
     void   update (float delta_t);
+    void   setVisible(bool visible);
     bool   isEnabled() const { return m_enabled; }
 };
 #endif

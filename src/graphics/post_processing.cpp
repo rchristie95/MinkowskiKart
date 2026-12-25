@@ -384,7 +384,7 @@ public:
 };   // LensBlendShader
 
 // ============================================================================
-class ToneMapShader : public TextureShader<ToneMapShader, 2, float>
+class ToneMapShader : public TextureShader<ToneMapShader, 3, float>
 {
 public:
 
@@ -394,15 +394,16 @@ public:
                             GL_FRAGMENT_SHADER, "tonemap.frag");
         assignUniforms("vignette_weight");
         assignSamplerNames(0, "text", ST_NEAREST_FILTERED,
-                           1, "dtex",  ST_NEAREST_FILTERED);
+                           1, "dtex",  ST_NEAREST_FILTERED,
+                           2, "diffuse_color", ST_NEAREST_FILTERED);
     }   // ToneMapShader
     // ----------------------------------------------------------------------------
     void render(const FrameBuffer &fbo, GLuint rtt, GLuint depth_stencil,
-                float vignette_weight)
+                GLuint diffuse_color, float vignette_weight)
     {
         fbo.bind();
         glClear(GL_COLOR_BUFFER_BIT);
-        setTextureUnits(rtt, depth_stencil);
+        setTextureUnits(rtt, depth_stencil, diffuse_color);
         drawFullScreenEffect(vignette_weight);
     }   // render
 };   // ToneMapShader
@@ -1238,7 +1239,7 @@ FrameBuffer *PostProcessing::render(scene::ICameraSceneNode * const camnode,
     {
         PROFILER_PUSH_CPU_MARKER("- Godrays", 0xFF, 0x00, 0x00);
         ScopedGPUTimer Timer(irr_driver->getGPUTimer(Q_GODRAYS));
-        renderGodRays(camnode, *in_fbo, rtts->getFBO(FBO_RGBA_1),
+        renderGodRays(camnode, *in_fbo, rtts->getFBO(FBO_RGBA_2),
             rtts->getFBO(FBO_QUARTER1), rtts->getFBO(FBO_QUARTER2));
         PROFILER_POP_CPU_MARKER();
     }
@@ -1322,11 +1323,13 @@ FrameBuffer *PostProcessing::render(scene::ICameraSceneNode * const camnode,
         ScopedGPUTimer Timer(irr_driver->getGPUTimer(Q_TONEMAP));
         // only enable vignette during race
 
-        out_fbo = &rtts->getFBO(FBO_RGBA_1);
+        // FBO_RGBA_1 has the Doppler shift of moving objects, which is needed here
+        out_fbo = &rtts->getFBO(FBO_RGBA_2);
         ToneMapShader::getInstance()->render(*out_fbo, in_fbo->getRTT()[0],
                                              irr_driver->getDepthStencilTexture(),
+                                             rtts->getRenderTarget(RTT_SP_DIFF_COLOR),
                                              isRace ? 1.0f : 0.0f);
-        in_fbo = &rtts->getFBO(FBO_RGBA_2);
+        in_fbo = &rtts->getFBO(FBO_RGBA_1);
         PROFILER_POP_CPU_MARKER();
     }
 
@@ -1336,8 +1339,8 @@ FrameBuffer *PostProcessing::render(scene::ICameraSceneNode * const camnode,
 
         if (isRace && UserConfigParams::m_motionblur && World::getWorld()) // motion blur
         {
-            in_fbo = &rtts->getFBO(FBO_RGBA_1);
-            out_fbo = &rtts->getFBO(FBO_RGBA_2);
+            in_fbo = &rtts->getFBO(FBO_RGBA_2);
+            out_fbo = &rtts->getFBO(FBO_RGBA_1);
             renderMotionBlur(*in_fbo, *out_fbo, irr_driver->getDepthStencilTexture());
         }
         PROFILER_POP_CPU_MARKER();

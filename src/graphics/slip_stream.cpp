@@ -868,6 +868,17 @@ void SlipStream::updateQuad()
 }   // updateQuad
 
 //-----------------------------------------------------------------------------
+/** Adds the scene nodes of this effect, which are not children of the kart. */
+void SlipStream::getNodes(std::vector<scene::ISceneNode*>* nodes) const
+{
+    for (scene::ISceneNode* node : { m_node, m_node_fast, m_bonus_node })
+    {
+        if (node)
+            nodes->push_back(node);
+    }
+}   // getNodes
+
+//-----------------------------------------------------------------------------
 void SlipStream::hideAllNodes()
 {
 #ifndef SERVER_ONLY

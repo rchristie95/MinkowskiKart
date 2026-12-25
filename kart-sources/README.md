@@ -74,39 +74,67 @@ Also Kart, SteeringWheel (LeverLeft and LeverRight for Noether, Trucks for Planc
 - Gloss on cloth is only in the Blender preview; in the game it is matt.
 - Wheels of Einstein, Curie, Maxwell: at least 6 segments along each spoke, more than 48 points round the rim.
 
-## Photo-finish replay (25 December, 06:55): off by default
+## Photo-finish replay (25 December): on by default
 
 Option "Show the finish again in slow motion" on the interface options page
 (`photo-finish` in config.xml). Code: `src/replay/photo_finish.*`,
-`src/relativity/finish_frame.*`. Pictures: `review/photo_finish_vulkan.jpg`,
-`review/photo_finish_opengl.jpg`.
+`src/relativity/finish_frame.*`.
 
-**Open fault, the reason it is off:** in 2 OpenGL races the winner was not drawn
-in either view. In both, a computer kart had won about 80 s (race clock) before
-the player arrived. The gap alone is not the cause: races with a gap of about
-120 s (OpenGL, twice) and 136 s (Vulkan) were fine. Cause unknown. Both faulty
-races ran before the warp drive fix below; whether that fix also cured this is
-not known.
+It shows the player crossing the line, whatever the place. Other karts are only
+seen if they are near the line at that time. No winner is named.
 
-Seen working: both views in Vulkan and OpenGL, skipping with a key, restart
-after a skipped replay, pause menu in the race after it, going on to race 2 of a
-Grand Prix. Clock, positions, speeds, times and places are the same before and
-after each replay. Off: no replay, results as before. Unit and regression tests
-pass.
+1. A camera at rest next to the line, strictly in track time, with a running
+   "Track time" clock, and when the player crossed the line and when that is seen.
+2. The same moment in the frame of the player, with the clock of the kart. This
+   view is left out if there is no such frame, e.g. in a warp bubble.
 
-Fixed on the way: the winner was hidden in its own frame if it used the warp
-drive just after the line. The fix compiles, but that case was not seen again.
+Each view takes at most 4.8 s, both together at most 9.6 s, and any key skips the rest.
+Both clocks use the format of the race display and run at a constant rate, also at
+4 frames per second. "Slow motion: 17%" compares with the race, whose clock runs 4
+times as fast as a real one. The camera uses the normal speed of
+light, even if an item changes it for the kart of the player.
 
-Not tested: giving up, sound by ear, a key held down at the finish, a joystick,
-saved replays compared as files, a changed finishing order, the option page.
+No replay: split screen, network races, or if the player used the warp drive in
+the last 2 s before the line. It is faster than its own light then, so the camera
+would show an empty road.
+
+**The missing kart:** in 2 OpenGL races the kart was not drawn in either view. A
+cause was found and fixed: if it had come through a wormhole or been moved in some
+other way shortly before the line, the light from before the jump was still used.
+It is very likely, but not proven, that this happened in the two races.
+
+Everything else that belongs to the moment when the world stopped is hidden during
+the replay and continues afterwards: rocket boosters, also dropped ones, flames,
+smoke, sparks, stars, slipstreams, flying projectiles and explosions. Particles do
+not age while they are not drawn, so stopping the emitters was not enough. An open
+wormhole stays visible, and photon waves and the light flashes of hits were not
+looked at.
+
+Tested on 25 December on Hacienda with a check of every frame: 30 OpenGL and 27
+Vulkan finishes of this version and the last steps before it, the player was never
+missing. Among them: the last place, a kart close beside, rocket boosters dropped
+from 2 s before the line to 5 s after it, a rescue, a hit, an explosion and an
+asteroid at the line, a jump and a real wormhole shortly before the line, and time
+dilation. In the 16 finishes that were compared, the finish times are those the
+game would have recorded without the replay. Pictures:
+`review/photo_finish_clocks_opengl.jpg`, `review/photo_finish_clocks_vulkan.jpg`.
+
+**Camera after the finish:** it stands 5 m ahead of the kart and is tilted with it
+(`CameraEnd`, `EC_AHEAD_OF_KART`). If the kart dipped its nose by more than about 19
+degrees, the camera was below the road, also without the photo finish. Now it stays
+at least 0.8 m above the road, or above the kart if there is no road below it. At
+the seam of the Moebius track the road points to its other side for a moment, which
+is taken into account. Checked in every frame of 8 finishes on Hacienda and the
+Moebius track in both renderers, most with a forced dip of 30 to 45 degrees.
+
+Not tested: sound by ear, a real gamepad, a network race (only the check in the
+code that switches the replay off), long translations.
 
 Not exact: each kart has one length along its own velocity, which is only right
-if it drives parallel to the winner.
+if it drives parallel to the player.
 
 Heads after rescues (Einstein) and with body movement (Newton):
 `review/heads_rescue_newton.jpg`. The kart selection was not filmed.
 
 Drivers now look at a rival where it is seen, not where it is now
 (`KartModel::findRivalAngle`). In OpenGL they do not turn their heads at all.
-
-Burning rocket boosters, particles and lights are paused during the replay.

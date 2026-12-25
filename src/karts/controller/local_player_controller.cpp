@@ -27,6 +27,7 @@
 #include "graphics/irr_driver.hpp"
 #include "graphics/particle_emitter.hpp"
 #include "graphics/particle_kind.hpp"
+#include "guiengine/message_queue.hpp"
 #include "items/attachment.hpp"
 #include "items/item.hpp"
 #include "items/powerup.hpp"
@@ -72,6 +73,7 @@ LocalPlayerController::LocalPlayerController(AbstractKart *kart,
     m_last_crash = 0;
     m_has_started = false;
     m_headlights_pressed = false;
+    m_true_doppler_pressed = false;
     m_handicap = h;
     m_player = StateManager::get()->getActivePlayer(local_player_id);
     if(m_player)
@@ -141,6 +143,7 @@ void LocalPlayerController::reset()
     m_sound_schedule = false;
     m_has_started = false;
     m_headlights_pressed = false;
+    m_true_doppler_pressed = false;
 }   // reset
 
 // ----------------------------------------------------------------------------
@@ -153,6 +156,7 @@ void LocalPlayerController::resetInputState()
     PlayerController::resetInputState();
     m_sound_schedule = false;
     m_headlights_pressed = false;
+    m_true_doppler_pressed = false;
 }   // resetInputState
 
 /** This function interprets a kart action and value, and set the corresponding
@@ -194,6 +198,25 @@ bool LocalPlayerController::action(PlayerAction action, int value,
             km->toggleHeadlights(!km->areHeadlightsOn());
         }
         m_headlights_pressed = pressed;
+        return true;
+    }
+
+    // This only changes what this computer shows, too
+    if (action == PA_TRUE_DOPPLER)
+    {
+        const bool pressed = value > Input::MAX_VALUE / 2;
+        if (dry_run)
+            return pressed != m_true_doppler_pressed;
+        if (pressed && !m_true_doppler_pressed)
+        {
+            UserConfigParams::m_relativity_true_doppler =
+                !UserConfigParams::m_relativity_true_doppler;
+            user_config->saveConfig();
+            MessageQueue::add(MessageQueue::MT_GENERIC,
+                UserConfigParams::m_relativity_true_doppler ?
+                _("True redshift on") : _("True redshift off"));
+        }
+        m_true_doppler_pressed = pressed;
         return true;
     }
 

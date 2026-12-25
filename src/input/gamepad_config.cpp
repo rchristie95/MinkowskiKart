@@ -135,6 +135,7 @@ void GamepadConfig::setDefaultBinds ()
     setBinding(PA_LOOK_BACK,    Input::IT_STICKBUTTON, 4);
     setBinding(PA_PAUSE_RACE,   Input::IT_STICKBUTTON, 5);
     setBinding(PA_HEADLIGHTS,   Input::IT_NONE, 0, Input::AD_NEUTRAL);
+    setBinding(PA_TRUE_DOPPLER, Input::IT_NONE, 0, Input::AD_NEUTRAL);
     setBinding(PA_CHANGE_VIEW,  Input::IT_NONE, 0, Input::AD_NEUTRAL);
 
     setBinding(PA_MENU_UP,      Input::IT_STICKMOTION, 1, Input::AD_NEGATIVE);
@@ -530,6 +531,10 @@ void GamepadConfig::initSDLMapping()
     // Optional, not every gamepad has a button for it
     if (actions_map.find(SDL_CONTROLLER_BUTTON_RIGHTSTICK) != actions_map.end())
         setBindingFromTuple(PA_HEADLIGHTS, actions_map.at(SDL_CONTROLLER_BUTTON_RIGHTSTICK));
+#ifndef __SWITCH__
+    if (actions_map.find(SDL_CONTROLLER_BUTTON_LEFTSTICK) != actions_map.end())
+        setBindingFromTuple(PA_TRUE_DOPPLER, actions_map.at(SDL_CONTROLLER_BUTTON_LEFTSTICK));
+#endif
     // If shoulder buttons are found change acceleration handling because some
     // stick may not handle acceleration and steering good together
     if (actions_map.find(SDL_CONTROLLER_BUTTON_LEFTSHOULDER) != actions_map.end() &&

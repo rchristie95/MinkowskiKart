@@ -5,7 +5,9 @@ layout(location = 4) in float f_hue_change;
 
 layout(location = 0) out vec4 o_color;
 
+#include "utils/camera.glsl"
 #include "utils/constants_utils.glsl"
+#include "utils/doppler_view.glsl"
 #include "utils/sample_mesh_texture.glsl"
 #include "../utils/rgb_conversion.frag"
 
@@ -32,7 +34,8 @@ void main()
 
     vec3 mixed_color = tex_color.xyz * f_vertex_color.xyz;
 #ifdef PBR_ENABLED
-    mixed_color = convertColor(mixed_color);
+    mixed_color = shiftTransparentColor(convertColor(mixed_color),
+        f_vertex_color.a);
 #endif
     o_color = vec4(mixed_color * 0.5, 0.5);
 }

@@ -35,7 +35,7 @@ using namespace metal;
 // aliases (u_relativity_observer_pos, u_projection_view_matrix, u_screen, ...).
 #include "shared/relativity_bridge.h"
 // relativity_color.h provides applyDopplerShift(u_camera, frag_coord, color, dir).
-#include "common/relativity_color.h"
+#include "common/doppler_view.h"
 
 // ---------------------------------------------------------------------------
 // ACES-fitted filmic tonemap (Narkowicz approximation). The exposure knob
@@ -72,7 +72,9 @@ struct FragOut
 fragment FragOut deferred_convert_color_main(
     float4 frag_coord            [[position]],
     constant CameraBuffer& u_camera [[buffer(GE_MTL_BUF_CAMERA)]],
-    texture2d<float> u_hdr          [[texture(GE_MTL_TEX_MESH0)]])
+    texture2d<float> u_hdr          [[texture(GE_MTL_TEX_MESH0)]],
+    // G-buffer color, its alpha has the Doppler shift of moving objects
+    texture2d<float> u_color        [[texture(GE_MTL_TEX_MESH0 + 1)]])
 {
     FragOut out;
 
@@ -83,15 +85,10 @@ fragment FragOut deferred_convert_color_main(
                             filmicToneMap(u_camera, hdr_texel));
 
     // Apply Doppler colour shift when relativistic visuals are active.
-    // Compute the world-space view direction for this pixel from NDC.
-    float2 ndc = (frag_coord.xy / u_screen) * 2.0 - float2(1.0);
-    float4 world_far = u_camera.m_inverse_projection_view_matrix *
-                       float4(ndc, 1.0, 1.0);
-    float3 view_dir = normalize(world_far.xyz / world_far.w
-                                - u_relativity_observer_pos.xyz);
-
     out.o_color = float4(
-        applyDopplerShift(u_camera, frag_coord.xy, hdr, view_dir), 1.0);
+        applyDopplerShift(u_camera, frag_coord.xy, hdr,
+            getPixelDirection(u_camera, frag_coord.xy),
+            u_color.read(uint2(int2(frag_coord.xy))).w), 1.0);
 
     return out;
 }
