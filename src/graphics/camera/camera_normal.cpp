@@ -33,6 +33,7 @@
 #include "karts/rescue_animation.hpp"
 #include "karts/skidding.hpp"
 #include "modes/soccer_world.hpp"
+#include "modes/tutorial_world.hpp"
 #include "physics/btKart.hpp"
 #include "physics/triangle_mesh.hpp"
 #include "graphics/relativistic_vfx.hpp"
@@ -623,6 +624,33 @@ void CameraNormal::addRescueView()
     m_camera->setTarget(Vec3(target).toIrrVector());
 }   // addRescueView
 
+// ----------------------------------------------------------------------------
+/** While a power-up is demonstrated the player can look around: the camera stays
+ *  where it is, and only its target moves. It must have been set in this frame.
+ */
+void CameraNormal::addDemoLook()
+{
+    float yaw, pitch;
+    if (!TutorialWorld::updateLook(&yaw, &pitch))
+        return;
+
+    const btVector3 position = toBt(m_camera->getPosition());
+    const btVector3 view = toBt(m_camera->getTarget()) - position;
+    const btVector3 up = normalizedOrDefault(toBt(m_camera->getUpVector()),
+                                             btVector3(0.0f, 1.0f, 0.0f));
+    const btVector3 ahead = normalizedOrDefault(view - up * view.dot(up),
+                                                btVector3(0.0f, 0.0f, 1.0f));
+    const btVector3 right = up.cross(ahead);
+    const float length = view.length();
+    // Looking back, the camera is already tilted
+    const float max_pitch = 85.0f * DEGREE_TO_RAD;
+    pitch += atan2f(view.dot(up), view.dot(ahead));
+    pitch = std::max(-max_pitch, std::min(pitch, max_pitch));
+    const btVector3 direction = (ahead * cosf(yaw) + right * sinf(yaw)) *
+        cosf(pitch) + up * sinf(pitch);
+    m_camera->setTarget(Vec3(position + direction * length).toIrrVector());
+}   // addDemoLook
+
 // ============================================================================
 /** Constructor for the normal camera. This is the only camera constructor
  *  except for the base class that takes a camera type as parameter. This is
@@ -948,6 +976,7 @@ void CameraNormal::update(float dt)
             updateRelativityCamera(dt);
             if (m_rescue_camera_blend > 0.0f)
                 addRescueView();
+            addDemoLook();
         }
         // Debug: measures how close the camera is to the road
         static const bool test_rescue = getenv("MK_TEST_RESCUE") != NULL;
@@ -1030,6 +1059,7 @@ void CameraNormal::update(float dt)
                                               &distance, &smoothing, &cam_roll_angle);
         moveCamera(dt, false, above_kart, cam_angle, distance);
     }
+    addDemoLook();
     m_camera->setNearValue(1.0f);
     m_camera->setFOV(getBaseFov() *
         (1.0f + RESCUE_DROPOFF_FOV_BOOST * m_rescue_camera_blend));

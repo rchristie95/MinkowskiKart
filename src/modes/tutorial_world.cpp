@@ -20,7 +20,9 @@
 
 #include "audio/sfx_manager.hpp"
 #include "config/stk_config.hpp"
+#include "config/user_config.hpp"
 #include "graphics/camera/camera.hpp"
+#include "graphics/irr_driver.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "guiengine/message_queue.hpp"
 #include "input/device_manager.hpp"
@@ -56,6 +58,7 @@
 #include <ISceneNode.h>
 #include <angelscript.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -162,6 +165,12 @@ const float DEMO_POSITION  = 95.0f;
 /** The boxes for super position are this far ahead of the player. */
 const float DEMO_BOXES     = 16.0f;
 
+/** While watching a demo: how fast the keys turn the view (in radians per second
+ *  of real time), and how far it can be turned up or down. */
+const float LOOK_YAW_SPEED   = 1.5f;
+const float LOOK_PITCH_SPEED = 1.1f;
+const float LOOK_MAX_PITCH   = 1.2f;
+
 /** How long (in seconds) the last message is displayed. */
 const float LESSON_END_DURATION = 9.0f;
 /** Distance of the waiting kart to the start gate. */
@@ -229,6 +238,18 @@ core::stringw getRedshiftText()
              "Press it again to turn this off.",
              config->getBindingAsString(PA_TRUE_DOPPLER));
 }   // getRedshiftText
+
+// ----------------------------------------------------------------------------
+/** The last line of the first message of a demo. */
+core::stringw getLookHint()
+{
+    // The buttons on a touch screen don't turn the view
+    if (UserConfigParams::m_multitouch_draw_gui &&
+        input_manager->getDeviceManager()->getMultitouchDevice())
+        return L"";
+    //I18N: While watching a demonstration of a power-up. Keep it short!
+    return core::stringw(L"\n") + _("Drag the mouse or steer to look around.");
+}   // getLookHint
 
 // ----------------------------------------------------------------------------
 /** What is explained before and after the power-up is used. A message has at
@@ -391,6 +412,10 @@ void setKartMotion(AbstractKart* abstract_kart, const btTransform& transform,
 }   // namespace
 
 bool TutorialWorld::m_shows_demo = false;
+float TutorialWorld::m_look_yaw = 0.0f;
+float TutorialWorld::m_look_pitch = 0.0f;
+float TutorialWorld::m_look_keys[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+double TutorialWorld::m_look_time = 0.0;
 PowerupManager::PowerupType TutorialWorld::m_demo =
     PowerupManager::POWERUP_NOTHING;
 
@@ -490,6 +515,63 @@ bool TutorialWorld::isNothingToSee()
 }   // isNothingToSee
 
 //-----------------------------------------------------------------------------
+/** The player looks ahead again. */
+void TutorialWorld::resetLook()
+{
+    m_look_yaw   = 0.0f;
+    m_look_pitch = 0.0f;
+}   // resetLook
+
+//-----------------------------------------------------------------------------
+/** While a demo is shown, the keys for driving turn the view of the player.
+ *  \param value How far the key is pressed, 0 if it is released.
+ *  \return True if the kart must not react to this key. */
+bool TutorialWorld::lookAction(PlayerAction action, int value)
+{
+    if (!isShowingDemo())
+        return false;
+    int key;
+    switch (action)
+    {
+    case PA_STEER_LEFT:  key = 0; break;
+    case PA_STEER_RIGHT: key = 1; break;
+    case PA_ACCEL:       key = 2; break;
+    case PA_BRAKE:       key = 3; break;
+    default:             return false;
+    }
+    m_look_keys[key] = std::min(1.0f, (float)value / Input::MAX_VALUE);
+    return true;
+}   // lookAction
+
+//-----------------------------------------------------------------------------
+/** Turns the view of the player to the right and up (in radians). */
+void TutorialWorld::turnLook(float yaw, float pitch)
+{
+    m_look_yaw   = std::remainder(m_look_yaw + yaw, 2.0f * (float)M_PI);
+    m_look_pitch = std::max(-LOOK_MAX_PITCH,
+                            std::min(m_look_pitch + pitch, LOOK_MAX_PITCH));
+}   // turnLook
+
+//-----------------------------------------------------------------------------
+/** Called by the camera once per frame. Uses real time, since a demo can be
+ *  played in slow motion.
+ *  \return False if the view isn't turned. */
+bool TutorialWorld::updateLook(float* yaw, float* pitch)
+{
+    if (!isShowingDemo())
+        return false;
+    const double now = StkTime::getRealTime();
+    // The first frame, or one after a break, must not turn it far
+    const float dt = (float)std::max(0.0, std::min(now - m_look_time, 0.1));
+    m_look_time = now;
+    turnLook((m_look_keys[1] - m_look_keys[0]) * LOOK_YAW_SPEED * dt,
+             (m_look_keys[2] - m_look_keys[3]) * LOOK_PITCH_SPEED * dt);
+    *yaw   = m_look_yaw;
+    *pitch = m_look_pitch;
+    return m_look_yaw != 0.0f || m_look_pitch != 0.0f;
+}   // updateLook
+
+//-----------------------------------------------------------------------------
 Controller* TutorialWorld::loadAIController(AbstractKart *kart)
 {
     return new ParkedController(kart);
@@ -515,6 +597,8 @@ void TutorialWorld::reset(bool restart)
     if (isRelativityLesson())
     {
         m_shows_demo     = isDemo();
+        resetLook();
+        std::fill(m_look_keys, m_look_keys + 4, 0.0f);
         m_lesson_results = "";
         startLessonRun(0, /*move_kart*/false);
         if (isDemo())
@@ -523,7 +607,10 @@ void TutorialWorld::reset(bool restart)
             MessageQueue::discardStatic();
             const core::stringw text = getDemoText(m_demo, /*is_used*/false);
             if (!text.empty())
-                MessageQueue::addStatic(MessageQueue::MT_GENERIC, text);
+            {
+                MessageQueue::addStatic(MessageQueue::MT_GENERIC,
+                                        text + getLookHint());
+            }
         }
     }
     else if (isDrivingLesson())
@@ -645,6 +732,14 @@ void TutorialWorld::newLap(unsigned int kart_index)
     if (!hasOwnItems())
         StandardRace::newLap(kart_index);
 }   // newLap
+
+//-----------------------------------------------------------------------------
+/** The menu gets the keys while it is open, also when they are released. */
+void TutorialWorld::pause(Phase phase)
+{
+    std::fill(m_look_keys, m_look_keys + 4, 0.0f);
+    StandardRace::pause(phase);
+}   // pause
 
 //-----------------------------------------------------------------------------
 void TutorialWorld::update(int ticks)
@@ -820,6 +915,8 @@ void TutorialWorld::updateLesson()
 
     if (isDemo() && m_lesson_state == LESSON_APPROACH)
     {
+        // The view can be dragged
+        irr_driver->showPointer();
         if (getPowerupDemo(m_demo))
             startDemo();
         else
@@ -1023,15 +1120,17 @@ void TutorialWorld::startFlybyPass()
     other->getNode()->setVisible(true);
 
     MessageQueue::discardStatic();
-    MessageQueue::addStatic(MessageQueue::MT_GENERIC, is_wave ?
+    const core::stringw text = is_wave ?
         _("Time dilation: the kart on the right sends\n"
           "a wave that will slow down your light.") :
         _("Here comes a kart, slower than light. Its warp\n"
-          "bubble will outrun that light: you see it twice!"));
+          "bubble will outrun that light: you see it twice!");
+    MessageQueue::addStatic(MessageQueue::MT_GENERIC, text + getLookHint());
 }   // startFlybyPass
 
 //-----------------------------------------------------------------------------
-/** Returns where on its way the other kart leaves the view of the player. */
+/** Returns where on its way the other kart leaves the view of the player. If the
+ *  player follows it by turning the view, this is later. */
 float TutorialWorld::getFlybyEnd() const
 {
     if (Camera::getNumCameras() == 0)
@@ -1042,8 +1141,11 @@ float TutorialWorld::getFlybyEnd() const
     const Vec3 view = Vec3(camera->getTarget() - camera->getPosition());
     const float half_width =
         std::atan(std::tan(camera->getFOV() * 0.5f) * camera->getAspectRatio());
-    const float angle = half_width +
-        std::atan2(view.dot(m_lesson_direction), view.dot(side));
+    // Looking elsewhere doesn't end the pass before it would have been seen
+    const Vec3 ahead = Vec3(m_flyby_player.getBasis().getColumn(2));
+    const float angle = half_width + std::max(
+        std::atan2(view.dot(m_lesson_direction), view.dot(side)),
+        std::atan2(ahead.dot(m_lesson_direction), ahead.dot(side)));
     // It never leaves a very wide view
     if (angle > 1.4f)
         return FLYBY_END;
@@ -1225,7 +1327,7 @@ void TutorialWorld::startDemo()
 
     MessageQueue::discardStatic();
     MessageQueue::addStatic(MessageQueue::MT_GENERIC,
-                            getDemoText(m_demo, /*is_used*/false));
+        getDemoText(m_demo, /*is_used*/false) + getLookHint());
 }   // startDemo
 
 //-----------------------------------------------------------------------------
@@ -1380,6 +1482,7 @@ void TutorialWorld::startTry()
         _("Your turn to drive! Fire with <%s>,\n"
           "and pause to go back to the guide.", key));
     m_shows_demo = false;
+    irr_driver->hidePointer();
     Log::info("TutorialWorld", "Demo: the player has control.");
 }   // startTry
 

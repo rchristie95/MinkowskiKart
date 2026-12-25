@@ -106,6 +106,18 @@ private:
     /** False as soon as the player has control in a demo. */
     static bool m_shows_demo;
 
+    /** How far the player has turned the view while watching a demo, to the
+     *  right and up (in radians). */
+    static float m_look_yaw;
+    static float m_look_pitch;
+
+    /** How far the keys that turn the view are pressed, between 0 and 1: left,
+     *  right, up and down. */
+    static float m_look_keys[4];
+
+    /** Real time at which the keys last turned the view. */
+    static double m_look_time;
+
     /** If the power-up was used, and the real time at which it was used or at
      *  which this part of the demo started. */
     bool        m_demo_used;
@@ -181,6 +193,10 @@ public:
     static bool hasRaceRules();
     static double getLessonTimeScale();
     static bool isNothingToSee();
+    static void resetLook();
+    static bool lookAction(PlayerAction action, int value);
+    static void turnLook(float yaw, float pitch);
+    static bool updateLook(float* yaw, float* pitch);
     // ------------------------------------------------------------------------
     /** Has to be set before the lesson is started. */
     static void setDemo(PowerupManager::PowerupType demo)    { m_demo = demo; }
@@ -213,6 +229,8 @@ public:
     virtual void reset(bool restart=false) OVERRIDE;
     // ------------------------------------------------------------------------
     virtual void update(int ticks) OVERRIDE;
+    // ------------------------------------------------------------------------
+    virtual void pause(Phase phase) OVERRIDE;
     // ------------------------------------------------------------------------
     void startRelativityLesson();
     // ------------------------------------------------------------------------

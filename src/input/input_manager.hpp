@@ -74,6 +74,11 @@ private:
     */
     int m_mouse_val_x, m_mouse_val_y;
 
+    /* If the view of a demo is dragged with the mouse, and where it was. */
+    bool m_drags_view;
+    int m_drag_x, m_drag_y;
+
+    bool   dragDemoView(const irr::SEvent& event);
     void   handleStaticAction(int id0, int value);
     void   inputSensing(Input::InputType type, int deviceID, int btnID,
                         Input::AxisDirection axisDirection,  int value);
