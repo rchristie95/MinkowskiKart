@@ -124,8 +124,11 @@ game would have recorded without the replay. Pictures:
 degrees, the camera was below the road, also without the photo finish. Now it stays
 at least 0.8 m above the road, or above the kart if there is no road below it. At
 the seam of the Moebius track the road points to its other side for a moment, which
-is taken into account. Checked in every frame of 8 finishes on Hacienda and the
-Moebius track in both renderers, most with a forced dip of 30 to 45 degrees.
+is taken into account. Checked in every frame of 21 finishes in both renderers, about
+half with a forced dip of 30 to 45 degrees: Hacienda, the Moebius track over the lap
+line and at the edge, Mines and STK Enterprise with a roof above the finish, Fort
+Magma and Ravenbridge Mansion. Not solved: if the kart stands close to a wall and
+faces it, the camera is behind the wall.
 
 Not tested: sound by ear, a real gamepad, a network race (only the check in the
 code that switches the replay off), long translations.

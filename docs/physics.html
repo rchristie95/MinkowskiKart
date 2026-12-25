@@ -73,7 +73,7 @@
         <p>Per-kart proper time accumulates at <span class="equation-inline">Δτ = Δt / γ</span>. The race HUD can display velocity, beta, proper time, and the configured <em>c</em>. Finishing order and ordinary race timing use coordinate time, which is the same for all karts.</p>
         <p>A short kart time is not an error: for the driver the track moves, so its length is contracted to <span class="equation-inline">L / γ</span>. Driver and spectator agree on the speed, <span class="equation-inline">v = L / t = (L / γ) / (t / γ)</span>, and the dashboard shows both distances and both times.</p>
         <p>In offline races, one second on the kart's clock is one real second. The faster you drive, the faster the track's clock runs for you, by the factor γ, so you need less of your own time for the contracted track. So that karts stay controllable, karts and light are both slower in this mode, by a factor that depends on the difficulty and on <em>c</em>. This leaves β and all relativistic effects unchanged. The dashboard shows the reduced speeds, and race times and high scores are converted to match. All karts share the track's clock, so this is not an advantage over opponents. In split screen, all players share the average pace of their clocks. Online races always use the track's clock, but every dashboard still shows the contracted distance and proper time of its own kart.</p>
-        <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/src/relativity/relativity_math.cpp#L844-L871">Read the beta, gamma, and proper-time implementation</a>.</p>
+        <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/src/relativity/relativity_math.cpp#L844-L871">Read the beta, gamma, and proper-time implementation</a>.</p>
       </div>
       <figure class="feature-image">
         <img src="assets/minkowski-kart-contracted-road-dashboard.webp" width="1920" height="870" alt="Kart racing on the glowing Möbius Trip track, with a turning minimap and a dashboard that shows beta, speed 4.6, speed of light 5.0, track time and kart time">
@@ -88,12 +88,12 @@
         <article class="card">
           <h3>Relativistic aberration</h3>
           <p>The CPU and GPU implementations transform viewing directions using a Lorentz-derived aberration mapping. At high beta, forward and peripheral directions appear redistributed.</p>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/src/relativity/relativity_math.cpp#L145-L169">CPU transform</a> · <a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/data/shaders/utils/relativity_visual.vert#L89-L140">GPU transform</a></p>
+          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/src/relativity/relativity_math.cpp#L145-L169">CPU transform</a> · <a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/data/shaders/utils/relativity_visual.vert#L169-L220">GPU transform</a></p>
         </article>
         <article class="card">
           <h3>Retarded emission time</h3>
           <p>The renderer estimates where light would have left a moving object before reaching the observer, then combines that apparent position with the aberration mapping. Karts are followed back along the way they really drove, and their meshes are Lorentz contracted along their motion, so that a driver sees their own kart with its normal shape.</p>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/data/shaders/utils/relativity_visual.vert#L147-L210">Read the shader implementation</a>.</p>
+          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/data/shaders/utils/relativity_visual.vert#L227-L290">Read the shader implementation</a>.</p>
         </article>
       </div>
       <p class="callout"><strong>Renderer scope:</strong> the scene pipeline applies aberration and apparent-position transforms while leaving the simulated positions, normals, and tangents unchanged for responsive racing.</p>
@@ -108,8 +108,8 @@
         <p class="eyebrow">Colour and direction</p>
         <h2 id="doppler-heading">Relativistic Doppler colour effects</h2>
         <p>The colour shader calculates a directional Doppler/searchlight factor based on gamma and the angle between velocity and view direction. It approximately remaps RGB energy through spectral response curves and applies relativistic beaming.</p>
-        <p>Other karts always get a tint from their motion along your line of sight: bluer and brighter if they approach, redder and darker if they move away. The tint is limited so that karts can still be recognised. The full colour shift of the scene is active for selected item and status states, including particular photon, squash, and bomb effects. These moments create a directional burst of colour tied to the action.</p>
-        <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/data/shaders/utils/relativity_color.frag#L175-L212">Inspect the Doppler factor</a> · <a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/src/relativity/observer_snapshot.cpp#L323-L340">Inspect runtime activation</a></p>
+        <p>By default, colours stay as they are. The option “True redshift and blueshift” (<kbd>R</kbd> while driving) shifts every pixel by the net Doppler factor of what it shows: the road is blue ahead and red behind, and karts, projectiles and other moving objects are shifted by their speed relative to yours. A kart at your own speed keeps its colours. At high speed much of the light leaves the visible range, so blue sky ahead goes almost black. Selected items and status effects, such as a photon hit, also shift the colours for a moment.</p>
+        <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/data/shaders/utils/relativity_color.frag#L216-L270">Inspect the Doppler factor</a> · <a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/src/relativity/observer_snapshot.cpp#L339-L383">Inspect runtime activation</a></p>
       </div>
       <aside class="card">
         <p class="kicker">Approximation</p>
@@ -125,27 +125,27 @@
         <article class="card">
           <h3>Time Dilation</h3>
           <p>A wave expands to a 75-unit radius over three seconds. Eligible opponents inside it receive a delayed, distance-scaled reduction in effective <em>c</em>; shields can absorb the effect.</p>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/src/items/powerup.cpp#L495-L522">Source</a></p>
+          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/src/items/powerup.cpp#L503-L532">Source</a></p>
         </article>
         <article class="card">
           <h3>Black Hole</h3>
           <p>A heavy projectile steers toward a target, bringing analytic lensing and accretion-disc effects into the racing line.</p>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/src/items/black_hole.cpp#L210-L223">Homing logic</a></p>
+          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/src/items/black_hole.cpp#L202-L215">Homing logic</a></p>
         </article>
         <article class="card">
           <h3>Wormhole</h3>
           <p>Two linked endpoints form a bidirectional shortcut. Entering one moves the kart to the other while transforming orientation and velocity.</p>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/src/items/wormhole.cpp#L493-L577">Teleport logic</a></p>
+          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/src/items/wormhole.cpp#L498-L582">Teleport logic</a></p>
         </article>
         <article class="card">
           <h3>Warp Bubble</h3>
           <p>A kart in a bubble can move faster than light does for everyone else. After it passes, its light arrives from several places at once, so others see one image driving on and a mirrored one driving backwards.</p>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/data/shaders/ge_shaders/displace_color.frag#L1128-L1184">Light bending around the bubble</a></p>
+          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/data/shaders/ge_shaders/displace_color.frag#L1128-L1184">Light bending around the bubble</a></p>
         </article>
         <article class="card">
           <h3>Headlights</h3>
           <p>For the driver, the beam keeps its shape, but the road ahead gets brighter with speed. Seen from another kart, the beam of a faster one is narrower.</p>
-          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/src/graphics/sp/sp_base.cpp#L1029-L1068">Headlight beam</a></p>
+          <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/src/graphics/sp/sp_base.cpp#L2013-L2052">Headlight beam</a></p>
         </article>
       </div>
     </section>
@@ -156,7 +156,7 @@
         <h2 id="curvature-heading">Black holes, wormholes, and lensing</h2>
         <p>Black-hole and wormhole effects make curved-spacetime ideas legible at racing speed. The displacement shader uses procedural analytic shapes and screen-space distortion to deliver fast, readable lensing.</p>
         <p>Wormholes teleport physical game objects between linked endpoints, with distortion signalling the shortcut as players approach.</p>
-        <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/data/shaders/ge_shaders/displace_color.frag#L574-L643">Read the lensing shader notes</a> · <a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.1/src/items/wormhole.cpp#L620-L666">Read the wormhole implementation</a></p>
+        <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/data/shaders/ge_shaders/displace_color.frag#L574-L643">Read the lensing shader notes</a> · <a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/src/items/wormhole.cpp#L625-L671">Read the wormhole implementation</a></p>
       </div>
       <figure class="feature-image">
         <img src="assets/minkowski-kart-black-hole-lensing.webp" width="1920" height="870" loading="lazy" alt="Black-hole power-up above a Möbius racing track with visible screen-space distortion around it">
