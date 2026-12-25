@@ -2,7 +2,7 @@
 
 This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart history remains available in Git.
 
-## Unreleased
+## 2.2 — 2026-12-25
 
 - Driving is taught on Möbius Trip, with the same handling and extreme relativity as in a normal race. Black holes are fired at crates on the road.
 - The tutorial uses the difficulty chosen for normal races instead of always the easiest one, so its karts are as fast and its speed of light is displayed as in a race.
