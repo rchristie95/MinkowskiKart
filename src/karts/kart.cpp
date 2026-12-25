@@ -325,6 +325,7 @@ Kart::~Kart()
  */
 void Kart::reset()
 {
+    m_body_motion.reset();
     if (m_flying && !isGhostKart())
     {
         m_flying = false;
@@ -2311,13 +2312,16 @@ void Kart::handleMaterialGFX(float dt)
             material->getParticlesWhen(m_skidding->isSkidding()
                                                     ? Material::EMIT_ON_SKID
                                                     : Material::EMIT_ON_DRIVE);
+        const bool dust = !pk && !m_skidding->isSkidding();
+        if (dust)
+            pk = m_kart_gfx->getDust(material);
         if(!pk)
         {
             // Disable potentially running particle effects
             m_kart_gfx->setCreationRateAbsolute(KartGFX::KGFX_TERRAIN, 0);
             return;  // no particle effect, return
         }
-        m_kart_gfx->updateTerrain(pk);
+        m_kart_gfx->updateTerrain(pk, dust);
         return;
     }
 
@@ -3641,6 +3645,8 @@ void Kart::updateGraphics(float dt)
                 camera_position.Z);
             Relativity::ObserverVisualState observer_state =
                 Relativity::buildObserverVisualState(observer_kart, observer_position);
+            if (active_camera->isStanding())
+                observer_state.setAtRest();
             if (observer_state.m_valid)
             {
                 btVector3 p_apparent = Relativity::applyVisualPosition(
@@ -3669,8 +3675,16 @@ void Kart::updateGraphics(float dt)
     center_shift = getSmoothedTrans().getBasis() * center_shift;
 
     float heading = m_skidding->getVisualSkidRotation();
+    const btQuaternion turn(btVector3(0, 1, 0), heading);
+    if (!m_kart_model->isBoard())
+    {
+        m_body_motion.update(dt, this, m_skidding->getSteeringFraction(),
+                             m_current_lean);
+    }
+    center_shift += Vec3(getSmoothedTrans().getBasis() *
+                         quatRotate(turn, m_body_motion.getShift()));
     Moveable::updateGraphics(center_shift,
-        btQuaternion(heading, 0, -m_current_lean));
+        turn * m_body_motion.getRotation(-m_current_lean));
 
     static video::SColor pink(255, 255, 133, 253);
     static video::SColor green(255, 61, 87, 23);
@@ -3695,6 +3709,7 @@ void Kart::updateGraphics(float dt)
     // how much the wheels need to rotate.
     m_kart_model->update(dt, m_speed * dt, getSteerPercent(), m_speed,
         m_current_lean);
+    m_body_motion.keepWheels(m_kart_model.get(), -m_current_lean);
 
 #ifndef SERVER_ONLY
     // Determine the shadow position from the terrain Y position. This

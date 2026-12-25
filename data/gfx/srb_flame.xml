@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!-- Flame of the solid rocket boosters of the boost powerup -->
+<particles emitter="box" box_x="0.04" box_y="0.04" box_z="0.08">
+    <spreading angle="3" />
+    <velocity  x="0.0" y="0.0" z="-0.0045" />
+    <material  file="zipper-particle.png" />
+    <rate      min="500" max="500" />
+    <lifetime  min="70"  max="170" />
+    <size      min="0.14" max="0.24" x-increase-factor="1.3" y-increase-factor="1.3" />
+    <color     min="255 120 35" max="255 205 120" />
+</particles>

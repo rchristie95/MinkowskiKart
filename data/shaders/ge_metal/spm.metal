@@ -124,6 +124,15 @@ vertex VOut ge_spm_vertex(
 
     float4 raw_world_position = getWorldPosition(
         obj.m_translation, obj.m_rotation, obj.m_scale, in.v_position);
+    // Wheels of karts, see getWheelTwist
+    float3 wheel_centre = float3(obj.m_translation);
+    float3 axle = rotateVector(obj.m_rotation, float3(1.0, 0.0, 0.0));
+    float wheel_twist = getWheelTwist(u_camera, raw_world_position.xyz - wheel_centre,
+        wheel_centre, axle, obj.m_velocity.xyz, obj.m_velocity.w,
+        obj.m_skinning_offset);
+    if (wheel_twist != 0.0)
+        raw_world_position.xyz = wheel_centre + turnAroundAxle(
+            raw_world_position.xyz - wheel_centre, axle, wheel_twist);
     raw_world_position.xyz = contractMovingObject(u_camera, raw_world_position.xyz,
         float3(obj.m_translation), obj.m_velocity.xyz, obj.m_velocity.w);
 
@@ -158,6 +167,11 @@ vertex VOut ge_spm_vertex(
     // the compute with #ifdef PBR_ENABLED but always declares the outputs).
     float3 world_normal  = normalize(rotateVector(obj.m_rotation, in.v_normal.xyz));
     float3 world_tangent = rotateVector(obj.m_rotation, in.v_tangent.xyz);
+    if (wheel_twist != 0.0)
+    {
+        world_normal = turnAroundAxle(world_normal, axle, wheel_twist);
+        world_tangent = turnAroundAxle(world_tangent, axle, wheel_twist);
+    }
     o.f_bitangent = cross(world_normal, world_tangent) * in.v_tangent.w;
     o.f_tangent   = world_tangent;
     o.f_normal    = world_normal;

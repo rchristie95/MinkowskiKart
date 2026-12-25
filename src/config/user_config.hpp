@@ -506,6 +506,12 @@ namespace UserConfigParams
     PARAM_PREFIX BoolUserConfigParam          m_karts_powerup_gui
             PARAM_DEFAULT(  BoolUserConfigParam(false, "karts-powerup-gui",
             &m_race_setup_group, "Show other karts' held powerups in race gui.") );
+    PARAM_PREFIX BoolUserConfigParam          m_reduce_flashing
+            PARAM_DEFAULT(  BoolUserConfigParam(false, "reduce-flashing",
+            &m_race_setup_group, "Soften bright flashes, e.g. when hit by a photon.") );
+    PARAM_PREFIX BoolUserConfigParam          m_photo_finish
+            PARAM_DEFAULT(  BoolUserConfigParam(false, "photo-finish",
+            &m_race_setup_group, "Show the finish again in slow motion.") );
     PARAM_PREFIX BoolUserConfigParam          m_soccer_player_list
             PARAM_DEFAULT(  BoolUserConfigParam(false, "soccer-player-list",
             &m_race_setup_group, "Show player list icon in soccer mode.") );

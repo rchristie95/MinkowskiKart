@@ -23,26 +23,12 @@
 #include "utils/vec3.hpp"
 
 #include <cinttypes>
-#include <memory>
-
-namespace SP
-{
-    class SPDynamicDrawCall;
-}
-
-namespace irr
-{
-    namespace scene
-    {
-        class IMeshSceneNode;
-    }
-}
 
 class AbstractKart;
 class Photon;
 
-/** This class is used together with the pluger to display a rubber band from
- *  the shooting kart to the plunger.
+/** This class is used together with the photon to pull the shooting kart and
+ *  whatever was hit together. The wave between them is drawn by PhotonWave.
  * \ingroup items
  */
 class RubberBand : public NoCopy
@@ -55,8 +41,6 @@ enum RubberBandTo
     RB_TO_TRACK        /**< Rubber band is attached to track.      */
 };
 private:
-    /** Animation time used to keep the photon wave moving. */
-    float               m_wave_time;
     /** If rubber band is attached to track, the coordinates. */
     Vec3                m_hit_position;
     /** The plunger the rubber band is attached to. */
@@ -65,14 +49,6 @@ private:
     AbstractKart       *m_owner;
 
     RubberBandTo        m_attached_state;
-
-    /** The dynamic draw call of the rubber band. */
-    std::shared_ptr<SP::SPDynamicDrawCall> m_dy_dc;
-    /** Dynamic draw call for the blue wavy photon trace. */
-    std::shared_ptr<SP::SPDynamicDrawCall> m_wave_dy_dc;
-
-    irr::scene::IMeshSceneNode* m_node;
-    irr::scene::IMeshSceneNode* m_wave_node;
 
     /** The kart a plunger might have hit. */
     AbstractKart       *m_hit_kart;
@@ -85,13 +61,16 @@ private:
 
 public:
          RubberBand(Photon *plunger, AbstractKart *kart);
-        ~RubberBand();
     void reset();
-    void updateGraphics(float dt);
     void update(int ticks);
     void hit(AbstractKart *kart_hit, const Vec3 *track_xyz=NULL);
     uint8_t get8BitState() const;
     void set8BitState(uint8_t bit_state);
-    void remove();
+    // ------------------------------------------------------------------------
+    RubberBandTo getAttachedState() const          { return m_attached_state; }
+    // ------------------------------------------------------------------------
+    AbstractKart* getHitKart() const                     { return m_hit_kart; }
+    // ------------------------------------------------------------------------
+    const Vec3& getHitPosition() const               { return m_hit_position; }
 };   // RubberBand
 #endif

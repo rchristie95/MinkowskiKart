@@ -9,6 +9,7 @@ layout (set = 2, binding = 1) uniform samplerCube u_specular;
 
 #include "pbr_light.glsl"
 #include "sun_direction.glsl"
+#include "wet_surface.glsl"
 
 vec3 handlePBRDeferred(vec3 diffuse_color, vec3 pbr, vec3 world_normal,
                        vec3 eyedir, vec3 normal, float perceptual_roughness,
@@ -62,6 +63,7 @@ vec3 handlePBR(vec3 diffuse_color, vec3 pbr, vec4 world_position,
     vec3 xpos = (u_camera.m_view_matrix * world_position).xyz;
     vec3 eyedir = -normalize(xpos);
     vec3 normal = (u_camera.m_view_matrix * vec4(world_normal, 0.0)).xyz;
+    makeWet(diffuse_color, pbr, world_normal);
     float perceptual_roughness = 1.0 - pbr.x;
 
     vec3 mixed_color = handlePBRDeferred(diffuse_color, pbr, world_normal,

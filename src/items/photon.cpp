@@ -23,9 +23,12 @@
 
 #include "audio/sfx_manager.hpp"
 #include "io/xml_node.hpp"
+#include "items/photon_wave.hpp"
 #include "items/rubber_band.hpp"
 #include "items/projectile_manager.hpp"
 #include "graphics/central_settings.hpp"
+#include "graphics/sp/sp_base.hpp"
+#include "guiengine/engine.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
 #include "karts/kart_properties.hpp"
@@ -33,11 +36,26 @@
 #include "network/network_string.hpp"
 #include "physics/physical_object.hpp"
 #include "physics/physics.hpp"
+#include "relativity/relativity_math.hpp"
 #include "tracks/track.hpp"
 #include "utils/constants.hpp"
 #include "utils/string_utils.hpp"
 
 #include <ISceneNode.h>
+
+#include <algorithm>
+#include <map>
+
+namespace
+{
+    struct PhotonHit
+    {
+        float m_doppler;
+        bool  m_flare;
+    };
+    /** The last hit of each kart, only used to draw it. */
+    std::map<unsigned int, PhotonHit> g_last_hits;
+}
 
 // -----------------------------------------------------------------------------
 Photon::Photon(AbstractKart *kart)
@@ -47,6 +65,7 @@ Photon::Photon(AbstractKart *kart)
     m_moved_to_infinity = false;
     m_reverse_mode = false;
     m_rubber_band = NULL;
+    m_target = NULL;
 }   // Photon
 
 // ----------------------------------------------------------------------------
@@ -84,6 +103,8 @@ void Photon::onFireFlyable()
 
     float heading =m_owner->getHeading();
     float pitch  = m_owner->getTerrainPitch(heading);
+
+    m_target = kart_dist_2 < 30*30 ? closest_kart : NULL;
 
     // aim at this kart if it's not too far
     if(closest_kart != NULL && kart_dist_2 < 30*30)
@@ -147,14 +168,63 @@ void Photon::updateGraphics(float dt)
 {
     Flyable::updateGraphics(dt);
 #ifndef SERVER_ONLY
+    if (GUIEngine::isNoGraphics())
+        return;
+
+    // Only the wave is drawn, not the model
     scene::ISceneNode *node = getNode();
-    if (node && m_moved_to_infinity)
+    if (node)
         node->setVisible(false);
-    else if (node && !m_moved_to_infinity)
-        node->setVisible(true);
+
+    if (!m_wave)
+    {
+        if (m_moved_to_infinity || hasHit())
+            return;
+        m_wave.reset(new PhotonWave());
+    }
+
+    const bool attached = m_rubber_band &&
+        m_rubber_band->getAttachedState() != RubberBand::RB_TO_PHOTON;
+    const AbstractKart *hit_kart =
+        attached ? m_rubber_band->getHitKart() : NULL;
+    if (m_moved_to_infinity && !attached)
+        return;
+
+    // Both ends are drawn where they are seen
+    PhotonWave::State state;
+    const core::vector3df height(0.0f, 0.35f, 0.0f);
+    state.m_start = m_owner->getSmoothedXYZ().toIrrVector();
+    SP::getSeenKart(m_owner->getNode(), &state.m_start);
+    state.m_start += height;
+    if (hit_kart)
+    {
+        state.m_end = hit_kart->getSmoothedXYZ().toIrrVector();
+        SP::getSeenKart(hit_kart->getNode(), &state.m_end);
+        state.m_end += height;
+    }
+    else if (attached)
+        state.m_end = m_rubber_band->getHitPosition().toIrrVector();
+    else if (!node || !SP::getSeenProjectile(node, &state.m_end))
+    {
+        // Its light did not arrive yet
+        m_wave->hide();
+        return;
+    }
+
+    state.m_doppler = PhotonWave::getDoppler(m_owner,
+        hit_kart ? hit_kart : m_target);
+    const float c_light = Relativity::getCurrentCLight(m_owner);
+    if (c_light > 0.0f)
+        state.m_c_light = c_light;
+    state.m_attached = attached;
+    state.m_flare = m_reverse_mode;
+    const float max_length =
+        m_owner->getKartProperties()->getPhotonBandMaxLength();
+    if (max_length > 0.0f)
+        state.m_stretch = std::min(1.0f,
+            (state.m_end - state.m_start).getLength() / max_length);
+    m_wave->update(dt, state);
 #endif
-    if (m_rubber_band)
-        m_rubber_band->updateGraphics(dt);
 }   // updateGraphics
 
 // ----------------------------------------------------------------------------
@@ -218,6 +288,7 @@ bool Photon::hit(AbstractKart *kart, PhysicalObject *obj)
     {
         if(kart)
         {
+            rememberHit(kart);
             kart->blockViewWithPhoton();
             if (kart->getController()->isLocalPlayerController() &&
                 !m_has_locally_played_sound)
@@ -238,6 +309,7 @@ bool Photon::hit(AbstractKart *kart, PhysicalObject *obj)
             ->getPhotonBandDuration());
         if(kart)
         {
+            rememberHit(kart);
             kart->blockViewWithPhoton();
             m_rubber_band->hit(kart);
         }
@@ -321,6 +393,36 @@ void Photon::restoreState(BareNetworkString *buffer, int count)
 void Photon::onDeleteFlyable()
 {
     Flyable::onDeleteFlyable();
-    if (m_rubber_band)
-        m_rubber_band->remove();
+    m_wave.reset();
 }   // onDeleteFlyable
+
+// ----------------------------------------------------------------------------
+/** Hands the wave over to an effect that breaks it up into sparks. */
+HitEffect* Photon::getHitEffect() const
+{
+    if (!m_wave)
+        return NULL;
+    return new PhotonSparks(std::move(m_wave));
+}   // getHitEffect
+
+// ----------------------------------------------------------------------------
+/** Stores how a kart was hit. While its view is still blocked by an earlier
+ *  photon another one has no effect.
+ */
+void Photon::rememberHit(const AbstractKart *kart)
+{
+    // The world of a server inside the game runs in another thread
+    if (GUIEngine::isNoGraphics() || kart->getBlockedByPhotonTicks() > 0)
+        return;
+    PhotonHit& hit = g_last_hits[kart->getWorldKartId()];
+    hit.m_doppler = PhotonWave::getDoppler(m_owner, kart);
+    hit.m_flare = m_reverse_mode;
+}   // rememberHit
+
+// ----------------------------------------------------------------------------
+void Photon::getLastHit(const AbstractKart *kart, float *doppler, bool *flare)
+{
+    auto it = g_last_hits.find(kart->getWorldKartId());
+    *doppler = it != g_last_hits.end() ? it->second.m_doppler : 1.0f;
+    *flare = it != g_last_hits.end() && it->second.m_flare;
+}   // getLastHit

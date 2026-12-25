@@ -27,6 +27,8 @@ namespace SP { class SPDynamicDrawCall; }
 
 class AbstractKart;
 class BlackboardOverlay;
+class CherenkovGlow;
+class LightEcho;
 
 // Time-dilation gravitational wave tuning. Shared by the gameplay path
 // (which slows down the light of a kart when it is reached) and the visual path
@@ -241,6 +243,8 @@ private:
     std::vector<CosmicStringVFX>    m_cosmic_strings;
     std::vector<PairProductionVFX>  m_pair_productions;
     SuperPositionVFX                m_super_position;
+    std::vector<std::unique_ptr<LightEcho> > m_light_echoes;
+    std::unique_ptr<CherenkovGlow>  m_cherenkov;
 
     // Time-dilation gravitational wave (transient; no game object owns it, so
     // the manager animates it and publishes origin+radius to the camera UBO).
@@ -293,6 +297,9 @@ public:
     void triggerPairProduction(const AbstractKart *owner,
                                const Vec3 &origin, const Vec3 &forward,
                                const Vec3 &normal, uint32_t seed);
+
+    // The light of an explosion spreading over its surroundings
+    void triggerLightEcho(const Vec3 &origin);
 
     // Blackboard overlay (Cosmic String backward-fire gag)
     void triggerBlackboard(unsigned int kart_id, float duration_seconds);

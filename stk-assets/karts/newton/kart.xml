@@ -10,6 +10,17 @@
       length="1.345"
       groups="minkowski">
   <center gravity-shift="0 0.4035 0" />
+  <animations left="0" straight="10" right="20"
+              start-winning="30" start-winning-loop="40" end-winning="64" end-winning-straight="74"
+              start-losing="84" start-losing-loop="96" end-losing="136" end-losing-straight="146"
+              start-jump="156" start-jump-loop="162" end-jump="182"
+              selection-start="192" selection-end="312" />
+  <wheels>
+    <front-right position="0.3136 0.1187 0.5155" min-suspension="-0.025" max-suspension="0.02" model="wheel-front-right.spm" />
+    <front-left position="-0.3098 0.1191 0.5158" min-suspension="-0.025" max-suspension="0.02" model="wheel-front-left.spm" />
+    <rear-right position="0.3125 0.1187 -0.6170" min-suspension="-0.025" max-suspension="0.02" model="wheel-rear-right.spm" />
+    <rear-left position="-0.3102 0.1183 -0.6185" min-suspension="-0.025" max-suspension="0.02" model="wheel-rear-left.spm" />
+  </wheels>
   <headlights>
     <object type="spot"
             position="0 0.4 0.8"

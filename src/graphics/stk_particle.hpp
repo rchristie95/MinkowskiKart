@@ -89,6 +89,10 @@ private:
     /** The kart this belongs to if it is not a child of its scene node. */
     const ISceneNode* m_kart_node;
 
+    /** Velocity (in m/ms, in world coordinates) that is added to new
+     *  particles, e.g. for dust that is dragged along by a kart. */
+    core::vector3df m_drag_velocity;
+
     /** Longest time (in seconds) for which changes of the number of particles
      *  are delayed. */
     static constexpr double MAX_SEEN_DELAY = 10.0;
@@ -135,6 +139,9 @@ public:
         m_color_from.Y = g;
         m_color_from.Z = b;
     }
+    // ------------------------------------------------------------------------
+    void setDragVelocity(const core::vector3df& velocity)
+                                               { m_drag_velocity = velocity; }
     // ------------------------------------------------------------------------
     void setColorTo(float r, float g, float b)
     {

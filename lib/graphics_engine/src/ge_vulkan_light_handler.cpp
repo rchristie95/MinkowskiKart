@@ -156,6 +156,12 @@ void GEVulkanLightHandler::addLightNode(irr::scene::ILightSceneNode* node)
             gl.m_offset = -cos_outer * gl.m_scale;
             gl.m_scale *= l.Direction.Z > 0.f ? 1.f : -1.f;
         }
+        else if (l.InnerCone < 0.0f)
+        {
+            // An expanding shell of light: how far it got, and how thick it is
+            gl.m_direction.X = -l.InnerCone;
+            gl.m_direction.Y = l.OuterCone;
+        }
         m_lights.push_back(gl);
     }
 }   // addLightNode

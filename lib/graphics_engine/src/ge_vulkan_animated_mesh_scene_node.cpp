@@ -59,6 +59,44 @@ void GEVulkanAnimatedMeshSceneNode::setMesh(irr::scene::IAnimatedMesh* mesh)
 }   // setMesh
 
 // ----------------------------------------------------------------------------
+/** Turns joints, and everything attached to them, by the rotation that was set
+ *  in their bone nodes with setRotation(), on top of the current frame. Parents
+ *  have to be stored before their children in the armature. */
+void GEVulkanAnimatedMeshSceneNode::applyJointRotations()
+{
+    unsigned offset = 0;
+    for (Armature& arm : getSPM()->getArmatures())
+    {
+        for (unsigned i = 0; i < arm.m_joint_used; i++)
+        {
+            const core::vector3df& r =
+                m_joint_nodes.at(arm.m_joint_names[i])->getRotation();
+            if (r.X == 0.0f && r.Y == 0.0f && r.Z == 0.0f)
+                continue;
+            core::matrix4 turn, inverse;
+            turn.setRotationDegrees(r);
+            const core::matrix4 joint = arm.m_world_matrices[i].first;
+            if (!joint.getInverse(inverse))
+                continue;
+            turn = joint * turn * inverse;
+            for (unsigned j = i; j < arm.m_joint_used; j++)
+            {
+                int parent = j;
+                while (parent > (int)i)
+                    parent = arm.m_parent_infos[parent];
+                if (parent != (int)i)
+                    continue;
+                arm.m_world_matrices[j].first =
+                    turn * arm.m_world_matrices[j].first;
+                m_skinning_matrices[offset + j] =
+                    turn * m_skinning_matrices[offset + j];
+            }
+        }
+        offset += arm.m_joint_used;
+    }
+}   // applyJointRotations
+
+// ----------------------------------------------------------------------------
 void GEVulkanAnimatedMeshSceneNode::OnAnimate(irr::u32 time_ms)
 {
     GESPM* spm = getSPM();
@@ -78,6 +116,7 @@ void GEVulkanAnimatedMeshSceneNode::OnAnimate(irr::u32 time_ms)
 
     spm->getSkinningMatrices(getFrameNr(), m_skinning_matrices,
         m_saved_transition_frame, TransitingBlend);
+    applyJointRotations();
     recursiveUpdateAbsolutePosition();
 
     for (Armature& arm : spm->getArmatures())

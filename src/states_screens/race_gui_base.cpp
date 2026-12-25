@@ -35,6 +35,8 @@
 #include "io/file_manager.hpp"
 #include "items/attachment_manager.hpp"
 #include "items/attachment.hpp"
+#include "items/photon.hpp"
+#include "items/photon_wave.hpp"
 #include "items/powerup.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/abstract_kart_animation.hpp"
@@ -48,6 +50,7 @@
 #include "modes/world.hpp"
 #include "network/protocols/client_lobby.hpp"
 #include "network/network_config.hpp"
+#include "relativity/relativity_math.hpp"
 #include "states_screens/race_gui_multitouch.hpp"
 #include "tracks/track.hpp"
 #include "utils/constants.hpp"
@@ -1404,9 +1407,118 @@ void RaceGUIBase::drawPhotonInFace(const Camera *camera, float dt)
         m_plunger_state = PHOTON_STATE_INIT;
         return;
     }
-    // Photon hits still use the legacy plunger state for Doppler/item logic,
-    // but the old screen-covering blocker is intentionally disabled.
     m_plunger_state = PHOTON_STATE_INIT;
+
+    // How long ago the kart was hit
+    const float t = std::max(0.0f, kart->getKartProperties()
+        ->getPhotonInFaceTime() -
+        stk_config->ticks2Time(kart->getBlockedByPhotonTicks()));
+    // The realistic Doppler view follows, see buildObserverVisualState
+    const float duration = 1.2f;
+    if (t > duration)
+        return;
+
+    float doppler = 1.0f;
+    bool flare = false;
+    Photon::getLastHit(kart, &doppler, &flare);
+    // The color in which the photon arrives, without exaggeration
+    const video::SColorf color = PhotonWave::getSpectralColor(doppler);
+    const bool reduce = UserConfigParams::m_reduce_flashing;
+    const float fade = 1.0f - t / duration;
+
+    video::ITexture* texture =
+        irr_driver->getTexture(FileManager::GUI_ICON, "hud_white.png");
+    if (!texture)
+        return;
+
+    std::vector<video::S3DVertex> vertices;
+    std::vector<u16> indices;
+    auto add_vertex = [&vertices](float x, float y, const video::SColorf& c,
+                                  float alpha)
+    {
+        video::SColorf with_alpha(c.r, c.g, c.b,
+            std::min(1.0f, std::max(0.0f, alpha)));
+        vertices.push_back(video::S3DVertex(x, y, 0.0f, 0.0f, 0.0f, 1.0f,
+            with_alpha.toSColor(), 0.5f, 0.5f));
+        return (u16)(vertices.size() - 1);
+    };
+    // Only triangles that are clockwise on the screen are visible
+    auto add_triangle = [&vertices, &indices](u16 a, u16 b, u16 c)
+    {
+        const core::vector3df& p = vertices[a].Pos;
+        const core::vector3df u = vertices[b].Pos - p;
+        const core::vector3df v = vertices[c].Pos - p;
+        const bool clockwise = u.X * v.Y - u.Y * v.X > 0.0f;
+        indices.push_back(a);
+        indices.push_back(clockwise ? b : c);
+        indices.push_back(clockwise ? c : b);
+    };
+
+    const core::recti& view = camera->getViewport();
+    const float x0 = (float)view.UpperLeftCorner.X;
+    const float y0 = (float)view.UpperLeftCorner.Y;
+    const float x1 = (float)view.LowerRightCorner.X;
+    const float y1 = (float)view.LowerRightCorner.Y;
+
+    // The flash is strong at the edges, but road and kart are always visible
+    // through its middle. The reduced one rises and falls slowly, and is dim.
+    const float rise = std::min(1.0f, t / 0.4f);
+    const float flash_middle = reduce ? 0.05f * rise * fade :
+        0.75f * std::exp(-t / (flare ? 0.18f : 0.14f));
+    const float flash_edge = reduce ? 0.20f * rise * fade :
+        (flare ? 0.90f : 0.80f) * std::exp(-t / (flare ? 0.50f : 0.35f));
+    const int side_parts = 8, bands = 6;
+    const float middle_x = (x0 + x1) * 0.5f, middle_y = (y0 + y1) * 0.5f;
+    const float half_width = (x1 - x0) * 0.5f, half_height = (y1 - y0) * 0.5f;
+    const u16 flash_centre = add_vertex(middle_x, middle_y, color,
+                                        flash_middle);
+    for (int i = 1; i <= bands; i++)
+    {
+        for (int j = 0; j < 4 * side_parts; j++)
+        {
+            // Along the border of a rectangle, from -1 to 1
+            const float p = 2.0f * (j % side_parts) / side_parts - 1.0f;
+            const int side = j / side_parts;
+            const float size_part = (float)i / bands;
+            const float x = size_part *
+                (side == 0 ? p : side == 1 ? 1.0f : side == 2 ? -p : -1.0f);
+            const float y = size_part *
+                (side == 0 ? -1.0f : side == 1 ? p : side == 2 ? 1.0f : -p);
+            // Round, and unchanged in the inner third
+            const float r = std::min(1.0f, std::max(0.0f,
+                (std::sqrt(x * x + y * y) - 0.35f) / 0.75f));
+            add_vertex(middle_x + x * half_width, middle_y + y * half_height,
+                color, flash_middle + (flash_edge - flash_middle) *
+                r * r * (3.0f - 2.0f * r));
+        }
+    }
+    for (int j = 0; j < 4 * side_parts; j++)
+    {
+        const int next = (j + 1) % (4 * side_parts);
+        const u16 inner = flash_centre + 1;
+        add_triangle(flash_centre, inner + j, inner + next);
+        for (int i = 0; i + 1 < bands; i++)
+        {
+            const u16 p = inner + i * 4 * side_parts;
+            const u16 q = p + 4 * side_parts;
+            add_triangle(p + j, q + j, p + next);
+            add_triangle(p + next, q + j, q + next);
+        }
+    }
+
+    video::SMaterial material;
+    material.setTexture(0, texture);
+    material.MaterialType = video::EMT_TRANSPARENT_ALPHA_CHANNEL;
+    irr_driver->getVideoDriver()->setMaterial(material);
+    if (CVS->isGLSL())
+    {
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    }
+    draw2DVertexPrimitiveList(texture, vertices.data(), (u32)vertices.size(),
+        indices.data(), (u32)indices.size() / 3);
+    if (CVS->isGLSL())
+        glDisable(GL_BLEND);
 #endif   // !SERVER_ONLY
 }   // drawPhotonInFace
 

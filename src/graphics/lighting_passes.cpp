@@ -510,7 +510,7 @@ void LightingPasses::updateLightsInfo(scene::ICameraSceneNode * const camnode,
                 m_point_lights_info[m_point_light_count].radius = light_node->getRadius();
                 float ic = light_node->getSpotlightData().m_inner_cone;
                 float oc = light_node->getSpotlightData().m_outer_cone;
-                if (ic != 0.0f && oc != 0.0f)
+                if (ic > 0.0f && oc != 0.0f)
                 {
                     float cone_scale = 1.0f, brightness = 1.0f;
                     SP::getHeadlightBeam(light_node, &cone_scale, &brightness);
@@ -531,6 +531,10 @@ void LightingPasses::updateLightsInfo(scene::ICameraSceneNode * const camnode,
                 else
                 {
                     m_point_lights_info[m_point_light_count].scale = 0.0f;
+                    // An expanding shell of light, see LightEcho
+                    m_point_lights_info[m_point_light_count].direction_x =
+                        std::max(-ic, 0.0f);
+                    m_point_lights_info[m_point_light_count].direction_y = oc;
                 }
             }
         }

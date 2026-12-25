@@ -306,6 +306,9 @@ private:
     bool                     m_weather_lightning;
     std::string              m_weather_sound;
 
+    /** If it rains, so that the ground is wet. */
+    bool                     m_rain;
+
     /** A simple class to keep information about a track mode. */
     class TrackMode
     {
@@ -630,6 +633,8 @@ public:
     bool getWeatherLightning() {return m_weather_lightning;}
     // ------------------------------------------------------------------------
     const std::string& getWeatherSound() {return m_weather_sound;}
+    // ------------------------------------------------------------------------
+    bool isRaining() const                      { return m_rain; }
     // ------------------------------------------------------------------------
     ParticleKind* getSkyParticles         () { return m_sky_particles; }
     // ------------------------------------------------------------------------

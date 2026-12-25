@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<kart name="Minkowski"
+      version="3"
+      model-file="minkowski.spm"
+      icon-file="minkowski_icon.png"
+      minimap-icon-file="minkowski_icon.png"
+      type="medium"
+      width="0.77"
+      height="0.614"
+      length="1.272"
+      groups="minkowski">
+  <center gravity-shift="0 0.307 0" />
+  <wheels>
+    <front-right position="0.4050 0.1217 0.3007" model="wheel-front-right.spm" />
+    <front-left position="-0.4020 0.1215 0.2996" model="wheel-front-left.spm" />
+    <rear-right position="0.4010 0.1239 -0.6250" model="wheel-rear-right.spm" />
+    <rear-left position="-0.4010 0.1233 -0.6208" model="wheel-rear-left.spm" />
+  </wheels>
+  <headlights>
+    <object type="spot"
+            position="0 0.4 0.8"
+            rotation="4 0 0"
+            scale="1 1 1"
+            color="255 236 200"
+            radius="24"
+            energy="1.8"
+            inner-cone="0.22"
+            outer-cone="0.5"
+            />
+  </headlights>
+</kart>

@@ -54,10 +54,12 @@
 #include "items/attachment.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/kart.hpp"
+#include "karts/kart_model.hpp"
 #include "modes/world.hpp"
 #include "relativity/observer_snapshot.hpp"
 #include "relativity/relativistic_state.hpp"
 #include "relativity/relativity_math.hpp"
+#include "replay/photo_finish.hpp"
 #include "tracks/track.hpp"
 #include "utils/log.hpp"
 #include "utils/profiler.hpp"
@@ -305,9 +307,15 @@ struct KartImage
 };   // struct KartImage
 std::unordered_map<const scene::ISceneNode*, KartImage> g_kart_images;
 
+// Radius of the wheels of all karts, negative if the kart drives backwards
+std::unordered_map<const scene::ISceneNode*, float> g_kart_wheels;
+
 // Additional images of karts that are faster than light, see findSeenSamples
 std::unordered_map<const scene::ISceneNode*, std::vector<KartImage> >
     g_extra_kart_images;
+
+// All images of karts that are faster than light, for the first camera
+std::vector<FastKart> g_fast_karts;
 
 // Where the current camera is, to find where the light it sees was emitted
 btVector3 g_kart_image_eye(0.0f, 0.0f, 0.0f);
@@ -509,6 +517,22 @@ bool findKartVelocityForNode(const scene::ISceneNode* node,
 bool moveKartPartToImage(const scene::ISceneNode* root,
                          core::matrix4* transform, int image_index = 0)
 {
+    // The shader lengthens each part around its origin
+    btVector3 centre, direction;
+    float stretch;
+    if (PhotoFinish::getKartShape(root, &centre, &direction, &stretch))
+    {
+        if (transform)
+        {
+            core::matrix4& m = *transform;
+            const btVector3 offset = direction * ((stretch - 1.0f) *
+                direction.dot(btVector3(m[12], m[13], m[14]) - centre));
+            m[12] += offset.x();
+            m[13] += offset.y();
+            m[14] += offset.z();
+        }
+        return true;
+    }
     if (!root || g_kart_contraction_c_light <= 0.0f)
         return false;
     auto it = g_kart_images.find(root);
@@ -776,6 +800,19 @@ double getOwnDelay(Camera* camera, const AbstractKart* owner,
     return Vec3(owner->getSmoothedXYZ()).distance(Vec3(eye)) / c_light;
 }   // getOwnDelay
 
+// What a camera sees. It moves with its kart, unless it stands next to the road.
+Relativity::ObserverVisualState getCameraVisualState(Camera* camera,
+                                                     const btVector3& eye)
+{
+    Relativity::ObserverVisualState state =
+        Relativity::buildObserverVisualState(camera->getKart(), eye);
+    if (PhotoFinish::isPlaying() && !PhotoFinish::showsLight())
+        return Relativity::ObserverVisualState();
+    if (camera->isStanding() || PhotoFinish::isPlaying())
+        state.setAtRest();
+    return state;
+}   // getCameraVisualState
+
 // If a camera follows a kart, whatever happens to this kart is shown at once.
 bool isAtOwnKart(Camera* camera, const btVector3& position)
 {
@@ -1001,10 +1038,40 @@ bool isWarpBubbleNode(const scene::ISceneNode* node,
     return false;
 }   // isWarpBubbleNode
 
+// Remembers the wheels of a kart for getWheelTwist in relativity_visual.vert
+void addKartWheels(AbstractKart* kart, const core::matrix4& transform,
+                   const btVector3& velocity)
+{
+    KartModel* model = kart->getKartModel();
+    if (!model || !model->hasWheel())
+        return;
+    const bool backwards = velocity.dot(
+        btVector3(transform[8], transform[9], transform[10])) < 0.0f;
+    const float scale = transform.getScale().Y;
+    for (unsigned i = 0; i < 4; i++)
+    {
+        const scene::ISceneNode* wheel = model->getWheelNodes()[i];
+        const float radius = model->getWheelGraphicsRadius(i) * scale;
+        if (wheel && radius > 0.0f)
+            g_kart_wheels[wheel] = backwards ? -radius : radius;
+    }
+}   // addKartWheels
+
+// Returns the radius of a wheel of a kart, or 0 for everything else
+float getKartWheelRadius(const scene::ISceneNode* node)
+{
+    auto it = g_kart_wheels.find(node);
+    return it == g_kart_wheels.end() ? 0.0f : it->second;
+}   // getKartWheelRadius
+
 // The relativity flag of a part of a kart for the shaders, see
 // getKartDopplerTint in relativity_visual.vert.
 float getKartRelativityFlag(const scene::ISceneNode* kart_root, int image)
 {
+    btVector3 centre, direction;
+    float stretch;
+    if (PhotoFinish::getKartShape(kart_root, &centre, &direction, &stretch))
+        return 2.0f + stretch;
     const KartImage& kart_image = image > 0 ?
         g_extra_kart_images.at(kart_root).at(image - 1) :
         g_kart_images.at(kart_root);
@@ -1083,13 +1150,13 @@ std::array<float, SP_RELATIVITY_UBO_FLOAT_COUNT> buildRelativityUBOTail(
     const core::vector3df& pos = camera->getCameraSceneNode()->getPosition();
     const btVector3 observer_position(pos.X, pos.Y, pos.Z);
     const Relativity::ObserverVisualState visual_state =
-        Relativity::buildObserverVisualState(camera->getKart(),
-                                             observer_position);
+        getCameraVisualState(camera, observer_position);
     if (!visual_state.m_valid)
         return tail;
 
     tail[2] = visual_state.m_item_active ? 1.0f : 0.0f;
-    tail[3] = visual_state.m_doppler_active ? 1.0f : 0.0f;
+    tail[3] = visual_state.m_doppler_active ?
+        visual_state.m_doppler_strength : 0.0f;
     tail[4] = visual_state.m_gamma;
     tail[5] = visual_state.m_inverse_gamma;
     tail[6] = visual_state.m_beta_vector.x();
@@ -1351,7 +1418,7 @@ bool isEventSeen(const btVector3& position, double time,
         Camera* camera = Camera::getCamera(i);
         const btVector3 eye = Vec3(camera->getCameraSceneNode()->getPosition());
         const Relativity::ObserverVisualState state =
-            Relativity::buildObserverVisualState(camera->getKart(), eye);
+            getCameraVisualState(camera, eye);
         if (!state.m_valid || !state.m_item_active || state.m_c_light <= 0.0f)
             return true;
         const LightPath& light = getLightPath(i, state.m_c_light);
@@ -1369,9 +1436,36 @@ bool isEventSeen(const btVector3& position, double time,
 /** The world time at which the karts are drawn. */
 double getDrawnWorldTime()
 {
+    if (PhotoFinish::isPlaying())
+        return PhotoFinish::getDrawnTime();
     return stk_config->ticks2Time(World::getWorld()->getTicksSinceStart()) +
         (double)SmoothNetworkBody::getExtrapolationTime();
 }   // getDrawnWorldTime
+
+// ----------------------------------------------------------------------------
+/** Forgets where the karts were, before the time jumps. */
+void clearKartHistories()
+{
+    g_kart_histories.clear();
+    g_light_paths.clear();
+}   // clearKartHistories
+
+// ----------------------------------------------------------------------------
+/** Adds where a kart was in the past, so that its light can arrive now. Has to be
+ *  called in the order of time. */
+void addKartHistory(const scene::ISceneNode* root, double time,
+                    const btVector3& position, const btQuaternion& rotation,
+                    const btVector3& velocity, float gamma, bool shielded)
+{
+    KartSample sample;
+    sample.m_time     = time;
+    sample.m_position = position;
+    sample.m_rotation = rotation;
+    sample.m_velocity = velocity;
+    sample.m_gamma    = gamma;
+    sample.m_shielded = shielded;
+    g_kart_histories[root].push_back(sample);
+}   // addKartHistory
 
 // ----------------------------------------------------------------------------
 /** The shader draws karts where they were when the light that is seen now was
@@ -1484,6 +1578,14 @@ bool getOwnKartSeenFrom(const AbstractKart* kart, const btVector3& eye,
 }   // getOwnKartSeenFrom
 
 // ----------------------------------------------------------------------------
+/** Returns all images of karts that are faster than light, as the first camera
+ *  saw them in the last frame. */
+const std::vector<FastKart>& getFastKarts()
+{
+    return g_fast_karts;
+}   // getFastKarts
+
+// ----------------------------------------------------------------------------
 /** Refreshes the per-camera kart root -> visual velocity cache. Called from
  *  prepareDrawCalls() for the SP pipeline and from FixedPipelineRenderer for
  *  the GE Vulkan pipeline (which does not run prepareDrawCalls). */
@@ -1491,11 +1593,15 @@ void updateRelativityKartVelocities(unsigned player_index)
 {
     g_kart_root_velocities.clear();
     g_kart_images.clear();
+    g_kart_wheels.clear();
     g_extra_kart_images.clear();
     g_warp_bubble_lenses.clear();
     g_warp_bubble_nodes.clear();
     if (player_index == 0)
+    {
         g_seen_karts.clear();
+        g_fast_karts.clear();
+    }
     g_kart_contraction_c_light = 0.0f;
     World* world = World::getWorld();
     if (!world)
@@ -1512,7 +1618,7 @@ void updateRelativityKartVelocities(unsigned player_index)
         const core::vector3df& pos =
             camera->getCameraSceneNode()->getPosition();
         eye = btVector3(pos.X, pos.Y, pos.Z);
-        state = Relativity::buildObserverVisualState(camera->getKart(), eye);
+        state = getCameraVisualState(camera, eye);
         if (state.m_valid && state.m_item_active)
             g_kart_contraction_c_light = state.m_c_light;
         g_kart_image_eye = eye;
@@ -1549,6 +1655,15 @@ void updateRelativityKartVelocities(unsigned player_index)
                 (float)v.x(), (float)v.y(), (float)v.z());
             if (!isFiniteVector(visual_velocity))
                 visual_velocity = core::vector3df(0.0f, 0.0f, 0.0f);
+            if (PhotoFinish::isPlaying())
+            {
+                btVector3 shown(0.0f, 0.0f, 0.0f);
+                float gamma;
+                bool shielded;
+                PhotoFinish::getKartMotion(kart, &shown, &gamma, &shielded);
+                visual_velocity = core::vector3df(shown.x(), shown.y(),
+                                                  shown.z());
+            }
         }
         if (g_kart_contraction_c_light > 0.0f)
         {
@@ -1567,6 +1682,11 @@ void updateRelativityKartVelocities(unsigned player_index)
                 sample.m_gamma = kart ?
                     (float)kart->getRelativisticState().m_gamma : 1.0f;
                 sample.m_shielded = kart && kart->isShielded();
+                if (kart && PhotoFinish::isPlaying())
+                {
+                    PhotoFinish::getKartMotion(kart, &sample.m_velocity,
+                        &sample.m_gamma, &sample.m_shielded);
+                }
                 btMatrix3x3(m[0] / s.X, m[4] / s.Y, m[8] / s.Z,
                             m[1] / s.X, m[5] / s.Y, m[9] / s.Z,
                             m[2] / s.X, m[6] / s.Y, m[10] / s.Z)
@@ -1576,7 +1696,8 @@ void updateRelativityKartVelocities(unsigned player_index)
                 // The chase camera moves with its kart, so it sees the kart at
                 // rest. Its light is only a moment old, and using the current
                 // position avoids that the kart moves relative to the camera.
-                const bool chased = camera->getKart() == kart &&
+                const bool chased = !PhotoFinish::isPlaying() &&
+                    camera->getKart() == kart &&
                     camera->getType() != Camera::CM_TYPE_END;
                 const LightPath& light =
                     getLightPath(player_index, g_kart_contraction_c_light);
@@ -1609,6 +1730,19 @@ void updateRelativityKartVelocities(unsigned player_index)
                         image.m_hidden_bubble = bubble;
                 }
                 g_kart_images[root] = image;
+                for (size_t j = 0; kart && player_index == 0 &&
+                     j < seen_samples.size(); j++)
+                {
+                    const KartSample& s = seen_samples[j];
+                    const float beta = s.m_velocity.length() / (s.m_is_seen ?
+                        s.m_c_light : g_kart_contraction_c_light);
+                    if (beta > 1.0f)
+                    {
+                        g_fast_karts.push_back({ kart, s.m_position,
+                            s.m_velocity, beta, chased });
+                    }
+                }
+                addKartWheels(abstract_kart, m, sample.m_velocity);
                 for (size_t j = 1; j < seen_samples.size(); j++)
                 {
                     KartImage extra = updateKartImage(sample,
@@ -1670,7 +1804,7 @@ void fillNodeRelativityVelocity(const irr::scene::ISceneNode* node,
                                 float* out, core::matrix4* transform,
                                 int image)
 {
-    out[0] = out[1] = out[2] = out[3] = 0.0f;
+    out[0] = out[1] = out[2] = out[3] = out[4] = 0.0f;
     if (!Relativity::isEnabled() || !node)
         return;
     core::vector3df velocity;
@@ -1696,6 +1830,7 @@ void fillNodeRelativityVelocity(const irr::scene::ISceneNode* node,
     out[0] = velocity.X;
     out[1] = velocity.Y;
     out[2] = velocity.Z;
+    out[4] = getKartWheelRadius(node);
     bool disable_relativity_visual =
         shouldDisableRelativityVisualsForNode(node);
     // Same per-mesh-buffer exemption the SP/OpenGL instance buffer applies
@@ -2702,10 +2837,14 @@ void addObject(SPMeshNode* node)
         if (!disable_relativity_visual &&
             moveKartPartToImage(kart_root, &instance_matrix))
             relativity_flag = getKartRelativityFlag(kart_root, 0);
+        // Wheels are not skinned, so the shader gets their radius here
+        const float wheel_radius = getKartWheelRadius(node);
+        const short skinning_offset = (short)(wheel_radius != 0.0f ?
+            GE::getWheelShaderData(wheel_radius) : node->getSkinningOffset());
         SPInstancedData id = SPInstancedData
             (instance_matrix, node_velocity,
             node->getTextureMatrix(m)[0], node->getTextureMatrix(m)[1], hue,
-            (short)node->getSkinningOffset(), relativity_flag);
+            skinning_offset, relativity_flag);
         // Additional images of karts that are faster than light
         std::vector<SPInstancedData> extra_images;
         for (int i = 1; !disable_relativity_visual &&
@@ -2718,7 +2857,7 @@ void addObject(SPMeshNode* node)
             extra_images.push_back(SPInstancedData(image_matrix,
                 core::vector3df(v.x(), v.y(), v.z()),
                 node->getTextureMatrix(m)[0], node->getTextureMatrix(m)[1],
-                hue, (short)node->getSkinningOffset(),
+                hue, skinning_offset,
                 getKartRelativityFlag(kart_root, i)));
         }
 
@@ -3359,6 +3498,7 @@ void resetRelativityNodeCaches()
     g_kart_images.clear();
     g_extra_kart_images.clear();
     g_seen_karts.clear();
+    g_fast_karts.clear();
     clearGravWaves();
 }   // resetRelativityNodeCaches
 

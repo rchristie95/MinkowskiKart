@@ -38,6 +38,7 @@
 #include "input/keyboard_device.hpp"
 #include "items/projectile_manager.hpp"
 #include "graphics/relativistic_vfx.hpp"
+#include "graphics/trackside_reaction.hpp"
 #include "karts/rescue_animation.hpp"
 #include "karts/controller/battle_ai.hpp"
 #include "karts/ghost_kart.hpp"
@@ -71,6 +72,7 @@
 #include "race/race_manager.hpp"
 #include "relativity/relativity_math.hpp"
 #include "relativity/observer_snapshot.hpp"
+#include "replay/photo_finish.hpp"
 #include "replay/replay_play.hpp"
 #include "replay/replay_recorder.hpp"
 #include "scriptengine/script_engine.hpp"
@@ -108,7 +110,8 @@ private:
 public:
     PlayerTestAI(AbstractKart *kart, Controller *player)
         : AI(kart), m_player(player) {}
-    /** Debug: MK_TEST_LOOK_BACK=1 also looks back all the time. */
+    /** Debug: MK_TEST_LOOK_BACK=1 also looks back all the time, and
+     *  MK_TEST_END_CAMERA=1 uses the cameras next to the track. */
     virtual void update(int ticks) OVERRIDE
     {
         AI::update(ticks);
@@ -119,6 +122,14 @@ public:
             if (camera->getKart() == this->m_kart &&
                 camera->getType() != Camera::CM_TYPE_END)
                 camera->setMode(Camera::CM_REVERSE);
+        }
+        static const bool end_camera = getenv("MK_TEST_END_CAMERA") != NULL;
+        for (unsigned i = 0; end_camera && i < Camera::getNumCameras(); i++)
+        {
+            Camera *camera = Camera::getCamera(i);
+            if (camera->getKart() == this->m_kart &&
+                camera->getType() != Camera::CM_TYPE_END)
+                Camera::changeCamera(i, Camera::CM_TYPE_END);
         }
     }   // update
     virtual bool isPlayerController() const OVERRIDE
@@ -393,6 +404,8 @@ void World::initTeamArrows(AbstractKart* k)
  */
 void World::reset(bool restart)
 {
+    if (m_process_type == PT_MAIN)
+        PhotoFinish::reset();
     RewindManager::get()->reset();
 
     // If m_saved_race_gui is set, it means that the restart was done
@@ -668,6 +681,7 @@ World::~World()
 {
     if (m_process_type == PT_MAIN)
     {
+        PhotoFinish::reset();
         material_manager->unloadAllTextures();
     }
 
@@ -675,6 +689,10 @@ World::~World()
 
     if (m_process_type == PT_MAIN)
         irr_driver->onUnloadWorld();
+#ifndef SERVER_ONLY
+    if (m_process_type == PT_MAIN)
+        TracksideReaction::reset();
+#endif
 
     ProjectileManager::get()->cleanup();
 
@@ -1129,6 +1147,9 @@ void World::updateWorld(int ticks)
         m_schedule_unpause = false;
     }
 
+    if (m_process_type == PT_MAIN && PhotoFinish::isPlaying())
+        return;
+
     // Don't update world if a menu is shown or the race is over.
     // Exceptions : - Networking (local pause doesn't affect the server or other players)
     //              - Benchmarking (a pause would mess up measurements)
@@ -1222,6 +1243,12 @@ void World::scheduleRelativityLesson()
  */
 void World::updateGraphics(float dt)
 {
+    if (PhotoFinish::isPlaying())
+    {
+        PhotoFinish::updateGraphics();
+        return;
+    }
+
     if (auto cl = LobbyProtocol::get<ClientLobby>())
     {
         // Reset all smooth network body of rewinders so the rubber band effect
@@ -1247,6 +1274,7 @@ void World::updateGraphics(float dt)
             m_karts[i]->updateGraphics(dt);
         }
     }
+    PhotoFinish::record();
 
     PROFILER_PUSH_CPU_MARKER("World::updateGraphics (camera)", 0x60, 0x7F, 0);
     for (unsigned int i = 0; i < Camera::getNumCameras(); i++)
@@ -1262,6 +1290,9 @@ void World::updateGraphics(float dt)
     if (RelativisticVFXManager::get())
         RelativisticVFXManager::get()->updateGraphics(dt);
     Track::getCurrentTrack()->updateGraphics(dt);
+#ifndef SERVER_ONLY
+    TracksideReaction::update(this);
+#endif
 }   // updateGraphics
 
 //-----------------------------------------------------------------------------

@@ -40,7 +40,7 @@
                 </div>
 
                 <div width="100%" proportion="1" layout="horizontal-row">
-                     <icon align="center" width="8%" height="100%" icon="gui/icons/saturn_v_128x128.png"/>
+                     <icon align="center" width="8%" height="100%" icon="gui/icons/space_shuttle_128x128.png"/>
                      <spacer width="3%" height="100%"/>
                      <bubble proportion="1" height="100%" text="Rocket Booster - will give you a strong speed boost. But beware of not losing control of your kart!"/>
                     <spacer width="1%" height="100%"/>

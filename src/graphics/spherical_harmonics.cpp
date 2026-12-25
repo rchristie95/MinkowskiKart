@@ -605,12 +605,13 @@ void SphericalHarmonics::setAmbientLight(const video::SColor &ambient)
     for (unsigned i = 0; i < 6; i++)
         delete[] sh_rgba[i];
 
-    // Diffuse env map is x 0.25, compensate
+    // Diffuse env map is x 0.25, compensate. The ambient light is 0.4 of the
+    // light, the rest would come from a sky, see PBRSunAmbientEmitLight.
     for (unsigned i = 0; i < 9; i++)
     {
-        m_SH_coeff->blue_SH_coeff[i] *= 4;
-        m_SH_coeff->green_SH_coeff[i] *= 4;
-        m_SH_coeff->red_SH_coeff[i] *= 4;
+        m_SH_coeff->blue_SH_coeff[i] *= 4 * 0.4f;
+        m_SH_coeff->green_SH_coeff[i] *= 4 * 0.4f;
+        m_SH_coeff->red_SH_coeff[i] *= 4 * 0.4f;
     }
 } //setAmbientLight
 

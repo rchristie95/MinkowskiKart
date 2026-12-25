@@ -175,7 +175,7 @@ bool GECullingTool::isCulled(GESPMBuffer* buffer,
     node->getAbsoluteTransformation().transformBoxEx(bb);
     if (getGEConfig()->m_disable_frustum_culling)
     {
-        float relativity_data[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+        float relativity_data[5] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
         irr::core::matrix4 transform = node->getAbsoluteTransformation();
         GENodeVelocityFunction velocity_func = getNodeVelocityFunction();
         if (velocity_func)

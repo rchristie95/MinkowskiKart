@@ -102,6 +102,8 @@ vec3 PBRSunAmbientEmitLight(
     {
         environment = environmentLight(irradiance, radiance, roughness,
             diffuse_color, F_ab, F0, F90, NdotV);
+        // The ambient above already gives 0.4 of the light from the sky
+        environment *= 0.6;
     }
     else
     {
@@ -119,6 +121,18 @@ vec3 PBRSunAmbientEmitLight(
           + environment * diffuse_ao + emit
           + (diffuse_ambient * diffuse_ao + specular_ambient * specular_ao) *
             ambient_color;
+}
+
+// An expanding shell of light, e.g. from an explosion. It is seen on a surface
+// after the light went there and then to the eye. shell is how much longer that
+// way is than the direct one for the front of the light, and how thick it is.
+// Returns a factor for the usual attenuation, which is too steep for this.
+float calculateShell(vec2 shell, vec3 light_to_frag, float distance, vec3 xpos)
+{
+    float detour = distance + length(xpos) - length(light_to_frag + xpos);
+    float s = (detour - shell.x) / shell.y;
+    return (1. + distance * distance) / (1. + distance) *
+        (s > 0. ? exp(-4. * s * s) : 0.75 * exp(3. * s) + 0.25 * exp(0.4 * s));
 }
 
 vec3 accumulateLights(int light_count, vec3 diffuse_color, vec3 normal,
@@ -161,6 +175,9 @@ vec3 accumulateLights(int light_count, vec3 diffuse_color, vec3 normal,
         float radius = u_global_light.m_lights[i].m_position_radius.w;
         attenuation *= (radius - distance) / radius;
         attenuation *= sattenuation * sattenuation;
+        vec2 shell = u_global_light.m_lights[i].m_direction_scale_offset.xy;
+        if (sscale == 0. && shell.x > 0.)
+            attenuation *= calculateShell(shell, light_to_frag, distance, xpos);
         vec3 light_color =
             u_global_light.m_lights[i].m_color_inverse_square_range.xyz;
         accumulated_color += light_color * attenuation * diffuse_specular;
@@ -202,6 +219,9 @@ vec3 calculateLight(int i, vec3 diffuse_color, vec3 normal, vec3 xpos,
     float radius = u_global_light.m_lights[i].m_position_radius.w;
     attenuation *= (radius - distance) / radius;
     attenuation *= sattenuation * sattenuation;
+    vec2 shell = u_global_light.m_lights[i].m_direction_scale_offset.xy;
+    if (sscale == 0. && shell.x > 0.)
+        attenuation *= calculateShell(shell, light_to_frag, distance, xpos);
     vec3 light_color =
         u_global_light.m_lights[i].m_color_inverse_square_range.xyz;
     return light_color * attenuation * diffuse_specular;

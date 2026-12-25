@@ -704,6 +704,15 @@ void GEVulkanDeferredFBO::createRTT()
         dependencies[1].dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
         dependencies[1].dependencyFlags = 0;
 
+        if (swapchain_output)
+        {
+            // The image is presented, no later shader reads it. Without this
+            // NVIDIA driver 610.88 lost the device at the end of this pass much more
+            // often in a disconnected remote desktop, see m_offscreen.
+            dependencies[1].dstStageMask = VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;
+            dependencies[1].dstAccessMask = 0;
+        }
+
         VkRenderPassCreateInfo render_pass_info = {};
         render_pass_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
         render_pass_info.attachmentCount = attachment_desc.size();
@@ -927,6 +936,15 @@ void GEVulkanDeferredFBO::createDisplacePasses()
             VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
         dependencies[1].srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
         dependencies[1].dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+
+        if (useSwapChainOutput())
+        {
+            // The image is presented, no later shader reads it. Without this
+            // NVIDIA driver 610.88 lost the device at the end of this pass much more
+            // often in a disconnected remote desktop, see m_offscreen.
+            dependencies[1].dstStageMask = VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;
+            dependencies[1].dstAccessMask = 0;
+        }
 
         VkRenderPassCreateInfo render_pass_info = {};
         render_pass_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;

@@ -128,6 +128,15 @@ vertex VOut ge_glow_vertex(
         obj.m_rotation,
         float3(obj.m_scale),
         in.v_position);
+    // Wheels of karts, see getWheelTwist
+    float3 wheel_centre = float3(obj.m_translation);
+    float3 axle = rotateVector(obj.m_rotation, float3(1.0, 0.0, 0.0));
+    float wheel_twist = getWheelTwist(u_camera, raw_world_position.xyz - wheel_centre,
+        wheel_centre, axle, obj.m_velocity.xyz, obj.m_velocity.w,
+        obj.m_skinning_offset);
+    if (wheel_twist != 0.0)
+        raw_world_position.xyz = wheel_centre + turnAroundAxle(
+            raw_world_position.xyz - wheel_centre, axle, wheel_twist);
     raw_world_position.xyz = contractMovingObject(u_camera, raw_world_position.xyz,
         float3(obj.m_translation), obj.m_velocity.xyz, obj.m_velocity.w);
 

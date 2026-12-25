@@ -90,7 +90,7 @@ inline float3 getKartDopplerTint(constant CameraBuffer& u_camera,
 }
 
 // ---------------------------------------------------------------------------
-// contractMovingObject: Lorentz contraction of parts of karts (flag <= -1), see
+// contractMovingObject: Lorentz contraction of parts of karts (flag <= -1 or > 2), see
 // relativity_visual.vert
 // ---------------------------------------------------------------------------
 inline float3 contractMovingObject(constant CameraBuffer& u_camera,
@@ -100,6 +100,9 @@ inline float3 contractMovingObject(constant CameraBuffer& u_camera,
 {
     float c_light = getRelativityCLight(u_camera);
     float speed2 = dot(object_velocity, object_velocity);
+    if (relativity_flag > 2.0 && speed2 > 1e-6)
+        return world_position + object_velocity * (relativity_flag - 3.0) *
+            (dot(object_velocity, world_position - origin) / speed2);
     if (relativity_flag > -0.5 || !relativityVisualsEnabled(u_camera) ||
         c_light <= 1e-6 || speed2 < 1e-6)
         return world_position;
@@ -108,6 +111,57 @@ inline float3 contractMovingObject(constant CameraBuffer& u_camera,
     float3 offset = world_position - origin;
     return world_position - object_velocity *
         (dot(object_velocity, offset) * factor);
+}
+
+// Turns a vector around the axle of a wheel, forwards if angle is positive
+inline float3 turnAroundAxle(float3 vector, float3 axle, float angle)
+{
+    float3 along = axle * dot(axle, vector);
+    return along + (vector - along) * cos(angle) +
+        cross(axle, vector) * sin(angle);
+}
+
+// How far a point of a rolling wheel has to be turned around its axle, because
+// the light of different points of the wheel that is seen at the same time was
+// emitted at different times. In the frame of the axle the wheel is a circle
+// that turns with v / radius (it rolls on the road without slipping), so only
+// the distance of each point to the observer matters there. For somebody at the
+// side of the road this bends the spokes and moves them together at the top,
+// where the wheel is faster than the kart. offset is the position relative to
+// the centre of the wheel without contraction. wheel is 8192 + 10000 * radius,
+// negated when driving backwards. Smaller and larger numbers are not wheels.
+inline float getWheelTwist(constant CameraBuffer& u_camera, float3 offset, float3 origin, float3 axle,
+                        float3 object_velocity, float relativity_flag, int wheel)
+{
+    float radius = (abs(float(wheel)) - 8192.0) * 0.0001;
+    float c_light = getRelativityCLight(u_camera);
+    float speed2 = dot(object_velocity, object_velocity);
+    if (radius < 0.005 || radius > 0.8 || relativity_flag > -0.5 ||
+        !relativityVisualsEnabled(u_camera) || c_light <= 1e-6 || speed2 < 1e-6)
+        return 0.0;
+    float beta2 = min(speed2 / (c_light * c_light), 0.998);
+    float gamma = 1.0 / sqrt(1.0 - beta2);
+    // The observer in the frame of the axle
+    float3 observer = u_relativity_observer_pos.xyz - origin;
+    observer += object_velocity *
+        ((gamma - 1.0) * dot(object_velocity, observer) / speed2);
+    float centre_distance = length(observer);
+    float rolling_beta = length(object_velocity -
+        axle * dot(axle, object_velocity)) * sqrt(beta2 / speed2);
+    float k = rolling_beta / (wheel < 0 ? -radius : radius);
+    // Newton's method, because turning a point changes its distance, too
+    float angle = 0.0;
+    for (int i = 0; i < 5; i++)
+    {
+        float3 point = turnAroundAxle(offset, axle, angle);
+        float3 to_point = point - observer;
+        float to_distance = max(length(to_point), 1e-4);
+        float error = angle + k * (dot(point, point) -
+            2.0 * dot(point, observer)) / (to_distance + centre_distance);
+        float slope = 1.0 + k * dot(to_point, cross(axle, point)) / to_distance;
+        angle = clamp(angle - error / max(slope, 0.05), -3.2, 3.2);
+    }
+    return angle;
 }
 
 // NOTE: this pipeline intentionally applies no explicit Lorentz contraction

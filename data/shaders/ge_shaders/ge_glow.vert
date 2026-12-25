@@ -21,6 +21,18 @@ void main()
         u_object_buffer.m_objects[gl_InstanceIndex].m_translation,
         u_object_buffer.m_objects[gl_InstanceIndex].m_rotation,
         u_object_buffer.m_objects[gl_InstanceIndex].m_scale, v_position);
+    // Wheels of karts, see getWheelTwist
+    vec3 wheel_centre = u_object_buffer.m_objects[gl_InstanceIndex].m_translation;
+    vec3 axle = rotateVector(u_object_buffer.m_objects[gl_InstanceIndex].m_rotation,
+        vec3(1.0, 0.0, 0.0));
+    float wheel_twist = getWheelTwist(raw_world_position.xyz - wheel_centre,
+        wheel_centre, axle,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.xyz,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.w,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_skinning_offset);
+    if (wheel_twist != 0.0)
+        raw_world_position.xyz = wheel_centre + turnAroundAxle(
+            raw_world_position.xyz - wheel_centre, axle, wheel_twist);
     raw_world_position.xyz = contractMovingObject(raw_world_position.xyz,
         u_object_buffer.m_objects[gl_InstanceIndex].m_translation,
         u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.xyz,

@@ -1,0 +1,4 @@
+  <animations left="0" straight="10" right="20" start-winning="30"
+              start-winning-loop="40" end-winning="64" end-winning-straight="74" start-losing="84"
+              start-losing-loop="96" end-losing="136" end-losing-straight="146" start-jump="156"
+              start-jump-loop="162" end-jump="182" selection-start="192" selection-end="312" />

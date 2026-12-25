@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- Fine spray raised by the wheels when it rains, see KartGFX::getDust -->
+<particles emitter="point">
+    <spreading angle="24" />
+    <velocity  x="0.0007" y="0.0011" z="0.0007" />
+    <material  file="smoke.png" />
+    <!-- Particles per second, from standing still to the top speed -->
+    <rate      min="0" max="34" />
+    <!-- In milliseconds -->
+    <lifetime  min="200" max="380" />
+    <size      min="0.08" max="0.20" x-increase-factor="1.2" y-increase-factor="1.2" />
+    <color     min="190 202 212" max="226 234 240" />
+</particles>

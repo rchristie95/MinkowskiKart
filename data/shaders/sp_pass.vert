@@ -47,12 +47,24 @@ void main()
 
     vec3 raw_world_offset = rotateVector(i_rotation, i_position * i_scale.xyz);
     vec4 raw_world_position = vec4(i_origin + raw_world_offset, 1.0);
+    // Wheels of karts, see getWheelTwist
+    vec3 axle = rotateVector(i_rotation, vec3(1.0, 0.0, 0.0));
+    float wheel_twist = getWheelTwist(raw_world_offset, i_origin, axle,
+        i_velocity, i_scale.w, i_misc_data.x);
+    if (wheel_twist != 0.0)
+        raw_world_position.xyz = i_origin +
+            turnAroundAxle(raw_world_offset, axle, wheel_twist);
     raw_world_position.xyz = contractMovingObject(raw_world_position.xyz,
         i_origin, i_velocity, i_scale.w);
     float relativity_fade = getRelativisticVisualFade(raw_world_position.xyz,
         i_velocity, i_scale.w);
     vec3 v_world_normal = normalize(rotateVector(i_rotation, i_normal.xyz));
     vec3 world_tangent = rotateVector(i_rotation, i_tangent.xyz);
+    if (wheel_twist != 0.0)
+    {
+        v_world_normal = turnAroundAxle(v_world_normal, axle, wheel_twist);
+        world_tangent = turnAroundAxle(world_tangent, axle, wheel_twist);
+    }
     vec4 v_world_position = applyRelativisticVisualPosition(raw_world_position,
         i_velocity, relativity_fade);
 

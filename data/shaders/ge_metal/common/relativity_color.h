@@ -31,7 +31,7 @@ inline bool relativityVisualsEnabled(constant CameraBuffer& u_camera)
 
 inline bool dopplerVisualsEnabled(constant CameraBuffer& u_camera)
 {
-    return u_relativity_params.y > 0.5;
+    return u_relativity_params.y > 0.01;
 }
 
 inline bool dopplerScannerEnabled(constant CameraBuffer& u_camera)
@@ -207,6 +207,45 @@ inline float3 applyScannerOverlay(constant CameraBuffer& u_camera,
                dopplerScannerRing(u_camera, frag_coord));
 }
 
+// The realistic Doppler effect for a broad spectrum, used after a photon hit.
+// Sunlight and what surfaces reflect are continuous, so other parts of the
+// spectrum move into view instead of leaving rings of pure colors.
+
+// How much a surface with this color reflects at a wavelength in nm. Unknown
+// parts: leaves are bright in the infrared. The sky is dark there, but bright in
+// the ultraviolet, and other materials are a bit darker there.
+inline float getReflection(float3 color, float wavelength)
+{
+    float blue = max(color.b - max(color.r, color.g), 0.0) / max(color.b, 1e-4);
+    float infrared = color.r * (1.0 - 0.7 * blue) +
+        1.5 * max(color.g - max(color.r, color.b), 0.0);
+    if (wavelength < 465.0)
+        return color.b * mix(mix(0.5, 1.1, blue), 1.0,
+            clamp((wavelength - 300.0) / 165.0, 0.0, 1.0));
+    if (wavelength < 550.0)
+        return mix(color.b, color.g, (wavelength - 465.0) / 85.0);
+    if (wavelength < 610.0)
+        return mix(color.g, color.r, (wavelength - 550.0) / 60.0);
+    return mix(color.r, infrared, clamp((wavelength - 610.0) / 290.0, 0.0, 1.0));
+}
+
+// doppler is received / emitted frequency
+inline float3 getBroadDopplerShift(float3 color, float doppler)
+{
+    const float3 WAVELENGTHS = float3(610.0, 550.0, 465.0);
+    float3 shifted = float3(getReflection(color, WAVELENGTHS.r * doppler),
+                        getReflection(color, WAVELENGTHS.g * doppler),
+                        getReflection(color, WAVELENGTHS.b * doppler));
+    // Light of the sun (5800 K) looks like that of a star with another
+    // temperature, which contains the change of its intensity
+    float3 x = float3(14387769.0 / 5800.0) / WAVELENGTHS;
+    float3 light = (exp(x) - 1.0) / (exp(x / doppler) - 1.0);
+    float brightness = dot(light, float3(0.2126, 0.7152, 0.0722));
+    // The eye adapts to the brightness, which changes by a factor of 1000
+    return shifted * (light / max(brightness, 1e-6)) *
+        clamp(pow(brightness, 0.2), 0.4, 1.0);
+}
+
 inline float3 applyDopplerShift(constant CameraBuffer& u_camera,
                                 float2 frag_coord, float3 color,
                                 float3 view_dir)
@@ -225,6 +264,13 @@ inline float3 applyDopplerShift(constant CameraBuffer& u_camera,
         return applyScannerOverlay(u_camera, frag_coord, color, color);
     if (shift > 0.999 && shift < 1.001)
         return applyScannerOverlay(u_camera, frag_coord, color, color);
+
+    // Above 1 is the realistic effect, which is blended in by the rest
+    if (u_relativity_params.y > 1.0005)
+    {
+        return mix(color, getBroadDopplerShift(color, clamp(1.0 / shift, 0.2, 5.0)),
+                   min(u_relativity_params.y - 1.0, 1.0));
+    }
 
     float3 xyz = RGBToXYZC(color.r, color.g, color.b);
     if (any(isnan(xyz)) || any(isinf(xyz)))

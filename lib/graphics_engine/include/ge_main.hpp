@@ -96,12 +96,21 @@ bool m_ssao;
 // a moving rigid object. transform is the absolute transformation of the node,
 // and is changed to the one that has to be drawn with this velocity. image is 0,
 // or the number of an additional image (see GENodeExtraImagesFunction).
+// out[4] is the radius of the node if it is a rolling wheel (negative if it rolls
+// backwards), else 0, see getWheelTwist in relativity_visual.vert.
 typedef void (*GENodeVelocityFunction)(const irr::scene::ISceneNode* node,
                                        const irr::video::SMaterial* material,
                                        float* out,
                                        irr::core::matrix4* transform,
                                        int image);
 void setNodeVelocityFunction(GENodeVelocityFunction func);
+// How the shaders get the radius of a wheel instead of a skinning offset. It must
+// not be a number used for objects without skinning (-1000 and -32768).
+inline int getWheelShaderData(float radius)
+{
+    return radius < 0.0f ? -8192 - (int)(-radius * 10000.0f + 0.5f) :
+        8192 + (int)(radius * 10000.0f + 0.5f);
+}
 GENodeVelocityFunction getNodeVelocityFunction();
 // Optional callback that returns how many additional images of a node are seen.
 // An object that is faster than light is seen at several places at once.

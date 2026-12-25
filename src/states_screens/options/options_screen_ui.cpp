@@ -241,6 +241,14 @@ void OptionsScreenUI::init()
     assert(karts_powerup_gui != NULL);
     karts_powerup_gui->setState(UserConfigParams::m_karts_powerup_gui);
 
+    CheckBoxWidget* reduce_flashing = getWidget<CheckBoxWidget>("reduce_flashing");
+    assert(reduce_flashing != NULL);
+    reduce_flashing->setState(UserConfigParams::m_reduce_flashing);
+
+    CheckBoxWidget* photo_finish = getWidget<CheckBoxWidget>("photo_finish");
+    assert(photo_finish != NULL);
+    photo_finish->setState(UserConfigParams::m_photo_finish);
+
     CheckBoxWidget* fps = getWidget<CheckBoxWidget>("showfps");
     assert( fps != NULL );
     fps->setState( UserConfigParams::m_display_fps );
@@ -436,6 +444,18 @@ void OptionsScreenUI::eventCallback(Widget* widget, const std::string& name, con
         CheckBoxWidget* karts_powerup_gui = getWidget<CheckBoxWidget>("karts_powerup_gui");
         assert(karts_powerup_gui != NULL);
         UserConfigParams::m_karts_powerup_gui = karts_powerup_gui->getState();
+    }
+    else if (name == "reduce_flashing")
+    {
+        CheckBoxWidget* reduce_flashing = getWidget<CheckBoxWidget>("reduce_flashing");
+        assert(reduce_flashing != NULL);
+        UserConfigParams::m_reduce_flashing = reduce_flashing->getState();
+    }
+    else if (name == "photo_finish")
+    {
+        CheckBoxWidget* photo_finish = getWidget<CheckBoxWidget>("photo_finish");
+        assert(photo_finish != NULL);
+        UserConfigParams::m_photo_finish = photo_finish->getState();
     }
     else if (name == "showfps")
     {

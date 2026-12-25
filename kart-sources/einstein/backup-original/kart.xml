@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<kart name="Einstein"
+      version="3"
+      model-file="einstein.spm"
+      icon-file="einstein_icon.png"
+      minimap-icon-file="einstein_icon.png"
+      type="medium"
+      width="1.119"
+      height="0.764"
+      length="1.476"
+      groups="minkowski">
+  <center gravity-shift="0 0.382 0" />
+  <headlights>
+    <object type="spot"
+            position="0 0.4 0.8"
+            rotation="4 0 0"
+            scale="1 1 1"
+            color="255 236 200"
+            radius="24"
+            energy="1.8"
+            inner-cone="0.22"
+            outer-cone="0.5"
+            />
+  </headlights>
+</kart>

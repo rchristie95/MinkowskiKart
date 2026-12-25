@@ -25,5 +25,6 @@
   <material name="bubblegum_shield_nolok.png" shader="alphablend" disable-z-write="Y"/>
   <material name="parachute.png" backface-culling="n" ignore="Y"/>
   <material name="zipper.png" shader="unlit" zipper="Y"/>
+  <material name="mk_srb_flame.png" shader="alphablend" backface-culling="N" disable-z-write="Y" />
 </materials>
 

@@ -40,6 +40,7 @@
 #include "SDL_vulkan.h"
 #include "SDL_events.h"
 #include "SDL_filesystem.h"
+#include "SDL_loadso.h"
 #include "SDL_timer.h"
 #include <algorithm>
 #include <atomic>
@@ -530,6 +531,7 @@ GEVulkanDriver::GEVulkanDriver(const SIrrlichtCreationParameters& params,
     m_present_queue = VK_NULL_HANDLE;
     m_graphics_family = m_present_family = 0;
     m_graphics_queue_count = 0;
+    m_offscreen = false;
     m_properties = {};
     m_features = {};
 
@@ -537,6 +539,11 @@ GEVulkanDriver::GEVulkanDriver(const SIrrlichtCreationParameters& params,
     m_image_index = 0;
     m_current_semaphore = 0;
     m_swap_chain_transfer_src = false;
+    m_screenshot_requested = false;
+    m_screenshot_time = 0;
+    m_screenshot_buffer = VK_NULL_HANDLE;
+    m_screenshot_memory = VK_NULL_HANDLE;
+    m_screenshot_extent = {};
     m_clear_color = video::SColor(0);
     m_rtt_clear_color = m_clear_color;
     m_white_texture = NULL;
@@ -680,6 +687,7 @@ void GEVulkanDriver::destroyVulkan()
     m_disable_wait_idle = false;
     waitIdle(true/*flush_command_loader*/);
     setDisableWaitIdle(true);
+    destroyScreenShotBuffer();
     GECompressorASTC4x4::destroy();
     if (m_depth_texture)
     {
@@ -1331,6 +1339,52 @@ std::string GEVulkanDriver::getDriverVersionString() const
 }   // getDriverVersionString
 
 // ----------------------------------------------------------------------------
+/** Returns true if this process runs in a Windows session without a screen,
+ *  e.g. after a remote desktop was closed. Always false on a local screen, in
+ *  a connected session and on other systems. Asks Windows once a second.
+ */
+static bool isSessionDisconnected()
+{
+#ifdef _WIN32
+    typedef int (__stdcall *QuerySession)(void*, unsigned long, int, void**,
+        unsigned long*);
+    typedef void (__stdcall *FreeMemory)(void*);
+    static void* library = SDL_LoadObject("wtsapi32.dll");
+    static QuerySession query = library ? (QuerySession)SDL_LoadFunction(
+        library, "WTSQuerySessionInformationW") : NULL;
+    static FreeMemory free_memory = library ? (FreeMemory)SDL_LoadFunction(
+        library, "WTSFreeMemory") : NULL;
+    if (!query || !free_memory)
+        return false;
+
+    static bool disconnected = false;
+    static bool asked = false;
+    static Uint32 last_time = 0;
+    const Uint32 now = SDL_GetTicks();
+    if (asked && now - last_time < 1000)
+        return disconnected;
+    asked = true;
+    last_time = now;
+
+    const unsigned long current_session = (unsigned long)-1;
+    const int connect_state = 8;    // WTSConnectState
+    const int state_disconnected = 4;    // WTSDisconnected
+    void* data = NULL;
+    unsigned long size = 0;
+    disconnected = false;
+    if (query(NULL, current_session, connect_state, &data, &size) && data)
+    {
+        disconnected = size >= sizeof(int) &&
+            *(const int*)data == state_disconnected;
+        free_memory(data);
+    }
+    return disconnected;
+#else
+    return false;
+#endif
+}   // isSessionDisconnected
+
+// ----------------------------------------------------------------------------
 void GEVulkanDriver::createSwapChain()
 {
     VkSurfaceFormatKHR surface_format = m_surface_formats[0];
@@ -1488,19 +1542,51 @@ found_mode:
         std::swap(m_swap_chain_extent.width, m_swap_chain_extent.height);
     }
 
-    VkResult result = vkCreateSwapchainKHR(m_vk->device, &create_info, NULL,
-        &m_vk->swap_chain);
-
-    if (result != VK_SUCCESS)
+    m_offscreen = isSessionDisconnected();
+    if (m_offscreen)
     {
-        throw std::runtime_error("vkCreateSwapchainKHR failed with VkResult " +
-            std::to_string((int)result));
+        VkImageCreateInfo image_info = {};
+        image_info.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+        image_info.imageType = VK_IMAGE_TYPE_2D;
+        image_info.format = create_info.imageFormat;
+        image_info.extent = { create_info.imageExtent.width,
+            create_info.imageExtent.height, 1 };
+        image_info.mipLevels = 1;
+        image_info.arrayLayers = 1;
+        image_info.samples = VK_SAMPLE_COUNT_1_BIT;
+        image_info.tiling = VK_IMAGE_TILING_OPTIMAL;
+        image_info.usage = create_info.imageUsage;
+        VmaAllocationCreateInfo alloc_info = {};
+        alloc_info.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
+        // Images of a former swapchain, which are gone together with it
+        m_vk->swap_chain_images.clear();
+        for (unsigned int i = 0; i < swap_chain_images_count; i++)
+        {
+            VkImage image = VK_NULL_HANDLE;
+            VmaAllocation memory = VK_NULL_HANDLE;
+            if (vmaCreateImage(m_vk->allocator, &image_info, &alloc_info,
+                &image, &memory, NULL) != VK_SUCCESS)
+                throw std::runtime_error("vmaCreateImage failed");
+            m_vk->swap_chain_images.push_back(image);
+            m_vk->offscreen_memory.push_back(memory);
+        }
     }
+    else
+    {
+        VkResult result = vkCreateSwapchainKHR(m_vk->device, &create_info, NULL,
+            &m_vk->swap_chain);
 
-    vkGetSwapchainImagesKHR(m_vk->device, m_vk->swap_chain, &swap_chain_images_count, NULL);
-    m_vk->swap_chain_images.resize(swap_chain_images_count);
-    vkGetSwapchainImagesKHR(m_vk->device, m_vk->swap_chain, &swap_chain_images_count,
-        &m_vk->swap_chain_images[0]);
+        if (result != VK_SUCCESS)
+        {
+            throw std::runtime_error("vkCreateSwapchainKHR failed with VkResult " +
+                std::to_string((int)result));
+        }
+
+        vkGetSwapchainImagesKHR(m_vk->device, m_vk->swap_chain, &swap_chain_images_count, NULL);
+        m_vk->swap_chain_images.resize(swap_chain_images_count);
+        vkGetSwapchainImagesKHR(m_vk->device, m_vk->swap_chain, &swap_chain_images_count,
+            &m_vk->swap_chain_images[0]);
+    }
 
     m_swap_chain_image_format = surface_format.format;
     for (unsigned int i = 0; i < m_vk->swap_chain_images.size(); i++)
@@ -2007,6 +2093,24 @@ bool GEVulkanDriver::endScene()
         return true;
     }
 
+    if (isSessionDisconnected() != m_offscreen)
+    {
+        video::CNullDriver::endScene();
+        GEVulkan2dRenderer::clear();
+        handleDeletedTextures();
+        destroySwapChainRelated(false/*handle_surface*/);
+        try
+        {
+            createSwapChainRelated(false/*handle_surface*/);
+        }
+        catch (std::exception&)
+        {
+            destroySwapChainRelated(false/*handle_surface*/);
+            return false;
+        }
+        return true;
+    }
+
     // The fence above guarantees this frame slot's previous GPU work is done,
     // so it is safe to retire any buffers orphaned long enough ago.
     handleDeferredBufferDeletions(false/*force*/);
@@ -2016,9 +2120,18 @@ bool GEVulkanDriver::endScene()
     // fence must remain signalled for this frame slot to be reusable.
     VkSemaphore image_available =
         m_vk->image_available_semaphores[m_current_semaphore];
-    VkResult result = vkAcquireNextImageKHR(m_vk->device, m_vk->swap_chain,
-        std::numeric_limits<uint64_t>::max(), image_available, VK_NULL_HANDLE,
-        &m_image_index);
+    VkResult result = VK_SUCCESS;
+    if (m_offscreen)
+    {
+        m_image_index = (m_image_index + 1) %
+            (uint32_t)m_vk->swap_chain_images.size();
+    }
+    else
+    {
+        result = vkAcquireNextImageKHR(m_vk->device, m_vk->swap_chain,
+            std::numeric_limits<uint64_t>::max(), image_available,
+            VK_NULL_HANDLE, &m_image_index);
+    }
 
     if (result == VK_ERROR_OUT_OF_DATE_KHR)
     {
@@ -2080,12 +2193,12 @@ bool GEVulkanDriver::endScene()
 
     VkSubmitInfo submit_info = {};
     submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-    submit_info.waitSemaphoreCount = 1;
+    submit_info.waitSemaphoreCount = m_offscreen ? 0 : 1;
     submit_info.pWaitSemaphores = wait_semaphores;
     submit_info.pWaitDstStageMask = wait_stages;
     submit_info.commandBufferCount = 1;
     submit_info.pCommandBuffers = &m_vk->command_buffers[m_current_frame];
-    submit_info.signalSemaphoreCount = 1;
+    submit_info.signalSemaphoreCount = m_offscreen ? 0 : 1;
     submit_info.pSignalSemaphores = signal_semaphores;
 
     VkQueue graphics_queue = VK_NULL_HANDLE;
@@ -2137,7 +2250,17 @@ bool GEVulkanDriver::endScene()
     m_current_semaphore = (m_current_semaphore + 1) %
         m_vk->swap_chain_images.size();
 
-    if (m_present_queue)
+    if (m_offscreen)
+    {
+        graphics_queue_lock.unlock();
+        // Presenting is what waits for the screen with vsync
+        static Uint32 last_frame = 0;
+        const Uint32 frame_time = SDL_GetTicks() - last_frame;
+        if (m_params.SwapInterval != 0 && frame_time < 16)
+            SDL_Delay(16 - frame_time);
+        last_frame = SDL_GetTicks();
+    }
+    else if (m_present_queue)
     {
         // The present-only queue has a different family. It is not exposed to
         // the command loader, so the frame thread is its sole submitter.
@@ -2647,6 +2770,7 @@ void GEVulkanDriver::unpauseRendering()
 void GEVulkanDriver::destroySwapChainRelated(bool handle_surface)
 {
     waitIdle();
+    destroyScreenShotBuffer();
     if (m_depth_texture)
     {
         m_depth_texture->drop();
@@ -2678,6 +2802,7 @@ void GEVulkanDriver::destroySwapChainRelated(bool handle_surface)
     if (m_vk->swap_chain != VK_NULL_HANDLE)
         vkDestroySwapchainKHR(m_vk->device, m_vk->swap_chain, NULL);
     m_vk->swap_chain = VK_NULL_HANDLE;
+    m_vk->destroyOffscreenImages();
     if (handle_surface)
     {
         if (m_vk->surface != VK_NULL_HANDLE)
@@ -2910,6 +3035,7 @@ void GEVulkanDriver::buildCommandBuffers()
     GEVulkan2dRenderer::render();
 
     vkCmdEndRenderPass(getCurrentCommandBuffer());
+    recordScreenShot(getCurrentCommandBuffer());
     vkEndCommandBuffer(getCurrentCommandBuffer());
 
     handleDeletedTextures();
@@ -3140,35 +3266,30 @@ void GEVulkanDriver::renderDrawCalls(
 }   // renderDrawCalls
 
 // ----------------------------------------------------------------------------
-/** Reads the last presented swapchain image back into an irrlicht image so
- *  the regular screenshot path (IrrDriver::doScreenShot) works under Vulkan.
+/** Copies the finished swapchain image into a buffer. Recorded after the last
+ *  render pass of a frame, between acquiring and presenting the image.
  */
-video::IImage* GEVulkanDriver::createScreenShot(video::ECOLOR_FORMAT format,
-                                                video::E_RENDER_TARGET target)
+void GEVulkanDriver::recordScreenShot(VkCommandBuffer cmd)
 {
-    if (!m_swap_chain_transfer_src || m_vk->swap_chain_images.empty() ||
-        m_image_index >= m_vk->swap_chain_images.size())
-        return NULL;
+    if (!m_screenshot_requested || m_screenshot_buffer != VK_NULL_HANDLE)
+        return;
+    m_screenshot_requested = false;
 
-    waitIdle();
-
-    const uint32_t w = m_swap_chain_extent.width;
-    const uint32_t h = m_swap_chain_extent.height;
-    VkImage src_image = m_vk->swap_chain_images[m_image_index];
-
-    VkBuffer buffer;
-    VmaAllocation buffer_allocation;
-    VkDeviceSize image_size = (VkDeviceSize)w * h * 4;
+    const VkExtent2D extent = m_swap_chain_extent;
     VmaAllocationCreateInfo buffer_create_info = {};
     buffer_create_info.usage = VMA_MEMORY_USAGE_AUTO;
     buffer_create_info.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT;
     buffer_create_info.preferredFlags = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
-    if (!createBuffer(image_size, VK_BUFFER_USAGE_TRANSFER_DST_BIT,
-        buffer_create_info, buffer, buffer_allocation))
-        return NULL;
-
-    VkCommandBuffer command_buffer =
-        GEVulkanCommandLoader::beginSingleTimeCommands();
+    if (!createBuffer((VkDeviceSize)extent.width * extent.height * 4,
+        VK_BUFFER_USAGE_TRANSFER_DST_BIT, buffer_create_info,
+        m_screenshot_buffer, m_screenshot_memory))
+    {
+        m_screenshot_buffer = VK_NULL_HANDLE;
+        m_screenshot_memory = VK_NULL_HANDLE;
+        return;
+    }
+    m_screenshot_extent = extent;
+    m_screenshot_time = SDL_GetTicks();
 
     VkImageMemoryBarrier barrier = {};
     barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
@@ -3176,32 +3297,81 @@ video::IImage* GEVulkanDriver::createScreenShot(video::ECOLOR_FORMAT format,
     barrier.newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
     barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
     barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    barrier.image = src_image;
+    barrier.image = m_vk->swap_chain_images[m_image_index];
     barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    barrier.subresourceRange.baseMipLevel = 0;
     barrier.subresourceRange.levelCount = 1;
-    barrier.subresourceRange.baseArrayLayer = 0;
     barrier.subresourceRange.layerCount = 1;
-    barrier.srcAccessMask = VK_ACCESS_MEMORY_READ_BIT;
+    barrier.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
     barrier.dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
-    vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_TRANSFER_BIT,
+    vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
         VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, NULL, 0, NULL, 1, &barrier);
 
     VkBufferImageCopy region = {};
     region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     region.imageSubresource.layerCount = 1;
-    region.imageExtent = { w, h, 1 };
-    vkCmdCopyImageToBuffer(command_buffer, src_image,
-        VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, buffer, 1, &region);
+    region.imageExtent = { extent.width, extent.height, 1 };
+    vkCmdCopyImageToBuffer(cmd, barrier.image,
+        VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, m_screenshot_buffer, 1, &region);
 
+    // The host reads the buffer after the frame, the image is presented
+    VkBufferMemoryBarrier host_barrier = {};
+    host_barrier.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
+    host_barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    host_barrier.dstAccessMask = VK_ACCESS_HOST_READ_BIT;
+    host_barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    host_barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    host_barrier.buffer = m_screenshot_buffer;
+    host_barrier.size = VK_WHOLE_SIZE;
     barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
     barrier.newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
     barrier.srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
-    barrier.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT;
-    vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_TRANSFER_BIT,
-        VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, NULL, 0, NULL, 1, &barrier);
+    barrier.dstAccessMask = 0;
+    vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT,
+        VK_PIPELINE_STAGE_HOST_BIT | VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0,
+        0, NULL, 1, &host_barrier, 1, &barrier);
+}   // recordScreenShot
 
-    GEVulkanCommandLoader::endSingleTimeCommands(command_buffer);
+// ----------------------------------------------------------------------------
+/** The GPU must have finished the frame that wrote the buffer. */
+void GEVulkanDriver::destroyScreenShotBuffer()
+{
+    if (m_screenshot_buffer != VK_NULL_HANDLE)
+    {
+        vmaDestroyBuffer(getVmaAllocator(), m_screenshot_buffer,
+            m_screenshot_memory);
+    }
+    m_screenshot_buffer = VK_NULL_HANDLE;
+    m_screenshot_memory = VK_NULL_HANDLE;
+}   // destroyScreenShotBuffer
+
+// ----------------------------------------------------------------------------
+/** Returns the picture copied by recordScreenShot. If there is none yet, asks
+ *  for one and returns NULL: call it again after the next frame.
+ */
+video::IImage* GEVulkanDriver::createScreenShot(video::ECOLOR_FORMAT format,
+                                                video::E_RENDER_TARGET target)
+{
+    if (!m_swap_chain_transfer_src)
+        return NULL;
+    if (m_screenshot_buffer != VK_NULL_HANDLE &&
+        SDL_GetTicks() - m_screenshot_time > 1000)
+    {
+        // Left over from a request that was given up, e.g. while minimized
+        waitIdle();
+        destroyScreenShotBuffer();
+    }
+    if (m_screenshot_buffer == VK_NULL_HANDLE)
+    {
+        m_screenshot_requested = true;
+        return NULL;
+    }
+
+    waitIdle();
+
+    const uint32_t w = m_screenshot_extent.width;
+    const uint32_t h = m_screenshot_extent.height;
+    const VkDeviceSize image_size = (VkDeviceSize)w * h * 4;
+    VmaAllocation buffer_allocation = m_screenshot_memory;
 
     video::IImage* image = NULL;
     void* mapped_data = NULL;
@@ -3228,7 +3398,7 @@ video::IImage* GEVulkanDriver::createScreenShot(video::ECOLOR_FORMAT format,
         image->unlock();
         vmaUnmapMemory(getVmaAllocator(), buffer_allocation);
     }
-    vmaDestroyBuffer(getVmaAllocator(), buffer, buffer_allocation);
+    destroyScreenShotBuffer();
     return image;
 }   // createScreenShot
 

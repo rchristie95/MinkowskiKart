@@ -26,6 +26,7 @@ void main()
     vec3 diffuse_color = color_data.xyz;
     vec3 pbr = vec3(normal_data.zw, color_data.w);
     vec3 world_normal = DecodeNormal(normal_data.xy);
+    makeWet(diffuse_color, pbr, world_normal);
     vec3 xpos = getPosFromUVDepth(vec3(gl_FragCoord.xy, depth),
         u_camera.m_viewport, u_camera.m_inverse_projection_matrix);
     vec3 eyedir = -normalize(xpos);

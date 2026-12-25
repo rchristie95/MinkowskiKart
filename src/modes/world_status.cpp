@@ -32,6 +32,7 @@
 #include "network/protocols/client_lobby.hpp"
 #include "network/rewind_manager.hpp"
 #include "network/race_event_manager.hpp"
+#include "replay/photo_finish.hpp"
 #include "tracks/track.hpp"
 #include "utils/profiler.hpp"
 #include "utils/stk_process.hpp"
@@ -437,6 +438,9 @@ void WorldStatus::updateTime(int ticks)
             if (m_auxiliary_ticks >
                 stk_config->time2Ticks(stk_config->m_delay_finish_time))
             {
+                // The world stands still while the finish is shown again
+                if (m_process_type == PT_MAIN && PhotoFinish::update())
+                    return;
                 m_phase = RESULT_DISPLAY_PHASE;
                 if(RaceManager::get()->isBenchmarking())
                 {

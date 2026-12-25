@@ -45,6 +45,9 @@ struct ObserverVisualState
     bool      m_valid;
     bool      m_item_active;
     bool      m_doppler_active;
+    // 1 for the strong effect with pure colors. From 1 to 2 the realistic one
+    // after a photon hit, which is blended in.
+    float     m_doppler_strength;
     // True when the Doppler shift should keep a central "radio-wave scanner"
     // circle clear so the player can still see ahead. Nitro does not enable
     // Doppler or the scanner center. Ignored unless m_doppler_active is true.
@@ -57,6 +60,8 @@ struct ObserverVisualState
     btVector3 m_observer_position;
 
     ObserverVisualState();
+    // For a camera that stands next to the road instead of following its kart
+    void setAtRest();
 };   // struct ObserverVisualState
 
 ObserverSnapshot buildObserverSnapshot(const AbstractKart* observer_kart,

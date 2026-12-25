@@ -73,12 +73,16 @@ void ObjectData::init(irr::scene::ISceneNode* node, int material_id,
 {
     using namespace MiniGLM;
     irr::core::matrix4 model_mat = node->getAbsoluteTransformation();
+    float wheel_radius = 0.0f;
     // May change model_mat, so it has to be done first
     if (GENodeVelocityFunction velocity_function = getNodeVelocityFunction())
     {
+        float relativity_data[5] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
         velocity_function(node,
-            &node->getMaterial(irrlicht_material_id), m_velocity, &model_mat,
-            image);
+            &node->getMaterial(irrlicht_material_id), relativity_data,
+            &model_mat, image);
+        memcpy(m_velocity, relativity_data, sizeof(m_velocity));
+        wheel_radius = relativity_data[4];
     }
     else
         m_velocity[0] = m_velocity[1] = m_velocity[2] = m_velocity[3] = 0.0f;
@@ -103,7 +107,9 @@ void ObjectData::init(irr::scene::ISceneNode* node, int material_id,
     memcpy(&m_translation_x, &model_mat[12], sizeof(float) * 3);
     memcpy(m_rotation, &rotation, sizeof(irr::core::quaternion));
     memcpy(&m_scale_x, &scale, sizeof(irr::core::vector3df));
-    m_skinning_offset = skinning_offset;
+    // Wheels are not skinned, so the shader gets their radius here
+    m_skinning_offset = wheel_radius != 0.0f ?
+        getWheelShaderData(wheel_radius) : skinning_offset;
     m_material_id = material_id;
     const irr::core::matrix4& texture_matrix =
         node->getMaterial(irrlicht_material_id).getTextureMatrix(0);

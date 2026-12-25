@@ -24,6 +24,7 @@
 #include "graphics/central_settings.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/light.hpp"
+#include "graphics/material.hpp"
 #include "graphics/particle_emitter.hpp"
 #include "graphics/particle_kind.hpp"
 #include "graphics/particle_kind_manager.hpp"
@@ -34,11 +35,15 @@
 #include "karts/kart.hpp"
 #include "karts/kart_model.hpp"
 #include "karts/kart_properties.hpp"
+#include "karts/rocket_boosters.hpp"
 #include "karts/skidding.hpp"
 #include "modes/world.hpp"
 #include "physics/btKart.hpp"
 #include "utils/log.hpp"
+#include "utils/string_utils.hpp"
 #include "race/race_manager.hpp"
+#include "tracks/track.hpp"
+#include "relativity/relativity_math.hpp"
 
 #include <iostream>
 #include <algorithm>
@@ -162,6 +167,8 @@ KartGFX::KartGFX(const AbstractKart *kart, bool is_day)
         m_all_emitters[KGFX_ROCKETSMOKE1]->setHiddenForKart(m_kart);
     if (m_all_emitters[KGFX_ROCKETSMOKE2])
         m_all_emitters[KGFX_ROCKETSMOKE2]->setHiddenForKart(m_kart);
+    if (!GUIEngine::isNoGraphics())
+        m_rocket_boosters.reset(new RocketBoosters(m_kart, supportsLight()));
 #endif
 
 #endif
@@ -272,6 +279,8 @@ void KartGFX::reset()
     if (GUIEngine::isNoGraphics())
         return;
 
+    m_paused_rates.clear();
+    m_paused_lights.clear();
     for(unsigned int i=0; i<m_all_emitters.size(); i++)
     {
         if(m_all_emitters[i])
@@ -279,6 +288,8 @@ void KartGFX::reset()
             m_all_emitters[i]->setCreationRateAbsolute(0);
         }
     }
+    if (m_rocket_boosters)
+        m_rocket_boosters->hide();
 #endif
 }   // reset
 
@@ -437,7 +448,7 @@ void KartGFX::resizeBox(KartGFXType type, float new_size)
  *  steering, and skidding.
  *  \param pk Particle type to use.
  */
-void KartGFX::updateTerrain(const ParticleKind *pk)
+void KartGFX::updateTerrain(const ParticleKind *pk, bool dust)
 {
 #ifndef SERVER_ONLY
     if (GUIEngine::isNoGraphics())
@@ -454,6 +465,20 @@ void KartGFX::updateTerrain(const ParticleKind *pk)
     // FIXME: the X and Z position is not always accurate.
     xyz.setX(xyz.getX()+ 0.06f * (m_wheel_toggle ? +1 : -1));
     xyz.setZ(xyz.getZ()+0.06f);
+    core::vector3df drag;
+    if (dust)
+    {
+        // Otherwise the ground hides one half of each particle
+        xyz += m_kart->getNormal() * (0.3f * pk->getMaxSize());
+        // The air behind the wheels drags the dust along. Use the movement
+        // per frame, since the game can run slower than real time.
+        const float dt = GUIEngine::getLatestDt() * 1000.0f;
+        const Vec3 movement = m_kart->getXYZ() - m_dust_position;
+        if (dt > 0.0f && movement.length2() < 4.0f)
+            drag = movement.toIrrVector() * (0.5f / dt);
+    }
+    m_dust_position = m_kart->getXYZ();
+    pe->setDragVelocity(drag);
     pe->setPosition(xyz);
 
     // Now compute the particle creation rate:
@@ -466,7 +491,21 @@ void KartGFX::updateTerrain(const ParticleKind *pk)
     if (skidding > 1.0f && on_ground)
         rate = fabsf(m_kart->getControls().getSteer()) > 0.8 ? skidding - 1 : 0;
     else if (speed >= 0.5f && on_ground)
-        rate = speed/m_kart->getKartProperties()->getEngineMaxSpeed();
+    {
+        // Dust follows the speed the kart can reach, because a low speed of
+        // light keeps it far below the maximum speed of its engine.
+        float top_speed = m_kart->getCurrentMaxSpeed();
+        if (Relativity::isEnabled())
+        {
+            top_speed = std::min(top_speed, Relativity::getCurrentCLight() *
+                (float)Relativity::getBetaLimit(
+                    Relativity::getConfiguredMaxBeta(), 0.0, 0.0));
+        }
+        rate = dust ? speed / std::max(top_speed, 0.1f)
+             : speed / m_kart->getKartProperties()->getEngineMaxSpeed();
+        if (dust)
+            rate *= rate;
+    }
     else
     {
         pe->setCreationRateAbsolute(0);
@@ -477,6 +516,64 @@ void KartGFX::updateTerrain(const ParticleKind *pk)
     pe->setCreationRateRelative(rate);
 #endif
 }   // updateTerrain
+
+// ----------------------------------------------------------------------------
+/** Returns the dust the wheels raise when driving over a surface which has no
+ *  driving particles of its own. The kind of surface is taken from the name of
+ *  its texture. Returns NULL for clean surfaces such as metal, wood and ice.
+ *  \param material The surface the kart drives on.
+ */
+const ParticleKind* KartGFX::getDust(const Material *material)
+{
+#ifndef SERVER_ONLY
+    if (GUIEngine::isNoGraphics())
+        return NULL;
+    if (material == m_dust_material)
+        return m_dust;
+    m_dust_material = material;
+    m_dust = NULL;
+
+    // Wet ground has no dust, the wheels throw up fine spray instead
+    if (Track::getCurrentTrack() && Track::getCurrentTrack()->isRaining())
+    {
+        const std::string wet = StringUtils::toLowerCase(material->getTexFname());
+        if (wet.find("ice") == std::string::npos &&
+            wet.find("snow") == std::string::npos)
+            m_dust = ParticleKindManager::get()->getParticles("spray_wheel.xml");
+        return m_dust;
+    }
+
+    // The first match counts, so 'snowroad' is snow and 'road_dirt' is dirt.
+    static const std::pair<const char*, const char*> surfaces[] =
+    {
+        { "wood",   ""               }, { "metal",   ""                },
+        { "ice",    ""               }, { "water",   ""                },
+        { "snow",   "dust_snow.xml"  }, { "sand",    "dust_sand.xml"   },
+        { "dirt",   "dust_dirt.xml"  },
+        { "mud",    "dust_dirt.xml"  }, { "forest",  "dust_dirt.xml"   },
+        { "gravel", "dust_dirt.xml"  }, { "ground",  "dust_dirt.xml"   },
+        { "grass",  "dust_grass.xml" }, { "road",    "dust_road.xml"   },
+        { "asphalt","dust_road.xml"  }, { "track",   "dust_road.xml"   },
+        { "stone",  "dust_road.xml"  }, { "brick",   "dust_road.xml"   },
+        { "paving", "dust_road.xml"  }, { "concrete","dust_road.xml"   },
+        { "tiles",  "dust_road.xml"  }, { "checker", "dust_road.xml"   },
+        { "dust",   "dust_sand.xml"  }, { "trail",   "dust_dirt.xml"   },
+        { "earth",  "dust_dirt.xml"  }
+    };
+    const std::string name = StringUtils::toLowerCase(material->getTexFname());
+    for (const auto& surface : surfaces)
+    {
+        if (name.find(surface.first) == std::string::npos)
+            continue;
+        if (surface.second[0] != 0)
+            m_dust = ParticleKindManager::get()->getParticles(surface.second);
+        break;
+    }
+    return m_dust;
+#else
+    return NULL;
+#endif
+}   // getDust
 
 // ----------------------------------------------------------------------------
 /** Updates all gfx.
@@ -492,6 +589,8 @@ void KartGFX::update(float dt)
         if (m_all_emitters[i])
             m_all_emitters[i]->update(dt);
     }
+    if (m_rocket_boosters)
+        m_rocket_boosters->update(dt);
 #endif
 
 }  // update
@@ -671,6 +770,8 @@ void KartGFX::setGFXFromReplay(int nitro, bool zipper,
 void KartGFX::setGFXInvisible()
 {
 #ifndef SERVER_ONLY
+    if (m_rocket_boosters)
+        m_rocket_boosters->hide();
     if (!GUIEngine::isNoGraphics() && supportsLight())
     {
         m_nitro_light->setVisible(false);
@@ -680,6 +781,63 @@ void KartGFX::setGFXInvisible()
     }
 #endif
 }   // setGFXInvisible
+
+// ----------------------------------------------------------------------------
+/** Shows firing rocket boosters at the sides of the kart.
+ *  \param duration How long they burn, in seconds.
+ */
+void KartGFX::fireRocketBoosters(float duration)
+{
+#ifndef SERVER_ONLY
+    if (m_rocket_boosters)
+        m_rocket_boosters->fire(duration);
+#endif
+}   // fireRocketBoosters
+
+// ----------------------------------------------------------------------------
+/** Stops all particles and lights of the kart while the race stands still but
+ *  its karts are shown somewhere else, and continues them as they were.
+ */
+void KartGFX::setPaused(bool paused)
+{
+#ifndef SERVER_ONLY
+    if (GUIEngine::isNoGraphics() || paused != m_paused_rates.empty())
+        return;
+
+    if (paused)
+    {
+        for (ParticleEmitter* emitter : m_all_emitters)
+        {
+            m_paused_rates.push_back(
+                emitter ? emitter->getCreationRateFloat() : 0.0f);
+            if (emitter)
+                emitter->setCreationRateAbsolute(0.0f);
+        }
+        for (scene::ISceneNode* light : { m_nitro_light, m_skidding_light_1,
+                                          m_skidding_light_2, m_doppler_light })
+        {
+            if (!light || !light->isVisible())
+                continue;
+            light->setVisible(false);
+            m_paused_lights.push_back(light);
+        }
+    }
+    else
+    {
+        for (unsigned int i = 0; i < m_all_emitters.size(); i++)
+        {
+            if (m_all_emitters[i])
+                m_all_emitters[i]->setCreationRateAbsolute(m_paused_rates[i]);
+        }
+        for (scene::ISceneNode* light : m_paused_lights)
+            light->setVisible(true);
+        m_paused_rates.clear();
+        m_paused_lights.clear();
+    }
+    if (m_rocket_boosters)
+        m_rocket_boosters->setPaused(paused);
+#endif
+}   // setPaused
 
 // ----------------------------------------------------------------------------
 bool KartGFX::supportsLight() const

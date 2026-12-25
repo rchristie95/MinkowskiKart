@@ -50,13 +50,6 @@
 #include <SMesh.h>
 #include <SMeshBuffer.h>
 
-namespace
-{
-    constexpr int kPhotonWaveSegments = 14;
-    constexpr float kPhotonWaveCycles = 3.0f;
-    constexpr float kPhotonWaveHalfWidth = 0.035f;
-}
-
 /** RubberBand constructor. It creates a simple quad and attaches it to the
  *  root(!) of the graph. It's easier this way to get the right coordinates
  *  than attaching it to the plunger or kart, and trying to find the other
@@ -66,105 +59,10 @@ namespace
  *  \param kart    Reference to the kart.
  */
 RubberBand::RubberBand(Photon *plunger, AbstractKart *kart)
-          : m_wave_time(0.0f), m_plunger(plunger), m_owner(kart), m_node(NULL),
-            m_wave_node(NULL)
+          : m_plunger(plunger), m_owner(kart)
 {
     m_hit_kart = NULL;
     m_attached_state = RB_TO_PHOTON;
-
-#ifndef SERVER_ONLY
-    if (GUIEngine::isNoGraphics())
-        return;
-
-    video::SColor wave_color(255, 90, 175, 255);
-    if (CVS->isGLSL())
-    {
-        if (CVS->isDeferredEnabled())
-        {
-            wave_color.setRed(GE::srgb255ToLinear(wave_color.getRed()));
-            wave_color.setGreen(GE::srgb255ToLinear(wave_color.getGreen()));
-            wave_color.setBlue(GE::srgb255ToLinear(wave_color.getBlue()));
-        }
-        m_wave_dy_dc = std::make_shared<SP::SPDynamicDrawCall>
-            (scene::EPT_TRIANGLE_STRIP,
-            SP::SPShaderManager::get()->getSPShader("additive_dynamic"),
-            material_manager->getDefaultSPMaterial("additive"));
-        m_wave_dy_dc->getVerticesVector().resize((kPhotonWaveSegments + 1) * 2);
-        for (unsigned i = 0; i < m_wave_dy_dc->getVerticesVector().size(); i++)
-        {
-            m_wave_dy_dc->getSPMVertex()[i].m_color = wave_color;
-        }
-        SP::addDynamicDrawCall(m_wave_dy_dc);
-    }
-    else
-    {
-        auto create_colored_ribbon_node =
-            [this](unsigned vertex_count, const std::vector<uint16_t>& indices,
-                   const video::SColor& ribbon_color,
-                   const std::string& debug_suffix)->scene::IMeshSceneNode*
-        {
-            scene::IMeshBuffer* buffer = NULL;
-            if (irr_driver->getVideoDriver()->getDriverType() == video::EDT_VULKAN)
-            {
-                buffer = new GE::GEVulkanDynamicSPMBuffer();
-                video::S3DVertexSkinnedMesh v;
-                v.m_normal = 0x1FF << 10;
-                v.m_color = ribbon_color;
-                std::vector<video::S3DVertexSkinnedMesh> vertices(vertex_count, v);
-                buffer->append(vertices.data(), vertices.size(), indices.data(),
-                    indices.size());
-                buffer->getMaterial().MaterialType =
-                    GE::GEMaterialManager::getIrrMaterialType("unlit");
-            }
-            else
-            {
-                buffer = new scene::SMeshBuffer();
-                video::S3DVertex v;
-                v.Normal = core::vector3df(0, 1, 0);
-                v.Color = ribbon_color;
-                std::vector<video::S3DVertex> vertices(vertex_count, v);
-                buffer->append(vertices.data(), vertices.size(), indices.data(),
-                    indices.size());
-            }
-            buffer->getMaterial().AmbientColor = ribbon_color;
-            buffer->getMaterial().DiffuseColor = ribbon_color;
-            buffer->getMaterial().EmissiveColor = ribbon_color;
-            buffer->getMaterial().BackfaceCulling = false;
-            buffer->setHardwareMappingHint(scene::EHM_STREAM);
-            buffer->recalculateBoundingBox();
-            scene::SMesh* mesh = new scene::SMesh();
-            mesh->addMeshBuffer(buffer);
-            mesh->setBoundingBox(buffer->getBoundingBox());
-            buffer->drop();
-            std::string debug_name = m_owner->getIdent() + debug_suffix;
-            auto* node = static_cast<scene::IMeshSceneNode*>(
-                irr_driver->addMesh(mesh, debug_name));
-            mesh->drop();
-            return node;
-        };
-
-        std::vector<uint16_t> wave_indices;
-        wave_indices.reserve(kPhotonWaveSegments * 6);
-        for (int i = 0; i < kPhotonWaveSegments; i++)
-        {
-            const uint16_t base = (uint16_t)(i * 2);
-            wave_indices.push_back(base);
-            wave_indices.push_back(base + 1);
-            wave_indices.push_back(base + 2);
-            wave_indices.push_back(base + 1);
-            wave_indices.push_back(base + 3);
-            wave_indices.push_back(base + 2);
-        }
-        m_wave_node = create_colored_ribbon_node((kPhotonWaveSegments + 1) * 2,
-            wave_indices, wave_color, " (photon-wave)");
-    }
-#endif
-}   // RubberBand
-
-// ----------------------------------------------------------------------------
-RubberBand::~RubberBand()
-{
-    remove();
 }   // RubberBand
 
 // ----------------------------------------------------------------------------
@@ -194,85 +92,6 @@ void RubberBand::updatePosition()
                         checkForHit(k, m_end_position);        break;
     }   // switch(m_attached_state);
 }   // updatePosition
-
-// ----------------------------------------------------------------------------
-void RubberBand::updateGraphics(float dt)
-{
-#ifndef SERVER_ONLY
-    m_wave_time += dt;
-
-    // Both ends are drawn where they are seen
-    core::vector3df start = m_end_position.toIrrVector();
-    core::vector3df end = m_owner->getSmoothedXYZ().toIrrVector();
-    bool is_seen = true;
-    if (m_attached_state == RB_TO_KART)
-        SP::getSeenKart(m_hit_kart->getNode(), &start);
-    else if (m_plunger->getNode())
-        is_seen = SP::getSeenProjectile(m_plunger->getNode(), &start);
-    SP::getSeenKart(m_owner->getNode(), &end);
-    if (!is_seen)
-        start = end;
-    core::vector3df along = end - start;
-    const float line_length = along.getLength();
-    core::vector3df wave_axis(0.0f, 0.0f, 1.0f);
-    core::vector3df wave_width(1.0f, 0.0f, 0.0f);
-    if (line_length > 0.0001f)
-    {
-        along /= line_length;
-        wave_axis = along.crossProduct(core::vector3df(0.0f, 1.0f, 0.0f));
-        if (wave_axis.getLengthSQ() < 0.0001f)
-            wave_axis = along.crossProduct(core::vector3df(1.0f, 0.0f, 0.0f));
-        if (wave_axis.getLengthSQ() >= 0.0001f)
-            wave_axis.normalize();
-        wave_width = along.crossProduct(wave_axis);
-        if (wave_width.getLengthSQ() >= 0.0001f)
-            wave_width.normalize();
-    }
-    const float amplitude = std::min(0.65f, std::max(0.12f, line_length * 0.06f));
-    const core::vector3df photon_offset = wave_width * kPhotonWaveHalfWidth;
-    float phase_speed = Relativity::getCurrentCLight(m_owner);
-    if (!std::isfinite((double)phase_speed) || phase_speed <= 0.0f)
-        phase_speed = 1000.0f;
-    const float wavelength = std::max(0.5f, line_length / kPhotonWaveCycles);
-    const float phase_per_unit = core::PI * 2.0f / wavelength;
-    const float phase_shift = m_wave_time * phase_speed
-        * phase_per_unit * (m_plunger->isReverseMode() ? -1.0f : 1.0f);
-    if (m_wave_node)
-    {
-        scene::IMesh* mesh = m_wave_node->getMesh();
-        scene::IMeshBuffer* buffer = mesh->getMeshBuffer(0);
-        for (int i = 0; i <= kPhotonWaveSegments; i++)
-        {
-            const float t = (float)i / (float)kPhotonWaveSegments;
-            const float phase = t * line_length * phase_per_unit + phase_shift;
-            core::vector3df center = start.getInterpolated(end, t)
-                + wave_axis * (std::sin(phase) * amplitude);
-            buffer->getPosition(i * 2) = center - photon_offset;
-            buffer->getPosition(i * 2 + 1) = center + photon_offset;
-        }
-        buffer->recalculateBoundingBox();
-        buffer->setDirtyOffset(0, irr::scene::EBT_VERTEX);
-        mesh->setBoundingBox(buffer->getBoundingBox());
-    }
-    if (m_wave_dy_dc)
-    {
-        auto& v = m_wave_dy_dc->getVerticesVector();
-        for (int i = 0; i <= kPhotonWaveSegments; i++)
-        {
-            const float t = (float)i / (float)kPhotonWaveSegments;
-            const float phase = t * line_length * phase_per_unit + phase_shift;
-            core::vector3df center = start.getInterpolated(end, t)
-                + wave_axis * (std::sin(phase) * amplitude);
-            v[i * 2].m_position = center - photon_offset;
-            v[i * 2 + 1].m_position = center + photon_offset;
-            v[i * 2].m_normal = 0x1FF << 10;
-            v[i * 2 + 1].m_normal = 0x1FF << 10;
-        }
-        m_wave_dy_dc->setUpdateOffset(0);
-        m_wave_dy_dc->recalculateBoundingBox();
-    }
-#endif
-}   // updateGraphics
 
 // ----------------------------------------------------------------------------
 /** Updates the rubber band. It takes the new position of the kart and the
@@ -419,33 +238,6 @@ void RubberBand::hit(AbstractKart *kart_hit, const Vec3 *track_xyz)
     m_attached_state = RB_TO_TRACK;
     m_hit_kart       = NULL;
 }   // hit
-
-// ----------------------------------------------------------------------------
-void RubberBand::remove()
-{
-#ifndef SERVER_ONLY
-    if (m_dy_dc)
-    {
-        m_dy_dc->removeFromSP();
-        m_dy_dc = nullptr;
-    }
-    if (m_wave_dy_dc)
-    {
-        m_wave_dy_dc->removeFromSP();
-        m_wave_dy_dc = nullptr;
-    }
-    if (m_node)
-    {
-        irr_driver->removeNode(m_node);
-        m_node = NULL;
-    }
-    if (m_wave_node)
-    {
-        irr_driver->removeNode(m_wave_node);
-        m_wave_node = NULL;
-    }
-#endif
-}   // remove
 
 // ----------------------------------------------------------------------------
 uint8_t RubberBand::get8BitState() const

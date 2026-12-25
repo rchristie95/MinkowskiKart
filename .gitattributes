@@ -1,1 +1,5 @@
 build/bin/*.pdb filter=lfs diff=lfs merge=lfs -text
+
+# Not needed to build or play the game
+kart-sources/ export-ignore
+kart-sources export-ignore

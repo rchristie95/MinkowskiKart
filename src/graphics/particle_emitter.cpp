@@ -138,6 +138,13 @@ void ParticleEmitter::setCreationRateAbsolute(float f)
 }   // setCreationRateAbsolute
 
 //-----------------------------------------------------------------------------
+void ParticleEmitter::setDragVelocity(const core::vector3df& velocity)
+{
+    if (m_node)
+        m_node->setDragVelocity(velocity);
+}   // setDragVelocity
+
+//-----------------------------------------------------------------------------
 int ParticleEmitter::getCreationRate()
 {
     if (m_node->getEmitter() == NULL) return 0;
@@ -330,6 +337,12 @@ void ParticleEmitter::setParticleType(const ParticleKind* type)
             m_node->setColorTo(color_to.getRed() / 255.0f,
                 color_to.getGreen() / 255.0f,
                 color_to.getBlue() / 255.0f);
+        }
+        else
+        {
+            // The previous type might have had other colors
+            m_node->setColorFrom(1.0f, 1.0f, 1.0f);
+            m_node->setColorTo(1.0f, 1.0f, 1.0f);
         }
 
         const bool flips = type->getFlips();

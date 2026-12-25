@@ -62,6 +62,18 @@ void init();
 // ----------------------------------------------------------------------------
 void update();
 // ----------------------------------------------------------------------------
+const unsigned MAX_GRASS_KARTS = 6;
+// ----------------------------------------------------------------------------
+/** Karts that bend the grass and flags next to them, see grass.vert.
+ *  \param karts MAX_GRASS_KARTS times position and packed motion, the latter
+ *         is negative for an unused entry. */
+void setGrassKarts(const float* karts);
+// ----------------------------------------------------------------------------
+/** How wet the ground is, from 0 (dry) to 1. */
+void setWetness(float wetness);
+// ----------------------------------------------------------------------------
+float getWetness();
+// ----------------------------------------------------------------------------
 irr::video::E_MATERIAL_TYPE getIrrMaterialType(const std::string& shader_name);
 // ----------------------------------------------------------------------------
 const std::string& getShader(irr::video::E_MATERIAL_TYPE mt);

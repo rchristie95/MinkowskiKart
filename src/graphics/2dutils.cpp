@@ -486,7 +486,8 @@ void draw2DVertexPrimitiveList(video::ITexture *tex, const void* vertices,
     }
 
     GLuint tmpvao, tmpvbo, tmpibo;
-    primitiveCount += 2;
+    const bool is_list = pType == scene::EPT_TRIANGLES;
+    const u32 index_count = is_list ? primitiveCount * 3 : primitiveCount + 2;
     glGenVertexArrays(1, &tmpvao);
     glBindVertexArray(tmpvao);
     glGenBuffers(1, &tmpvbo);
@@ -495,7 +496,7 @@ void draw2DVertexPrimitiveList(video::ITexture *tex, const void* vertices,
                  vertices, GL_STREAM_DRAW);
     glGenBuffers(1, &tmpibo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tmpibo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, primitiveCount * sizeof(u16),
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, index_count * sizeof(u16),
                  indexList, GL_STREAM_DRAW);
 
     VertexUtils::bindVertexArrayAttrib(vType);
@@ -505,7 +506,8 @@ void draw2DVertexPrimitiveList(video::ITexture *tex, const void* vertices,
         core::vector2df(float(irr_driver->getActualScreenSize().Width),
         float(irr_driver->getActualScreenSize().Height)));
     Primitive2DList::getInstance()->setTextureUnits(tex->getTextureHandler());
-    glDrawElements(GL_TRIANGLE_FAN, primitiveCount, GL_UNSIGNED_SHORT, 0);
+    glDrawElements(is_list ? GL_TRIANGLES : GL_TRIANGLE_FAN, index_count,
+                   GL_UNSIGNED_SHORT, 0);
 
     glDeleteVertexArrays(1, &tmpvao);
     glDeleteBuffers(1, &tmpvbo);

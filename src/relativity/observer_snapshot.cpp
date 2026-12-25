@@ -17,6 +17,8 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "relativity/observer_snapshot.hpp"
+#include "karts/kart_properties.hpp"
+#include "config/stk_config.hpp"
 
 #include "config/user_config.hpp"
 #include "karts/abstract_kart.hpp"
@@ -220,6 +222,7 @@ ObserverVisualState::ObserverVisualState()
     : m_valid(false),
       m_item_active(false),
       m_doppler_active(false),
+      m_doppler_strength(0.0f),
       m_scanner_center_active(false),
       m_c_light(35.0f),
       m_beta(0.0f),
@@ -229,6 +232,13 @@ ObserverVisualState::ObserverVisualState()
       m_observer_position(0.0f, 0.0f, 0.0f)
 {
 }   // ObserverVisualState
+
+void ObserverVisualState::setAtRest()
+{
+    m_beta = 0.0f;
+    m_gamma = m_inverse_gamma = 1.0f;
+    m_beta_vector = btVector3(0.0f, 0.0f, 0.0f);
+}   // setAtRest
 
 // ----------------------------------------------------------------------------
 ObserverSnapshot buildObserverSnapshot(const AbstractKart* observer_kart,
@@ -324,19 +334,37 @@ ObserverVisualState buildObserverVisualState(
     // configured c_light only alternates between the normal and powerup values,
     // it never switches the effect off.
     bool doppler_active = false;
+    float doppler_strength = 0.0f;
+    if (kart->getBlockedByPhotonTicks() > 0)
+    {
+        // First the flash of the photon, see RaceGUIBase::drawPhotonInFace,
+        // then the realistic Doppler effect
+        const float left =
+            stk_config->ticks2Time(kart->getBlockedByPhotonTicks());
+        const float since = kart->getKartProperties()->getPhotonInFaceTime() -
+            left;
+        const float amount = std::min(1.0f, std::min(
+            (since - 0.15f) / 0.45f, left / 0.4f));
+        if (amount > 0.01f)
+        {
+            doppler_active = true;
+            doppler_strength = 1.0f + amount;
+        }
+    }
 
     const Attachment* attachment = kart->getAttachment();
     const bool is_calabi_yau_squash = kart->isSquashed() && attachment &&
         attachment->getType() == Attachment::ATTACH_COMPACTIFICATION;
 
-    if ((kart->isSquashed() && !is_calabi_yau_squash) ||
-        kart->getBlockedByPhotonTicks() > 0)
+    if (kart->isSquashed() && !is_calabi_yau_squash)
     {
         doppler_active = true;
+        doppler_strength = 1.0f;
     }
     if (attachment && attachment->getType() == Attachment::ATTACH_BOMB)
     {
         doppler_active = true;
+        doppler_strength = 1.0f;
     }
     // c_light is observer-local: split-screen karts may be under different
     // time-dilation or warp-bubble effects in the same simulation tick.
@@ -362,6 +390,7 @@ ObserverVisualState buildObserverVisualState(
         visual_state.m_valid = true;
         visual_state.m_item_active = true;
         visual_state.m_doppler_active = doppler_active;
+        visual_state.m_doppler_strength = doppler_strength;
         visual_state.m_c_light = c_light;
         visual_state.m_observer_position = observer_position;
         return cacheResult(visual_state);
@@ -383,6 +412,7 @@ ObserverVisualState buildObserverVisualState(
     visual_state.m_valid = true;
     visual_state.m_item_active = true;
     visual_state.m_doppler_active = doppler_active;
+    visual_state.m_doppler_strength = doppler_strength;
     visual_state.m_scanner_center_active = false;
     visual_state.m_c_light = c_light;
     visual_state.m_beta = beta;

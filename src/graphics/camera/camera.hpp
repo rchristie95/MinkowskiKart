@@ -203,6 +203,10 @@ public:
     /** Returns the type of this camera. */
     CameraType getType() { return m_type; }
     // ------------------------------------------------------------------------
+    /** Returns if the camera stands still next to the road instead of moving
+     *  with its kart. Then relativity has to be shown as seen at rest. */
+    virtual bool isStanding() const { return false; }
+    // ------------------------------------------------------------------------
     /** Sets the field of view for the irrlicht camera. */
     void setFoV() { m_camera->setFOV(m_fov); }
     // ------------------------------------------------------------------------

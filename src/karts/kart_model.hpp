@@ -321,13 +321,12 @@ private:
     /** Length of the physics suspension when the kart is at rest. */
     float m_default_physics_suspension[4];
 
-    /** Minimum suspension length (i.e. most compressed). If the displayed
-     *  suspension is shorter than this, the wheel would look wrong. */
+    /** Lowest position of the wheel relative to its position at rest
+     *  (negative). Any lower, and it would look detached from the chassis.
+     *  Only limits the graphics; not limited if kart.xml does not set it. */
     float         m_min_suspension[4];
 
-    /** Maximum suspension length (i.e. most extended). If the displayed
-     *  suspension is any longer, the wheel would look too far away from the
-     *  chassis. */
+    /** Highest position of the wheel relative to its position at rest. */
     float         m_max_suspension[4];
 
     /** value used to divide the visual movement of wheels (because the actual movement
@@ -338,6 +337,79 @@ private:
      *  the default steering animations while being in race. If this is set
      *  to AF_DEFAULT the default steering animation is shown. */
     AnimationFrameType m_current_animation;
+
+    /** Optional animations of a driver who stands on a board, set by the
+     *  push-... and ride-... attributes of <animations> in kart.xml. */
+    struct BoardAnimation
+    {
+        /** One push with the foot. Starts and ends in the straight frame. */
+        int   m_push_start, m_push_end;
+        /** Fraction of the maximum speed up to which the driver pushes. */
+        float m_push_speed;
+        /** Seconds between single pushes on a straight at higher speed, or 0
+         *  for none. */
+        float m_push_interval;
+        /** Steering frames from left to right, repeated for each level from
+         *  upright to crouched: first frame, frames per level and levels. */
+        int   m_ride_start, m_ride_steps, m_ride_levels;
+
+        // The state of this kart
+        /** Seconds since the current push began, negative if there is none. */
+        float m_push_time;
+        /** Seconds since the last push ended. */
+        float m_since_push;
+        /** Smoothed steering, crouch (0 to 1) and acceleration. */
+        float m_steer, m_crouch, m_acceleration;
+        float m_last_speed;
+
+        BoardAnimation() : m_push_start(-1), m_push_end(-1),
+            m_push_speed(0.5f), m_push_interval(0.0f), m_ride_start(-1), m_ride_steps(0),
+            m_ride_levels(0) { reset(); }
+        void reset()
+        {
+            m_push_time    = -1.0f;
+            m_since_push   = 0.0f;
+            m_steer        = 0.0f;
+            m_crouch       = 0.0f;
+            m_acceleration = 0.0f;
+            m_last_speed   = 0.0f;
+        }
+        bool isEnabled() const
+        {
+            return m_push_start > -1 && m_push_end > m_push_start &&
+                   m_ride_start > -1 && m_ride_steps > 1 && m_ride_levels > 0;
+        }
+    } m_board;
+
+    float updateBoardAnimation(float dt, float steer, float speed);
+
+    /** What the driver does on top of the animation. Only for models with the
+     *  bones "neck" and "Head", and optionally "Hair". */
+    struct DriverReactions
+    {
+        /** Smoothed turn of the head and where it should go, in degrees. */
+        float m_yaw, m_target;
+        /** Time left of a look at another kart, or until the next one. */
+        float m_look_time, m_wait_time;
+        /** 1 right after a hit, then down to 0. */
+        float m_flinch;
+        float m_last_speed, m_wind, m_time;
+        /** Smoothed acceleration, and the head's turn as the hair follows it. */
+        float m_push, m_hair_yaw;
+
+        DriverReactions()                                        { reset(); }
+        void reset()
+        {
+            m_yaw = m_target = m_look_time = m_flinch = 0.0f;
+            m_last_speed = m_wind = m_time = 0.0f;
+            m_push = m_hair_yaw = 0.0f;
+            m_wait_time = 2.0f;
+        }
+    } m_reactions;
+
+    float findRivalAngle() const;
+
+    void updateReactions(float dt, float steer, float speed);
 
     /** Width of kart.  */
     float m_kart_width;
@@ -512,6 +584,9 @@ public:
     scene::ISceneNode** getWheelNodes() { return m_wheel_node; }
     // ------------------------------------------------------------------------
     scene::IAnimatedMeshSceneNode* getAnimatedNode(){ return m_animated_node; }
+    // ------------------------------------------------------------------------
+    /** Returns if the driver stands on a board instead of sitting in a kart. */
+    bool isBoard() const { return m_board.isEnabled(); }
     // ------------------------------------------------------------------------
     std::shared_ptr<GE::GERenderInfo> getRenderInfo();
     // ------------------------------------------------------------------------

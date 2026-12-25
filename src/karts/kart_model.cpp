@@ -18,6 +18,7 @@
 
 #include "karts/kart_model.hpp"
 
+#include <limits>
 #include <IMeshSceneNode.h>
 #include <SMesh.h>
 #include <ISceneManager.h>
@@ -33,6 +34,7 @@
 #include "graphics/material_manager.hpp"
 #include "graphics/mesh_tools.hpp"
 #include "graphics/moving_texture.hpp"
+#include "graphics/sp/sp_base.hpp"
 #include "graphics/sp/sp_mesh.hpp"
 #include "graphics/sp/sp_mesh_buffer.hpp"
 #include "graphics/sp/sp_mesh_node.hpp"
@@ -42,6 +44,7 @@
 #include "karts/abstract_kart.hpp"
 #include "karts/ghost_kart.hpp"
 #include "karts/kart_properties.hpp"
+#include "modes/world.hpp"
 #include "physics/btKart.hpp"
 #include "tracks/track.hpp"
 #include "utils/log.hpp"
@@ -137,10 +140,9 @@ KartModel::KartModel(bool is_master)
         m_wheel_model[i]             = NULL;
         m_wheel_node[i]              = NULL;
 
-        // default value for kart suspensions. move to config file later
-        // if we find each kart needs custom values
-        m_min_suspension[i] = -0.07f;
-        m_max_suspension[i] = 0.20f;
+        // No limit, unless kart.xml sets min-suspension or max-suspension
+        m_min_suspension[i] = -std::numeric_limits<float>::max();
+        m_max_suspension[i] = std::numeric_limits<float>::max();
         m_dampen_suspension_amplitude[i] = 2.5f;
         m_default_physics_suspension[i] = 0.25f;
     }
@@ -193,6 +195,13 @@ void KartModel::loadInfo(const XMLNode &node)
         animation_node->get("backpedal-left", &m_animation_frame[AF_BACK_LEFT]);
         animation_node->get("backpedal",      &m_animation_frame[AF_BACK_STRAIGHT]);
         animation_node->get("backpedal-right",&m_animation_frame[AF_BACK_RIGHT]);
+        animation_node->get("push-start",     &m_board.m_push_start            );
+        animation_node->get("push-end",       &m_board.m_push_end              );
+        animation_node->get("push-speed",     &m_board.m_push_speed            );
+        animation_node->get("push-interval",  &m_board.m_push_interval         );
+        animation_node->get("ride-start",     &m_board.m_ride_start            );
+        animation_node->get("ride-steps",     &m_board.m_ride_steps            );
+        animation_node->get("ride-levels",    &m_board.m_ride_levels           );
         animation_node->get("speed",          &m_animation_speed               );
     }
 
@@ -414,6 +423,8 @@ KartModel* KartModel::makeCopy(std::shared_ptr<GE::GERenderInfo> ri)
 
     for(unsigned int i=AF_BEGIN; i<=AF_END; i++)
         km->m_animation_frame[i] = m_animation_frame[i];
+    km->m_board = m_board;
+    km->m_board.reset();
 
     km->m_kart_properties = m_kart_properties;
     return km;
@@ -1059,6 +1070,8 @@ void KartModel::reset()
             m_wheel_node[i]->setRotation(rotation);
         }
     }
+    m_board.reset();
+    m_reactions.reset();
     update(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 
     // Stop any animations currently being played.
@@ -1165,9 +1178,19 @@ void KartModel::setAnimation(AnimationFrameType type, bool play_non_loop)
                 m_animated_node->setFrameLoop(m_animation_frame[AF_RIGHT],
                                               m_animation_frame[AF_LEFT] );
         }
+        if (m_board.isEnabled())
+        {
+            // All the frames that updateBoardAnimation can select
+            m_animated_node->setFrameLoop(
+                std::min(m_board.m_push_start, m_board.m_ride_start),
+                std::max(m_board.m_push_end, m_board.m_ride_start +
+                         m_board.m_ride_steps * m_board.m_ride_levels - 1));
+        }
         m_animated_node->setAnimationEndCallback(NULL);
         m_animated_node->setAnimationSpeed(0);
-        m_animated_node->setCurrentFrame(m_animation_frame[AF_STRAIGHT]);
+        m_animated_node->setCurrentFrame(m_board.isEnabled() ?
+            updateBoardAnimation(0.0f, 0.0f, m_board.m_last_speed) :
+            m_animation_frame[AF_STRAIGHT]);
     }
     else if(m_animation_frame[type]>-1)
     {
@@ -1300,9 +1323,10 @@ void KartModel::update(float dt, float distance, float steer, float speed,
         }
 
         // Check documentation of Kart::updateGraphics for the following line
-        pos.Y +=   m_default_physics_suspension[i]
-                 - suspension_length
-                 - m_kart_lowest_point;
+        float wheel_offset = m_default_physics_suspension[i]
+                           - suspension_length;
+        btClamp<float>(wheel_offset, m_min_suspension[i], m_max_suspension[i]);
+        pos.Y += wheel_offset - m_kart_lowest_point;
 
         m_wheel_node[i]->setPosition(pos);
 
@@ -1396,11 +1420,20 @@ void KartModel::update(float dt, float distance, float steer, float speed,
     // If animations are disabled, stop here
     if (m_animated_node == NULL) return;
 
+    updateReactions(dt, steer, speed);
+
     // Check if the end animation is being played, if so, don't
     // play steering animation.
     if(m_current_animation!=AF_DEFAULT) return;
 
     if(m_animation_frame[AF_LEFT]<0) return;   // no animations defined
+
+    if (m_board.isEnabled())
+    {
+        m_animated_node->setCurrentFrame(updateBoardAnimation(dt, steer,
+                                                              speed));
+        return;
+    }
 
     // Update animation if necessary
     // -----------------------------
@@ -1423,6 +1456,195 @@ void KartModel::update(float dt, float distance, float steer, float speed,
                                 m_animation_frame[AF_STRAIGHT]);
     m_animated_node->setCurrentFrame(frame);
 }   // update
+
+// ----------------------------------------------------------------------------
+/** Looks for a kart nearby that the driver can see without turning round.
+ *  \return Its direction in degrees, positive to the right, or 0 for none. */
+float KartModel::findRivalAngle() const
+{
+    const World* world = World::getWorld();
+    if (!world || !m_kart) return 0.0f;
+
+    // Where the karts are seen, because light needs time to get to the camera
+    const auto get_seen = [](const AbstractKart* kart)
+    {
+        core::vector3df seen = Vec3(kart->getTrans().getOrigin()).toIrrVector();
+#ifndef SERVER_ONLY
+        SP::getSeenKart(kart->getNode(), &seen);
+#endif
+        return btVector3(seen.X, seen.Y, seen.Z);
+    };
+    btTransform own = m_kart->getTrans();
+    own.setOrigin(get_seen(m_kart));
+    const btTransform to_kart = own.inverse();
+    float nearest = 9.0f, result = 0.0f;
+    for (unsigned int i = 0; i < world->getNumKarts(); i++)
+    {
+        const AbstractKart* other = world->getKart(i);
+        if (other == m_kart || other->isEliminated()) continue;
+        const btVector3 p = to_kart(get_seen(other));
+        const float distance = p.length();
+        const float angle = atan2f(p.getX(), p.getZ()) * RAD_TO_DEGREE;
+        if (distance > nearest || fabsf(angle) < 15.0f ||
+            fabsf(angle) > 125.0f)
+            continue;
+        nearest = distance;
+        result  = angle;
+    }
+    btClamp(result, -60.0f, 60.0f);
+    return result;
+}   // findRivalAngle
+
+// ----------------------------------------------------------------------------
+/** Turns the head into bends and to a rival now and then, lets the driver nod
+ *  when braking and flinch at a hit, and moves the hair in the wind. The
+ *  rotations are set in the bones, which GEVulkanAnimatedMeshSceneNode applies
+ *  on top of the current frame. SPMeshNode (OpenGL) ignores them, so there the
+ *  drivers only play their steering animation. */
+void KartModel::updateReactions(float dt, float steer, float speed)
+{
+    scene::IBoneSceneNode* head = m_animated_node->getJointNode("Head");
+    scene::IBoneSceneNode* neck = m_animated_node->getJointNode("neck");
+    if (!head || !neck) return;
+    scene::IBoneSceneNode* hair = m_animated_node->getJointNode("Hair");
+
+    DriverReactions& r = m_reactions;
+    if (dt <= 0.0f)
+    {
+        // After a reset nothing may stay turned
+        if (r.m_time == 0.0f)
+        {
+            const core::vector3df none(0.0f, 0.0f, 0.0f);
+            head->setRotation(none);
+            neck->setRotation(none);
+            if (hair) hair->setRotation(none);
+        }
+        return;
+    }
+    r.m_time += dt;
+
+    // The game brakes and accelerates gradually, only a hit does it at once
+    const float jump = fabsf(speed - r.m_last_speed);
+    if (jump > 0.6f + 0.15f * fabsf(r.m_last_speed) + 40.0f * dt &&
+        r.m_flinch < 0.3f && r.m_time > 1.0f)
+        r.m_flinch = 1.0f;
+    float push = (speed - r.m_last_speed) / dt;
+    btClamp(push, -12.0f, 12.0f);
+    r.m_push += (push - r.m_push) * std::min(dt * 5.0f, 1.0f);
+    r.m_last_speed = speed;
+    r.m_flinch = std::max(r.m_flinch - dt / 0.7f, 0.0f);
+
+    if (m_current_animation != AF_DEFAULT)
+    {
+        r.m_look_time = 0.0f;
+        r.m_target    = 0.0f;
+    }
+    else if (r.m_look_time > 0.0f)
+    {
+        r.m_look_time -= dt;
+        const float angle = findRivalAngle();
+        r.m_target = r.m_look_time > 0.0f ? angle : 0.0f;
+        if (angle == 0.0f) r.m_look_time = 0.0f;
+    }
+    else
+    {
+        r.m_target = 16.0f * steer;
+        r.m_wait_time -= dt;
+        if (r.m_wait_time <= 0.0f)
+        {
+            // Not all drivers at the same time
+            const float vary = fabsf(sinf(r.m_time * 7.3f +
+                (m_kart ? (float)m_kart->getWorldKartId() : 0.0f)));
+            r.m_look_time = 0.9f + 0.7f * vary;
+            r.m_wait_time = 1.5f + 3.0f * vary;
+        }
+    }
+    r.m_yaw += (r.m_target - r.m_yaw) * std::min(dt * 7.0f, 1.0f);
+
+    // Duck, with a quick shake. Braking pushes the head forward.
+    const float duck  = 24.0f * r.m_flinch * r.m_flinch - 0.5f * r.m_push;
+    const float shake = 9.0f * r.m_flinch * sinf(r.m_time * 30.0f);
+    neck->setRotation(core::vector3df(duck * 0.5f, r.m_yaw * 0.4f, 0.0f));
+    head->setRotation(core::vector3df(duck * 0.5f, r.m_yaw * 0.6f, shake));
+
+    if (!hair) return;
+    r.m_hair_yaw += (r.m_yaw - r.m_hair_yaw) * std::min(dt * 4.0f, 1.0f);
+    const float max_speed = m_kart ?
+        m_kart->getKartProperties()->getEngineMaxSpeed() : 1.0f;
+    float wind = fabsf(speed) / std::max(max_speed, 1.0f);
+    btClamp(wind, 0.0f, 1.3f);
+    r.m_wind += (wind - r.m_wind) * std::min(dt * 3.0f, 1.0f);
+    const float flutter = 0.6f * sinf(r.m_time * 9.0f) +
+                          0.4f * sinf(r.m_time * 14.3f);
+    hair->setRotation(core::vector3df(
+        r.m_wind * (13.0f + 5.0f * flutter),
+        0.3f * (r.m_hair_yaw - r.m_yaw),
+        r.m_wind * 3.0f * sinf(r.m_time * 6.1f)));
+}   // updateReactions
+
+// ----------------------------------------------------------------------------
+/** Selects the frame for a driver who stands on a board: pushes with one foot
+ *  while gaining speed and now and then on a straight, otherwise rides, leans into corners and crouches at
+ *  high speed. A push always runs to its end, so the driver never jumps from
+ *  one pose to another.
+ *  \return The frame to show. */
+float KartModel::updateBoardAnimation(float dt, float steer, float speed)
+{
+    BoardAnimation& b = m_board;
+    const float max_speed = m_kart ?
+        m_kart->getKartProperties()->getEngineMaxSpeed() : 1.0f;
+    const float fraction = speed / std::max(max_speed, 1.0f);
+
+    if (dt > 0.0f)
+    {
+        const float smooth = std::min(dt * 6.0f, 1.0f);
+        b.m_acceleration += ((speed - b.m_last_speed) / dt - b.m_acceleration)
+                          * smooth;
+        b.m_last_speed = speed;
+
+        // Stand up straight for a push, and to get back on the board
+        const bool gaining = fraction < b.m_push_speed &&
+            b.m_acceleration > 0.5f && fabsf(steer) < 0.35f;
+        const bool due = b.m_push_interval > 0.0f &&
+            b.m_since_push > b.m_push_interval && b.m_acceleration > -2.0f &&
+            fabsf(steer) < 0.12f;
+        const bool wants_push = speed > 0.3f && (gaining || due) &&
+            (!m_kart || m_kart->isOnGround());
+        const bool pushing = b.m_push_time >= 0.0f;
+        b.m_since_push = pushing ? 0.0f : b.m_since_push + dt;
+        const float target_steer  = wants_push || pushing ? 0.0f : steer;
+        float target_crouch = (fraction - 0.55f) / 0.4f;
+        btClamp(target_crouch, 0.0f, 1.0f);
+        if (wants_push || pushing) target_crouch = 0.0f;
+        b.m_steer  += (target_steer - b.m_steer) * std::min(dt * 10.0f, 1.0f);
+        b.m_crouch += (target_crouch - b.m_crouch) * std::min(dt * 3.0f, 1.0f);
+        btClamp(b.m_steer, -1.0f, 1.0f);
+
+        if (pushing)
+        {
+            // Get the foot back on the board quickly before a corner
+            const bool hurry = fabsf(steer) > 0.35f || speed < 0.0f;
+            b.m_push_time += hurry ? 2.5f * dt : dt;
+            const float duration = (b.m_push_end - b.m_push_start)
+                                 / m_animation_speed;
+            if (b.m_push_time >= duration)
+                b.m_push_time = wants_push ? b.m_push_time - duration : -1.0f;
+            if (b.m_push_time >= duration) b.m_push_time = -1.0f;
+        }
+        else if (wants_push && fabsf(b.m_steer) < 0.05f && b.m_crouch < 0.1f)
+            b.m_push_time = 0.0f;
+    }
+
+    if (b.m_push_time >= 0.0f)
+        return b.m_push_start + b.m_push_time * m_animation_speed;
+
+    // The frames of different levels must not be mixed, except at the same
+    // steering, which only a whole level can give.
+    const int level = (int)(b.m_crouch * (b.m_ride_levels - 1) + 0.5f);
+    return b.m_ride_start + level * b.m_ride_steps
+         + (b.m_steer * 0.5f + 0.5f) * (b.m_ride_steps - 1);
+}   // updateBoardAnimation
+
 
 //-----------------------------------------------------------------------------
 /** Called when a kart is rescued to reset all visual wheels to their default

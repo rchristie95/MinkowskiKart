@@ -32,6 +32,7 @@
 #include "graphics/particle_emitter.hpp"
 #include "graphics/particle_kind.hpp"
 #include "graphics/particle_kind_manager.hpp"
+#include "graphics/relativistic_vfx.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "graphics/stk_particle.hpp"
 #include <ISceneNode.h>
@@ -187,6 +188,8 @@ private:
 public:
     AsteroidImpact(const Vec3& coord) : HitSFX(coord, "asteriod_impact")
     {
+        if (RelativisticVFXManager::get())
+            RelativisticVFXManager::get()->triggerLightEcho(coord);
         m_remaining_ticks = stk_config->time2Ticks(0.12f);
         m_total_ticks     = stk_config->time2Ticks(4.0f);
         m_emission_frames = 0;

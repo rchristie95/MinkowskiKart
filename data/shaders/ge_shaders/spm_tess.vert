@@ -42,6 +42,18 @@ void main()
         u_object_buffer.m_objects[gl_InstanceIndex].m_translation,
         u_object_buffer.m_objects[gl_InstanceIndex].m_rotation,
         u_object_buffer.m_objects[gl_InstanceIndex].m_scale, v_position);
+    // Wheels of karts, see getWheelTwist
+    vec3 wheel_centre = u_object_buffer.m_objects[gl_InstanceIndex].m_translation;
+    vec3 axle = rotateVector(u_object_buffer.m_objects[gl_InstanceIndex].m_rotation,
+        vec3(1.0, 0.0, 0.0));
+    float wheel_twist = getWheelTwist(world_pos.xyz - wheel_centre,
+        wheel_centre, axle,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.xyz,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.w,
+        u_object_buffer.m_objects[gl_InstanceIndex].m_skinning_offset);
+    if (wheel_twist != 0.0)
+        world_pos.xyz = wheel_centre + turnAroundAxle(
+            world_pos.xyz - wheel_centre, axle, wheel_twist);
     world_pos.xyz = contractMovingObject(world_pos.xyz,
         u_object_buffer.m_objects[gl_InstanceIndex].m_translation,
         u_object_buffer.m_objects[gl_InstanceIndex].m_velocity.xyz,
@@ -51,6 +63,12 @@ void main()
         u_object_buffer.m_objects[gl_InstanceIndex].m_rotation, v_normal.xyz);
     vec3 world_tangent = rotateVector(
         u_object_buffer.m_objects[gl_InstanceIndex].m_rotation, v_tangent.xyz);
+
+    if (wheel_twist != 0.0)
+    {
+        world_normal = turnAroundAxle(world_normal, axle, wheel_twist);
+        world_tangent = turnAroundAxle(world_tangent, axle, wheel_twist);
+    }
 
     tcs_world_position = world_pos;
     tcs_normal         = world_normal;

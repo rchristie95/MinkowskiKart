@@ -19,11 +19,14 @@
 #include "graphics/camera/camera_end.hpp"
 
 #include "config/user_config.hpp"
+#include "graphics/sp/sp_base.hpp"
 #include "karts/abstract_kart.hpp"
 #include "race/race_manager.hpp"
 #include "tracks/drive_graph.hpp"
 
 #include "ICameraSceneNode.h"
+
+#include <cstdlib>
 
 AlignedArray<CameraEnd::EndCameraInformation> CameraEnd::m_end_cameras;
 // ============================================================================
@@ -107,6 +110,39 @@ void CameraEnd::update(float dt)
     Camera::update(dt);
     m_camera->setNearValue(1.0f);
 
+    // Debug: MK_TEST_END_CAMERA=2 (or another number above 1) stands next to
+    // the road ahead of the kart, shows that many kart lengths, and moves on
+    // after the kart has passed.
+    static const char* test = getenv("MK_TEST_END_CAMERA");
+    static const float test_lengths = test ? (float)atof(test) : 0.0f;
+    if (test_lengths > 1.0f)
+    {
+        core::vector3df seen = m_kart->getSmoothedXYZ().toIrrVector();
+#ifndef SERVER_ONLY
+        SP::getSeenKart(m_kart->getNode(), &seen);
+#endif
+        const btTransform& trans = m_kart->getSmoothedTrans();
+        const btVector3 at = trans.inverse() *
+            btVector3(m_test_position.X, m_test_position.Y, m_test_position.Z);
+        // The kart is seen late, so wait until it is seen going away
+        if (!m_test_placed || at.length() > 40.0f ||
+            (at.z() < 0.0f && (m_test_position - seen).getLength() > 6.0f &&
+             (seen - m_test_position).dotProduct(
+                Vec3(trans.getBasis().getColumn(2)).toIrrVector()) > 0.0f))
+        {
+            m_test_position = Vec3(trans * btVector3(2.6f, 0.7f, 9.0f))
+                              .toIrrVector();
+            m_test_placed = true;
+        }
+        m_camera->setNearValue(0.3f);
+        m_camera->setPosition(m_test_position);
+        m_camera->setTarget(seen);
+        m_camera->setFOV(core::clamp(test_lengths *
+            atan2f(m_kart->getKartLength(),
+                   (m_test_position - seen).getLength()), 0.05f, 1.6f));
+        return;
+    }
+
     // First test if the kart is close enough to the next end camera, and
     // if so activate it.
     if( m_end_cameras.size()>0 &&
@@ -139,16 +175,21 @@ void CameraEnd::update(float dt)
             // after changing the relative position in order to get the right
             // position here).
             const core::vector3df &cp = m_camera->getPosition();
-            const Vec3            &kp = m_kart->getSmoothedXYZ();
+            // Light needs some time to get here, so aim at the place where
+            // the kart is seen. Otherwise a fast kart is not in the picture.
+            core::vector3df kp = m_kart->getSmoothedXYZ().toIrrVector();
+#ifndef SERVER_ONLY
+            SP::getSeenKart(m_kart->getNode(), &kp);
+#endif
             // Estimate the fov, assuming that the vector from the camera to
             // the kart and the kart length are orthogonal to each other
             // --> tan (fov) = kart_length / camera_kart_distance
             // In order to show a little bit of the surrounding of the kart
             // the kart length is multiplied by 6 (experimentally found)
             float fov = 6*atan2(m_kart->getKartLength(),
-                                (cp-kp.toIrrVector()).getLength());
+                                (cp-kp).getLength());
             m_camera->setFOV(fov);
-            m_camera->setTarget(m_kart->getSmoothedXYZ().toIrrVector());
+            m_camera->setTarget(kp);
             break;
         }
     case EndCameraInformation::EC_AHEAD_OF_KART:

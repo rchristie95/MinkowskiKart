@@ -27,8 +27,11 @@ using namespace irr;
 
 #include "items/flyable.hpp"
 
+#include <memory>
+
 class AbstractKart;
 class PhysicalObject;
+class PhotonWave;
 class RubberBand;
 class XMLNode;
 
@@ -41,12 +44,20 @@ private:
     /** The rubber band attached to a plunger. */
     RubberBand  *m_rubber_band;
 
+    /** Draws the photon. It outlives the photon as a shower of sparks. */
+    mutable std::unique_ptr<PhotonWave> m_wave;
+
+    /** The kart at which the photon was aimed, or NULL. */
+    const AbstractKart *m_target;
+
     /** Ticks to keep the plunger alive while the rubber band is working. */
     int16_t      m_keep_alive;
 
     btVector3    m_initial_velocity;
 
     bool m_reverse_mode, m_has_locally_played_sound, m_moved_to_infinity;
+
+    void rememberHit(const AbstractKart *kart);
 
 public:
                  Photon(AbstractKart *kart);
@@ -66,8 +77,12 @@ public:
     // ------------------------------------------------------------------------
     bool isReverseMode() const                        { return m_reverse_mode; }
     // ------------------------------------------------------------------------
-    /** No hit effect when it ends. */
-    virtual HitEffect *getHitEffect() const OVERRIDE           { return NULL; }
+    virtual HitEffect *getHitEffect() const OVERRIDE;
+    // ------------------------------------------------------------------------
+    /** Returns the Doppler shift with which a kart was last hit, and if the
+     *  photon was fired backwards as a flare. */
+    static void getLastHit(const AbstractKart *kart, float *doppler,
+                           bool *flare);
     // ------------------------------------------------------------------------
     virtual BareNetworkString* saveState(std::vector<std::string>* ru)
         OVERRIDE;

@@ -21,6 +21,17 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - Time dilation also affects karts that stand still or are very slow. Before, it ended at once.
 - The wave of time dilation is as fast as light, so its effect is felt at the moment its start is seen. Before, it could arrive long before that.
 - When time dilation slows down light, only light from then on gets slower for the affected player. Other karts no longer jump back to an earlier position.
+- All nine karts are new models with jointed drivers, who steer with their hands. With Vulkan they also turn their heads into bends and towards rivals. Planck pushes his skateboard with one foot.
+- Wheels turn, and look as rolling wheels do close to the speed of light: the spokes crowd together at the top.
+- Karts lean, pitch and bounce on their suspension, and wheels raise a little dust that depends on the ground.
+- Wet roads reflect karts and lights, and wheels throw up spray (Vulkan). Grass bends when karts pass.
+- The zipper power-up fires two boosters like those of the Space Shuttle.
+- Karts faster than light in a warp bubble are followed by a cone of Cherenkov light, and explosions send a shell of light over the landscape.
+- Photons are twisting waves. A hit starts with a flash in the color in which the photon arrives, red- or blueshifted by the motion of both karts. A realistic Doppler effect for a continuous spectrum follows, through which the road and other karts can be seen.
+- Tracks with a picture of the sky, such as Scotland, are no longer too bright with Vulkan.
+- With OpenGL, Möbius Trip and the tutorial are no longer overexposed: the sun appeared several times as white discs, the ambient light was too strong, and the headlights of a fast kart shone at its own rear.
+- The Vulkan renderer no longer crashes while the Windows session is disconnected, e.g. after closing a remote desktop.
+- New guide for testing and improving the game in parallel, `PARALLEL_TESTING.md`. The sources of the kart models are in `kart-sources`.
 
 ## 2.1 — 2026-12-24
 

@@ -14,6 +14,13 @@ out vec4 Fog;
 
 void main()
 {
+    // An expanding shell of light (see LightEcho) only lights up surfaces
+    if (direction_scale_offset.z == 0. && direction_scale_offset.x > 0.)
+    {
+        Fog = vec4(0.);
+        return;
+    }
+
     vec4 pseudocenter = u_view_matrix * vec4(center.xyz, 1.0);
     pseudocenter /= pseudocenter.w;
     vec3 light_pos = pseudocenter.xyz;

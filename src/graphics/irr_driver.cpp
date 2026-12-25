@@ -1759,6 +1759,18 @@ scene::IMesh *IrrDriver::createTexturedQuadMesh(const video::SMaterial *material
  */
 void IrrDriver::removeNode(scene::ISceneNode *node)
 {
+#ifndef SERVER_ONLY
+    // Lights of the OpenGL renderer are also kept in a list. Without this they
+    // would shine until the end of the race.
+    auto light = std::find(m_lights.begin(), m_lights.end(), node);
+    if (light != m_lights.end())
+    {
+        node->remove();
+        m_lights.erase(light);
+        node->drop();
+        return;
+    }
+#endif
     node->remove();
 }   // removeNode
 
@@ -1968,6 +1980,8 @@ void IrrDriver::onUnloadWorld()
 {
 #ifndef SERVER_ONLY
     m_renderer->onUnloadWorld();
+    // They contain pointers to the karts, which are deleted now
+    SP::resetRelativityNodeCaches();
 #endif
 }   // onUnloadWorld
 
@@ -2125,6 +2139,15 @@ void IrrDriver::doScreenShot()
     m_request_screenshot = false;
 
     video::IImage* image = m_video_driver->createScreenShot();
+    // Vulkan copies the picture while it draws the next frame
+    static int tries = 0;
+    if (!image && m_video_driver->getDriverType() == video::EDT_VULKAN &&
+        ++tries < 10)
+    {
+        m_request_screenshot = true;
+        return;
+    }
+    tries = 0;
     if(!image)
     {
         Log::error("irr_driver", "Could not create screen shot.");

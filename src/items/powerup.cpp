@@ -28,6 +28,7 @@
 #include "items/projectile_manager.hpp"
 #include "items/wormhole.hpp"
 #include "karts/abstract_kart.hpp"
+#include "karts/kart_gfx.hpp"
 #include "karts/max_speed.hpp"
 #include "karts/controller/controller.hpp"
 #include "karts/kart_properties.hpp"
@@ -369,6 +370,13 @@ void Powerup::use()
             m_sound_use->play();
         }
         m_kart->handleZipper(NULL, true);
+        // A braking kart gets no boost, see Kart::handleZipper
+        if (!m_kart->getControls().getBrake() && m_kart->getSpeed() >= 0.0f &&
+            m_kart->getKartGFX())
+        {
+            m_kart->getKartGFX()->fireRocketBoosters(
+                m_kart->getKartProperties()->getZipperDuration());
+        }
         break ;
     case PowerupManager::POWERUP_SUPER_POSITION:
         {

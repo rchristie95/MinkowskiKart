@@ -1,0 +1,10 @@
+  <animations left="0" straight="10" right="20" start-winning="30"
+              start-winning-loop="40" end-winning="64" end-winning-straight="74" start-losing="84"
+              start-losing-loop="96" end-losing="136" end-losing-straight="146" start-jump="156"
+              start-jump-loop="162" end-jump="182" selection-start="192" selection-end="312" />
+  <wheels>
+    <front-right position="0.4062 0.1144 0.3201" min-suspension="-0.025" max-suspension="0.02" model="wheel-front-right.spm" />
+    <front-left position="-0.4043 0.1142 0.3205" min-suspension="-0.025" max-suspension="0.02" model="wheel-front-left.spm" />
+    <rear-right position="0.4134 0.1217 -0.5989" min-suspension="-0.025" max-suspension="0.02" model="wheel-rear-right.spm" />
+    <rear-left position="-0.4123 0.1233 -0.5982" min-suspension="-0.025" max-suspension="0.02" model="wheel-rear-left.spm" />
+  </wheels>

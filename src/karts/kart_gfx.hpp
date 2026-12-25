@@ -22,15 +22,20 @@
 /** \defgroup karts
  *  This class implements all particle effects for a kart. */
 
+#include <memory>
 #include <vector>
 #include <string>
 
+#include "utils/vec3.hpp"
+
 class AbstractKart;
+class Material;
 class ParticleKind;
-class Vec3;
+
 
 #ifndef SERVER_ONLY
 class ParticleEmitter;
+class RocketBoosters;
 #endif
 
 namespace irr {
@@ -81,6 +86,14 @@ private:
 #ifndef SERVER_ONLY
     /** Vector of all particle emitters. */
     std::vector<ParticleEmitter*> m_all_emitters;
+
+    /** Shown while the rocket boost powerup is used, or NULL. */
+    std::unique_ptr<RocketBoosters> m_rocket_boosters;
+
+    /** The creation rates of all emitters and the visible lights before
+     *  setPaused, or empty. */
+    std::vector<float> m_paused_rates;
+    std::vector<scene::ISceneNode*> m_paused_lights;
 #endif
 
     /** Pointer to the owner of this kart. */
@@ -88,6 +101,15 @@ private:
 
     /** Used to alternate particle effects from the rear wheels. */
     int         m_wheel_toggle;
+
+    /** The surface for which m_dust was last looked up. */
+    const Material     *m_dust_material = nullptr;
+
+    /** Where the kart was when the dust was last updated. */
+    Vec3                m_dust_position;
+
+    /** Dust that the wheels raise from m_dust_material, or NULL. */
+    const ParticleKind *m_dust = nullptr;
     
     /** A skid level that is currently in use */
     int m_skid_level;
@@ -121,7 +143,8 @@ public:
     void setXYZ(const KartGFXType type, const Vec3 &xyz);
     void setCreationRateAbsolute(const KartGFXType type, float f);
     void setCreationRateRelative(const KartGFXType type, float f);
-    void updateTerrain(const ParticleKind *pk);
+    void updateTerrain(const ParticleKind *pk, bool dust = false);
+    const ParticleKind* getDust(const Material *material);
     void update(float dt);
     void updateNitroGraphics(float f);
     void updateSkidLight(unsigned int level);
@@ -131,6 +154,8 @@ public:
     void setGFXFromReplay(int nitro, bool zipper,
                           int skidding, bool red_skidding);
     void setGFXInvisible();
+    void fireRocketBoosters(float duration);
+    void setPaused(bool paused);
 
 };   // KartWGFX
 #endif

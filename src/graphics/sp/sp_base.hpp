@@ -18,6 +18,7 @@
 #ifndef HEADER_SP_BASE_HPP
 #define HEADER_SP_BASE_HPP
 
+#include "LinearMath/btVector3.h"
 #include <matrix4.h>
 #include "graphics/gl_headers.hpp"
 #include "utils/constants.hpp"
@@ -41,6 +42,7 @@ namespace irr
     namespace video { class SColor; class SColorf; class SMaterial; }
 }
 
+class btQuaternion;
 class AbstractKart;
 class btVector3;
 class ShaderBasedRenderer;
@@ -164,6 +166,26 @@ bool getOwnKartSeenFrom(const AbstractKart* kart, const btVector3& eye,
 irr::core::vector3df getApparentKartPosition(const Camera* camera);
 // ----------------------------------------------------------------------------
 double getDrawnWorldTime();
+// ----------------------------------------------------------------------------
+void clearKartHistories();
+// ----------------------------------------------------------------------------
+void addKartHistory(const irr::scene::ISceneNode* root, double time,
+                    const btVector3& position, const btQuaternion& rotation,
+                    const btVector3& velocity, float gamma, bool shielded);
+// ----------------------------------------------------------------------------
+/** An image of a kart that was faster than light when this light was emitted. */
+struct FastKart
+{
+    const AbstractKart* m_kart;
+    btVector3           m_position;
+    btVector3           m_velocity;
+    /** Its velocity divided by the speed of light at that time. */
+    float               m_beta;
+    /** If the camera follows this kart. */
+    bool                m_is_own;
+};   // struct FastKart
+// ----------------------------------------------------------------------------
+const std::vector<FastKart>& getFastKarts();
 // ----------------------------------------------------------------------------
 bool moveToSeenKart(const irr::scene::ISceneNode* node,
                     irr::core::matrix4* transform, double* delay);

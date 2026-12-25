@@ -98,6 +98,10 @@ private:
     /** The next end camera to be activated. */
     unsigned int  m_next_end_camera;
 
+    /** Debug: the camera next to the road of MK_TEST_END_CAMERA. */
+    core::vector3df m_test_position;
+    bool m_test_placed = false;
+
     void handleEndCamera(float dt);
 
     friend class Camera;   // Give Camera access to constructor
@@ -108,6 +112,13 @@ public:
     static void readEndCamera(const XMLNode &root);
     static void clearEndCameras();
     virtual void update(float dt) OVERRIDE;
+    // ------------------------------------------------------------------------
+    virtual bool isStanding() const OVERRIDE
+    {
+        return m_test_placed || (!m_end_cameras.empty() &&
+            m_end_cameras[m_current_end_camera].m_type ==
+            EndCameraInformation::EC_STATIC_FOLLOW_KART);
+    }   // isStanding
 };   // class CameraEnd
 
 #endif

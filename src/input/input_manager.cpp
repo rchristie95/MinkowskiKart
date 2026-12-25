@@ -46,6 +46,7 @@
 #include "network/rewind_manager.hpp"
 #include "physics/physics.hpp"
 #include "race/history.hpp"
+#include "replay/photo_finish.hpp"
 #include "replay/replay_recorder.hpp"
 #include "relativity/relativity_math.hpp"
 #include "states_screens/kart_selection.hpp"
@@ -1129,6 +1130,9 @@ EventPropagation InputManager::input(const SEvent& event)
         return true;
     };
 
+    if (PhotoFinish::handleInput(event))
+        return EVENT_BLOCK;
+
     if (event.EventType == EET_JOYSTICK_INPUT_EVENT)
     {
         for (int axis_id=0; axis_id<SEvent::SJoystickEvent::NUMBER_OF_AXES ;
@@ -1172,10 +1176,13 @@ EventPropagation InputManager::input(const SEvent& event)
                               i, isButtonPressed);
                 }
 
-                dispatchInput(Input::IT_STICKBUTTON,
-                              event.JoystickEvent.Joystick, i,
-                              Input::AD_POSITIVE,
-                              isButtonPressed ? Input::MAX_VALUE : 0);
+                if (!isButtonPressed || !PhotoFinish::handleButton())
+                {
+                    dispatchInput(Input::IT_STICKBUTTON,
+                                  event.JoystickEvent.Joystick, i,
+                                  Input::AD_POSITIVE,
+                                  isButtonPressed ? Input::MAX_VALUE : 0);
+                }
             }
             gp->setButtonPressed(i, isButtonPressed);
         }

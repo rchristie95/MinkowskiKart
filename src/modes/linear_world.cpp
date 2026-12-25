@@ -40,6 +40,7 @@
 #include "network/stk_host.hpp"
 #include "network/stk_peer.hpp"
 #include "race/history.hpp"
+#include "replay/photo_finish.hpp"
 #include "states_screens/race_gui_base.hpp"
 #include "tracks/check_manager.hpp"
 #include "tracks/check_structure.hpp"
@@ -529,6 +530,7 @@ void LinearWorld::newLap(unsigned int kart_index)
                 m_finish_timeout = finish_time * 0.25f + 15.0f;
             }
             kart->finishedRace(finish_time);
+            PhotoFinish::onFinish(kart, finish_time);
         }
     }
     int ticks_per_lap;

@@ -20,7 +20,20 @@ namespace GEMaterialManager
 std::vector<
       std::pair<std::string, std::shared_ptr<const GEMaterial> > > g_materials;
 
-irr::core::vector3df g_wind_direction;
+// Matches the push constants of grass.vert
+struct GrassConstants
+{
+    irr::core::vector3df m_wind_direction;
+    float m_padding;
+    float m_karts[MAX_GRASS_KARTS * 4];
+};
+static_assert(sizeof(GrassConstants) <= 128, "Too large for push constants");
+
+GrassConstants g_grass_constants =
+    { {}, 0.0f, { 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1,
+                  0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1 } };
+
+float g_wetness = 0.0f;
 
 std::unordered_map<std::string, std::shared_ptr<const GEMaterial> > g_mat_map;
 
@@ -35,8 +48,8 @@ std::unordered_map<std::string, std::function<void(uint32_t*, void**)> >
             "grass",
             [](uint32_t* size, void** data)
             {
-                *size = sizeof(irr::core::vector3df);
-                *data = &g_wind_direction;
+                *size = sizeof(GrassConstants);
+                *data = &g_grass_constants;
             }
         },
         {
@@ -267,9 +280,29 @@ void GEMaterialManager::init()
 // ----------------------------------------------------------------------------
 void GEMaterialManager::update()
 {
-    g_wind_direction = irr::core::vector3df(1.0f, 0.0f, 0.0f) *
+    g_grass_constants.m_wind_direction =
+        irr::core::vector3df(1.0f, 0.0f, 0.0f) *
         (getMonoTimeMs() / 1000.0f) * 1.5f;
 }   // update
+
+// ----------------------------------------------------------------------------
+void GEMaterialManager::setGrassKarts(const float* karts)
+{
+    memcpy(g_grass_constants.m_karts, karts,
+        sizeof(g_grass_constants.m_karts));
+}   // setGrassKarts
+
+// ----------------------------------------------------------------------------
+void GEMaterialManager::setWetness(float wetness)
+{
+    g_wetness = wetness;
+}   // setWetness
+
+// ----------------------------------------------------------------------------
+float GEMaterialManager::getWetness()
+{
+    return g_wetness;
+}   // getWetness
 
 // ----------------------------------------------------------------------------
 irr::video::E_MATERIAL_TYPE

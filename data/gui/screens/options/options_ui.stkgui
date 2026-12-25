@@ -86,6 +86,22 @@
                     <label height="100%" I18N="In the ui settings" text="Show other karts' held powerups" word_wrap="true"/>
                 </div>
 
+                <spacer width="5" height="2%"/>
+
+                <div layout="horizontal-row" width="100%" height="fit">
+                    <checkbox id="reduce_flashing"/>
+                    <spacer width="1%" height="100%" />
+                    <label height="100%" I18N="In the ui settings" text="Reduce flashing effects" word_wrap="true"/>
+                </div>
+
+                <spacer width="5" height="2%"/>
+
+                <div layout="horizontal-row" width="100%" height="fit">
+                    <checkbox id="photo_finish"/>
+                    <spacer width="1%" height="100%" />
+                    <label height="100%" I18N="In the ui settings" text="Show the finish again in slow motion" word_wrap="true"/>
+                </div>
+
 
             </box>
         </div>

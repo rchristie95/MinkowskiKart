@@ -12,6 +12,8 @@ flat out vec4 direction_scale_offset;
 
 const float zNear = 1.;
 
+#stk_include "utils/relativity_visual.vert"
+
 // Code borrowed from https://software.intel.com/en-us/articles/deferred-rendering-for-current-and-future-rendering-pipelines
 // Maths explanations are found here http://www.gamasutra.com/view/feature/131351/the_mechanics_of_robust_stencil_.php?page=6
 
@@ -74,7 +76,10 @@ vec4 ComputeClipRegion(vec3 lightPosView, float lightRadius)
 
 void main(void)
 {
-    vec4 Center = u_view_matrix * vec4(Position, 1.);
+    // The driver sees lights where everything around them is seen. Else the
+    // headlights of a fast kart would shine from behind it.
+    vec4 seen = applyRelativisticVisualPosition(vec4(Position, 1.));
+    vec4 Center = u_view_matrix * seen;
     Center /= Center.w;
 
     vec2 ProjectedCornerPosition;
@@ -104,7 +109,7 @@ void main(void)
     gl_Position = vec4(ProjectedCornerPosition, quadClip.z / quadClip.w, 1.);
 
     col = Color;
-    center = Position;
+    center = seen.xyz;
     energy = Energy;
     radius = Radius;
     direction_scale_offset = Direction_scale_offset;

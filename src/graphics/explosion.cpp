@@ -27,6 +27,7 @@
 #include "graphics/material_manager.hpp"
 #include "graphics/particle_emitter.hpp"
 #include "graphics/particle_kind_manager.hpp"
+#include "graphics/relativistic_vfx.hpp"
 #include "graphics/stk_particle.hpp"
 #include "items/projectile_manager.hpp"
 #include "race/race_manager.hpp"
@@ -45,6 +46,10 @@ Explosion::Explosion(const Vec3& coord, const char* explosion_sound, const char 
 
 #ifndef SERVER_ONLY
     std::string filename = particle_file;
+    // Not for the dust of a landing kart
+    if (filename.compare(0, 9, "explosion") == 0 &&
+        RelativisticVFXManager::get())
+        RelativisticVFXManager::get()->triggerLightEcho(coord);
 
 #ifdef MOBILE_STK
     // Use a lower quality effect on mobile for better performance

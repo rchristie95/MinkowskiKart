@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- Dust raised by the wheels while driving, see KartGFX::getDust -->
+<particles emitter="point">
+    <spreading angle="28" />
+    <velocity  x="0.0008" y="0.0006" z="0.0008" />
+    <material  file="dust.png" />
+    <!-- Particles per second, from standing still to the top speed -->
+    <rate      min="0" max="85" />
+    <!-- In milliseconds -->
+    <lifetime  min="220" max="400" />
+    <size      min="0.1" max="0.26" />
+    <color     min="165 128 80" max="205 168 115" />
+</particles>

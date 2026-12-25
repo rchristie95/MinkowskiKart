@@ -47,10 +47,22 @@ void main()
 
     vec3 raw_world_offset = rotateVector(i_rotation, i_position * i_scale.xyz);
     v_world_position = vec4(i_origin + raw_world_offset, 1.0);
+    // Wheels of karts, see getWheelTwist
+    vec3 axle = rotateVector(i_rotation, vec3(1.0, 0.0, 0.0));
+    float wheel_twist = getWheelTwist(raw_world_offset, i_origin, axle,
+        i_velocity, i_scale.w, i_misc_data.x);
+    if (wheel_twist != 0.0)
+        v_world_position.xyz = i_origin +
+            turnAroundAxle(raw_world_offset, axle, wheel_twist);
     v_world_position.xyz = contractMovingObject(v_world_position.xyz,
         i_origin, i_velocity, i_scale.w);
     v_world_normal = rotateVector(i_rotation, i_normal.xyz);
     v_tangent = rotateVector(i_rotation, i_tangent.xyz);
+    if (wheel_twist != 0.0)
+    {
+        v_world_normal = turnAroundAxle(v_world_normal, axle, wheel_twist);
+        v_tangent = turnAroundAxle(v_tangent, axle, wheel_twist);
+    }
     v_bitangent = cross(v_world_normal, v_tangent) * i_tangent.w;
 
     v_normal = v_world_normal;

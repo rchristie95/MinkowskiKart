@@ -43,6 +43,14 @@ void main()
     float att = energy * 20. / (1. + d * d);
     att *= (radius - d) / radius;
     if (att <= 0.) discard;
+    // An expanding shell of light, see calculateShell in ge_shaders
+    if (direction_scale_offset.z == 0. && direction_scale_offset.x > 0.)
+    {
+        float s = (d + length(xpos.xyz) - length(light_pos) -
+            direction_scale_offset.x) / direction_scale_offset.y;
+        att *= (1. + d * d) / (1. + d) *
+            (s > 0. ? exp(-4. * s * s) : 0.75 * exp(3. * s) + 0.25 * exp(0.4 * s));
+    }
 
     // Light Direction
     vec3 L = light_to_frag / d;

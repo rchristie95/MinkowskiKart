@@ -120,6 +120,7 @@
 
   <material name="flaring-star.png"      shader="additive" ignore="Y"/>
   <material name="smoke.png"             shader="alphablend" ignore="Y"/>
+  <material name="dust.png"              shader="alphablend" ignore="Y"/>
   <material name="smoke_nitro.png"       shader="alphablend" ignore="Y" />
   <material name="smoke_yellow.png"      shader="alphablend" ignore="Y"/>
 

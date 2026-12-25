@@ -235,6 +235,7 @@ Track::Track(const std::string &filename)
     m_godrays_color         = video::SColor(255, 255, 255, 255);
     m_weather_lightning      = false;
     m_weather_sound         = "";
+    m_rain                  = false;
     m_cache_track           = UserConfigParams::m_cache_overworld &&
                               m_ident=="overworld";
     m_render_target         = NULL;
@@ -2634,6 +2635,7 @@ void Track::loadObjects(const XMLNode* root, const std::string& path,
             node->get("lightning", &m_weather_lightning);
             node->get("sound", &m_weather_sound);
 
+            m_rain = weather_particles.compare(0, 4, "rain") == 0;
             if (weather_particles.size() > 0)
             {
                 m_sky_particles =

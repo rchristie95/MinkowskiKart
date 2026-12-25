@@ -22,6 +22,8 @@ Before a pull request:
 
 Physics-facing changes should state whether they alter gameplay dynamics, telemetry, rendering, or only presentation. Cite the equation or implementation being changed and add focused tests when practical. Do not describe an approximation as a complete physical simulation.
 
+To test several changes at the same time, or to let several people or AI agents work on one computer, see [PARALLEL_TESTING.md](PARALLEL_TESTING.md).
+
 ## Media and assets
 
 Only submit media you created or have permission to redistribute. Gameplay screenshots must be genuine captures from the game, not mockups or generated substitutes. Record the creator, source, and licence for new marketing assets. Do not overwrite third-party attribution files.

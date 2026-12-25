@@ -690,6 +690,7 @@ namespace GUIEngine
 #include "modes/demo_world.hpp"
 #include "modes/cutscene_world.hpp"
 #include "modes/world.hpp"
+#include "replay/photo_finish.hpp"
 #include "states_screens/race_gui_overworld.hpp"
 #include "tips/tips_manager.hpp"
 #include "utils/debug.hpp"
@@ -1349,7 +1350,9 @@ namespace GUIEngine
         // further render)
         g_env->drawAll();
 
-        if (gamestate == GAME && !is_loading && !dialog_opened)
+        if (PhotoFinish::isPlaying())
+            PhotoFinish::renderCaption();
+        else if (gamestate == GAME && !is_loading && !dialog_opened)
         {
             RaceGUIBase* rg = World::getWorld()->getRaceGUI();
             if (rg != NULL) rg->renderGlobal(elapsed_time);

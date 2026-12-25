@@ -484,7 +484,8 @@ void STKParticle::stimulateNormal(float dt, unsigned int active_count,
                     particle_direction_initial);
 
                 core::vector3df updated_direction = previous_frame_direction
-                    .getInterpolated(current_frame_direction, coeff);
+                    .getInterpolated(current_frame_direction, coeff) +
+                    m_drag_velocity;
                 // + (current_frame_position - previous_frame_position) / dt;
 
                 // To be accurate, emitter speed should be added.

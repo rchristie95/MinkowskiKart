@@ -89,6 +89,9 @@ public:
     void         setRotation(const Vec3 &rot);
     void         setHiddenForKart(const AbstractKart* kart);
     void         setKartNode(const scene::ISceneNode* node);
+    /** Sets a velocity (in m/ms) that is added to the one of the particle
+     *  type, e.g. for dust that is dragged along by a kart. */
+    void         setDragVelocity(const core::vector3df& velocity);
 
     const ParticleKind* getParticlesInfo() const { return m_particle_type; }
 

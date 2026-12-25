@@ -29,6 +29,8 @@ private:
         m_joint_nodes.clear();
         m_skinning_matrices.clear();
     }
+    // ------------------------------------------------------------------------
+    void applyJointRotations();
 public:
     // ------------------------------------------------------------------------
     GEVulkanAnimatedMeshSceneNode(irr::scene::IAnimatedMesh* mesh,

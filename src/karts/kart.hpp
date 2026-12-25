@@ -30,6 +30,7 @@
 
 #include "items/powerup_manager.hpp"    // For PowerupType
 #include "karts/abstract_kart.hpp"
+#include "karts/body_motion.hpp"
 #include "relativity/relativistic_state.hpp"
 #include "utils/cpp2011.hpp"
 #include "utils/no_copy.hpp"
@@ -145,6 +146,9 @@ protected:
 
     /** All particle effects. */
     std::unique_ptr<KartGFX> m_kart_gfx;
+
+    /** Dip, squat and roll of the body on its springs. */
+    BodyMotion m_body_motion;
 
     /** Handles all slipstreaming. */
     std::unique_ptr<SlipStream> m_slipstream;

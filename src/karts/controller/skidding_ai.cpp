@@ -358,10 +358,13 @@ void SkiddingAI::update(int ticks)
     // Debug: MK_AI_FIRE=1 makes every AI kart fire its current powerup on a
     // fixed cadence, so debug-granted items (see MK_GIVE_POWERUP) are
     // actually launched and their flight / effect can be observed.
+    // Larger values are the time between two uses in seconds.
     static const bool debug_ai_fire = getenv("MK_AI_FIRE") != NULL;
+    static const double debug_ai_period = debug_ai_fire ?
+        std::max(1.5, atof(getenv("MK_AI_FIRE"))) : 1.5;
     if (debug_ai_fire && !m_world->isStartPhase() &&
         m_kart->getPowerup()->getType() != PowerupManager::POWERUP_NOTHING &&
-        std::fmod(m_world->getTime(), 1.5) < dt)
+        std::fmod(m_world->getTime(), debug_ai_period) < dt)
     {
         m_controls->setFire(true);
     }

@@ -22,10 +22,15 @@
 #endif
 
 #include "config/stk_config.hpp"
+#include "graphics/camera/camera.hpp"
+#include "graphics/cherenkov_glow.hpp"
+#include "graphics/light_echo.hpp"
 #include "guiengine/engine.hpp"
 #include "karts/abstract_kart.hpp"
 #include "modes/world.hpp"
+#include "relativity/relativity_math.hpp"
 #include "utils/constants.hpp"
+#include "utils/stk_process.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -49,9 +54,11 @@ namespace
 
 static RelativisticVFXManager *g_instance = nullptr;
 
+// The server that a player hosts runs in its own thread and must not touch the
+// lights and meshes of the player's race
 RelativisticVFXManager *RelativisticVFXManager::get()
 {
-    return g_instance;
+    return STKProcess::getType() == PT_MAIN ? g_instance : nullptr;
 }
 
 void RelativisticVFXManager::create()
@@ -140,6 +147,8 @@ void RelativisticVFXManager::reset()
     m_cosmic_strings.clear();
     m_pair_productions.clear();
     m_super_position = SuperPositionVFX();
+    m_light_echoes.clear();
+    m_cherenkov.reset();
 
 #ifndef SERVER_ONLY
     SP::clearGravWaves();
@@ -602,6 +611,40 @@ void RelativisticVFXManager::updateGraphics(float dt)
 {
     // Particle positions are already handled in update, and the gravitational
     // waves of time dilation are drawn by displace_color.frag.
+#ifndef SERVER_ONLY
+    if (GUIEngine::isNoGraphics())
+        return;
+    for (auto it = m_light_echoes.begin(); it != m_light_echoes.end(); )
+        it = (*it)->update() ? it + 1 : m_light_echoes.erase(it);
+
+    // The cones are placed for the first camera, so not in split screen
+    if (!m_cherenkov && !SP::getFastKarts().empty() &&
+        Camera::getNumCameras() == 1)
+        m_cherenkov.reset(new CherenkovGlow());
+    if (m_cherenkov)
+        m_cherenkov->update(dt);
+#endif
+}
+
+// ---------------------------------------------------------------------------
+// Light echoes of explosions
+// ---------------------------------------------------------------------------
+/** Has to be called when the light of the explosion arrives at the camera. */
+void RelativisticVFXManager::triggerLightEcho(const Vec3 &origin)
+{
+#ifndef SERVER_ONLY
+    // Otherwise the light is everywhere at once
+    if (GUIEngine::isNoGraphics() || !Relativity::isEnabled())
+        return;
+    // All views share the lights, but each one would need its own delay
+    if (Camera::getNumCameras() != 1)
+        return;
+    // Only a few lights can be used at the same time
+    const unsigned int MAX_ECHOES = 4;
+    if (m_light_echoes.size() >= MAX_ECHOES)
+        m_light_echoes.erase(m_light_echoes.begin());
+    m_light_echoes.emplace_back(new LightEcho(origin));
+#endif
 }
 
 // ---------------------------------------------------------------------------

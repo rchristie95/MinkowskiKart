@@ -454,6 +454,9 @@ namespace GE
             VmaAllocator allocator;
             VkSwapchainKHR swap_chain;
             std::vector<VkImage> swap_chain_images;
+            // Only used when swap_chain_images are our own images, see
+            // m_offscreen
+            std::vector<VmaAllocation> offscreen_memory;
             std::vector<VkImageView> swap_chain_image_views;
             std::vector<VkSemaphore> image_available_semaphores;
             std::vector<VkSemaphore> render_finished_semaphores;
@@ -502,6 +505,7 @@ namespace GE
                     vkDestroyImageView(device, image_view, NULL);
                 if (swap_chain != VK_NULL_HANDLE)
                     vkDestroySwapchainKHR(device, swap_chain, NULL);
+                destroyOffscreenImages();
                 if (pipeline_cache != VK_NULL_HANDLE)
                     vkDestroyPipelineCache(device, pipeline_cache, NULL);
                 if (allocator != VK_NULL_HANDLE)
@@ -515,10 +519,25 @@ namespace GE
                 if (instance != VK_NULL_HANDLE)
                     vkDestroyInstance(instance, NULL);
             }
+            void destroyOffscreenImages()
+            {
+                for (unsigned i = 0; i < offscreen_memory.size(); i++)
+                {
+                    vmaDestroyImage(allocator, swap_chain_images[i],
+                        offscreen_memory[i]);
+                }
+                if (!offscreen_memory.empty())
+                    swap_chain_images.clear();
+                offscreen_memory.clear();
+            }
         };
         std::unique_ptr<VK> m_vk;
         VkFormat m_swap_chain_image_format;
         VkExtent2D m_swap_chain_extent;
+        // True while the Windows session has no screen (disconnected remote
+        // desktop). Frames are drawn to our own images then and not presented:
+        // with NVIDIA driver 610.88 presenting there lost the device at random.
+        bool m_offscreen;
         VkPhysicalDevice m_physical_device;
         std::vector<const char*> m_device_extensions;
         VkSurfaceCapabilitiesKHR m_surface_capabilities;
@@ -542,6 +561,16 @@ namespace GE
         // True when the swapchain was created with TRANSFER_SRC usage so
         // createScreenShot can read it back
         bool m_swap_chain_transfer_src;
+        // A presented image must not be read any more, so the picture is
+        // copied into this buffer while the frame still owns the image
+        bool m_screenshot_requested;
+        VkBuffer m_screenshot_buffer;
+        VmaAllocation m_screenshot_memory;
+        VkExtent2D m_screenshot_extent;
+        // When the picture was recorded, to notice one nobody asks for any more
+        uint32_t m_screenshot_time;
+        void recordScreenShot(VkCommandBuffer cmd);
+        void destroyScreenShotBuffer();
         video::SColor m_clear_color, m_rtt_clear_color;
         core::rect<s32> m_clip;
         core::matrix4 m_pre_rotation_matrix;
