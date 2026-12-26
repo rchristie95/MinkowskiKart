@@ -1154,7 +1154,7 @@ BareNetworkString* Flyable::saveState(std::vector<std::string>* ru)
     uint16_t ticks_since_thrown_animation = (m_ticks_since_thrown & 32767) |
         (hasAnimation() ? 32768 : 0);
     buffer->addUInt16(ticks_since_thrown_animation);
-    if (m_do_terrain_info)
+    if (hasGravityInState())
         buffer->addUInt32(m_compressed_gravity_vector);
 
     if (hasAnimation())
@@ -1173,7 +1173,7 @@ void Flyable::restoreState(BareNetworkString *buffer, int count)
     uint16_t ticks_since_thrown_animation = buffer->getUInt16();
     bool has_animation_in_state =
         (ticks_since_thrown_animation >> 15 & 1) == 1;
-    if (m_do_terrain_info)
+    if (hasGravityInState())
         m_compressed_gravity_vector = buffer->getUInt32();
 
     if (has_animation_in_state)

@@ -17,6 +17,9 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - In the tutorial, crates are blown away with asteroids.
 - Computer drivers take into account how long photons need to their target, and use the part of the road where light is less slow.
 - All karts have about the same size. Those of Curie (by 22 %), Einstein and Noether (by 8 %) are smaller.
+- A warp bubble really protects against a black hole. Before, the black hole broke it and hit the same kart at once.
+- Only real hits with a black hole count for the achievement, not touching teammates.
+- An asteroid that is still in its wormhole no longer destroys other projectiles or bumps into anything.
 - Actions without a key are no longer saved with random numbers.
 - Online, all players and the server need this version.
 

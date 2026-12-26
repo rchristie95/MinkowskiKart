@@ -585,14 +585,18 @@ bool BlackHole::hit(AbstractKart* kart, PhysicalObject* obj)
     if (kart)
     {
         if (kart->getKartAnimation())
-            return true;
+            return false;
         // It passes through teammates
         const World* world = World::getWorld();
         if (world->hasTeam() && world->getKartTeam(kart->getWorldKartId()) ==
             world->getKartTeam(m_owner->getWorldKartId()))
             return false;
         if (kart->isShielded())
+        {
             kart->decreaseShieldTime();
+            // Without this it would hit the same kart in the next time step
+            kart->setInvulnerableTicks(stk_config->time2Ticks(CATCH_TIME));
+        }
         else
         {
             // Direct-hit-only explosion; do NOT call Flyable::hit(), since

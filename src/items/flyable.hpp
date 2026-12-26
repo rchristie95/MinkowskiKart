@@ -240,6 +240,12 @@ public:
     /** Called when this flyable hits the track. */
     virtual void hitTrack    () {};
     // ------------------------------------------------------------------------
+    /** False while other projectiles can't meet it. */
+    virtual bool isSolid() const { return true; }
+    // ------------------------------------------------------------------------
+    /** If its state has the gravity. The server and all clients must agree. */
+    virtual bool hasGravityInState() const { return m_do_terrain_info; }
+    // ------------------------------------------------------------------------
     /** Enables/disables adjusting ov velocity depending on height above
      *  terrain. Missiles can 'follow the terrain' with this adjustment,
      *  but gravity will basically be disabled.                          */
@@ -263,6 +269,8 @@ public:
      *  call, or if the inheriting object will update TerrainInfo itself
      *  (or perhaps not at all if it is not needed). */
     void setDoTerrainInfo(bool d) { m_do_terrain_info = d; }
+    // ------------------------------------------------------------------------
+    bool doesTerrainInfo() const { return m_do_terrain_info; }
     // ------------------------------------------------------------------------
     /** Returns the size (extend) of the mesh. */
     const Vec3 &getExtend() const { return m_extend;  }

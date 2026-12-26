@@ -389,7 +389,7 @@ void Physics::update(int ticks)
             if(type != PowerupManager::POWERUP_BLACK_HOLE || !target_kart->isInvulnerable())
             {
                 Flyable *f = p->getUserPointer(0)->getPointerFlyable();
-                f->hit(target_kart);
+                const bool was_hit = f->hit(target_kart);
 
                 // Check for achievements
                 AbstractKart * kart = World::getWorld()->getKart(f->getOwnerId());
@@ -402,7 +402,8 @@ void Physics::update(int ticks)
                 // only the current player can get achievements.
                 if (target_kart != kart && lpc && lpc->canGetAchievements())
                 {
-                    if (type == PowerupManager::POWERUP_BLACK_HOLE)
+                    // It touches teammates, too, but passes through them
+                    if (type == PowerupManager::POWERUP_BLACK_HOLE && was_hit)
                     {
                         PlayerManager::increaseAchievement(AchievementsStatus::BLACK_HOLE_HIT, 1);
                         if (RaceManager::get()->isLinearRaceMode())
@@ -416,8 +417,13 @@ void Physics::update(int ticks)
         {
             // Projectile hits projectile
             // --------------------------
-            p->getUserPointer(0)->getPointerFlyable()->hit(NULL);
-            p->getUserPointer(1)->getPointerFlyable()->hit(NULL);
+            Flyable* first  = p->getUserPointer(0)->getPointerFlyable();
+            Flyable* second = p->getUserPointer(1)->getPointerFlyable();
+            if (first->isSolid() && second->isSolid())
+            {
+                first->hit(NULL);
+                second->hit(NULL);
+            }
         }
     }  // for all p in m_all_collisions
 

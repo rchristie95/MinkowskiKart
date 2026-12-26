@@ -616,13 +616,32 @@ void Asteroid::waitInWormhole()
     m_body->setInterpolationLinearVelocity(zero);
     m_body->setGravity(zero);
     setTrans(t);
+    updateContact();
 }   // waitInWormhole
+
+// ----------------------------------------------------------------------------
+/** Until it is out it can't push anything away. */
+void Asteroid::updateContact()
+{
+    const int flags = m_body->getCollisionFlags();
+    m_body->setCollisionFlags(m_is_out ?
+        flags & ~btCollisionObject::CF_NO_CONTACT_RESPONSE :
+        flags | btCollisionObject::CF_NO_CONTACT_RESPONSE);
+}   // updateContact
+
+// ----------------------------------------------------------------------------
+/** If it uses the gravity depends on its target, which a client can guess
+ *  wrongly. So this only depends on the track. */
+bool Asteroid::hasGravityInState() const
+{
+    return MobiusSurface::isActive();
+}   // hasGravityInState
 
 // ----------------------------------------------------------------------------
 void Asteroid::comeOut()
 {
-    waitInWormhole();
     m_is_out = true;
+    waitInWormhole();
     m_body->setLinearVelocity(m_exit_velocity);
     m_body->setInterpolationLinearVelocity(m_exit_velocity);
     m_body->setGravity(m_exit_gravity);
@@ -634,7 +653,8 @@ BareNetworkString* Asteroid::saveState(std::vector<std::string>* ru)
     BareNetworkString* buffer = Flyable::saveState(ru);
     if (!buffer)
         return NULL;
-    buffer->addUInt8(m_is_out ? 1 : 0).add(Vec3(m_mouth))
+    buffer->addUInt8((m_is_out ? 1 : 0) | (doesTerrainInfo() ? 2 : 0))
+        .add(Vec3(m_mouth))
         .add(Vec3(m_exit_velocity)).add(Vec3(m_exit_gravity));
     return buffer;
 }   // saveState
@@ -643,12 +663,15 @@ BareNetworkString* Asteroid::saveState(std::vector<std::string>* ru)
 void Asteroid::restoreState(BareNetworkString *buffer, int count)
 {
     Flyable::restoreState(buffer, count);
-    m_is_out        = buffer->getUInt8() != 0;
+    const uint8_t flags = buffer->getUInt8();
+    m_is_out        = (flags & 1) != 0;
+    setDoTerrainInfo((flags & 2) != 0);
     m_mouth         = buffer->getVec3();
     m_exit_velocity = buffer->getVec3();
     m_exit_gravity  = buffer->getVec3();
     if (!hasAnimation())
     {
+        updateContact();
         m_body->setGravity(m_is_out ? m_exit_gravity
                                     : btVector3(0.0f, 0.0f, 0.0f));
     }

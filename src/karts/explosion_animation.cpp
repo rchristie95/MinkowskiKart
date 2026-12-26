@@ -47,7 +47,8 @@ ExplosionAnimation *ExplosionAnimation::create(AbstractKart *kart,
 {
     // When goal phase is happening karts is made stationary, so no animation
     // will be created
-    if (kart->isInvulnerable() || World::getWorld()->isGoalPhase())
+    if (kart->isInvulnerable() || kart->isEliminated() ||
+        World::getWorld()->isGoalPhase())
         return NULL;
 
     float r = kart->getKartProperties()->getExplosionRadius();

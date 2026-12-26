@@ -57,6 +57,7 @@ private:
     void findExit(const AbstractKart* target);
     void findExitAhead(bool backwards);
     void waitInWormhole();
+    void updateContact();
     void comeOut();
 
     /** It comes out of a small wormhole above the road ahead of the target, or
@@ -88,6 +89,10 @@ public:
             return;
         hit(NULL);
     }
+    // ------------------------------------------------------------------------
+    virtual bool isSolid() const OVERRIDE                  { return m_is_out; }
+    // ------------------------------------------------------------------------
+    virtual bool hasGravityInState() const OVERRIDE;
     // ------------------------------------------------------------------------
     /** Kinematic objects are not allowed to have a velocity (assertion in
      *  bullet), so we have to do our own velocity handling here. This
