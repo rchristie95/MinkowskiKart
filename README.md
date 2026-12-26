@@ -37,15 +37,15 @@ Minkowski Kart is a physics-inspired arcade game built for fast, playful racing.
 
 ## Download and play
 
-**Minkowski Kart 2.2** is available for Windows, Mac, Linux, and 64-bit Android devices running Android 7.0 or later. There are also downloads for iOS developers and Switch homebrew.
+**Minkowski Kart 2.2.1** is available for Windows, Mac, Linux, and 64-bit Android devices running Android 7.0 or later. There are also downloads for iOS developers and Switch homebrew.
 
 - [Choose your device and see how to start](https://rchristie95.github.io/MinkowskiKart/download.html).
-- [Get the 2.2 release files and checksums](https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.2).
+- [Get the 2.2.1 release files and checksums](https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.2.1).
 - [Try the latest development preview](https://github.com/rchristie95/MinkowskiKart/releases/tag/preview).
 
 ## Controls
 
-Controls are configurable in **Options → Controls**. Keyboard and gamepad/joystick input are supported. **H** (or pressing the right stick of a gamepad) switches your headlights on and off. **R** (or pressing the left stick) switches the true redshift and blueshift on and off, see **Options → Relativity**. For local multiplayer, configure a separate input device or distinct keys for each player, choose **Splitscreen Multiplayer**, and press each device's fire control to join.
+Controls are configurable in **Options → Controls**. Keyboard and gamepad/joystick input are supported. **H** (or pressing the right stick of a gamepad) switches your headlights on and off. **R** (or pressing the left stick) switches the true redshift and blueshift on and off, see **Options → Relativity**. Drag with the left mouse button to look around, and double-click to look ahead again. For local multiplayer, configure a separate input device or distinct keys for each player, choose **Splitscreen Multiplayer**, and press each device's fire control to join.
 
 ## Build from source
 
@@ -63,7 +63,7 @@ cmake -S . -B build -G Ninja `
   -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/Toolchain-llvm-mingw.cmake" `
   -DCHECK_ASSETS=OFF `
   -DUSE_WIIUSE=OFF `
-  -DSTK_RELEASE_VERSION=version_2.2
+  -DSTK_RELEASE_VERSION=version_2.2.1
 
 cmake --build build --parallel
 ```
@@ -71,7 +71,7 @@ cmake --build build --parallel
 The executable is written to `build/bin/MinkowskiKart.exe`. Match the data marker to the compiled version, then run it with the repository data root:
 
 ```powershell
-Copy-Item ./data/supertuxkart.git ./data/supertuxkart.version_2.2
+Copy-Item ./data/supertuxkart.git ./data/supertuxkart.version_2.2.1
 $env:SUPERTUXKART_DATADIR = "$PWD"
 ./build/bin/MinkowskiKart.exe
 ```

@@ -2,7 +2,7 @@
 
 This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart history remains available in Git.
 
-## Unreleased
+## 2.2.1 — 2026-12-26
 
 - Driving is smoother: karts, the camera and the relativistic view now turn with every frame instead of with every physics step. The physics hasn't changed.
 - Fixed the low frame rate with Vulkan and vertical sync over a remote desktop (about 11 instead of 60 frames per second), and uneven frames with a frame rate limit in Windows.
