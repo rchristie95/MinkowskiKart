@@ -54,6 +54,21 @@ private:
     void applyBigBlast(const AbstractKart* direct_hit);
     static float getLaunchSpeed(const AbstractKart* kart, bool backwards);
     void limitLaunchSpeed(float c_light);
+    void findExit(const AbstractKart* target);
+    void findExitAhead(bool backwards);
+    void waitInWormhole();
+    void comeOut();
+
+    /** It comes out of a small wormhole above the road ahead of the target, or
+     *  ahead of its owner if there is no target. Until then nobody can see or
+     *  hit it. */
+    bool         m_is_out;
+    /** Where it comes out, and its velocity and gravity there. */
+    btVector3    m_mouth;
+    btVector3    m_exit_velocity;
+    btVector3    m_exit_gravity;
+    /** If the visual effect of the wormhole was already added. */
+    bool         m_has_wormhole_effect;
 
     /** If the plasma tail was already added. */
     bool m_has_trail;
@@ -90,8 +105,12 @@ public:
     // ------------------------------------------------------------------------
     virtual void onFireFlyable() OVERRIDE;
     // ------------------------------------------------------------------------
-    static bool canHitInTime(const AbstractKart* from, const AbstractKart* to,
-                             bool backwards);
+    static bool canReach(const AbstractKart* from, const AbstractKart* to);
+    // ------------------------------------------------------------------------
+    virtual BareNetworkString* saveState(std::vector<std::string>* ru)
+                                                                     OVERRIDE;
+    // ------------------------------------------------------------------------
+    virtual void restoreState(BareNetworkString *buffer, int count) OVERRIDE;
 };   // Asteroid
 
 #endif

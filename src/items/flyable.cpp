@@ -54,6 +54,9 @@
 #include "physics/physics.hpp"
 #include "relativity/relativity_math.hpp"
 #include "relativity/spacetime_field.hpp"
+#include "physics/triangle_mesh.hpp"
+#include "tracks/drive_graph.hpp"
+#include "tracks/drive_node.hpp"
 #include "tracks/mobius_surface.hpp"
 #include "tracks/track.hpp"
 #include "utils/constants.hpp"
@@ -71,6 +74,12 @@ const btScalar FLYABLE_GRAVITY = btScalar(70.0f);
 // Minimum tangential speed kept when projecting a flyable's velocity onto
 // the Möbius surface, as a fraction of its nominal speed.
 const btScalar MOBIUS_TANGENT_SPEED_FRACTION = btScalar(0.35f);
+// The road guides a projectile to karts that are closer than this. Without a
+// road it is guided from further away.
+const float GUIDE_DISTANCE       = 12.0f;
+const float GUIDE_DISTANCE_ARENA = 30.0f;
+// How far ahead it looks for slopes
+const float LOOK_AHEAD = 2.5f;
 
 btVector3 normalizedOrDefault(const btVector3& v, const btVector3& fallback)
 {
@@ -391,6 +400,282 @@ void Flyable::getClosestKart(const AbstractKart **minKart,
 
 }   // getClosestKart
 
+// ----------------------------------------------------------------------------
+/** The kart at which a kart aims: the next one ahead of it on the road, or
+ *  behind it. Nearby, and without a road, it depends on where the kart looks.
+ *  \return NULL if there is no kart that can be hit. */
+AbstractKart* Flyable::findTarget(const AbstractKart* kart, bool backwards,
+                                  float max_distance)
+{
+    // Side by side it isn't clear for the road which kart is ahead
+    const float NEAR_DISTANCE = 15.0f;
+    World* world = World::getWorld();
+    LinearWorld* linear = dynamic_cast<LinearWorld*>(world);
+    const float length =
+        linear ? Track::getCurrentTrack()->getTrackLength() : 0.0f;
+    AbstractKart* closest = NULL;
+    float closest_distance = std::numeric_limits<float>::max();
+    for (unsigned int i = 0; i < world->getNumKarts(); i++)
+    {
+        AbstractKart* other = world->getKart(i);
+        if (other == kart || other->isEliminated() || other->isGhostKart() ||
+            other->isInvulnerable() || other->getKartAnimation())
+            continue;
+        if (world->hasTeam() && world->getKartTeam(other->getWorldKartId()) ==
+            world->getKartTeam(kart->getWorldKartId()))
+            continue;
+        const btVector3 delta = other->getXYZ() - kart->getXYZ();
+        float distance = delta.length();
+        if (distance > max_distance)
+            continue;
+        float ahead = delta.dot(kart->getTrans().getBasis().getColumn(2));
+        if (distance > NEAR_DISTANCE && length > 0.0f)
+        {
+            ahead = linear->getDistanceDownTrackForKart(
+                        other->getWorldKartId(), false) -
+                    linear->getDistanceDownTrackForKart(
+                        kart->getWorldKartId(), false);
+            ahead -= length * std::floor(ahead / length + 0.5f);
+            distance = std::max(distance, std::fabs(ahead));
+        }
+        if ((ahead < 0.0f) != backwards || distance >= closest_distance)
+            continue;
+        closest_distance = distance;
+        closest = other;
+    }
+    return closest;
+}   // findTarget
+
+// ----------------------------------------------------------------------------
+/** The velocity of the space at a place, if it is in a warp bubble. */
+static btVector3 getSpaceVelocity(const Vec3& position)
+{
+    return Spacetime::getCarrierVelocity(position,
+        stk_config->ticks2Time(World::getWorld()->getTicksSinceStart()));
+}   // getSpaceVelocity
+
+// ----------------------------------------------------------------------------
+/** Finds the closest kart in front of this projectile that it can hit.
+ *  \param near_distance Karts within this distance can be anywhere. */
+const AbstractKart* Flyable::findKartAhead(const Vec3& position,
+                                           const Vec3& direction,
+                                           float max_distance,
+                                           float near_distance) const
+{
+    World* world = World::getWorld();
+    const AbstractKart* closest = NULL;
+    for (unsigned int i = 0; i < world->getNumKarts(); i++)
+    {
+        const AbstractKart* kart = world->getKart(i);
+        if (kart == m_owner || kart->isEliminated() || kart->isInvulnerable() ||
+            kart->isGhostKart() || kart->getKartAnimation())
+            continue;
+        if (world->hasTeam() && world->getKartTeam(kart->getWorldKartId()) ==
+            world->getKartTeam(m_owner->getWorldKartId()))
+            continue;
+        const Vec3 delta = kart->getXYZ() - position;
+        const float distance = delta.length();
+        if (distance >= max_distance ||
+            (distance > near_distance &&
+             delta.dot(direction) < 0.6f * distance))
+            continue;
+        max_distance = distance;
+        closest = kart;
+    }
+    return closest;
+}   // findKartAhead
+
+// ----------------------------------------------------------------------------
+/** Finds a point of the road in front of this projectile, at the same side of the
+ *  road. In a bend the light is guided, as in an optical fibre.
+ *  \return False if there is no road. */
+bool Flyable::getRoadAhead(const Vec3& position, const Vec3& direction,
+                           float distance, float height, int* sector_hint,
+                           Vec3* ahead)
+{
+    const DriveGraph* graph = DriveGraph::get();
+    if (!graph)
+        return false;
+    int& road_sector = *sector_hint;
+    const int last_sector = road_sector;
+    graph->findRoadSector(position, &road_sector);
+    if (road_sector == Graph::UNKNOWN_SECTOR)
+        road_sector = graph->findOutOfRoadSector(position, last_sector);
+    if (road_sector == Graph::UNKNOWN_SECTOR)
+        return false;
+
+    const DriveNode* node = graph->getNode(road_sector);
+    Vec3 along = node->getUpperCenter() - node->getLowerCenter();
+    if (along.length2() < 0.0001f)
+        return false;
+    along.normalize();
+    const bool backwards = along.dot(direction) < 0.0f;
+    const Vec3 side = Vec3(along.cross(node->getNormal())).normalized();
+    const Vec3 offset = position - node->getLowerCenter();
+    const float max_side = 0.35f * node->getPathWidth();
+    const float at_side = std::max(-max_side,
+        std::min(offset.dot(side), max_side));
+
+    // Go along the middle of the road
+    float in_node = offset.dot(along);
+    if (backwards)
+        in_node = node->getNodeLength() - in_node;
+    distance += std::max(0.0f, std::min(in_node, node->getNodeLength()));
+    int sector = road_sector;
+    for (int i = 0; i < 100 && distance > node->getNodeLength(); i++)
+    {
+        const unsigned int count = backwards ?
+            node->getNumberOfPredecessors() : node->getNumberOfSuccessors();
+        if (count == 0)
+            break;
+        // At a junction it goes straight on
+        const Vec3 previous = Vec3(node->getUpperCenter() -
+            node->getLowerCenter()).normalized();
+        int best = -1;
+        float best_angle = -2.0f;
+        for (unsigned int j = 0; j < count; j++)
+        {
+            const int next = backwards ? node->getPredecessor(j) :
+                                         node->getSuccessor(j);
+            const DriveNode* n = graph->getNode(next);
+            const float angle = Vec3(n->getUpperCenter() -
+                n->getLowerCenter()).normalized().dot(previous);
+            if (angle > best_angle)
+            {
+                best_angle = angle;
+                best = next;
+            }
+        }
+        distance -= node->getNodeLength();
+        sector = best;
+        node = graph->getNode(sector);
+    }
+    const float length = std::max(node->getNodeLength(), 0.001f);
+    float f = std::min(distance / length, 1.0f);
+    if (backwards)
+        f = 1.0f - f;
+    along = Vec3(node->getUpperCenter() - node->getLowerCenter()) / length;
+    const float width = 0.35f * node->getPathWidth();
+    const Vec3 new_side = Vec3(along.cross(node->getNormal())).normalized();
+    *ahead = node->getLowerCenter() + along * (f * length) +
+        new_side * std::max(-width, std::min(at_side, width)) +
+        node->getNormal() * height;
+    return true;
+}   // getRoadAhead
+
+// ----------------------------------------------------------------------------
+/** Turns this projectile so that it follows the road, or meets a kart. Only its
+ *  transform is used, which is saved for a rewind. Its speed is m_speed.
+ *  \param dt Time step size.
+ *  \param height Its height above the road.
+ *  \param near_distance It turns around for karts within this distance.
+ *  \param turn_radius It can turn within a circle of this size.
+ *  \param sector Where on the road it is, a hint for the next search.
+ *  \return The kart that it is guided to, or NULL. */
+const AbstractKart* Flyable::guideAlongRoad(float dt, float height,
+                                            float near_distance,
+                                            float turn_radius, int* sector)
+{
+    btTransform transform = m_body->getWorldTransform();
+    const Vec3 position = transform.getOrigin();
+    Vec3 up = transform.getBasis().getColumn(1);
+    Vec3 direction = transform.getBasis().getColumn(2);
+
+    // The road below, and a bit ahead, where a slope can begin or end
+    const TriangleMesh& mesh = Track::getCurrentTrack()->getTriangleMesh();
+    TerrainInfo::update(position + up * 0.7f, -up);
+    const float hat = (position - Vec3(getHitPoint())).dot(up);
+    const bool near_road = getMaterial() && hat < 3.0f;
+    float climb = 0.0f;
+    if (near_road)
+    {
+        Vec3 normal = getNormal();
+        if (normal.dot(up) < 0.0f)
+            normal = -normal;
+        climb = (height - hat) / LOOK_AHEAD;
+        const Vec3 from = position + direction * LOOK_AHEAD + up * 1.5f;
+        btVector3 hit;
+        const Material* material = NULL;
+        btVector3 next_normal;
+        if (mesh.castRay(from, from - up * 5.0f, &hit, &material, &next_normal))
+        {
+            if (next_normal.dot(up) < 0.0f)
+                next_normal = -next_normal;
+            // Not a wall
+            if (next_normal.dot(up) > 0.4f)
+            {
+                normal += Vec3(next_normal);
+                normal.normalize();
+                climb = std::max(climb, (float)(hit + next_normal * height -
+                    position - direction * LOOK_AHEAD).dot(up) / LOOK_AHEAD);
+            }
+        }
+        if (normal.dot(up) > 0.4f)
+        {
+            up = Vec3(up + normal *
+                std::min(1.0f, 1.5f * m_speed * dt)).normalized();
+        }
+    }
+
+    const bool has_road = DriveGraph::get() != NULL;
+    const AbstractKart* kart = findKartAhead(position, direction,
+        has_road ? GUIDE_DISTANCE : GUIDE_DISTANCE_ARENA, near_distance);
+    btVector3 wall;
+    const Material* wall_material = NULL;
+    // Behind a corner the road leads there
+    if (kart && mesh.castRay(position + up * 0.3f, kart->getXYZ() + up * 0.6f,
+                             &wall, &wall_material))
+        kart = NULL;
+    Vec3 wanted = direction;
+    Vec3 ahead;
+    if (kart)
+    {
+        // Where it will be when the light arrives
+        const Vec3 delta = kart->getXYZ() - position;
+        const float closing = std::max(0.2f * m_speed,
+            m_speed - Vec3(kart->getVelocity()).dot(direction));
+        const float time = std::min(delta.length() / closing, 0.5f);
+        wanted = delta + kart->getVelocity() * time;
+    }
+    else if (getRoadAhead(position, direction,
+                          std::max(5.0f, std::min(0.3f * m_speed, 15.0f)),
+                          height, sector, &ahead))
+        wanted = ahead - position;
+
+    if (near_road)
+    {
+        // It keeps its height above the road
+        wanted -= up * wanted.dot(up);
+        if (wanted.length2() > 0.0001f)
+            wanted.normalize();
+        wanted += up * std::max(-0.4f, std::min(climb, 1.0f));
+    }
+    if (wanted.length2() > 0.0001f)
+    {
+        wanted.normalize();
+        const float max_change = std::min(1.0f, m_speed * dt / turn_radius);
+        const Vec3 change = wanted - direction;
+        const float amount = change.length();
+        direction += change * (amount > max_change ? max_change / amount : 1.0f);
+        direction.normalize();
+    }
+    // A warp bubble carries the light in it along
+    const btVector3 velocity = direction * m_speed + getSpaceVelocity(position);
+    m_body->setLinearVelocity(velocity);
+    m_body->setInterpolationLinearVelocity(velocity);
+
+    const Vec3 side = Vec3(up.cross(direction)).normalized();
+    up = direction.cross(side);
+    transform.setBasis(btMatrix3x3(
+        side.getX(), up.getX(), direction.getX(),
+        side.getY(), up.getY(), direction.getY(),
+        side.getZ(), up.getZ(), direction.getZ()));
+    m_body->setCenterOfMassTransform(transform);
+    m_body->setInterpolationWorldTransform(transform);
+    setTrans(transform);
+    return kart;
+}   // guideAlongRoad
+
 //-----------------------------------------------------------------------------
 /** Returns information on the parameters needed to hit a target kart moving
  *  at constant velocity and direction for a given speed in the XZ-plane.
@@ -697,7 +982,7 @@ void Flyable::travelThroughShortcut(int ticks)
 void Flyable::updateLapse(int ticks)
 {
     // A photon always has the local speed of light, a wormhole doesn't move, and
-    // a black hole isn't slowed down by itself, see BlackHole::limitSpeed
+    // a black hole isn't slowed down by itself, see BlackHole::getCLight
     if (m_type == PowerupManager::POWERUP_WORMHOLE ||
         m_type == PowerupManager::POWERUP_BLACK_HOLE ||
         m_type == PowerupManager::POWERUP_PHOTON || !m_body)

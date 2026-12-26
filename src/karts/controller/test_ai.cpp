@@ -27,6 +27,7 @@
 #include "graphics/show_curve.hpp"
 #include "graphics/slip_stream.hpp"
 #include "items/attachment.hpp"
+#include "items/black_hole.hpp"
 #include "items/item_manager.hpp"
 #include "items/photon.hpp"
 #include "items/powerup.hpp"
@@ -1299,50 +1300,14 @@ void SkiddingAI::handleItems(const float dt)
             // if the kart has a shield, do not break it by using a black hole.
             if(m_kart->getShieldTime() > min_bubble_time)
                 break;
-            // Leave more time between black holes, since they are
-            // slower, so it should take longer to hit something which
-            // can result in changing our target.
             if(m_time_since_last_shot < 5.0f) break;
-            // Consider angle towards karts
-            bool straight_behind = false;
-            bool straight_ahead = false;
-            if (m_kart_behind)
+            bool fire_backwards = false;
+            if (BlackHole::canReach(m_kart, m_kart_ahead, m_distance_ahead,
+                m_kart_behind, m_distance_behind, &fire_backwards))
             {
-                Vec3 behind_lc = m_kart->getTrans().inverse()
-                    (m_kart_behind->getXYZ());
-                const float abs_angle =
-                    atan2f(fabsf(behind_lc.x()), fabsf(behind_lc.z()));
-                if (abs_angle < 0.2f) straight_behind = true;
-            }
-            if (m_kart_ahead)
-            {
-                Vec3 ahead_lc = m_kart->getTrans().inverse()
-                    (m_kart_ahead->getXYZ());
-                const float abs_angle =
-                    atan2f(fabsf(ahead_lc.x()), fabsf(ahead_lc.z()));
-                if (abs_angle < 0.2f) straight_ahead = true;
-            }
-
-            // Black holes are slower, so only fire on closer karts - but when
-            // firing backwards, the kart can be further away, since the ball
-            // acts a bit like a mine (and the kart is racing towards it, too)
-            bool fire_backwards = (m_kart_behind && m_kart_ahead &&
-                                   m_distance_behind < m_distance_ahead) ||
-                                  !m_kart_ahead;
-
-            // Don't fire if the kart we are aiming at is invulnerable.
-            if ((fire_backwards  && m_kart_behind && m_kart_behind->isInvulnerable()) ||
-                (!fire_backwards && m_kart_ahead && m_kart_ahead->isInvulnerable())    )
-                return;
-
-            float distance = fire_backwards ? m_distance_behind
-                                            : m_distance_ahead;
-            m_controls->setFire( ( (fire_backwards && distance < 30.0f)  ||
-                                   (!fire_backwards && distance <10.0f)    ) &&
-                                m_time_since_last_shot > 3.0f &&
-                                (straight_behind || straight_ahead)             );
-            if(m_controls->getFire())
+                m_controls->setFire(true);
                 m_controls->setLookBack(fire_backwards);
+            }
             break;
         }   // POWERUP_BLACK_HOLE
 

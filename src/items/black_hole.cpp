@@ -22,23 +22,22 @@
 #include "audio/sfx_manager.hpp"
 #include "config/stk_config.hpp"
 #include "graphics/delayed_hit_effect.hpp"
-#include "graphics/hit_sfx.hpp"
+#ifndef SERVER_ONLY
+#include "graphics/hawking_flash.hpp"
+#endif
 #include "io/file_manager.hpp"
 #include "ge_render_info.hpp"
 #include "graphics/irr_driver.hpp"
-#include "graphics/material.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "guiengine/engine.hpp"
 #include "io/xml_node.hpp"
 #include "karts/abstract_kart.hpp"
-#include "karts/kart_properties.hpp"
-#include "modes/linear_world.hpp"
+#include "items/photon.hpp"
 #include "modes/world.hpp"
-#include "physics/triangle_mesh.hpp"
+#include "network/network_string.hpp"
 #include "relativity/relativity_math.hpp"
 #include "relativity/spacetime_field.hpp"
-#include "tracks/track.hpp"
-#include "tracks/track_object_manager.hpp"
+#include "tracks/drive_graph.hpp"
 #include "utils/stk_process.hpp"
 
 #include <ISceneManager.h>
@@ -49,57 +48,59 @@
 #include <algorithm>
 #include <cmath>
 
-float BlackHole::m_st_max_distance;   // maximum distance for a black hole to be attracted
-float BlackHole::m_st_max_distance_squared;
-float BlackHole::m_st_force_to_target;
-
 // Overall scale of the black hole relative to the base model extent, applied
 // to both the collision sphere and the visual lens radius so gameplay and
 // appearance stay consistent.
-static const float BH_VISUAL_SCALE = 1.2f;
+static const float BH_VISUAL_SCALE = 0.9f;
 
 // Extra multiplier applied to BOTH the rendered lens/disk radius and the
 // collision sphere, so the black hole's gameplay hitbox matches the radius the
 // player sees on screen (the lensed event-horizon disk).
 static const float BH_LENS_VISUAL_SCALE = 1.35f;
 
-// Remove escaped projectiles once their centre is this far beneath the local
-// driveable surface.  This is measured along the current gravity direction so
-// it also behaves correctly on tracks with non-standard gravity.
-static const float BH_MAX_BELOW_ROAD_DISTANCE = 5.0f;
-
 namespace
 {
-// The speed of a throw is measured by the thrower, as a part of the speed of
-// light. If light is very fast, the strength of the arm is the limit.
-const float LAUNCH_BETA          = 0.8f;
-const float LAUNCH_MAX_SPEED     = 32.0f;
-// Backwards it is thrown hard enough to roll back on the track with this speed
-const float LAUNCH_BACK_BETA     = 0.25f;
-const float LAUNCH_BACK_SPEED    = 16.0f;
-const float LAUNCH_MIN_BACK_BETA = 0.6f;
-// The part of the momentum which the kart of the thrower gets
-const float RECOIL               = 0.5f;
-// Never faster than this part of the local speed of light
+// The lasers of the kart focus their light for this long. Then its energy is a
+// small black hole, a kugelblitz.
+const float CHARGE_TIME          = 0.35f;
+// The focus is this far away from the front or back of the kart, and this high
+// above the road
+const float FOCUS_DISTANCE       = 1.3f;
+const float FOCUS_HEIGHT         = 0.9f;
+// The lasers can turn to the side by up to this tangent
+const float MAX_SIDE             = 0.7f;
+// How far away a kart can be to be chosen as the target
+const float TARGET_DISTANCE      = 80.0f;
+// Then the lasers push it to the target. Their light makes it larger and heavier
+// for this long, starting with these parts of its size, mass and range.
+const float GROW_TIME            = 2.0f;
+const float START_SIZE           = 0.3f;
+const float START_MASS           = 0.08f;
+const float START_RANGE          = 0.3f;
+// How long it exists if it doesn't catch anybody, and after it has caught a kart.
+// Then it evaporates, so that this kart isn't held for long.
+const float LIFE_TIME            = 9.0f;
+const float CATCH_TIME           = 1.2f;
+// How long it takes to evaporate
+const float EVAPORATION_TIME     = 0.8f;
+// It is this far above the road, in addition to its radius
+const float ROAD_DISTANCE        = 0.1f;
+// It turns around for karts that are closer than this, within such a circle
+const float NEAR_DISTANCE        = 6.0f;
+const float TURN_RADIUS          = 1.5f;
+// The light pushes it with nearly its own speed
 const float MAX_BETA             = 0.995f;
-// How long it takes to turn towards a kart, or to get back lost momentum
-const float STEER_TIME           = 0.15f;
-const float MOMENTUM_TIME        = 0.25f;
 
-// G * M. The Schwarzschild radius is 2GM/c^2: 0.5 with the default speed of
+// G * M. The Schwarzschild radius is 2GM/c^2: 1.25 with the default speed of
 // light. The visible radius doesn't depend on it.
-const float GRAVITATIONAL_MASS   = 100.0f;
+const float GRAVITATIONAL_MASS   = 250.0f;
 // The attraction fades out between these distances
-const float ATTRACTION_FADE      = 10.0f;
-const float ATTRACTION_RANGE     = 15.0f;
+const float ATTRACTION_FADE      = 15.0f;
+const float ATTRACTION_RANGE     = 25.0f;
 // The highest acceleration of a kart, so that its engine can win
 const float MAX_ATTRACTION       = 16.0f;
 // Tyres slip under a sideways force: speed for each unit of acceleration
 const float TYRE_SLIP_TIME       = 0.6f;
-// It is not much faster than its owner, who needs time to get away from it
-const float OWNER_SAFE_TIME      = 4.0f;
-// A new hole gets its mass during this time, so that it doesn't hold its owner
-const float FORMATION_TIME       = 1.0f;
 
 // ----------------------------------------------------------------------------
 /** The time for all functions of Spacetime: it always counts up. */
@@ -117,10 +118,11 @@ float smoothStep(float x)
 }   // smoothStep
 
 // ----------------------------------------------------------------------------
-/** 1 near a black hole, and 0 where its influence ends. */
-float getFade(float distance)
+/** 1 near a black hole, and 0 where its influence ends.
+ *  \param scale Its range compared to that of a large black hole. */
+float getFade(float distance, float scale)
 {
-    return 1.0f - smoothStep((distance - ATTRACTION_FADE) /
+    return 1.0f - smoothStep((distance / scale - ATTRACTION_FADE) /
                              (ATTRACTION_RANGE - ATTRACTION_FADE));
 }   // getFade
 
@@ -139,78 +141,16 @@ float getGamma(float speed, float c_light)
     const float beta = std::min(speed / c_light, MAX_BETA);
     return 1.0f / std::sqrt(1.0f - beta * beta);
 }   // getGamma
-
-// ----------------------------------------------------------------------------
-bool findClosestDriveableSurface(const Track* track, const btVector3& from,
-                                 const btVector3& direction,
-                                 btScalar* closest_distance)
-{
-    const btVector3 to = from + direction * 10000.0f;
-    btScalar distance = BT_LARGE_FLOAT;
-    bool found_surface = false;
-
-    Vec3 mesh_hit;
-    Vec3 mesh_normal;
-    const Material* mesh_material = NULL;
-    if (track->getTriangleMesh().castRay(from, to, &mesh_hit,
-                                         &mesh_material, &mesh_normal,
-                                         /*interpolate_normal*/false))
-    {
-        distance = (btVector3(mesh_hit) - from).dot(direction);
-        found_surface = true;
-    }
-
-    TrackObjectManager* object_manager = track->getTrackObjectManager();
-    if (object_manager)
-    {
-        Vec3 object_hit;
-        Vec3 object_normal;
-        const Material* object_material = NULL;
-        if (object_manager->castRay(from, to, &object_hit, &object_material,
-                                    &object_normal,
-                                    /*interpolate_normal*/false))
-        {
-            const btScalar object_distance =
-                (btVector3(object_hit) - from).dot(direction);
-            distance = btMin(distance, object_distance);
-            found_surface = true;
-        }
-    }
-
-    if (found_surface && closest_distance)
-        *closest_distance = distance;
-    return found_surface;
-}
-
-bool isBelowDriveableSurface(const Vec3& position, const btVector3& gravity,
-                             float minimum_distance)
-{
-    const Track* track = Track::getCurrentTrack();
-    if (!track)
-        return false;
-
-    btVector3 up(0.0f, 1.0f, 0.0f);
-    if (gravity.length2() > 0.0001f)
-        up = -gravity.normalized();
-
-    const btVector3 from(position);
-    // A valid surface along gravity means this projectile belongs to a lower
-    // road level, even if another road crosses overhead.
-    if (findClosestDriveableSurface(track, from, -up, NULL))
-        return false;
-
-    btScalar surface_distance = BT_LARGE_FLOAT;
-    return findClosestDriveableSurface(track, from, up, &surface_distance) &&
-           surface_distance > minimum_distance;
-}
 }
 
 // -----------------------------------------------------------------------------
 BlackHole::BlackHole(AbstractKart *kart)
         : Flyable(kart, PowerupManager::POWERUP_BLACK_HOLE, 50.0f /* mass */)
 {
-    m_has_hit_kart = false;
-    m_expiry_ticks = 0;
+    m_is_pushed = true;
+    m_backwards = false;
+    m_push_ticks = 0;
+    m_sector = Graph::UNKNOWN_SECTOR;
     getAll().push_back(this);
     m_roll_sfx = SFXManager::get()->createSoundSource("bowling_roll");
     fixSFXSplitscreen(m_roll_sfx);
@@ -280,11 +220,102 @@ bool BlackHole::isInTrack() const
 }   // isInTrack
 
 // ----------------------------------------------------------------------------
-/** G * M, which grows from zero after the launch. */
+/** The black hole that the lasers of a kart work on, or NULL. */
+const BlackHole* BlackHole::getPushed(const AbstractKart* kart)
+{
+    const BlackHole* newest = NULL;
+    for (const BlackHole* hole : getAll())
+    {
+        if (hole->m_owner == kart && hole->isInTrack() && hole->m_is_pushed &&
+            hole->getRemainder() >= 1.0f && (!newest ||
+            hole->m_ticks_since_thrown < newest->m_ticks_since_thrown))
+            newest = hole;
+    }
+    return newest;
+}   // getPushed
+
+// ----------------------------------------------------------------------------
+/** Where it is seen, relative to where its kart is seen, in the world. */
+Vec3 BlackHole::getSeenOffset() const
+{
+    Vec3 offset = getXYZ() - m_owner->getXYZ();
+#ifndef SERVER_ONLY
+    core::vector3df hole, kart = m_owner->getSmoothedXYZ().toIrrVector();
+    if (getNode() && SP::getSeenProjectile(getNode(), &hole))
+    {
+        SP::getSeenKart(m_owner->getNode(), &kart);
+        offset = Vec3(hole - kart);
+    }
+#endif
+    return offset;
+}   // getSeenOffset
+
+// ----------------------------------------------------------------------------
+/** If it is still made in the focus of the lasers. */
+bool BlackHole::isCharging() const
+{
+    return (int)m_ticks_since_thrown < stk_config->time2Ticks(CHARGE_TIME);
+}   // isCharging
+
+// ----------------------------------------------------------------------------
+/** How much it has already grown: 0 to 1. Only the lasers make it larger. */
+float BlackHole::getGrowth() const
+{
+    return std::min(1.0f, stk_config->ticks2Time(m_push_ticks) / GROW_TIME);
+}   // getGrowth
+
+// ----------------------------------------------------------------------------
+/** Its radius, which is the same for collisions and on the screen. */
+float BlackHole::getRadius() const
+{
+    const float charged = smoothStep(
+        stk_config->ticks2Time(m_ticks_since_thrown) / CHARGE_TIME);
+    return 0.5f * m_extend.getY() * BH_VISUAL_SCALE * BH_LENS_VISUAL_SCALE *
+        std::max(0.05f, charged * getRemainder()) *
+        (START_SIZE + (1.0f - START_SIZE) * getGrowth());
+}   // getRadius
+
+// ----------------------------------------------------------------------------
+/** How far it reaches compared to a large black hole. */
+float BlackHole::getRangeScale() const
+{
+    return START_RANGE + (1.0f - START_RANGE) * getGrowth();
+}   // getRangeScale
+
+// ----------------------------------------------------------------------------
+/** If it is worth making a black hole, for the computer drivers. As it is only as
+ *  fast as light, it takes long to reach a fast kart ahead.
+ *  \param ahead, behind The next karts, or NULL.
+ *  \param backwards Set to the better direction. */
+bool BlackHole::canReach(const AbstractKart* kart,
+                         const AbstractKart* ahead, float distance_ahead,
+                         const AbstractKart* behind, float distance_behind,
+                         bool* backwards)
+{
+    const float MAX_TIME = 0.6f * (LIFE_TIME - CHARGE_TIME);
+    const bool can_ahead = ahead && !ahead->isInvulnerable() &&
+        distance_ahead > 2.0f && distance_ahead < 40.0f &&
+        Photon::getHitTime(kart, ahead) < MAX_TIME;
+    const bool can_behind = behind && !behind->isInvulnerable() &&
+        distance_behind > 4.0f && distance_behind < 40.0f;
+    *backwards = !can_ahead;
+    return can_ahead || can_behind;
+}   // canReach
+
+// ----------------------------------------------------------------------------
+/** 1 until it starts to evaporate, 0 at its end. */
+float BlackHole::getRemainder() const
+{
+    return smoothStep(stk_config->ticks2Time(
+        m_max_lifespan - (int)m_ticks_since_thrown) / EVAPORATION_TIME);
+}   // getRemainder
+
+// ----------------------------------------------------------------------------
+/** G * M. It has none until the lasers have made it. */
 float BlackHole::getMass() const
 {
-    return GRAVITATIONAL_MASS * smoothStep(
-        stk_config->ticks2Time(m_ticks_since_thrown) / FORMATION_TIME);
+    return isCharging() ? 0.0f : GRAVITATIONAL_MASS * getRemainder() *
+        (START_MASS + (1.0f - START_MASS) * getGrowth());
 }   // getMass
 
 // ----------------------------------------------------------------------------
@@ -307,7 +338,8 @@ float BlackHole::getOwnLapse(const btVector3& position, float time) const
         return 1.0f;
     const float r = std::sqrt(r2);
     const float c_light = Relativity::getConfiguredNormalCLight();
-    const float rs = 2.0f * getMass() / (c_light * c_light) * getFade(r);
+    const float rs = 2.0f * getMass() / (c_light * c_light) *
+                     getFade(r, getRangeScale());
     const float min2 = Spacetime::MIN_LAPSE * Spacetime::MIN_LAPSE;
     return rs >= (1.0f - min2) * r ? Spacetime::MIN_LAPSE
                                    : std::sqrt(1.0f - rs / r);
@@ -342,14 +374,6 @@ float BlackHole::getCLight(const btVector3& position, float time) const
 void BlackHole::init(const XMLNode &node, scene::IMesh *black_hole)
 {
     Flyable::init(node, black_hole, PowerupManager::POWERUP_BLACK_HOLE);
-    m_st_max_distance         = 20.0f;
-    m_st_max_distance_squared = 20.0f * 20.0f;
-    m_st_force_to_target      = 10.0f;
-
-    node.get("max-distance",    &m_st_max_distance   );
-    m_st_max_distance_squared = m_st_max_distance*m_st_max_distance;
-
-    node.get("force-to-target", &m_st_force_to_target);
 }   // init
 
 // ----------------------------------------------------------------------------
@@ -360,101 +384,30 @@ void BlackHole::init(const XMLNode &node, scene::IMesh *black_hole)
  */
 bool BlackHole::updateAndDelete(int ticks)
 {
+    if (Flyable::updateAndDelete(ticks))
+    {
+        removeRollSfx();
+        return true;
+    }
+    if (!isInTrack())
+        return false;
+
     const float dt = stk_config->ticks2Time(ticks);
-    const bool relativistic = Relativity::isEnabled();
-    if (relativistic && isInTrack())
-        limitSpeed(ticks);
-
-    bool can_be_deleted = Flyable::updateAndDelete(ticks);
-    if (can_be_deleted)
+    if (isCharging())
+        carry();
+    else if (m_is_pushed)
     {
-        removeRollSfx();
-        return true;
+        m_push_ticks += ticks;
+        push(dt);
     }
-
-    // Flyable's normal terrain query looks along gravity.  If that found no
-    // road below us, look in the opposite direction: a road more than five
-    // metres overhead means this projectile escaped through its underside.
-    // Requiring the downward query to miss prevents an upper level of a
-    // multi-storey track from deleting a projectile on a valid lower road.
-    if (!getMaterial() &&
-        isBelowDriveableSurface(getXYZ(), m_body->getGravity(),
-                                BH_MAX_BELOW_ROAD_DISTANCE))
-    {
-        removeRollSfx();
-        return true;
-    }
-
-    const AbstractKart *kart=0;
-    Vec3        direction;
-    float       minDistSquared;
-    if (relativistic)
-        steer(dt);
     else
-        getClosestKart(&kart, &minDistSquared, &direction);
-    if(kart && minDistSquared<m_st_max_distance_squared)   // move black hole towards kart
     {
-        // limit angle, so that the black hole does not turn
-        // around to hit a kart behind
-        if(fabs(m_body->getLinearVelocity().angle(direction)) < 1.3)
-        {
-            direction*=1/direction.length()*m_st_force_to_target;
-            m_body->applyCentralForce(direction);
-        }
+        const btVector3 zero(0.0f, 0.0f, 0.0f);
+        m_body->setLinearVelocity(zero);
+        m_body->setInterpolationLinearVelocity(zero);
     }
-    
-   
-    // Black holes lose energy (e.g. when hitting the track), so increase
-    // the speed if the ball is too slow, but only if it's not too high (if
-    // the ball is too high, it is 'pushed down', which can reduce the
-    // speed, which causes the speed to increase, which in turn causes
-    // the ball to fly higher and higher.
-    //btTransform trans = getTrans();
-    float hat = (getXYZ() - getHitPoint()).length();
-    if(hat-0.5f*m_extend.getY()<0.01f)
-    {
-        const Material *material = getMaterial();
-        if(!material || material->isDriveReset())
-        {
-            hit(NULL);
-            removeRollSfx();
-            return true;
-        }
-    }
-    btVector3 v       = m_body->getLinearVelocity();
-    float vlen        = v.length2();
-    if (relativistic)
-    {
-        if (hat <= m_max_height)
-            keepMomentum(dt);
-    }
-    else if (hat<= m_max_height)
-    {
-        if(vlen<0.8*m_speed*m_speed)
-        {   // black hole lost energy (less than 80%), i.e. it's too slow - speed it up:
-            if(vlen==0.0f) {
-                v = btVector3(.5f, .0, 0.5f);  // avoid 0 div.
-            }
-            m_body->setLinearVelocity(v*(m_speed/sqrt(vlen)));
-        }   // vlen < 0.8*m_speed*m_speed
-    }   // hat< m_max_height
-
-    if(vlen<0.1)
-    {
-        hit(NULL);
-        removeRollSfx();
-        return true;
-    }
-
-    if (relativistic)
-    {
-        attractKarts(dt);
-        // Bullet adds this to the velocity in the next step. Flyable sets the
-        // normal gravity again before that.
-        m_body->setGravity(getFallAcceleration(m_body->getGravity(),
-            m_body->getLinearVelocity(),
-            getCLight(getXYZ(), getNow())));
-    }
+    updateShape();
+    attractKarts(dt);
 
     if (m_roll_sfx && m_roll_sfx->getStatus()==SFXBase::SFX_PLAYING)
     {
@@ -466,43 +419,13 @@ bool BlackHole::updateAndDelete(int ticks)
 }   // updateAndDelete
 
 // ----------------------------------------------------------------------------
-/** Called after each step of the physics, which doesn't know the speed of light.
- *  A collision can have made the black hole too fast. Also, where light is
- *  slower, the black hole keeps its speed relative to that of light. */
-void BlackHole::limitSpeed(int ticks)
+/** Its sphere for collisions grows and shrinks with it. */
+void BlackHole::updateShape()
 {
-    const float dt = stk_config->ticks2Time(ticks);
-    const float now = getNow();
-    btTransform t = m_body->getWorldTransform();
-    btVector3 v = m_body->getLinearVelocity();
-    const btVector3 old_position = getXYZ();
-    const float old_c = getCLight(old_position, now - dt);
-    const float limit = MAX_BETA * old_c;
-    const float speed = v.length();
-    if (speed > limit)
-        v *= limit / speed;
-    // Bullet also moves it out of what it touches, without any velocity
-    const btVector3 way = t.getOrigin() - old_position;
-    const float distance = way.length();
-    if (distance > limit * dt)
-    {
-        t.setOrigin(old_position + way * (limit * dt / distance));
-        m_body->proceedToTransform(t);
-        m_motion_state->setWorldTransform(t);
-    }
-    const float new_c = getCLight(t.getOrigin(), now);
-    if (new_c != old_c)
-        v *= new_c / old_c;
-    m_body->setLinearVelocity(v);
-}   // limitSpeed
-
-// ----------------------------------------------------------------------------
-/** If a kart has thrown this black hole only a short time ago. */
-bool BlackHole::isSafeOwner(const AbstractKart* kart) const
-{
-    return kart == m_owner && Relativity::isEnabled() &&
-        (int)m_ticks_since_thrown < stk_config->time2Ticks(OWNER_SAFE_TIME);
-}   // isSafeOwner
+    const float scale = getRadius() / (0.5f * m_extend.getY() *
+        BH_VISUAL_SCALE * BH_LENS_VISUAL_SCALE);
+    m_shape->setLocalScaling(btVector3(scale, scale, scale));
+}   // updateShape
 
 // ----------------------------------------------------------------------------
 /** If a kart can be hit: not in an animation, invulnerable or in the same team.
@@ -519,87 +442,48 @@ bool BlackHole::canAffect(const AbstractKart* kart) const
 }   // canAffect
 
 // ----------------------------------------------------------------------------
-/** Turns towards the light of the nearest kart ahead. The force is constant in
- *  the frame in which the black hole is at rest, and orthogonal to its
- *  four-velocity. So the mass doesn't change, and it can't turn quickly when it
- *  is almost as fast as light. */
-void BlackHole::steer(float dt)
+/** Stays at the focus of the lasers while the kart drives. The dish turns to the
+ *  nearest kart ahead, or behind if the driver looks back. */
+void BlackHole::carry()
 {
-    const btVector3 v = m_body->getLinearVelocity();
-    const float speed = v.length();
-    if (speed < 0.001f)
-        return;
-    const btVector3 forward = v / speed;
-    const float c_light = getCLight(getXYZ(), getNow());
-    btVector3 up = -m_body->getGravity();
-    if (up.length2() > 0.0f)
-        up.normalize();
-
-    btVector3 across(0.0f, 0.0f, 0.0f);
-    float sine = 0.0f, angle = 0.0f;
-    float nearest = m_st_max_distance;
-    World* world = World::getWorld();
-    for (unsigned int i = 0; i < world->getNumKarts(); i++)
+    btTransform t = m_owner->getTrans();
+    const float sign = m_backwards ? -1.0f : 1.0f;
+    float side = 0.0f;
+    const AbstractKart* target =
+        findTarget(m_owner, m_backwards, TARGET_DISTANCE);
+    if (target)
     {
-        const AbstractKart* kart = world->getKart(i);
-        if (kart == m_owner || !canAffect(kart))
-            continue;
-        const btVector3 delta = kart->getXYZ() - getXYZ();
-        const float distance = delta.length();
-        if (distance >= nearest)
-            continue;
-        // Where the kart was when it sent the light that arrives now
-        btVector3 seen = Relativity::getEmissionPosition(delta,
-            kart->getVelocity(), c_light);
-        // Not off the road
-        seen -= up * seen.dot(up);
-        if (seen.length2() < 0.01f)
-            continue;
-        seen.normalize();
-        const btVector3 kart_across = seen - forward * seen.dot(forward);
-        const float kart_sine = kart_across.length();
-        const float kart_angle = std::atan2(kart_sine, seen.dot(forward));
-        // It does not turn around to hit a kart behind
-        if (kart_angle > 1.3f)
-            continue;
-        nearest = distance;
-        across  = kart_across;
-        sine    = kart_sine;
-        angle   = kart_angle;
+        const Vec3 local = t.inverse()(target->getXYZ());
+        side = std::max(-MAX_SIDE, std::min(MAX_SIDE,
+            local.getX() / std::max(0.5f, sign * local.getZ())));
     }
-    if (sine < 0.001f)
-        return;
-    // A sideways acceleration is smaller by gamma^2 for the track: once
-    // because of the momentum, and once because of the force
-    const float gamma = getGamma(speed, c_light);
-    const float acceleration = std::min(speed * angle / STEER_TIME,
-        m_st_force_to_target / (gamma * gamma));
-    btVector3 turned = v + across * (acceleration * dt / sine);
-    m_body->setLinearVelocity(turned * (speed / turned.length()));
-}   // steer
+    const btVector3 up = t.getBasis().getColumn(1);
+    const btVector3 direction = (t.getBasis().getColumn(2) * sign +
+        t.getBasis().getColumn(0) * side).normalized();
+    const btVector3 right = up.cross(direction).normalized();
+    t.setOrigin(t.getOrigin() + up * FOCUS_HEIGHT + direction *
+        (0.5f * m_owner->getKartLength() + FOCUS_DISTANCE));
+    t.setBasis(btMatrix3x3(right.x(), up.x(), direction.x(),
+                           right.y(), up.y(), direction.y(),
+                           right.z(), up.z(), direction.z()));
+    m_body->setCenterOfMassTransform(t);
+    m_body->setInterpolationWorldTransform(t);
+    m_motion_state->setWorldTransform(t);
+    setTrans(t);
+    m_body->setLinearVelocity(m_owner->getVelocity());
+    m_body->setInterpolationLinearVelocity(m_owner->getVelocity());
+}   // carry
 
 // ----------------------------------------------------------------------------
-/** A black hole loses momentum e.g. when it hits the track. It gets it back, but
- *  never more than it had after the launch. */
-void BlackHole::keepMomentum(float dt)
+/** The light of the lasers pushes it along the road, and to the next kart. */
+void BlackHole::push(float dt)
 {
-    const btVector3 v = m_body->getLinearVelocity();
-    const float speed = v.length();
-    const float normal_c = Relativity::getConfiguredNormalCLight();
-    if (speed < 0.001f)
-        return;
-    // As parts of the local speed of light. Momentum is gamma * beta.
-    const float c_light = getCLight(getXYZ(), getNow());
-    const float wanted =
-        getGamma(m_speed, normal_c) * m_speed / normal_c;
-    const float momentum = getGamma(speed, c_light) * speed / c_light;
-    if (momentum >= wanted)
-        return;
-    const float p = momentum +
-        (wanted - momentum) * std::min(1.0f, dt / MOMENTUM_TIME);
-    m_body->setLinearVelocity(
-        v * (c_light * p / std::sqrt(1.0f + p * p) / speed));
-}   // keepMomentum
+    m_speed = MAX_BETA * (Relativity::isEnabled() ?
+        getCLight(getXYZ(), getNow()) :
+        Relativity::getConfiguredNormalCLight());
+    guideAlongRoad(dt, getRadius() + ROAD_DISTANCE, NEAR_DISTANCE, TURN_RADIUS,
+                   &m_sector);
+}   // push
 
 // ----------------------------------------------------------------------------
 /** Karts nearby are attracted with the potential of Paczynski and Wiita, which
@@ -614,22 +498,24 @@ void BlackHole::attractKarts(float dt)
     World* world = World::getWorld();
     const float normal_c = Relativity::getConfiguredNormalCLight();
     const float rs = 2.0f * mass / (normal_c * normal_c);
+    const float range = getRangeScale();
     for (unsigned int i = 0; i < world->getNumKarts(); i++)
     {
         AbstractKart* kart = world->getKart(i);
-        // The space in a warp bubble is flat
-        if (!canAffect(kart) || kart->isShielded() || isSafeOwner(kart))
+        // The space in a warp bubble is flat. The kart that made it isn't
+        // attracted.
+        if (!canAffect(kart) || kart->isShielded() || kart == m_owner)
             continue;
 
         btRigidBody* body = kart->getBody();
         btTransform t = body->getWorldTransform();
         btVector3 direction = getXYZ() - t.getOrigin();
         const float r = direction.length();
-        if (r >= ATTRACTION_RANGE || r < 0.5f)
+        if (r >= ATTRACTION_RANGE * range || r < 0.5f)
             continue;
         direction /= r;
         const float distance = std::max(r - rs, 0.1f);
-        float attraction = getFade(r) *
+        float attraction = getFade(r, range) *
             std::min(MAX_ATTRACTION, mass / (distance * distance));
         // Not into or off the road
         const bool on_ground = kart->isOnGround();
@@ -640,8 +526,9 @@ void BlackHole::attractKarts(float dt)
         }
         const float c_light = Relativity::getPhysicsCLightForKart(kart);
         const btVector3 v = body->getLinearVelocity();
-        const btVector3 acceleration =
-            getFallAcceleration(direction * attraction, v, c_light);
+        btVector3 acceleration = direction * attraction;
+        if (Relativity::isEnabled())
+            acceleration = getFallAcceleration(acceleration, v, c_light);
         body->activate();
         body->applyCentralForce(acceleration / body->getInvMass());
         if (on_ground)
@@ -671,18 +558,9 @@ void BlackHole::updateGraphics(float dt)
     if (GUIEngine::isNoGraphics() || !m_has_server_state || !getNode())
         return;
 
-    // Collapse scale: linearly shrink the lens from 1->0 over the final second.
-    const float remaining = stk_config->ticks2Time(
-        std::max(0, m_expiry_ticks - World::getWorld()->getTicksSinceStart()));
-    const float collapse = remaining < 1.0f ? std::max(0.0f, remaining) : 1.0f;
-
-    // Lift the rendered singularity ~one (physics) radius above the rolling
-    // ball so it sits around kart height; the visual radius is the larger
-    // BH_LENS_VISUAL_SCALE so the lens/disk read bigger than the hitbox.
-    const float phys_r = 0.5f * m_extend.getY() * BH_VISUAL_SCALE * collapse;
-    const float vis_r  = phys_r * BH_LENS_VISUAL_SCALE;
-    SP::setBlackHoleLens(getNode(),
-                         irr::core::vector3df(0.0f, phys_r, 0.0f), vis_r);
+    // It is as large as it is for collisions
+    SP::setBlackHoleLens(getNode(), core::vector3df(0.0f, 0.0f, 0.0f),
+                         getRadius());
 #endif
 }   // updateGraphics
 
@@ -696,41 +574,69 @@ void BlackHole::updateGraphics(float dt)
  */
 bool BlackHole::hit(AbstractKart* kart, PhysicalObject* obj)
 {
-    // Kart collisions: detonate damage on the hit kart but keep the black hole
-    // alive in place. It continues to roll / lens the scene until its
-    // m_max_lifespan (20s) expires, at which point the flyable framework
-    // deletes it naturally. Shield still absorbs the hit, but also does not
-    // remove the ball.
-    if (kart && isSafeOwner(kart))
+    // The kart that made it is safe from it. Any other kart stops it: the
+    // lasers can't push it any more, and it evaporates soon. The flyable
+    // framework deletes it then. A shield absorbs the hit.
+    if (kart == NULL && obj == NULL)
+        return Flyable::hit(NULL, NULL);
+    if (isCharging() || kart == m_owner || !m_has_server_state ||
+        hasAnimation())
         return false;
-    if (kart && !isOwnerImmunity(kart) && m_has_server_state &&
-        !hasAnimation())
+    if (kart)
     {
-        if (kart->isShielded())
-        {
-            kart->decreaseShieldTime();
+        if (kart->getKartAnimation())
             return true;
-        }
-        if (!kart->getKartAnimation())
+        // It passes through teammates
+        const World* world = World::getWorld();
+        if (world->hasTeam() && world->getKartTeam(kart->getWorldKartId()) ==
+            world->getKartTeam(m_owner->getWorldKartId()))
+            return false;
+        if (kart->isShielded())
+            kart->decreaseShieldTime();
+        else
         {
-            m_has_hit_kart = true;
             // Direct-hit-only explosion; do NOT call Flyable::hit(), since
             // that flag schedules this projectile for deletion next tick.
             explode(kart, obj, /*hit_secondary*/false);
         }
+        m_is_pushed = false;
+        m_max_lifespan = std::min(m_max_lifespan, (int)m_ticks_since_thrown +
+                                  stk_config->time2Ticks(CATCH_TIME));
         return true;
     }
 
-    // Non-kart collisions (track geometry, physical objects) fall back to the
-    // original behaviour: the ball explodes and is removed.
-    bool was_real_hit = Flyable::hit(kart, obj);
-    if(was_real_hit)
-    {
-        m_has_hit_kart = false;
+    // Physical objects are blown away
+    const bool was_real_hit = Flyable::hit(kart, obj);
+    if (was_real_hit)
         explode(kart, obj, /*hit_secondary*/false);
-    }
     return was_real_hit;
 }   // hit
+
+// ----------------------------------------------------------------------------
+BareNetworkString* BlackHole::saveState(std::vector<std::string>* ru)
+{
+    BareNetworkString* buffer = Flyable::saveState(ru);
+    if (buffer)
+    {
+        buffer->addUInt16((uint16_t)m_max_lifespan)
+               .addUInt16((uint16_t)m_push_ticks)
+               .addUInt8((m_is_pushed ? 1 : 0) | (m_backwards ? 2 : 0));
+    }
+    return buffer;
+}   // saveState
+
+// ----------------------------------------------------------------------------
+void BlackHole::restoreState(BareNetworkString* buffer, int count)
+{
+    Flyable::restoreState(buffer, count);
+    m_max_lifespan = buffer->getUInt16();
+    m_push_ticks = buffer->getUInt16();
+    const uint8_t flags = buffer->getUInt8();
+    m_is_pushed = (flags & 1) != 0;
+    m_backwards = (flags & 2) != 0;
+    if (isInTrack())
+        updateShape();
+}   // restoreState
 
 // ----------------------------------------------------------------------------
 void BlackHole::removeRollSfx()
@@ -743,19 +649,18 @@ void BlackHole::removeRollSfx()
 }   // removeRollSfx
 
 // ----------------------------------------------------------------------------
-/** Returns the hit effect object to use when this objects hits something.
- *  \returns The hit effect object, or NULL if no hit effect should be played.
- */
+/** The rest of its mass becomes a flash of Hawking radiation. */
 HitEffect* BlackHole::getHitEffect() const
 {
-    if (GUIEngine::isNoGraphics())
+    if (GUIEngine::isNoGraphics() || m_deleted_once)
         return NULL;
-    if (m_deleted_once)
-        return NULL;
+#ifndef SERVER_ONLY
     const Vec3 position = getXYZ();
-    const char* sound = m_has_hit_kart ? "strike" : "crash";
     return new DelayedHitEffect(position, m_owner,
-        [position, sound]() { return new HitSFX(position, sound); });
+        [position]() { return new HawkingFlash(position); });
+#else
+    return NULL;
+#endif
 }   // getHitEffect
 
 // ----------------------------------------------------------------------------
@@ -763,115 +668,27 @@ void BlackHole::onFireFlyable()
 {
     Flyable::onFireFlyable();
 
-    m_has_hit_kart = false;
-    m_expiry_ticks = World::getWorld()->getTicksSinceStart()
-                   + stk_config->time2Ticks(20);
-    float y_offset = 0.5f*m_owner->getKartLength() + m_extend.getZ()*0.5f;
+    m_is_pushed = true;
+    m_backwards = m_owner->getControls().getLookBack();
+    m_push_ticks = 0;
+    m_sector = Graph::UNKNOWN_SECTOR;
 
-    // should not live forever, auto-destruct after 20 seconds
-    m_max_lifespan = stk_config->time2Ticks(20);
-    // Do not adjust the up velociy depending on height above terrain, since
-    // this would disable gravity.
+    // should not live forever
+    m_max_lifespan = stk_config->time2Ticks(LIFE_TIME);
+    // The lasers hold it above the road, see push
     setAdjustUpVelocity(false);
+    setDoTerrainInfo(false);
 
-    if (Relativity::isEnabled())
-    {
-        launch(-70.0f * m_owner->getNormal(), y_offset);
-        return;
-    }
-
-    // if the kart is looking backwards, release from the back
-    if( m_owner->getControls().getLookBack())
-    {
-        y_offset   = -y_offset;
-        m_speed    = -m_speed*2;
-    }
-    else
-    {
-        float min_speed = m_speed*4.0f;
-        /* make it go faster when throwing forward
-           so the player doesn't catch up with the ball
-           and explode by touching it */
-        m_speed = m_owner->getSpeed() + m_speed;
-        if(m_speed < min_speed) m_speed = min_speed;
-    }
-
-    const Vec3& normal = m_owner->getNormal();
-    createPhysics(y_offset, btVector3(0.0f, 0.0f, m_speed*2),
-                  new btSphereShape(0.5f*m_extend.getY()*BH_VISUAL_SCALE
-                                    *BH_LENS_VISUAL_SCALE),
-                  0.4f /*restitution*/,
-                  -70.0f*normal /*gravity*/,
-                  true /*rotates*/);
-    // Even if the ball is fired backwards, m_speed must be positive,
-    // otherwise the ball can start to vibrate when energy is added.
-    m_speed = fabsf(m_speed);
+    m_speed = 0.0f;
+    createPhysics(0.0f, btVector3(0.0f, 0.0f, 0.0f),
+                  new btSphereShape(0.5f * m_extend.getY() * BH_VISUAL_SCALE *
+                                    BH_LENS_VISUAL_SCALE),
+                  0.0f /*restitution*/, btVector3(0.0f, 0.0f, 0.0f),
+                  false /*rotates*/);
+    m_body->setActivationState(DISABLE_DEACTIVATION);
+    // Nothing can push it away, and its owner can drive through it
+    m_body->setCollisionFlags(m_body->getCollisionFlags() |
+                              btCollisionObject::CF_NO_CONTACT_RESPONSE);
+    carry();
+    updateShape();
 }   // onFireFlyable
-
-// ----------------------------------------------------------------------------
-/** If a black hole thrown forwards reaches a kart soon. Both are slower than
- *  light, so it can take very long to catch up with a fast kart. */
-bool BlackHole::canCatchUp(const AbstractKart* from, const AbstractKart* to)
-{
-    if (!Relativity::isEnabled())
-        return true;
-    const float MAX_TIME = 3.0f;
-    const Vec3 direction = to->getXYZ() - from->getXYZ();
-    const float distance = direction.length();
-    if (distance < 0.1f)
-        return true;
-    const float c_light = Spacetime::getLocalCLight(from->getXYZ(), getNow());
-    const float speed = std::min(MAX_BETA * c_light, Spacetime::addVelocities(
-        std::min(from->getSpeed(), MAX_BETA * c_light),
-        std::min(LAUNCH_BETA * c_light, LAUNCH_MAX_SPEED), c_light));
-    const float closing =
-        speed - Vec3(to->getVelocity()).dot(direction / distance);
-    return distance < closing * MAX_TIME;
-}   // canCatchUp
-
-// ----------------------------------------------------------------------------
-/** Throws the black hole. Its speed is the relativistic sum of the speeds of the
- *  kart and of the throw, so it is always slower than light.
- *  \param y_offset Distance from the kart. */
-void BlackHole::launch(const btVector3& gravity, float y_offset)
-{
-    const bool backwards = m_owner->getControls().getLookBack();
-    const float c_light = getCLight(m_owner->getXYZ(),
-                                    getNow());
-    // In a warp bubble the kart can be faster than light
-    const float max_speed = 0.99f * c_light;
-    const float kart_speed =
-        std::max(-max_speed, std::min(max_speed, m_owner->getSpeed()));
-    float throw_speed = std::min(LAUNCH_BETA * c_light, LAUNCH_MAX_SPEED);
-    if (backwards)
-    {
-        throw_speed = -std::max(
-            Spacetime::addVelocities(kart_speed, std::min(LAUNCH_BACK_SPEED,
-                                     LAUNCH_BACK_BETA * c_light), c_light),
-            std::min(LAUNCH_BACK_SPEED, LAUNCH_MIN_BACK_BETA * c_light));
-    }
-    const float speed =
-        Spacetime::addVelocities(kart_speed, throw_speed, c_light);
-    createPhysics(backwards ? -y_offset : y_offset,
-                  btVector3(0.0f, 0.0f, speed),
-                  new btSphereShape(0.5f*m_extend.getY()*BH_VISUAL_SCALE
-                                    *BH_LENS_VISUAL_SCALE),
-                  0.4f /*restitution*/, gravity, true /*rotates*/);
-    // The launch momentum, where light has its normal speed
-    m_speed = std::fabs(speed) / c_light *
-              Relativity::getConfiguredNormalCLight();
-
-    // The recoil, unless a client creates the black hole later from the state
-    // of the server, which already includes it
-    btRigidBody* body = m_owner->getBody();
-    if (m_created_ticks == World::getWorld()->getTicksSinceStart() &&
-        !m_owner->getKartAnimation())
-    {
-        const float gamma = getGamma(std::fabs(kart_speed), c_light);
-        const float recoil = -RECOIL * m_mass * body->getInvMass() *
-            getGamma(std::fabs(throw_speed), c_light) * throw_speed;
-        body->setLinearVelocity(body->getLinearVelocity() +
-            m_owner->getTrans().getBasis().getColumn(2) *
-            (recoil / (gamma * gamma)));
-    }
-}   // launch

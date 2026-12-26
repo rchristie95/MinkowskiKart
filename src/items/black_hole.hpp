@@ -33,26 +33,27 @@ using namespace irr;
 class XMLNode;
 class SFXBase;
 
-/** A heavy ball that is always slower than light. It attracts karts, and light
-  * and clocks are slower near it. Everything only depends on what is saved for
-  * a rewind: the position and velocity of the hole and the karts, and the age of
-  * the hole.
+/** The lasers of a kart make a small black hole of light, a kugelblitz. Then
+  * their light pushes it along the road to the nearest kart, and makes it larger
+  * and heavier, until it hits a kart. At its end it evaporates with a flash. It
+  * attracts all karts but its own, and light and clocks are slower near it.
+  * Everything only depends on what is saved for a rewind.
   * \ingroup items
   */
 class BlackHole : public Flyable
 {
 private:
-    static float m_st_max_distance;   // maximum distance for a black hole to be attracted
-    static float m_st_max_distance_squared;
-    static float m_st_force_to_target;
+    /** If the lasers still push it, i.e. it hasn't hit any kart yet. */
+    bool m_is_pushed;
 
-    /** If a black hole has hit something, this flag is set to indicate
-     *  if a kart was hit or not. The sound effect is only played if a
-     *  kart was hit. */
-    bool m_has_hit_kart;
+    /** If the driver looked back when it was made. */
+    bool m_backwards;
 
-    /** World tick at which this black hole expires (used to drive shrink). */
-    int m_expiry_ticks;
+    /** For how long the lasers have pushed it. */
+    int  m_push_ticks;
+
+    /** Where on the road it is, only a hint for the next search. */
+    int  m_sector;
 
     /** A sound effect for rolling ball. */
     SFXBase     *m_roll_sfx;
@@ -60,15 +61,18 @@ private:
 
     static std::vector<BlackHole*>& getAll();
     bool  isInTrack() const;
+    float getRemainder() const;
+    float getGrowth() const;
+    float getRadius() const;
+    float getRangeScale() const;
     float getMass() const;
     float getOwnLapse(const btVector3& position, float time) const;
     float getCLight(const btVector3& position, float time) const;
-    void  launch(const btVector3& gravity, float y_offset);
-    void  limitSpeed(int ticks);
+    bool  isCharging() const;
+    void  carry();
+    void  push(float dt);
+    void  updateShape();
     bool  canAffect(const AbstractKart* kart) const;
-    bool  isSafeOwner(const AbstractKart* kart) const;
-    void  steer(float dt);
-    void  keepMomentum(float dt);
     void  attractKarts(float dt);
 
 public:
@@ -82,11 +86,21 @@ public:
     // ------------------------------------------------------------------------
     virtual void onFireFlyable() OVERRIDE;
     // ------------------------------------------------------------------------
+    virtual BareNetworkString* saveState(std::vector<std::string>* ru)
+                                                                     OVERRIDE;
+    // ------------------------------------------------------------------------
+    virtual void restoreState(BareNetworkString* buffer, int count) OVERRIDE;
+    // ------------------------------------------------------------------------
     /** A cheap check: without any black hole getLapse is always 1. */
     static bool exists();
     static bool   isNearLine(const btVector3& from, const btVector3& to,
                              float earliest);
-    static bool canCatchUp(const AbstractKart* from, const AbstractKart* to);
+    static bool   canReach(const AbstractKart* kart,
+                           const AbstractKart* ahead, float distance_ahead,
+                           const AbstractKart* behind, float distance_behind,
+                           bool* backwards);
+    static const BlackHole* getPushed(const AbstractKart* kart);
+    Vec3          getSeenOffset() const;
     // ------------------------------------------------------------------------
     /** The lapse because of all black holes, see Spacetime::getLapse.
      *  \param without This one is ignored, since it doesn't slow itself down. */

@@ -63,11 +63,6 @@ private:
 
     void rememberHit(const AbstractKart *kart);
     void guide(float dt);
-    bool getRoadAhead(const Vec3& position, const Vec3& direction,
-                      float distance, Vec3* ahead);
-    const AbstractKart* findKartAhead(const Vec3& position,
-                                      const Vec3& direction,
-                                      float max_distance) const;
     static float getFrequencyForKart(const AbstractKart *kart,
                                      const Vec3& direction);
     float getHitDoppler(const AbstractKart *kart) const;

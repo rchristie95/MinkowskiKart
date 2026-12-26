@@ -137,7 +137,7 @@ struct PowerupDemo
 const PowerupDemo POWERUP_DEMOS[] =
 {
     { PowerupManager::POWERUP_ASTEROID,           18.0f, 6.0f, -1.0f, 14.0f },
-    { PowerupManager::POWERUP_BLACK_HOLE,         18.0f, 6.0f, -1.0f, 14.0f },
+    { PowerupManager::POWERUP_BLACK_HOLE,         32.0f, 6.0f, -1.0f, 11.0f },
     { PowerupManager::POWERUP_ZIPPER,              0.0f, 6.0f,  0.0f, 14.0f },
     { PowerupManager::POWERUP_PHOTON,             7.0f, 8.0f, -1.0f, 12.0f },
     { PowerupManager::POWERUP_SUPER_POSITION,      0.0f, 6.0f,  4.0f, 18.0f },
@@ -260,12 +260,13 @@ core::stringw getDemoText(PowerupManager::PowerupType type, bool is_used)
     case PowerupManager::POWERUP_ASTEROID:
         return is_used ?
             _("You see the impact late:\nits light has to come back to you.") :
-            _("Asteroid: a big rock that you throw\nat the kart ahead of you.");
+            _("Asteroid: a big rock that falls out of a wormhole\nin front of the kart ahead of you.");
     case PowerupManager::POWERUP_BLACK_HOLE:
         return is_used ?
             _("Its gravity bends the light that passes it,\n"
               "so the road behind it looks distorted.") :
-            _("Black hole: rolls towards the next kart\nand pulls it apart.");
+            _("Black hole: lasers squeeze light into a tiny black hole,\n"
+              "make it grow and push it to the next kart.");
     case PowerupManager::POWERUP_ZIPPER:
         return is_used ?
             _("The closer you are to the speed of light,\n"
@@ -831,7 +832,7 @@ void TutorialWorld::updateDriving()
     const std::string function = next.m_function;
     if (function == "tutorial_backgiftboxes" &&
         kart->getPowerup()->getType() == PowerupManager::POWERUP_NOTHING)
-        kart->setPowerup(PowerupManager::POWERUP_BLACK_HOLE, 3);
+        kart->setPowerup(PowerupManager::POWERUP_ASTEROID, 3);
     if (function == "tutorial_nitro_use" && kart->getEnergy() < 5.0f)
         kart->setEnergy(5.0f);
 

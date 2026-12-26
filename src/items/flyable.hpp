@@ -166,6 +166,16 @@ protected:
     /* For debugging purpose */
     int               m_created_ticks;
 
+    static bool       getRoadAhead(const Vec3& position, const Vec3& direction,
+                                   float distance, float height,
+                                   int* sector_hint, Vec3* ahead);
+    const AbstractKart* findKartAhead(const Vec3& position,
+                                      const Vec3& direction,
+                                      float max_distance,
+                                      float near_distance) const;
+    const AbstractKart* guideAlongRoad(float dt, float height,
+                                       float near_distance, float turn_radius,
+                                       int* sector);
     void              getClosestKart(const AbstractKart **minKart,
                                      float *minDistSquared,
                                      Vec3 *minDelta,
@@ -204,6 +214,8 @@ public:
                               PowerupManager::PowerupType type);
     void                      updateGraphics(float dt) OVERRIDE;
     virtual bool              updateAndDelete(int ticks);
+    static AbstractKart*      findTarget(const AbstractKart* kart,
+                                         bool backwards, float max_distance);
     virtual void              setAnimation(AbstractKartAnimation *animation);
     virtual HitEffect*        getHitEffect() const;
     bool                      isOwnerImmunity(const AbstractKart *kart_hit) const;

@@ -14,7 +14,7 @@
         min-height="0.2"       max-height="1.0"
         force-updown="25"      max-distance="90" />
 
-  <!-- POCKET BLACK HOLE: slow homing gravitational ball (BlackHole flyable) -->
+  <!-- POCKET BLACK HOLE: made by lasers, which push it to the next kart -->
   <item name="black-hole"      icon="black-hole-icon.png"
         model="bowling.spm"    speed="4.0"
         min-height="0.2"       max-height="1.0"
@@ -159,7 +159,7 @@
   <tutorial-weight-list>
     <weights num-karts="1">
       <weight single  =" 0    0     0     0       0       0      0     0       0      0"
-              multi   =" 0    0   100     0       0       0      0     0       0      0" />
+              multi   =" 0   100   0     0       0       0      0     0       0      0" />
     </weights>
   </tutorial-weight-list>
 

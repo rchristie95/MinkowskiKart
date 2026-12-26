@@ -406,6 +406,8 @@ void Powerup::use()
             m_sound_use->play();
         }
         ProjectileManager::get()->newProjectile(m_kart, m_type);
+        if (m_type == PowerupManager::POWERUP_BLACK_HOLE && m_kart->getKartGFX())
+            m_kart->getKartGFX()->fireLaserDish();
         break ;
 
     case PowerupManager::POWERUP_WARP_BUBBLE:

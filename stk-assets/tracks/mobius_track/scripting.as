@@ -55,7 +55,7 @@ void tutorial_giftboxes(int idKart)
     else
     {
         GUI::displayStaticMessage(
-            GUI::translate("Collect gift boxes, and fire by pressing the black hole icon to blow away these boxes!")
+            GUI::translate("Collect gift boxes, and fire by pressing the asteroid icon to blow away these boxes!")
         );
     }
 }
@@ -76,7 +76,7 @@ void tutorial_backgiftboxes(int idKart)
     else
     {
         GUI::displayStaticMessage(
-            GUI::translate("Press the mirror icon to look behind.\nFire the weapon behind by holding the mirror icon and then swiping to the black hole icon!")
+            GUI::translate("Press the mirror icon to look behind.\nFire the weapon behind by holding the mirror icon and then swiping to the asteroid icon!")
         );
     }
 }

@@ -5,18 +5,18 @@
       icon-file="noether_icon.png"
       minimap-icon-file="noether_icon.png"
       type="heavy"
-      width="0.611"
-      height="0.858"
-      length="1.608"
+      width="0.5621"
+      height="0.7894"
+      length="1.4794"
       groups="minkowski">
-  <center gravity-shift="0 0.429 0" />
+  <center gravity-shift="0.0000 0.3947 0.0000" />
   <animations left="0" straight="10" right="20" start-winning="30"
               start-winning-loop="40" end-winning="64" end-winning-straight="74" start-losing="84"
               start-losing-loop="96" end-losing="136" end-losing-straight="146" start-jump="156"
               start-jump-loop="162" end-jump="182" selection-start="192" selection-end="312" />
   <headlights>
     <object type="spot"
-            position="0 0.4 0.8"
+            position="0.0000 0.3680 0.7360"
             rotation="4 0 0"
             scale="1 1 1"
             color="255 236 200"

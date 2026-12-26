@@ -29,6 +29,7 @@
 #include "graphics/irr_driver.hpp"
 #include "graphics/mesh_tools.hpp"
 #ifndef SERVER_ONLY
+#include "graphics/mini_wormhole.hpp"
 #include "graphics/particle_emitter.hpp"
 #include "graphics/particle_kind.hpp"
 #include "graphics/particle_kind_manager.hpp"
@@ -41,11 +42,18 @@
 #include "io/file_manager.hpp"
 #include "io/xml_node.hpp"
 #include "karts/abstract_kart.hpp"
+#include "items/projectile_manager.hpp"
 #include "karts/explosion_animation.hpp"
+#include "modes/linear_world.hpp"
 #include "modes/world.hpp"
+#include "network/network_string.hpp"
+#include "physics/triangle_mesh.hpp"
 #include "relativity/relativity_math.hpp"
 #include "relativity/spacetime_field.hpp"
+#include "tracks/drive_graph.hpp"
+#include "tracks/drive_node.hpp"
 #include "tracks/mobius_surface.hpp"
+#include "tracks/track.hpp"
 #include "utils/constants.hpp"
 #include "utils/random_generator.hpp"
 
@@ -57,8 +65,19 @@
 // karts. The normal per-kart explosion radius is ~6, so this gives the
 // asteroid a markedly larger blast/stun footprint (see applyBigBlast).
 static const float ASTEROID_BLAST_RADIUS = 12.0f;
-/** It is not aimed at karts that it would reach later than this. */
-static const float MAX_AIM_TIME = 2.0f;
+/** How long the wormhole is open until it comes out. */
+static const float WAIT_TIME = 0.25f;
+/** How long the wormhole stays open after that. */
+static const float CLOSE_TIME = 0.45f;
+/** The exit is this far above the road: four metres, where the speed of light
+ *  is five metres per second. */
+static const float EXIT_HEIGHT = 16.0f;
+/** Its speed at the exit compared to the speed of light, and the highest one
+ *  if there are no relativistic effects. */
+static const float EXIT_BETA = 0.95f;
+static const float MAX_EXIT_SPEED = 25.0f;
+/** If there is no target, it comes out this far ahead of its owner. */
+static const float EXIT_DISTANCE = 8.0f;
 /** Its highest speed compared to the speed of light. */
 static const float MAX_BETA = 0.99f;
 
@@ -274,6 +293,9 @@ Asteroid::Asteroid (AbstractKart *kart) : Flyable(kart, PowerupManager::POWERUP_
 {
     m_target = NULL;
     m_has_trail = false;
+    m_is_out = false;
+    m_has_wormhole_effect = false;
+    m_mouth = m_exit_velocity = m_exit_gravity = btVector3(0.0f, 0.0f, 0.0f);
 }   // Asteroid
 
 // ----------------------------------------------------------------------------
@@ -291,7 +313,20 @@ void Asteroid::updateGraphics(float dt)
     Flyable::updateGraphics(dt);
 
 #ifndef SERVER_ONLY
-    if (!m_has_trail && getNode() && !GUIEngine::isNoGraphics())
+    if (!getNode() || !m_has_server_state || GUIEngine::isNoGraphics())
+        return;
+    const double opened = stk_config->ticks2Time(
+        World::getWorld()->getTicksSinceStart() - (int)m_ticks_since_thrown);
+    if (!m_has_wormhole_effect)
+    {
+        ProjectileManager::get()->addHitEffect(new MiniWormhole(m_mouth, m_owner,
+            opened, opened + WAIT_TIME + CLOSE_TIME));
+        m_has_wormhole_effect = true;
+    }
+    const bool is_seen = m_is_out &&
+        SP::isEventSeen(m_mouth, opened + WAIT_TIME, m_owner);
+    getNode()->setVisible(is_seen);
+    if (!m_has_trail && is_seen)
     {
         SP::addProjectileTrail(getNode(), "asteroid_plasma.xml");
         SP::addProjectileTrail(getNode(), "asteroid_smoke.xml");
@@ -337,6 +372,8 @@ void Asteroid::init(const XMLNode &node, scene::IMesh *asteroid_model)
  */
 bool Asteroid::hit(AbstractKart* kart, PhysicalObject* obj)
 {
+    if (!m_is_out)
+        return false;
     bool was_real_hit = Flyable::hit(kart, obj);
     if(was_real_hit)
     {
@@ -422,19 +459,200 @@ float Asteroid::getLaunchSpeed(const AbstractKart* kart, bool backwards)
 }   // getLaunchSpeed
 
 // ----------------------------------------------------------------------------
-/** If it reaches a kart before it would have to be thrown too high. A kart that
- *  is almost as fast as light can only be hit from nearby. */
-bool Asteroid::canHitInTime(const AbstractKart* from, const AbstractKart* to,
-                            bool backwards)
+/** The wormhole can open above any kart that isn't too far away. */
+bool Asteroid::canReach(const AbstractKart* from, const AbstractKart* to)
 {
-    const Vec3 direction = to->getXYZ() - from->getXYZ();
-    const float distance = direction.length();
-    if (distance < 0.1f)
-        return false;
-    const float closing = getLaunchSpeed(from, backwards) -
-        Vec3(to->getVelocity()).dot(direction / distance);
-    return closing > 0.0f && distance / closing < MAX_AIM_TIME;
-}   // canHitInTime
+    return from->getXYZ().distance2(to->getXYZ()) < m_st_max_distance_squared;
+}   // canReach
+
+// ----------------------------------------------------------------------------
+namespace
+{
+    /** Finds the track on a line. */
+    bool findTrack(const btVector3& from, const btVector3& to, Vec3* point)
+    {
+        const Material* material = NULL;
+        Vec3 hit;
+        Track::getCurrentTrack()->getTriangleMesh().castRay(from, to, &hit,
+                                                            &material);
+        if (!material)
+            return false;
+        *point = hit;
+        return true;
+    }   // findTrack
+
+    // ------------------------------------------------------------------------
+    /** Follows the road from a kart, and stays on the same side of it.
+     *  \return False if there is no road, or if the kart drives backwards. */
+    bool followRoad(const AbstractKart* kart, float distance, btVector3* point)
+    {
+        LinearWorld* world = dynamic_cast<LinearWorld*>(World::getWorld());
+        DriveGraph* graph = DriveGraph::get();
+        if (!world || !graph)
+            return false;
+        int sector = world->getSectorForKart(kart);
+        if (sector == Graph::UNKNOWN_SECTOR || sector < 0)
+            return false;
+        const DriveNode* node = graph->getNode(sector);
+        btVector3 start = node->getLowerCenter();
+        btVector3 way = node->getUpperCenter() - start;
+        float length = way.length();
+        const btVector3 velocity = kart->getVelocity();
+        if (length < 0.01f || way.dot(velocity) <= 0.5f * length *
+            velocity.length())
+            return false;
+        way /= length;
+        const btVector3 offset = kart->getXYZ() - start;
+        const float side =
+            offset.dot(btVector3(node->getNormal()).cross(way));
+        distance += std::max(0.0f, std::min(length, (float)offset.dot(way)));
+        for (int i = 0; i < 100 && distance > length; i++)
+        {
+            if (node->getNumberOfSuccessors() == 0)
+                return false;
+            distance -= length;
+            node = graph->getNode(node->getSuccessor(0));
+            start = node->getLowerCenter();
+            way = node->getUpperCenter() - start;
+            length = std::max(0.01f, (float)way.length());
+            way /= length;
+        }
+        const float max_side = std::max(0.0f, 0.5f * node->getPathWidth() - 1.0f);
+        *point = start + way * std::min(distance, length) +
+            btVector3(node->getNormal()).cross(way) *
+            std::max(-max_side, std::min(max_side, side));
+        return true;
+    }   // followRoad
+}   // namespace
+
+// ----------------------------------------------------------------------------
+/** Finds a place for the exit above the road, so that the asteroid lands where
+ *  the target is by then. The faster the target is, the further ahead this is.
+ */
+void Asteroid::findExit(const AbstractKart* target)
+{
+    btVector3 up = target->getNormal();
+    if (up.y() > 0.7f)
+        up = btVector3(0.0f, 1.0f, 0.0f);
+    const btVector3 xyz = target->getXYZ();
+    const btVector3 velocity = target->getVelocity();
+    const float speed = std::min(MAX_EXIT_SPEED,
+                                 EXIT_BETA * getLightSpeed(target->getXYZ()));
+    float height = EXIT_HEIGHT;
+    btVector3 landing;
+    // A lower exit is also nearer, so it is tried twice
+    for (int i = 0; i < 2; i++)
+    {
+        const float time = WAIT_TIME + height / speed;
+        if (!followRoad(target, velocity.length() * time, &landing))
+        {
+            landing = xyz + velocity * time;
+            // Not behind a wall
+            Vec3 wall;
+            if (findTrack(xyz + up, landing + up, &wall))
+                landing = xyz + (btVector3(wall) - up - xyz) * 0.8f;
+        }
+        Vec3 point;
+        if (findTrack(landing + up * 3.0f, landing - up * 20.0f, &point))
+            landing = point;
+        else
+            landing = xyz;
+        // Below bridges and in tunnels
+        const float radius = 2.0f;
+        height = EXIT_HEIGHT;
+        if (findTrack(landing + up, landing + up * (EXIT_HEIGHT + radius),
+                      &point))
+        {
+            height = std::max(3.0f,
+                (float)(btVector3(point) - landing).dot(up) - radius);
+        }
+        // Nothing can be outside of the track
+        const Vec3 *min, *max;
+        Track::getCurrentTrack()->getAABB(&min, &max);
+        if (up.y() > 0.7f)
+        {
+            height = std::max(1.0f,
+                std::min(height, max->getY() - 1.0f - (float)landing.y()));
+        }
+    }
+    m_mouth = landing + up * height;
+    m_exit_velocity = up * -speed;
+    m_exit_gravity = up * -m_gravity;
+}   // findExit
+
+// ----------------------------------------------------------------------------
+/** Without a target it still doesn't come from the kart: it comes out ahead of
+ *  it, as if it had been thrown from there. The body already has the velocity
+ *  of such a throw. */
+void Asteroid::findExitAhead(bool backwards)
+{
+    const btVector3 start = m_body->getWorldTransform().getOrigin();
+    const btVector3 up = m_owner->getNormal();
+    const btVector3 way = m_owner->getTrans().getBasis().getColumn(2) *
+        (backwards ? -EXIT_DISTANCE : EXIT_DISTANCE) +
+        btVector3(m_owner->getVelocity()) * WAIT_TIME + up * 1.5f;
+    m_exit_velocity = m_body->getLinearVelocity();
+    m_exit_gravity = m_body->getGravity();
+    // Not behind a wall or below a slope
+    m_mouth = start + way;
+    Vec3 point;
+    if (findTrack(start + up, m_mouth, &point))
+        m_mouth = start + up + (btVector3(point) - start - up) * 0.7f;
+    if (findTrack(m_mouth + up * 0.5f, m_mouth - up * 1.5f, &point))
+        m_mouth = btVector3(point) + up * 1.5f;
+}   // findExitAhead
+
+// ----------------------------------------------------------------------------
+/** It stays at the mouth until this is wide open. */
+void Asteroid::waitInWormhole()
+{
+    const btVector3 zero(0.0f, 0.0f, 0.0f);
+    btTransform t = m_body->getWorldTransform();
+    t.setOrigin(m_mouth);
+    m_body->setCenterOfMassTransform(t);
+    m_body->setInterpolationWorldTransform(t);
+    m_motion_state->setWorldTransform(t);
+    m_body->setLinearVelocity(zero);
+    m_body->setInterpolationLinearVelocity(zero);
+    m_body->setGravity(zero);
+    setTrans(t);
+}   // waitInWormhole
+
+// ----------------------------------------------------------------------------
+void Asteroid::comeOut()
+{
+    waitInWormhole();
+    m_is_out = true;
+    m_body->setLinearVelocity(m_exit_velocity);
+    m_body->setInterpolationLinearVelocity(m_exit_velocity);
+    m_body->setGravity(m_exit_gravity);
+}   // comeOut
+
+// ----------------------------------------------------------------------------
+BareNetworkString* Asteroid::saveState(std::vector<std::string>* ru)
+{
+    BareNetworkString* buffer = Flyable::saveState(ru);
+    if (!buffer)
+        return NULL;
+    buffer->addUInt8(m_is_out ? 1 : 0).add(Vec3(m_mouth))
+        .add(Vec3(m_exit_velocity)).add(Vec3(m_exit_gravity));
+    return buffer;
+}   // saveState
+
+// ----------------------------------------------------------------------------
+void Asteroid::restoreState(BareNetworkString *buffer, int count)
+{
+    Flyable::restoreState(buffer, count);
+    m_is_out        = buffer->getUInt8() != 0;
+    m_mouth         = buffer->getVec3();
+    m_exit_velocity = buffer->getVec3();
+    m_exit_gravity  = buffer->getVec3();
+    if (!hasAnimation())
+    {
+        m_body->setGravity(m_is_out ? m_exit_gravity
+                                    : btVector3(0.0f, 0.0f, 0.0f));
+    }
+}   // restoreState
 
 // ----------------------------------------------------------------------------
 /** The speed upwards counts, too. */
@@ -452,6 +670,13 @@ bool Asteroid::updateAndDelete(int ticks)
     const bool is_over = Flyable::updateAndDelete(ticks);
     if (!is_over && m_has_server_state && !hasAnimation())
     {
+        if (!m_is_out)
+        {
+            if ((int)m_ticks_since_thrown < stk_config->time2Ticks(WAIT_TIME))
+                waitInWormhole();
+            else
+                comeOut();
+        }
         const btVector3 velocity = m_body->getLinearVelocity();
         const float max_speed = MAX_BETA * getLightSpeed(getXYZ());
         if (velocity.length2() > max_speed * max_speed)
@@ -470,8 +695,8 @@ void Asteroid::onFireFlyable()
     // info on Mobius (otherwise the fixed launch-time gravity makes the rock
     // fly off over the strip or plough straight into it). Normal tracks keep
     // the simple ballistic arc with terrain info off.
-    setDoTerrainInfo(MobiusSurface::isActive());
-
+    // A fall onto a target is straight, too.
+    m_is_out = false;
     btVector3 gravity_vector;
     btQuaternion q = m_owner->getTrans().getRotation();
     gravity_vector = Vec3(0, -1, 0).rotate(q.getAxis(), q.getAngle());
@@ -493,61 +718,37 @@ void Asteroid::onFireFlyable()
     const float c_light = getLightSpeed(m_owner->getXYZ());
     m_speed = getLaunchSpeed(m_owner, backwards);
 
-    btTransform trans = m_owner->getTrans();
+    // The nearest kart ahead, or behind if the driver looks back
+    const AbstractKart* target = findTarget(m_owner, backwards,
+                                            std::sqrt(m_st_max_distance_squared));
+    m_target = (AbstractKart*)target;
+    setDoTerrainInfo(MobiusSurface::isActive() && !target);
 
-    float heading=m_owner->getHeading();
-    float pitch = m_owner->getTerrainPitch(heading);
-
-    // Find closest kart in front of the current one
-    const AbstractKart *closest_kart=NULL;
-    Vec3        direction;
-    float       kart_dist_squared;
-    getClosestKart(&closest_kart, &kart_dist_squared, &direction,
-                   m_owner /* search in front of this kart */, backwards);
-
-    // aim at this kart if 1) it's not too far, 2) if the aimed kart's speed
-    // allows the projectile to catch up with it
-    //
-    // this code finds the correct angle and upwards velocity to hit an opponents'
-    // vehicle if they were to continue travelling in the same direction and same speed
-    // (barring any obstacles in the way of course)
-    if(closest_kart != NULL && kart_dist_squared < m_st_max_distance_squared &&
-        canHitInTime(m_owner, closest_kart, backwards))
+    const float pitch = m_owner->getTerrainPitch(m_owner->getHeading());
+    const btTransform trans = m_owner->getAlignedTransform(pitch);
+    m_initial_velocity = Vec3(0.0f, up_velocity, m_speed);
+    limitLaunchSpeed(c_light);
+    createPhysics(forward_offset, m_initial_velocity,
+                  new btCylinderShape(0.5f*m_extend),
+                  0.5f /* restitution */, gravity_vector,
+                  true /* rotation */, backwards, &trans);
+    if (target)
     {
-        m_target = (AbstractKart*)closest_kart;
-
-        float fire_angle     = 0.0f;
-        getLinearKartItemIntersection (m_owner->getXYZ(), closest_kart,
-                                       m_speed, m_gravity, forward_offset,
-                                       &fire_angle, &up_velocity);
-
-        // apply transformation to the bullet object (without pitch)
-        btQuaternion q;
-        q = trans.getRotation() * btQuaternion(btVector3(0, 1, 0), fire_angle);
-        trans.setRotation(q);
-        m_initial_velocity = Vec3(0.0f, up_velocity, m_speed);
-        limitLaunchSpeed(c_light);
-
-        createPhysics(forward_offset, m_initial_velocity,
-                      new btCylinderShape(0.5f*m_extend),
-                      0.5f /* restitution */, gravity_vector,
-                      true /* rotation */, false /* backwards */, &trans);
+        findExit(target);
+        static const bool log = getenv("MK_GIVE_POWERUP") != NULL;
+        if (log)
+        {
+            const Vec3 ahead(m_mouth - target->getXYZ());
+            Log::info("Asteroid", "MOUTH for kart %d with speed %.1f, "
+                "%.1f away, %.1f ahead and %.1f above.",
+                target->getWorldKartId(), target->getSpeed(),
+                (target->getXYZ() - m_owner->getXYZ()).length(),
+                ahead.length_2d(), ahead.getY());
+        }
     }
     else
-    {
-        m_target = NULL;
-        // kart is too far to be hit. so throw the projectile in a generic way,
-        // straight ahead, without trying to hit anything in particular
-        trans = m_owner->getAlignedTransform(pitch);
-
-        m_initial_velocity = Vec3(0.0f, up_velocity, m_speed);
-        limitLaunchSpeed(c_light);
-
-        createPhysics(forward_offset, m_initial_velocity,
-                      new btCylinderShape(0.5f*m_extend),
-                      0.5f /* restitution */, gravity_vector,
-                      true /* rotation */, backwards, &trans);
-    }
+        findExitAhead(backwards);
+    waitInWormhole();
 
     //do not adjust height according to terrain
     setAdjustUpVelocity(false);

@@ -49,6 +49,12 @@ bool Binding::load(const XMLNode *action)
         Log::warn("Binding", "No id-string or event-string given - ignored.");
         return false;
     }
+    if (n < Input::IT_NONE || n > Input::IT_LAST)
+    {
+        // Older versions saved random numbers for actions without a key
+        n = Input::IT_NONE;
+        m_id = 0;
+    }
     m_type = (Input::InputType)n;
     // Default settings for button
     m_range = Input::AR_HALF;

@@ -686,7 +686,7 @@ PowerupManager::PowerupType PowerupManager::getRandomPowerup(unsigned int pos,
         *n=1;
 
     // Prevents early explosive items
-    if (World::getWorld() &&
+    if (World::getWorld() && !RaceManager::get()->isTutorialMode() &&
         stk_config->ticks2Time(World::getWorld()->getTicksSinceStart()) <
                                       stk_config->m_no_explosive_items_timeout)
     {
@@ -709,7 +709,7 @@ void PowerupManager::unitTesting()
             Log::fatal("PowerupManager", "Broken legacy powerup alias: %s", alias);
     }
     // Test 1: Test all possible random numbers for tutorial, and
-    // make sure that always three black holes are picked.
+    // make sure that always three asteroids are picked.
     // ----------------------------------------------------------
     RaceManager::get()->setMinorMode(RaceManager::MINOR_MODE_TUTORIAL);
     powerup_manager->computeWeightsForRace(1);
@@ -719,7 +719,7 @@ void PowerupManager::unitTesting()
     {
 #ifdef DEBUG
         unsigned int n;
-        assert( powerup_manager->getRandomPowerup(1, &n, i)==POWERUP_BLACK_HOLE );
+        assert( powerup_manager->getRandomPowerup(1, &n, i)==POWERUP_ASTEROID );
         assert(n==3);
 #endif
     }

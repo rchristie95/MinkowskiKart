@@ -7,12 +7,17 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - Zipper pads on the ground are moving belts, like a travelator. The boost is the same as before in their direction. Karts that drive against a belt are braked and carried back.
 - All power-ups follow the same rules of relativity for all observers:
   - Photons fly along the road at exactly the speed of light, no matter how fast the kart is. They dazzle longer if they arrive blueshifted. The kart that fired is pulled only when light from the hit has come back.
-  - Asteroids, black holes and anti-karticles are always slower than light. Black holes thrown forwards hit distant fast karts less often than before.
-  - Black holes pull karts nearby. The kart that throws one is safe from it for four seconds.
+  - Asteroids, black holes and anti-karticles are always slower than light.
+  - Black holes slow down light and time around them.
   - Time dilation slows down light and time for everybody in the region behind the wave, for three seconds. The road ahead of the kart that uses it is left out. The effect no longer depends on the rank.
   - Asteroids, black holes, photons, anti-karticles and waves of time dilation go through wormholes, and so does the light of karts and projectiles.
   - When a warp bubble ends, the kart has the speed again that it had before the bubble.
-- Computer drivers take into account how long photons, asteroids and black holes need to their target, and use the part of the road where light is less slow.
+- Asteroids no longer come from the kart. They fall out of a mini wormhole that opens for a moment about four metres above the road ahead of the next kart, and further ahead of a faster kart, so that they fall onto it. If the driver looks back, that is the next kart behind.
+- Black holes are no longer thrown. A dish above the kart focuses its lasers until their light is a tiny black hole, a kugelblitz. The lasers push it with 99.5 % of the speed of light along the road to the next kart, or to the next one behind if the driver looks back. Meanwhile their light makes it larger, and its weak pull stronger, but it never pulls the kart that made it. It stops when it hits a kart, and at its end it evaporates with a blue flash.
+- In the tutorial, crates are blown away with asteroids.
+- Computer drivers take into account how long photons need to their target, and use the part of the road where light is less slow.
+- All karts have about the same size. Those of Curie (by 22 %), Einstein and Noether (by 8 %) are smaller.
+- Actions without a key are no longer saved with random numbers.
 - Online, all players and the server need this version.
 
 ## 2.2.1 — 2026-12-26

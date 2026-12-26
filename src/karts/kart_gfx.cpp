@@ -36,6 +36,7 @@
 #include "karts/kart.hpp"
 #include "karts/kart_model.hpp"
 #include "karts/kart_properties.hpp"
+#include "karts/laser_dish.hpp"
 #include "karts/rocket_boosters.hpp"
 #include "karts/skidding.hpp"
 #include "modes/world.hpp"
@@ -169,7 +170,10 @@ KartGFX::KartGFX(const AbstractKart *kart, bool is_day)
     if (m_all_emitters[KGFX_ROCKETSMOKE2])
         m_all_emitters[KGFX_ROCKETSMOKE2]->setHiddenForKart(m_kart);
     if (!GUIEngine::isNoGraphics())
+    {
         m_rocket_boosters.reset(new RocketBoosters(m_kart, supportsLight()));
+        m_laser_dish.reset(new LaserDish(m_kart, supportsLight()));
+    }
 #endif
 
 #endif
@@ -291,6 +295,8 @@ void KartGFX::reset()
     }
     if (m_rocket_boosters)
         m_rocket_boosters->hide();
+    if (m_laser_dish)
+        m_laser_dish->hide();
 #endif
 }   // reset
 
@@ -592,6 +598,8 @@ void KartGFX::update(float dt)
     }
     if (m_rocket_boosters)
         m_rocket_boosters->update(dt);
+    if (m_laser_dish)
+        m_laser_dish->update(dt);
 #endif
 
 }  // update
@@ -773,6 +781,8 @@ void KartGFX::setGFXInvisible()
 #ifndef SERVER_ONLY
     if (m_rocket_boosters)
         m_rocket_boosters->hide();
+    if (m_laser_dish)
+        m_laser_dish->hide();
     if (!GUIEngine::isNoGraphics() && supportsLight())
     {
         m_nitro_light->setVisible(false);
@@ -794,6 +804,16 @@ void KartGFX::fireRocketBoosters(float duration)
         m_rocket_boosters->fire(duration);
 #endif
 }   // fireRocketBoosters
+
+// ----------------------------------------------------------------------------
+/** Shows how the kart makes a black hole, see BlackHole. */
+void KartGFX::fireLaserDish()
+{
+#ifndef SERVER_ONLY
+    if (m_laser_dish)
+        m_laser_dish->fire();
+#endif
+}   // fireLaserDish
 
 // ----------------------------------------------------------------------------
 /** Stops all particles and lights of the kart while the race stands still but
@@ -845,6 +865,8 @@ void KartGFX::setPaused(bool paused)
     }
     if (m_rocket_boosters)
         m_rocket_boosters->setPaused(paused);
+    if (m_laser_dish)
+        m_laser_dish->setPaused(paused);
 #endif
 }   // setPaused
 

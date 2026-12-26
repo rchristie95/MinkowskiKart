@@ -7,8 +7,13 @@
 
 The name, type, physics, headlights and icon come from the original kart.xml
 in kart-sources/<kart>/backup-original/.
+
+All models are 1.5 long. SIZE makes the karts that look too big smaller, with
+their drivers, wheels and collision boxes; kart-sources/ keeps the full size.
 """
+import re
 import shutil
+import struct
 import sys
 from pathlib import Path
 
@@ -18,6 +23,62 @@ import skinned_spm
 from split_kart_wheels import read_spm
 
 REPO = Path(__file__).resolve().parents[1]
+SIZE = {"curie": 0.78, "einstein": 0.92, "noether": 0.92}
+
+
+def scale_model(path, s):
+    """Scale a static or skinned .spm file in place."""
+    data = bytearray(path.read_bytes())
+    skinned = data[:3] == b"SP\x09"
+    if not skinned and data[:3] != b"SP\x0a" or data[3] != 1:
+        raise ValueError(f"{path}: unknown kind of model")
+
+    def scale(position, count, stride):
+        """The first three floats of each entry are a position."""
+        v = np.ndarray((count, 3), "<f4", data, position, (stride, 4))
+        v *= s
+        return position + count * stride
+
+    def skip_text(position):
+        return position + 1 + data[position]
+
+    scale(4, 2, 12)                                        # bounding box
+    pos = 30
+    two_uvs = []
+    for _ in range(struct.unpack_from("<H", data, 28)[0]):
+        second = skip_text(pos)
+        two_uvs.append(bool(data[pos]) + bool(data[second]))
+        pos = skip_text(second)
+    meshes, pos = struct.unpack_from("<H", data, pos)[0], pos + 2
+    for _ in range(meshes):
+        parts, pos = struct.unpack_from("<H", data, pos)[0], pos + 2
+        for _ in range(parts):
+            count, indices, texture = struct.unpack_from("<IIH", data, pos)
+            stride = 16 + 4 * two_uvs[texture] + (16 if skinned else 0)
+            pos = scale(pos + 10, count, stride)
+            pos += indices * (2 if count > 255 else 1)
+    if skinned:
+        armatures, pos = data[pos], pos + 3
+        for _ in range(armatures):
+            total, pos = struct.unpack_from("<H", data, pos + 2)[0], pos + 4
+            for _ in range(total):
+                pos = skip_text(pos)
+            pos = scale(pos, total, 40) + 2 * total
+            frames, pos = struct.unpack_from("<H", data, pos)[0], pos + 2
+            for _ in range(frames):
+                pos = scale(pos + 2, total, 40)
+    if pos != len(data):
+        raise ValueError(f"{path}: {len(data) - pos} bytes left")
+    path.write_bytes(data)
+
+
+def scale_xml(xml, s):
+    def numbers(match):
+        return match[1] + " ".join(
+            f"{float(n) * s:.4f}" for n in match[2].split()) + '"'
+    return re.sub(r'(\b(?:position|gravity-shift|min-suspension|'
+                  r'max-suspension|width|height|length)=")([^"]*)"',
+                  numbers, xml)
 
 
 def check(name):
@@ -58,9 +119,12 @@ def main():
         for f in source.glob("export/*.spm"):
             shutil.copy2(f, target)
         shutil.copy2(source / "export" / f"{name}.png", target)
-        (target / "kart.xml").write_text(
-            xml.replace("  <headlights>", nodes + "  <headlights>"),
-            encoding="utf8", newline="\n")
+        xml = xml.replace("  <headlights>", nodes + "  <headlights>")
+        if name in SIZE:
+            for f in target.glob("*.spm"):
+                scale_model(f, SIZE[name])
+            xml = scale_xml(xml, SIZE[name])
+        (target / "kart.xml").write_text(xml, encoding="utf8", newline="\n")
         print("installed", name)
 
 

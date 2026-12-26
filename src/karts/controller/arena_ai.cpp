@@ -516,12 +516,11 @@ void ArenaAI::useItems(const float dt)
             // Leave some time between shots
             if (m_time_since_last_shot < 1.0f) break;
 
-            if (dist_to_kart < 6.0f &&
-                (difficulty || perfect_aim) &&
+            if (dist_to_kart < 15.0f &&
                 !m_closest_kart->isInvulnerable())
             {
                 m_controls->setFire(true);
-                m_controls->setLookBack(fire_behind);
+                m_controls->setLookBack(closest_kart_point_lc.z() < 0);
                 break;
             }
 

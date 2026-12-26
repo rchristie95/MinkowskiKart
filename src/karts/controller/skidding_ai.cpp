@@ -1704,11 +1704,10 @@ void SkiddingAI::handleAsteroid(int item_skill)
     if(m_time_since_last_shot<2.0f) return;
 
     // Do not fire if the target is too far
-    // or too fast, as an asteroid is slower than light
     bool kart_behind_is_close = m_kart_behind && m_distance_behind < 25.0f &&
-        Asteroid::canHitInTime(m_kart, m_kart_behind, /*backwards*/true);
+        Asteroid::canReach(m_kart, m_kart_behind);
     bool kart_ahead_is_close = m_kart_ahead && m_distance_ahead < 20.0f &&
-        Asteroid::canHitInTime(m_kart, m_kart_ahead, /*backwards*/false);
+        Asteroid::canReach(m_kart, m_kart_ahead);
 
     bool kart_ahead_has_gum = false;
 
@@ -1832,85 +1831,25 @@ void SkiddingAI::handleAsteroid(int item_skill)
 
 //-----------------------------------------------------------------------------
 /** Handle the black hole depending on the chosen strategy
- * Level 2 : Use the black hole against enemies straight ahead
-             or straight behind, and not invulnerable, with a 5 second delay
+ * Level 2 : Aim at a kart that the black hole can reach in time and that is
+             not invulnerable, with a 5 second delay
  * Level 3 : Only 3 seconds of delay
  * Level 4 : Same as level 3
- * Level 5 : Level 4 and don't fire on a shielded kart if we're just behind (gum)
+ * Level 5 : Same as level 3
  *  \param item_skill The skill with which to use the item
  */
 void SkiddingAI::handleBlackHole(int item_skill)
 {
-    // Leave more time between black holes, since they are
-    // slower, so it should take longer to hit something which
-    // can result in changing our target.
     if(item_skill == 2 && m_time_since_last_shot < 5.0f) return;
     if(item_skill >= 3 && m_time_since_last_shot < 3.0f) return;
 
-    // Consider angle towards karts
-    bool straight_behind = false;
-    bool straight_ahead = false;
-    if (m_kart_behind)
+    bool fire_backwards = false;
+    if (BlackHole::canReach(m_kart, m_kart_ahead, m_distance_ahead,
+                            m_kart_behind, m_distance_behind, &fire_backwards))
     {
-        Vec3 behind_lc = m_kart->getTrans().inverse()
-            (m_kart_behind->getXYZ());
-        const float abs_angle =
-            atan2f(fabsf(behind_lc.x()), fabsf(behind_lc.z()));
-        if (abs_angle < 0.2f) straight_behind = true;
-    }
-    if (m_kart_ahead)
-    {
-        Vec3 ahead_lc = m_kart->getTrans().inverse()
-            (m_kart_ahead->getXYZ());
-        const float abs_angle =
-            atan2f(fabsf(ahead_lc.x()), fabsf(ahead_lc.z()));
-        if (abs_angle < 0.2f) straight_ahead = true;
-    }
-
-    // Don't fire if the kart we are aiming at is invulnerable.
-    if (m_kart_behind && m_kart_behind->isInvulnerable())
-        straight_behind = false;
-
-    if (m_kart_ahead && m_kart_ahead->isInvulnerable())
-        straight_ahead = false;
-
-    //Don't fire on a kart straight ahead with a bubblegum shield
-    if (item_skill == 5)
-    {
-        bool kart_ahead_has_gum = false;
-
-        if (m_kart_ahead)
-        {
-            kart_ahead_has_gum = (m_kart_ahead->getAttachment()->getType()
-                                 == Attachment::ATTACH_WARP_BUBBLE);
-        }
-
-        if (kart_ahead_has_gum && straight_ahead)
-        {
-            straight_ahead = false;//disable firing ahead
-        }
-    }
-
-    //don't fire if there is no vulnerable kart in the line of fire
-    if (!straight_behind && !straight_ahead)
-    {
-        return;
-    }
-
-    // Black holes are slower, so only fire on closer karts - but when
-    // firing backwards, the kart can be further away, since the ball
-    // acts a bit like a mine (and the kart is racing towards it, too)
-    bool fire_backwards = (straight_behind && !straight_ahead) ||
-                          (straight_behind && m_distance_behind < m_distance_ahead);
-
-    float distance = fire_backwards ? m_distance_behind
-                                    : m_distance_ahead;
-    m_controls->setFire( ( (fire_backwards && distance < 30.0f)  ||
-                           (!fire_backwards && distance <10.0f &&
-                            BlackHole::canCatchUp(m_kart, m_kart_ahead)) ));
-    if(m_controls->getFire())
+        m_controls->setFire(true);
         m_controls->setLookBack(fire_backwards);
-    return;
+    }
 } //handleBlackHole
 
 //-----------------------------------------------------------------------------

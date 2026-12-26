@@ -68,7 +68,7 @@
                     <icon align="center" width="8%" height="100%" icon="gui/icons/black-hole-icon.png"/>
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="1" height="100%"
-                            text="Primordial Black Hole: Throw a small black hole that curves out and back. Great if you aim it well. Terrible if you end up spaghettified, Mama Mia!"/>
+                            text="Black Hole: Your lasers squeeze light into a tiny kugelblitz, make it grow and push it to the next racer. Look back to aim behind you. Its gravity pulls in everybody but you. Spaghettified, Mama Mia!"/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_black-hole" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>
@@ -92,7 +92,7 @@
                 <div width="100%" proportion="1" layout="horizontal-row">
                      <icon align="center" width="8%" height="100%" icon="gui/icons/asteroid-icon.png"/>
                      <spacer width="3%" height="100%"/>
-                     <bubble proportion="1" height="100%" text="Asteroid: Nothing too fancy here, throw a big rock at your fellow racers."/>
+                     <bubble proportion="1" height="100%" text="Asteroid: A mini wormhole opens in the sky, and a big rock falls out of it right in front of the next racer. Look back to aim behind you."/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_asteroid" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>
