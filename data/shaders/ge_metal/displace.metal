@@ -1025,6 +1025,82 @@ inline float2 warpBubbleLens(constant CameraBuffer& u_camera,
     return source;
 }
 
+// Same as data/shaders/utils/slow_light.frag
+
+// 0 in a calm zone, 1 outside of it. offset is relative to its start, and driven
+// is how far the owner has to drive to that start.
+static float getCalmFactor(float3 offset, float end, constant float4* calm, float driven)
+{
+    if (calm[0].w <= 0.0 || end < driven)
+        return 1.0;
+    float closest = 1.0e10;
+    float start = 0.4 * end;
+    float3 from = float3(0.0);
+    for (int i = 0; i < 3; i++)
+    {
+        float3 line = calm[i].xyz - from;
+        float len = max(length(line), 0.01);
+        float a = max(start - driven, 0.0);
+        float b = i < 2 ? min(end - driven, len) : end - driven;
+        if (a <= b)
+        {
+            float3 direction = line / len;
+            float along = clamp(dot(offset - from, direction), a, b);
+            closest = min(closest, distance(offset - from, direction * along));
+        }
+        driven += len;
+        from = calm[i].xyz;
+    }
+    float radius = 5.0 + 0.15 * end;
+    return smoothstep(radius, radius + 4.0, closest);
+}
+
+// How far the wave has to go to a place. It can take a way through a wormhole.
+static float getWaveDistance(float3 offset, constant float4* exit)
+{
+    float d = length(offset);
+    return exit[0].w > 0.0 ?
+        min(d, exit[0].w + distance(offset, exit[0].xyz)) : d;
+}
+
+// How much slower time passes there: 0 (not at all) to 0.5 (half as fast).
+// offset is the position relative to the origin of the wave, which has the given
+// age and speed. calm has the points of the way of its calm zone and its top speed.
+// exit is the end of a wormhole relative to the origin, with the way to the other
+// end (0 = none), and the calm zone there.
+// The front is where fronts pass right now, from 0 to 1.
+static float getTimeSlowdown(float3 offset, float age, float speed, constant float4* calm,
+                      constant float4* exit, thread float& front)
+{
+    float d = getWaveDistance(offset, exit);
+    float inside = age - d / speed;
+    // Without a calm zone it is the one of the lesson, which doesn't end
+    float left = calm[0].w > 0.0 ? 3.0 - inside : 1.0;
+    front = 0.0;
+    if (inside <= 0.0 || left <= 0.0 || d >= 75.0)
+        return 0.0;
+    float edge = smoothstep(0.0, 0.15, inside) * smoothstep(0.0, 0.15, left);
+    float strength = 0.5 * (1.0 - d / 75.0);
+    float end = calm[0].w * age;
+    strength *= getCalmFactor(offset, end, calm, 0.0);
+    if (exit[0].w > 0.0)
+    {
+        strength *= getCalmFactor(offset - exit[0].xyz, end,
+                                  exit + 1, exit[0].w);
+    }
+    front = 4.0 * edge * (1.0 - edge) * strength * 2.0;
+    return strength * edge;
+}
+
+// Shows the region by a slight violet tint, which can't be confused with a
+// Doppler shift, and a thin line where it starts or ends
+static float3 shadeSlowTime(float3 color, float slowdown, float front)
+{
+    float luma = dot(color, float3(0.299, 0.587, 0.114));
+    color = mix(color, luma * float3(0.95, 0.72, 1.35), slowdown * 0.9);
+    return color + (0.1 + luma) * float3(0.25, 0.2, 0.45) * front;
+}
+
 // ---------------------------------------------------------------------------
 // displace_color_main  (GLSL displace_color.frag main())
 // ---------------------------------------------------------------------------
@@ -1410,7 +1486,11 @@ fragment ColorOut displace_color_main(
             }
             float3 wave_centre = u_camera.m_grav_wave.xyz;
             float wave_r = u_camera.m_grav_wave.w * age;
-            float d = distance(wpos, wave_centre);
+            float3 offset = wpos - wave_centre;
+            float d = getWaveDistance(offset, u_camera.m_grav_wave_exit);
+            // Out of a wormhole
+            if (d < length(offset))
+                wave_centre += u_camera.m_grav_wave_exit[0].xyz;
 
             // only inside the expanding front
             if (age > 0.0 && d < wave_r + 3.0)
@@ -1450,6 +1530,11 @@ fragment ColorOut displace_color_main(
                     float crest = max(0.0, sin(phase)) * amp;
                     col += float3(0.16, 0.28, 0.55) * (crest * 0.9);
                 }
+                float front;
+                float slowdown = getTimeSlowdown(offset, age,
+                    u_camera.m_grav_wave.w, u_camera.m_grav_wave_calm,
+                    u_camera.m_grav_wave_exit, front);
+                col = shadeSlowTime(col, slowdown, front);
             }
         }
     }

@@ -476,7 +476,9 @@ void MaxSpeed::update(int ticks)
             if (i != MS_INCREASE_NITRO && i != MS_INCREASE_WARP_BUBBLE)
                 boost = std::max(boost, m_speed_increase[i].getStrength());
         }
-        const float limit = Relativity::getPhysicsCLightForKart(m_kart) *
+        // The lapse follows below
+        const float limit = Relativity::getPhysicsCLightForKart(m_kart) /
+            m_kart->getLapse() *
             (float)Relativity::getBetaLimit(
                 Relativity::getConfiguredMaxBeta(), boost,
                 m_speed_increase[MS_INCREASE_NITRO].getStrength());
@@ -484,12 +486,15 @@ void MaxSpeed::update(int ticks)
     }
 
     m_current_max_speed *= slowdown_factor;
+    // All speeds are lower where time is slow
+    m_current_max_speed *= m_kart->getLapse();
+    const float min_speed = m_min_speed * m_kart->getLapse();
 
     // Then cap the current speed of the kart
     // --------------------------------------
-    if(m_min_speed > 0 && m_kart->getSpeed() < m_min_speed)
+    if(min_speed > 0 && m_kart->getSpeed() < min_speed)
     {
-        m_kart->getVehicle()->setMinSpeed(m_min_speed);
+        m_kart->getVehicle()->setMinSpeed(min_speed);
     }
     // FIXME: setMinSpeed only updates the value if the new value is greater,
     // so the following code doesn't really do anything?

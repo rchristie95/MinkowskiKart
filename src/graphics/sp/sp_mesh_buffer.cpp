@@ -540,6 +540,22 @@ void SPMeshBuffer::enableTextureMatrix(unsigned mat_id)
 }   // enableTextureMatrix
 
 // ----------------------------------------------------------------------------
+/** Uploads the indices again if they were changed after uploadGLMesh. Their
+ *  number has to be the same. */
+void SPMeshBuffer::updateGLIndices()
+{
+#ifndef SERVER_ONLY
+    if (m_ibo == 0)
+        return;
+    glBindVertexArray(0);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_ibo);
+    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, m_indices.size() * 2,
+        m_indices.data());
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+#endif
+}   // updateGLIndices
+
+// ----------------------------------------------------------------------------
 void SPMeshBuffer::reloadTextureCompare()
 {
     assert(!m_textures.empty());

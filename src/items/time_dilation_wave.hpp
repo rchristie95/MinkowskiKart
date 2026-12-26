@@ -17,19 +17,64 @@
 class AbstractKart;
 class BareNetworkString;
 
-/** Gameplay state for one expanding time-dilation wave.
+/** A wave of time dilation, and the region of slow time behind it.
  *
- * The visual ripple is driven separately by RelativisticVFXManager.  This
- * object owns the authoritative wavefront and victim state so moving karts,
- * shields, rollback, and network snapshots all use the same simulation.
+ *  The front starts at the origin and moves at the speed of light. Where it has
+ *  passed, the lapse (see spacetime_field.hpp) is reduced for DURATION, so the
+ *  end of the region is a second front, which is as fast. The region reaches up
+ *  to RADIUS, where its effect has faded out, and is the same for everybody.
+ *  Nobody can escape from a front at the speed of light, so there would be no
+ *  reason to start one without the calm zone: it moves away from the origin along
+ *  the road like the owner, and time in it is normal. But it doesn't know where
+ *  the owner really is, so whoever stops or turns back gets out of it.
+ *
+ *  All of this follows from the origin, the direction and the age of the wave,
+ *  which are part of the state for rewinds. The visual ripple is driven
+ *  separately by RelativisticVFXManager.
  */
 class TimeDilationWaveProjectile : public Rewinder
 {
+public:
+    /** The way of the zone that is left out: straight lines from the origin over
+     *  these points, which are relative to it. */
+    struct CalmZone
+    {
+        btVector3 m_points[3];
+        /** The zone reaches from CALM_SLOWEST of this speed to this speed. 0 if
+         *  there is no zone. */
+        float     m_top_speed;
+    };
+    /** The end of a wormhole where the wave comes out again. It goes on from
+     *  there as if both mouths were the same place. Only the first wormhole
+     *  that is reached counts. */
+    struct Exit
+    {
+        /** Relative to the origin of the wave. */
+        btVector3 m_offset;
+        /** The way from the origin to the other mouth. 0 if there is no exit. */
+        float     m_distance;
+        /** The way of the owner if it uses the wormhole, too. */
+        CalmZone  m_calm;
+        Exit() : m_offset(0.0f, 0.0f, 0.0f), m_distance(0.0f)
+        {
+            for (int i = 0; i < 3; i++)
+                m_calm.m_points[i].setValue(0.0f, 0.0f, 0.0f);
+            m_calm.m_top_speed = 0.0f;
+        }
+    };
 private:
     AbstractKart*       m_owner;
     Vec3                m_origin;
-    Vec3                m_velocity;
+    /** Where the owner was driving, or 0 for a wave without a calm zone. */
+    Vec3                m_direction;
+    /** Follows from the origin and the direction. */
+    CalmZone            m_calm;
+    Exit                m_exit;
+    /** The direction of the calm zone at the exit. */
+    Vec3                m_exit_direction;
     int                 m_age_ticks;
+    /** World ticks when it started. */
+    int                 m_start_ticks;
     bool                m_finished;
     bool                m_active;
     bool                m_has_confirmed_state;
@@ -41,18 +86,28 @@ private:
 
     static std::string makeIdentity(AbstractKart* owner, int created_ticks);
     void ensureKartCapacity();
-    void affectKart(AbstractKart* kart, float distance);
+    void hitShield(AbstractKart* kart);
+    void findExit(float previous_radius, float current_radius);
+    void showExit() const;
 
 public:
     TimeDilationWaveProjectile(AbstractKart* owner, const Vec3& origin,
-                                const Vec3& velocity);
+                                const Vec3& direction);
 
     void setNetworkIdentity(const std::string& identity)
         { setUniqueIdentity(identity); }
 
     bool update(int ticks);
     bool isFinished() const { return m_finished; }
-    void refire(const Vec3& origin, const Vec3& velocity);
+    void refire(const Vec3& origin, const Vec3& direction);
+    float getLapse(const btVector3& position, float time) const;
+    static float getDuration();
+    static Vec3 getCalmDirection(const AbstractKart* owner);
+    static CalmZone findCalmZone(const AbstractKart* owner, const Vec3& origin,
+                                 const Vec3& direction);
+    static float computeLapse(const btVector3& offset, float age,
+                              float c_light, float duration,
+                              const CalmZone& calm, const Exit& exit);
     void resetKartPosition(unsigned int kart_id, const Vec3& position);
 
     static bool crossedWavefront(const Vec3& previous_position,

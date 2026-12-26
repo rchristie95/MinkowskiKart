@@ -1388,6 +1388,11 @@ void World::update(int ticks)
     // which causes all AI steering commands set. So in the following
     // physics update the new steering is taken into account.
     const int kart_amount = (int)m_karts.size();
+    if (Relativity::isEnabled())
+    {
+        for (int i = 0; i < kart_amount; i++)
+            m_karts[i]->beginLapse();
+    }
     for (int i = 0 ; i < kart_amount; ++i)
     {
         Controller* controller = m_karts[i]->getController();
@@ -1421,6 +1426,9 @@ void World::update(int ticks)
             btRigidBody *body = m_karts[i]->getBody();
             if (!body)
                 continue;
+
+            // Before the test, since this can be another speed of light
+            m_karts[i]->endLapse(ticks);
 
             bool was_clamped = false;
             const btVector3 velocity = Relativity::clampVelocityToC(

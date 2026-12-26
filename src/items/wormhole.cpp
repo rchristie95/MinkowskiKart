@@ -459,8 +459,8 @@ void Wormhole::updateLensingAnchor() const
     }
 
     // It opens when its light arrives
-    const double opened = stk_config->ticks2Time(m_expiry_ticks) -
-        m_st_lifetime;
+    const double opened = stk_config->ticks2Time(
+        World::getWorld()->getTicksSinceStart() - (int)m_ticks_since_thrown);
 
     // Pick whichever endpoint is closer to the active camera so the
     // Interstellar-style lens sits on the mouth the player is actually
@@ -1046,3 +1046,151 @@ void Wormhole::getMinimapPositions(std::vector<Vec3>* positions) const
     positions->push_back(m_endpoint_transforms[0].getOrigin());
     positions->push_back(m_endpoint_transforms[1].getOrigin());
 }   // getMinimapPositions
+
+// ----------------------------------------------------------------------------
+bool Wormhole::isOpen() const
+{
+    return m_has_server_state && m_have_endpoints &&
+        World::getWorld()->getTicksSinceStart() < m_expiry_ticks;
+}   // isOpen
+
+// ----------------------------------------------------------------------------
+/** Adds both directions through this wormhole, if it is open at a time. The
+ *  mouths are at rest and both ways are free, so nothing gets back to a place
+ *  before it left. */
+void Wormhole::getShortcuts(float time,
+                            std::vector<Spacetime::Shortcut>* shortcuts) const
+{
+    const float opened = stk_config->ticks2Time(
+        World::getWorld()->getTicksSinceStart() - (int)m_ticks_since_thrown);
+    if (time < opened || time > stk_config->ticks2Time(m_expiry_ticks))
+        return;
+    for (int i = 0; i < 2; i++)
+    {
+        const btTransform& entry = m_endpoint_transforms[i];
+        const btTransform& exit = m_endpoint_transforms[1 - i];
+        Spacetime::Shortcut shortcut;
+        shortcut.m_entry    = entry.getOrigin();
+        shortcut.m_exit     = exit.getOrigin();
+        shortcut.m_radius   = m_st_trigger_radius;
+        shortcut.m_rotation = exit.getRotation() *
+                              entry.getRotation().inverse();
+        shortcut.m_opened   = opened;
+        shortcuts->push_back(shortcut);
+    }
+}   // getShortcuts
+
+// ----------------------------------------------------------------------------
+/** Tests if an item gets into a mouth from outside in a physics step. Whatever
+ *  is inside of one mouth is also inside of the other one, so it continues at
+ *  the same place in the other mouth, flies through it and comes out in front.
+ *  This also is why it isn't sent back: it never enters the other mouth from
+ *  outside.
+ *  \param radius Size of the item. If it doesn't fit, this wormhole closes.
+ *  \param[out] change Moves the item to the other mouth.
+ *  \return True if the item goes through. */
+bool Wormhole::isEntered(const btVector3& from, const btVector3& to,
+                         float radius, btTransform* change)
+{
+    const btVector3 step = to - from;
+    const float length = step.length();
+    if (length < 1.0e-5f)
+        return false;
+    const btVector3 direction = step / length;
+    const float mouth_radius = m_st_trigger_radius;
+    // Distance to the first point of a sphere on a line, or false
+    auto get_contact = [&](const btVector3& start, const btVector3& line,
+                           const btVector3& centre, float* distance)
+    {
+        const btVector3 offset = start - centre;
+        const float b = offset.dot(line);
+        const float d = b * b - offset.length2() + mouth_radius * mouth_radius;
+        if (d < 0.0f)
+            return false;
+        *distance = -b - sqrtf(d);
+        return true;
+    };
+
+    for (int i = 0; i < 2; i++)
+    {
+        const btTransform& entry = m_endpoint_transforms[i];
+        const btTransform& exit = m_endpoint_transforms[1 - i];
+        float distance;
+        if (!get_contact(from, direction, entry.getOrigin(), &distance) ||
+            distance < 0.0f || distance > length)
+            continue;
+        if (radius > mouth_radius)
+        {
+            // It collapses like at the end of its life
+            m_expiry_ticks = std::min(m_expiry_ticks, World::getWorld()
+                ->getTicksSinceStart() + stk_config->time2Ticks(1.0f));
+            if (getenv("MK_GIVE_POWERUP"))
+            {
+                Log::info("Wormhole", "Closes at %f, because of an item with "
+                    "a radius of %f.", stk_config->ticks2Time(m_expiry_ticks),
+                    radius);
+            }
+            return false;
+        }
+
+        btTransform through = exit * entry.inverse();
+        btVector3 position = through * to;
+
+        // The road can have a different slope there
+        btVector3 normal = getUp(entry), new_normal = getUp(exit);
+        const float height = getHeight(to, getUp(entry), &normal);
+        const float new_height =
+            getHeight(position, getUp(exit), &new_normal);
+        normal = through.getBasis() * normal;
+        const float MAX_SLOPE = 0.7f;
+        if (normal.angle(new_normal) < MAX_SLOPE)
+        {
+            through.setRotation(shortestArcQuat(normal, new_normal) *
+                                through.getRotation());
+        }
+        const btVector3 new_direction = through.getBasis() * direction;
+        if (new_height < height)
+        {
+            position += getUp(exit) *
+                std::min(height - new_height, 2.0f * mouth_radius);
+        }
+        // Always a bit inside, so that the next step starts there
+        const float MIN_DEPTH = 0.2f;
+        if (get_contact(position, new_direction, exit.getOrigin(), &distance) &&
+            distance > -MIN_DEPTH - length)
+            position += new_direction * (distance + MIN_DEPTH + length);
+
+        *change = through;
+        change->setOrigin(position - through.getBasis() * to);
+        if (getenv("MK_GIVE_POWERUP"))
+        {
+            Log::info("Wormhole", "Item enters mouth %d at %f %f %f, continues "
+                "at %f %f %f, %.2f and %.2f above the road.", i,
+                to.x(), to.y(), to.z(), position.x(), position.y(),
+                position.z(), height, getHeight(position, getUp(exit)));
+        }
+        return true;
+    }
+    return false;
+}   // isEntered
+
+// ----------------------------------------------------------------------------
+/** Returns how far a point near a mouth is above the road, negative if it is
+ *  below, or a large value if there is no road.
+ *  \param[out] normal Changed to the one of the road, if there is one. */
+float Wormhole::getHeight(const btVector3& position, const btVector3& up,
+                          btVector3* normal) const
+{
+    // Not from too high, there can be another road above
+    const float range = m_st_trigger_radius;
+    Vec3 hit, hit_normal;
+    const Material* material = NULL;
+    Track::getCurrentTrack()->getTriangleMesh().castRay(
+        Vec3(position + up * range), Vec3(position - up * range * 2.0f), &hit,
+        &material, &hit_normal);
+    if (!material)
+        return 1000.0f;
+    if (normal && hit_normal.length2() > 0.5f)
+        *normal = hit_normal.normalized();
+    return (float)(position - hit).dot(up);
+}   // getHeight

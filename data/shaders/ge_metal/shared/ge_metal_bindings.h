@@ -99,6 +99,8 @@ struct GECameraBuffer
     metal::float4   m_wormhole;
     metal::float4   m_grav_wave;
     metal::float4   m_grav_wave_light;
+    metal::float4   m_grav_wave_calm[3];
+    metal::float4   m_grav_wave_exit[4];
     metal::float4x4 m_previous_pv_matrix;
     metal::float4   m_motion_blur;
     metal::float4   m_compactification;

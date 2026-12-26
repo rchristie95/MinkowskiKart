@@ -76,7 +76,7 @@
                 <div width="100%" proportion="1" layout="horizontal-row">
                     <icon align="center" width="8%" height="100%" icon="gui/icons/time-dilation-icon.png"/>
                     <spacer width="3%" height="100%"/>
-        <bubble proportion="1" height="100%" text="Variable Speed of Light: Halve the speed of light for your fellow racers and not yourself. Laugh while their world smears around them."/>
+        <bubble proportion="1" height="100%" text="Variable Speed of Light: Send out a wave that slows down light and time behind it for three seconds. The road ahead of you is left out, so keep driving. Laugh while the world smears around the others."/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_time-dilation" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>

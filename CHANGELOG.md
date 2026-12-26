@@ -2,6 +2,19 @@
 
 This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart history remains available in Git.
 
+## Unreleased
+
+- Zipper pads on the ground are moving belts, like a travelator. The boost is the same as before in their direction. Karts that drive against a belt are braked and carried back.
+- All power-ups follow the same rules of relativity for all observers:
+  - Photons fly along the road at exactly the speed of light, no matter how fast the kart is. They dazzle longer if they arrive blueshifted. The kart that fired is pulled only when light from the hit has come back.
+  - Asteroids, black holes and anti-karticles are always slower than light. Black holes thrown forwards hit distant fast karts less often than before.
+  - Black holes pull karts nearby. The kart that throws one is safe from it for four seconds.
+  - Time dilation slows down light and time for everybody in the region behind the wave, for three seconds. The road ahead of the kart that uses it is left out. The effect no longer depends on the rank.
+  - Asteroids, black holes, photons, anti-karticles and waves of time dilation go through wormholes, and so does the light of karts and projectiles.
+  - When a warp bubble ends, the kart has the speed again that it had before the bubble.
+- Computer drivers take into account how long photons, asteroids and black holes need to their target, and use the part of the road where light is less slow.
+- Online, all players and the server need this version.
+
 ## 2.2.1 — 2026-12-26
 
 - Driving is smoother: karts, the camera and the relativistic view now turn with every frame instead of with every physics step. The physics hasn't changed.

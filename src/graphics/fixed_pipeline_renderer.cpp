@@ -139,7 +139,7 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
 
             SP::sp_cur_player = i;
             SP::updateRelativityKartVelocities(i);
-            std::array<float, 46> relativity_tail =
+            std::array<float, 74> relativity_tail =
                 SP::getRelativityUBOTail(i);
             if (test_wave && camera->getKart())
             {

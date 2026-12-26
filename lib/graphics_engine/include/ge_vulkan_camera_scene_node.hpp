@@ -31,6 +31,8 @@ float m_black_holes[16];            // 4x [wx, wy, wz, radius] (radius=0 = slot 
 float m_wormhole[4];                // [wx, wy, wz, radius] (radius=0 = inactive)
 float m_grav_wave[4];               // [origin.xyz, speed] (speed=0 = inactive)
 float m_grav_wave_light[4];        // [see getGravWave in sp_base.cpp, .w = age]
+float m_grav_wave_calm[12];        // 3x [point on the way of its calm zone, .w of the first = top speed]
+float m_grav_wave_exit[16];        // [end of a wormhole relative to the origin, way to it (0 = none)], 3x calm zone
 // Screen-space post effect parameters (displace_color.frag)
 irr::core::matrix4 m_previous_pv_matrix; // previous frame projection*view
 float m_motion_blur[4];             // [boost_amount, exposure, blur_limit, 0]
@@ -61,8 +63,8 @@ GEVulkanCameraUBO()
     // make sure cameras that never get fed (RTT previews, menus) read all
     // effects as disabled instead of stack garbage.
     // Contiguous relativity block: params/beta/observer/bubble (4 vec4 = 16) +
-    // black_holes (16) + wormhole (4) + grav_wave (8) = 44 floats.
-    memset(m_relativity_params, 0, sizeof(float) * (4 * 4 + 16 + 4 + 8));
+    // black_holes (16) + wormhole (4) + grav_wave (36) = 72 floats.
+    memset(m_relativity_params, 0, sizeof(float) * (4 * 4 + 16 + 4 + 36));
     memset(m_motion_blur, 0, sizeof(m_motion_blur));
     memset(m_compactification, 0, sizeof(m_compactification));
     memset(m_godrays_pos, 0, sizeof(m_godrays_pos));
@@ -112,7 +114,7 @@ public:
     // ------------------------------------------------------------------------
     const GEVulkanCameraUBO* const getUBOData() const   { return &m_ubo_data; }
     // ------------------------------------------------------------------------
-    // Feed the 46-float array produced by buildRelativityUBOTail() into the
+    // Feed the 74-float array produced by buildRelativityUBOTail() into the
     // camera UBO so Vulkan shaders can read the same relativistic parameters
     // that the SP/OpenGL pipeline writes to its own UBO.
     void setRelativityData(const float* tail)
@@ -123,14 +125,15 @@ public:
         // tail[14..17]= relativity_bubble
         // tail[18..33]= black_holes[4]
         // tail[34..37]= wormhole
-        // tail[38..45]= grav_wave, grav_wave_light
+        // tail[38..73]= grav_wave, grav_wave_light, grav_wave_calm,
+        //               grav_wave_exit
         memcpy(m_ubo_data.m_relativity_params,       tail + 2,  16);
         memcpy(m_ubo_data.m_relativity_beta,          tail + 6,  16);
         memcpy(m_ubo_data.m_relativity_observer_pos,  tail + 10, 16);
         memcpy(m_ubo_data.m_relativity_bubble,         tail + 14, 16);
         memcpy(m_ubo_data.m_black_holes,               tail + 18, 64);
         memcpy(m_ubo_data.m_wormhole,                  tail + 34, 16);
-        memcpy(m_ubo_data.m_grav_wave,                 tail + 38, 32);
+        memcpy(m_ubo_data.m_grav_wave,                 tail + 38, 144);
     }
     // ------------------------------------------------------------------------
     // [apparent position, radius] of MAX_WARP_BUBBLES warp bubbles, or a radius

@@ -9,6 +9,8 @@ out vec4 FragColor;
 #stk_include "utils/getRGBfromCIEXxy.frag"
 #stk_include "utils/doppler_mark.frag"
 #stk_include "utils/relativity_color.frag"
+#stk_include "utils/relativity_visual.vert"
+#stk_include "utils/slow_light.frag"
 
 void main()
 {
@@ -235,6 +237,32 @@ void main()
 
     col.xyz = applyDopplerShift(col.xyz, eyedir,
         texture(diffuse_color, uv).w);
+
+    // The region of slow time behind a wave, see displace_color.frag
+    float depth = texture(dtex, uv).x;
+    if (u_grav_wave.w > 0.0 && depth < 1.0)
+    {
+        vec4 view_pos = u_inverse_projection_matrix *
+            vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
+        view_pos /= view_pos.w;
+        vec3 position = (u_inverse_view_matrix * view_pos).xyz;
+        float age = u_grav_wave_light.w;
+        if (relativityVisualsEnabled())
+        {
+            vec3 eye = u_relativity_observer_pos.xyz;
+            float eye_distance = distance(position, eye);
+            age -= eye_distance < u_grav_wave_light.x ?
+                eye_distance * u_grav_wave_light.y / u_grav_wave_light.x :
+                u_grav_wave_light.y +
+                (eye_distance - u_grav_wave_light.x) * u_grav_wave_light.z;
+            position = eye + eye_distance *
+                transformObserverRayToWorldDirection(position - eye);
+        }
+        float front;
+        float slowdown = getTimeSlowdown(position - u_grav_wave.xyz, age,
+            u_grav_wave.w, u_grav_wave_calm, u_grav_wave_exit, front);
+        col.xyz = shadeSlowTime(col.xyz, slowdown, front);
+    }
 
     // Uncharted2 tonemap with Auria's custom coefficients
     vec4 perChannel = (col * (6.9 * col + .5)) / (col * (5.2 * col + 1.7) + 0.06);

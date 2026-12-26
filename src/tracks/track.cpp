@@ -81,6 +81,7 @@
 #include "tracks/model_definition_loader.hpp"
 #include "tracks/track_manager.hpp"
 #include "tracks/track_object_manager.hpp"
+#include "tracks/zipper_belts.hpp"
 #include "utils/constants.hpp"
 #include "utils/log.hpp"
 #include "mini_glm.hpp"
@@ -414,6 +415,10 @@ void Track::cleanup()
         delete m_animated_textures[i];
     }
     m_animated_textures.clear();
+
+    if (m_zipper_belts)
+        m_zipper_belts->removeGraphics();
+    m_zipper_belts.reset();
 
     for (unsigned int i = 0; i < m_all_nodes.size(); i++)
     {
@@ -1705,6 +1710,10 @@ bool Track::loadMainTrack(const XMLNode &root)
         m_all_nodes.push_back(ghost_texture_nodes[i]);
     }
 
+    m_zipper_belts = std::make_shared<ZipperBelts>();
+    for (scene::ISceneNode *node : m_all_nodes)
+        m_zipper_belts->addNode(node);
+
     // Free the tangent (track mesh) after converting to physics
     if (GUIEngine::isNoGraphics())
         tangent_mesh->freeMeshVertexBuffer();
@@ -1832,6 +1841,8 @@ void Track::updateGraphics(float dt)
     {
         m_animated_textures[i]->update(dt);
     }
+    if (m_zipper_belts)
+        m_zipper_belts->updateGraphics();
     m_item_manager->updateGraphics(dt);
 
 }   // updateGraphics
@@ -2311,6 +2322,10 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
 
     // Init all track objects
     m_track_object_manager->init();
+    // Some pads belong to objects
+    m_zipper_belts->addAllNodes(
+        irr_driver->getSceneManager()->getRootSceneNode());
+    m_zipper_belts->createGraphics();
     main_loop->renderGUI(5300);
 
 

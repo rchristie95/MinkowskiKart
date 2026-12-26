@@ -39,6 +39,7 @@ class Rewinder;
 class TimeDilationWaveProjectile;
 class Track;
 class Vec3;
+class Wormhole;
 
 /**
   * \ingroup items
@@ -101,14 +102,18 @@ public:
                                            PowerupManager::PowerupType type);
     void             newTimeDilationWave(AbstractKart* kart,
                                           const Vec3& origin,
-                                          const Vec3& velocity);
+                                          const Vec3& direction);
     void             removeTimeDilationWave(const std::string& uid);
+    float            getTimeDilationLapse(const btVector3& position,
+                                          float time) const;
     void             resetTimeDilationWaveKartPosition(AbstractKart* kart);
     // ------------------------------------------------------------------------
     std::vector<Vec3> getWormholePositions();
     // ------------------------------------------------------------------------
     void              getWormholeEndpoints(std::vector<Vec3>* entries,
                                            std::vector<Vec3>* exits);
+    // ------------------------------------------------------------------------
+    void              getWormholes(std::vector<Wormhole*>* wormholes) const;
     // ------------------------------------------------------------------------
     void addByUID(const std::string& uid, std::shared_ptr<Flyable> f)
                                              { m_active_projectiles[uid] = f; }

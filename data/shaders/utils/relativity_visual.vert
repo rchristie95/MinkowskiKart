@@ -1,7 +1,10 @@
+#ifndef RELATIVITY_VISUALS_ENABLED
+#define RELATIVITY_VISUALS_ENABLED
 bool relativityVisualsEnabled()
 {
     return u_relativity_params.x > 0.5;
 }
+#endif
 
 vec4 applyRelativisticVisualPosition(vec4 world_position, vec3 object_velocity,
                                      float visual_fade);

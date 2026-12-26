@@ -258,17 +258,17 @@ std::shared_ptr<Flyable>
 // -----------------------------------------------------------------------------
 void ProjectileManager::newTimeDilationWave(AbstractKart* kart,
                                              const Vec3& origin,
-                                             const Vec3& velocity)
+                                             const Vec3& direction)
 {
     if (!kart)
         return;
     auto wave = std::make_shared<TimeDilationWaveProjectile>(
-        kart, origin, velocity);
+        kart, origin, direction);
     const std::string uid = wave->getUniqueIdentity();
     auto it = m_active_time_dilation_waves.find(uid);
     if (it != m_active_time_dilation_waves.end())
     {
-        it->second->refire(origin, velocity);
+        it->second->refire(origin, direction);
         return;
     }
     m_active_time_dilation_waves[uid] = wave;
@@ -282,6 +282,18 @@ void ProjectileManager::removeTimeDilationWave(const std::string& uid)
     m_active_time_dilation_waves.erase(uid);
 }   // removeTimeDilationWave
 
+// -----------------------------------------------------------------------------
+/** The product of the lapses of all waves at a place. */
+float ProjectileManager::getTimeDilationLapse(const btVector3& position,
+                                              float time) const
+{
+    float lapse = 1.0f;
+    for (auto& wave : m_active_time_dilation_waves)
+        lapse *= wave.second->getLapse(position, time);
+    return lapse;
+}   // getTimeDilationLapse
+
+// -----------------------------------------------------------------------------
 void ProjectileManager::resetTimeDilationWaveKartPosition(AbstractKart* kart)
 {
     for (auto& wave : m_active_time_dilation_waves)
@@ -389,6 +401,20 @@ void ProjectileManager::getWormholeEndpoints(std::vector<Vec3>* entries,
         exits->emplace_back(wormhole->getExitPosition());
     } // loop over projectiles
 } // getWormholeEndpoints
+
+// ----------------------------------------------------------------------------
+/** Returns all wormholes that are open, in the same order on all computers. */
+void ProjectileManager::getWormholes(std::vector<Wormhole*>* wormholes) const
+{
+    for (auto& p : m_active_projectiles)
+    {
+        if (p.second->getType() != PowerupManager::POWERUP_WORMHOLE)
+            continue;
+        Wormhole* wormhole = dynamic_cast<Wormhole*>(p.second.get());
+        if (wormhole && wormhole->isOpen())
+            wormholes->push_back(wormhole);
+    }
+}   // getWormholes
 
 // -----------------------------------------------------------------------------
 std::string ProjectileManager::getUniqueIdentity(AbstractKart* kart,

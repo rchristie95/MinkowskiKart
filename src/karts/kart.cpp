@@ -80,12 +80,14 @@
 #include "race/history.hpp"
 #include "relativity/observer_snapshot.hpp"
 #include "relativity/relativity_math.hpp"
+#include "relativity/spacetime_field.hpp"
 #include "tracks/terrain_info.hpp"
 #include "tracks/drive_graph.hpp"
 #include "tracks/drive_node.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_manager.hpp"
 #include "tracks/track_sector.hpp"
+#include "tracks/zipper_belts.hpp"
 #include "utils/constants.hpp"
 #include "utils/helpers.hpp"
 #include "utils/log.hpp"
@@ -142,6 +144,9 @@ Kart::Kart (const std::string& ident, unsigned int world_kart_id,
     m_boosted_ai           = false;
     m_type                 = RaceManager::KT_AI;
     m_flying               = false;
+    m_beta_before_bubble   = -1.0f;
+    m_lapse                = 1.0f;
+    m_is_lapse_of_bubble   = false;
 
     m_xyz_history_size     = stk_config->time2Ticks(XYZ_HISTORY_TIME);
 
@@ -326,6 +331,7 @@ Kart::~Kart()
 void Kart::reset()
 {
     m_body_motion.reset();
+    m_beta_before_bubble = -1.0f;
     if (m_flying && !isGhostKart())
     {
         m_flying = false;
@@ -398,6 +404,8 @@ void Kart::reset()
     m_ticks_last_zipper    = 0;
     m_speed                = 0.0f;
     m_relativistic_state.reset();
+    m_lapse                = 1.0f;
+    m_is_lapse_of_bubble   = false;
     m_clock_ticks          = 0;
     m_clock_ticks_fraction = 0.0;
     m_current_lean         = 0.0f;
@@ -621,14 +629,16 @@ void Kart::setPosition(int p)
 // -----------------------------------------------------------------------------
 /** Sets that the view is blocked by a plunger. The duration depends on
  *  the difficulty, see KartPorperties getPhotonInFaceTime.
+ *  \param strength Multiplies the duration.
  */
-void Kart::blockViewWithPhoton()
+void Kart::blockViewWithPhoton(float strength)
 {
     // Avoid that a plunger extends the plunger time
     if(m_view_blocked_by_plunger<=0 && !isShielded())
     {
         m_view_blocked_by_plunger = (int16_t)
-            stk_config->time2Ticks(m_kart_properties->getPhotonInFaceTime());
+            stk_config->time2Ticks(strength *
+                m_kart_properties->getPhotonInFaceTime());
     }
     if(isShielded())
     {
@@ -1029,7 +1039,7 @@ void Kart::finishedRace(float time, bool from_server)
     const double proper_time = m_relativistic_state.m_proper_time_s;
     const double remaining =
         (double)time - m_relativistic_state.m_coordinate_time_s;
-    double rate = 1.0 / m_relativistic_state.m_gamma;
+    double rate = m_lapse / m_relativistic_state.m_gamma;
     if (remaining > 0.1 && m_relativistic_state.m_coordinate_time_s > 0.0)
         rate = proper_time / m_relativistic_state.m_coordinate_time_s;
     m_finish_proper_time =
@@ -1266,7 +1276,9 @@ float Kart::getActualWheelForce()
     const std::vector<float>& gear_ratio=m_kart_properties->getGearSwitchRatio();
     for(unsigned int i=0; i<gear_ratio.size(); i++)
     {
-        if(m_speed <= m_kart_properties->getEngineMaxSpeed() * gear_ratio[i])
+        // The engine works at the speed that is measured where the kart is
+        if(m_speed <= m_kart_properties->getEngineMaxSpeed() * gear_ratio[i] *
+                      m_lapse)
         {
             assert(!std::isnan(m_kart_properties->getEnginePower()));
             assert(!std::isnan(m_kart_properties->getGearPowerIncrease()[i]));
@@ -1358,6 +1370,40 @@ const Material* Kart::getTriggeredZipperMaterial() const
 
     return NULL;
 }   // getTriggeredZipperMaterial
+
+// ------------------------------------------------------------------------
+/** The belt of a zipper pad carries a kart that is slower than the belt, e.g.
+ *  one that stands on it. Faster karts are not slowed down.
+ *  \return False if the kart drives against the belt. Then the pad can't be a
+ *          boost, because it would push the kart in the wrong direction. */
+bool Kart::moveWithZipperBelt(int ticks)
+{
+    const World *world = World::getWorld();
+    const ZipperBelts *belts = Track::getCurrentTrack()->getZipperBelts();
+    const ZipperBelts::Belt *belt = belts ? belts->getBelt(getXYZ(),
+        getTrans().getBasis().getColumn(1)) : NULL;
+    if (!belt || !isOnGround() || world->isStartPhase())
+        return true;
+
+    const btVector3 velocity = m_body->getLinearVelocity();
+    const float along = velocity.dot(belt->m_direction);
+    // A black hole etc. can make the light at the kart slower
+    const float c_light = Relativity::getPhysicsCLightForKart(this);
+    const float belt_speed =
+        std::min(ZipperBelts::getSpeed(belt->m_material), 0.9f * c_light);
+    if (along < belt_speed)
+    {
+        // The wheels slip until the kart is as fast as the belt
+        const float grip = 40.0f;   // m/s^2
+        const float change = std::min(belt_speed - along,
+            grip * stk_config->ticks2Time(ticks));
+        m_body->setLinearVelocity(Relativity::clampVelocityToC(
+            velocity + belt->m_direction * change,
+            Relativity::getMaxCoordinateSpeedForKart(this)));
+        m_body->activate();
+    }
+    return along > -0.5f;
+}   // moveWithZipperBelt
 
 // ------------------------------------------------------------------------
 /** Enables a kart shield protection for a certain amount of time.
@@ -1472,7 +1518,7 @@ void Kart::eliminate()
 void Kart::update(int ticks)
 {
     m_clock_ticks_fraction += ticks *
-        Relativity::getKartClockRate(m_relativistic_state.m_gamma);
+        Relativity::getKartClockRate(m_relativistic_state.m_gamma / m_lapse);
     m_clock_ticks = (int)m_clock_ticks_fraction;
     m_clock_ticks_fraction -= m_clock_ticks;
     if (m_network_finish_check_ticks > 0 &&
@@ -1493,17 +1539,28 @@ void Kart::update(int ticks)
     // powerup type so it can be tested / fired on demand (e.g. black-hole,
     // wormhole, zipper, photon, asteroid, anti-karticle, time-dilation,
     // maxwell-boltzmann, super_position, warp-bubble). Aids visual debugging
-    // of the powerup effects without grinding for item boxes.
-    static const PowerupManager::PowerupType debug_powerup = []()
+    // of the powerup effects without grinding for item boxes. With several
+    // names, separated by commas, the karts get them in turn, one at a time.
+    static const std::vector<PowerupManager::PowerupType> debug_powerups = []()
     {
+        std::vector<PowerupManager::PowerupType> types;
         const char* n = getenv("MK_GIVE_POWERUP");
-        return n ? powerup_manager->getPowerupType(n) :
-            PowerupManager::POWERUP_NOTHING;
+        for (const std::string& name : StringUtils::split(std::string(n ? n : ""), ','))
+        {
+            types.push_back(powerup_manager->getPowerupType(name));
+            if (types.back() == PowerupManager::POWERUP_NOTHING)
+                types.pop_back();
+        }
+        return types;
     }();
-    if (debug_powerup != PowerupManager::POWERUP_NOTHING &&
+    if (!debug_powerups.empty() &&
         m_powerup->getType() == PowerupManager::POWERUP_NOTHING)
     {
-        setPowerup(debug_powerup, 5);
+        const int turn = World::getWorld()->getTicksSinceStart() /
+                         stk_config->time2Ticks(1.5f);
+        setPowerup(debug_powerups[(getWorldKartId() + turn) %
+                                  debug_powerups.size()],
+                   debug_powerups.size() > 1 ? 1 : 5);
     }
 
     // Reset any instant speed increase or speed floor in the bullet kart
@@ -1756,6 +1813,10 @@ void Kart::update(int ticks)
     if (!m_flying)
     {
         float g = Track::getCurrentTrack()->getGravity();
+        // Where time is slow, a jump takes longer but has the same shape. On the
+        // ground it would only change how far the suspension gives in.
+        if (!isOnGround())
+            g *= m_lapse * m_lapse;
         Vec3 gravity(0.0f, -g, 0.0f);
         btRigidBody *body = getVehicle()->getRigidBody();
 
@@ -1856,8 +1917,11 @@ void Kart::update(int ticks)
             if (!RaceManager::get()->isTutorialMode() ||
                 m_controller->isPlayerController())
             {
-                handleZipper(zipper_material);
-                showZipperFire();
+                if (moveWithZipperBelt(ticks))
+                {
+                    handleZipper(zipper_material);
+                    showZipperFire();
+                }
             }
         }
         else
@@ -1910,7 +1974,8 @@ void Kart::update(int ticks)
             m_kart_model->getAnimation() == KartModel::AF_DEFAULT)
         {
             float v = getVelocity().getY();
-            float force = Track::getCurrentTrack()->getGravity();
+            float force = Track::getCurrentTrack()->getGravity() *
+                          m_lapse * m_lapse;
             // Velocity / force is the time it takes to reach the peak
             // of the jump (i.e. when vertical speed becomes 0). Assuming
             // that jump start height and end height are the same, it will
@@ -1998,23 +2063,20 @@ bool Kart::isUsingNitro() const
 //-----------------------------------------------------------------------------
 float Kart::getCLightTarget(CLightTargetKind* kind) const
 {
-    if (m_attachment &&
-        m_attachment->getType() == Attachment::ATTACH_TIME_DILATION &&
-        m_attachment->isTimeDilationActive())
-    {
-        // Distance-scaled by the gravitational wave: 0.5 (c/2) at the blast
-        // centre, rising toward 1.0 (normal c) at the 50 m edge.
-        if (kind)
-            *kind = C_LIGHT_TARGET_HALF_NORMAL;
-        return m_attachment->getTimeDilationCFactor() *
-               Relativity::getConfiguredNormalCLight();
-    }
-
     if (m_max_speed->isSpeedIncreaseActive(MaxSpeed::MS_INCREASE_WARP_BUBBLE))
     {
         if (kind)
             *kind = C_LIGHT_TARGET_POWERUP;
         return Relativity::getConfiguredPowerupCLight();
+    }
+
+    // Behind a wave of time dilation this is 0.5 at its origin, rising to 1 at
+    // a distance of 75 m
+    if (m_lapse < 1.0f)
+    {
+        if (kind)
+            *kind = C_LIGHT_TARGET_SLOW_TIME;
+        return m_lapse * Relativity::getConfiguredNormalCLight();
     }
 
     if (kind)
@@ -2047,6 +2109,49 @@ bool Kart::isAnyPowerupActive() const
 }
 
 //-----------------------------------------------------------------------------
+/** Returns the lapse at the place of this kart.
+ *  \param ticks How far the current time step has already moved it.
+ */
+float Kart::findLapse(int ticks, bool* is_bubble) const
+{
+    *is_bubble =
+        m_max_speed->isSpeedIncreaseActive(MaxSpeed::MS_INCREASE_WARP_BUBBLE) != 0;
+    if (*is_bubble || !m_body || isGhostKart())
+        return 1.0f;
+    return Spacetime::getLapse(m_body->getWorldTransform().getOrigin(),
+        stk_config->ticks2Time(World::getWorld()->getTicksSinceStart() + ticks));
+}   // findLapse
+
+//-----------------------------------------------------------------------------
+void Kart::beginLapse()
+{
+    // This is the same value as at the end of the last step, except after a
+    // rewind
+    m_lapse = findLapse(0, &m_is_lapse_of_bubble);
+}   // beginLapse
+
+//-----------------------------------------------------------------------------
+/** The momentum doesn't change if light and time get slower everywhere around
+ *  the kart. Then it keeps the ratio of its speed to that of light, and thus its
+ *  Lorentz factor. The front of a wave would also push it, which is ignored.
+ */
+void Kart::endLapse(int ticks)
+{
+    const float old_lapse = m_lapse;
+    const bool was_bubble = m_is_lapse_of_bubble;
+    m_lapse = findLapse(ticks, &m_is_lapse_of_bubble);
+    // The speed of a warp bubble doesn't depend on that of light
+    if (was_bubble || m_is_lapse_of_bubble || m_lapse == old_lapse)
+        return;
+    const float factor = m_lapse / old_lapse;
+    m_body->setLinearVelocity(m_body->getLinearVelocity() * factor);
+    m_body->setInterpolationLinearVelocity(m_body->getLinearVelocity());
+    // It also turns slower, so it stays on the same curve
+    m_body->setAngularVelocity(m_body->getAngularVelocity() * factor);
+    m_body->setInterpolationAngularVelocity(m_body->getAngularVelocity());
+}   // endLapse
+
+//-----------------------------------------------------------------------------
 /** Updates preferred-frame relativistic diagnostics for this kart.
  */
 void Kart::updateRelativisticState(int ticks)
@@ -2066,11 +2171,47 @@ void Kart::updateRelativisticState(int ticks)
     const float c_light = Relativity::getPhysicsCLightForKart(this);
 
     Relativity::updateState(&m_relativistic_state, getVelocity(), m_speed, dt,
-                            c_light);
+                            c_light, m_lapse);
 }   // updateRelativisticState
 
+// ----------------------------------------------------------------------------
+/** A warp bubble moves the space in it, so its speed is not limited by light.
+ *  For that space the kart keeps the speed that it had before. When the bubble
+ *  ends, only this speed is left.
+ */
+void Kart::updateWarpBubble()
+{
+    if (!Relativity::isEnabled())
+        return;
+    const float c_light = Spacetime::getLocalCLight(getXYZ(),
+        stk_config->ticks2Time(World::getWorld()->getTicksSinceStart()));
+    if (m_max_speed->isSpeedIncreaseActive(MaxSpeed::MS_INCREASE_WARP_BUBBLE) &&
+        isShielded())
+    {
+        // As a part of the speed of light, since that can change until then
+        if (m_beta_before_bubble < 0.0f)
+        {
+            m_beta_before_bubble = std::min(getVelocity().length() / c_light,
+                                            Relativity::getConfiguredMaxBeta());
+        }
+        return;
+    }
+    if (m_beta_before_bubble < 0.0f)
+        return;
+    // Also if e.g. a banana or a hit ended the bubble
+    m_max_speed->endSpeedIncrease(MaxSpeed::MS_INCREASE_WARP_BUBBLE);
+    const btVector3 velocity = m_body->getLinearVelocity();
+    const float speed = velocity.length();
+    const float speed_before = m_beta_before_bubble * c_light;
+    m_beta_before_bubble = -1.0f;
+    if (speed > speed_before && !m_kart_animation)
+        m_body->setLinearVelocity(velocity * (speed_before / speed));
+}   // updateWarpBubble
+
+// ----------------------------------------------------------------------------
 void Kart::syncPostPhysicsState(int ticks)
 {
+    updateWarpBubble();
     updateSpeed();
     updateRelativisticState(ticks);
 }   // syncPostPhysicsState
@@ -3006,10 +3147,10 @@ float Kart::applyAirFriction(float engine_power)
     engine_power += compense_linear_slowdown;
 
     // The result will always be a positive number
-    float friction_intensity = fabsf(getSpeed());
+    float friction_intensity = fabsf(getSpeed()) / m_lapse;
 
     // Not a pure quadratic evolution as it would be too brutal
-    friction_intensity *= sqrt(friction_intensity)*5;
+    friction_intensity *= sqrt(friction_intensity)*5 * m_lapse * m_lapse;
 
     // Apply parachute physics
     // Currently, all karts have the same base friction
@@ -3044,6 +3185,11 @@ void Kart::updateEnginePowerAndBrakes(int ticks)
     {
         engine_power*= m_kart_properties->getNitroEngineMult();
     }
+
+    // Where time is slow, everything needs longer to reach a speed that is
+    // slower, too
+    const float time_factor = m_lapse * m_lapse;
+    engine_power *= time_factor;
 
     // apply bubblegum physics if relevant
     if (m_bubblegum_ticks > 0)
@@ -3104,7 +3250,7 @@ void Kart::updateEnginePowerAndBrakes(int ticks)
                 // Apply the brakes - include the time dependent brake increase
                 float f = 1.0f + stk_config->ticks2Time(m_brake_ticks)
                                * m_kart_properties->getEngineBrakeTimeIncrease();
-                m_vehicle->setAllBrakes(m_kart_properties->getEngineBrakeFactor() * f);
+                m_vehicle->setAllBrakes(m_kart_properties->getEngineBrakeFactor() * f * time_factor);
             }
             else   // m_speed < 0
             {

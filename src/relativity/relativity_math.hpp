@@ -156,7 +156,8 @@ void updateState(RelativisticState *state,
                  const btVector3& coordinate_velocity,
                  double signed_speed,
                  double coordinate_dt,
-                 double c_light);
+                 // At the place of the body, see spacetime_field.hpp
+                 double c_light, double lapse = 1.0);
 
 btVector3 clampVelocityToC(const btVector3& velocity,
                            float max_coordinate_speed,

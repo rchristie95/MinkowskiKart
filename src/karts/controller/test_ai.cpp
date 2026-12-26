@@ -28,6 +28,7 @@
 #include "graphics/slip_stream.hpp"
 #include "items/attachment.hpp"
 #include "items/item_manager.hpp"
+#include "items/photon.hpp"
 #include "items/powerup.hpp"
 #include "items/projectile_manager.hpp"
 #include "karts/abstract_kart.hpp"
@@ -1360,15 +1361,19 @@ void SkiddingAI::handleItems(const float dt)
             // time before a plunger effect becomes obvious.
             if(m_time_since_last_shot < 5.0f) break;
 
-            // Photons can be fired backwards and are faster,
-            // so allow more distance for shooting.
-            bool fire_backwards = (m_kart_behind && m_kart_ahead &&
-                                   m_distance_behind < m_distance_ahead) ||
-                                  !m_kart_ahead;
-            float distance      = fire_backwards ? m_distance_behind
-                                                 : m_distance_ahead;
-            m_controls->setFire(distance < 30.0f                 ||
-                                 m_time_since_last_shot > 10.0f    );
+            // A photon is only as fast as light: it takes long to reach a
+            // fast kart ahead, but meets a kart behind soon.
+            const float time_ahead = m_kart_ahead ?
+                Photon::getHitTime(m_kart, m_kart_ahead) : 1000.0f;
+            const float time_behind = m_kart_behind ?
+                Photon::getHitTime(m_kart, m_kart_behind) : 1000.0f;
+            // Prefer the kart ahead, which also pulls this kart forwards
+            const bool fire_backwards = time_ahead > 4.0f &&
+                                        time_behind < time_ahead;
+            const float time = fire_backwards ? time_behind : time_ahead;
+            m_controls->setFire(time < (fire_backwards ? 1.5f : 4.0f) ||
+                                (m_time_since_last_shot > 10.0f &&
+                                 time < 8.0f)                         );
             if(m_controls->getFire())
                 m_controls->setLookBack(fire_backwards);
             break;

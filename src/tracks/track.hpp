@@ -74,6 +74,7 @@ class TrackObject;
 class TrackObjectManager;
 class TriangleMesh;
 class XMLNode;
+class ZipperBelts;
 
 const int HEIGHT_MAP_RESOLUTION = 256;
 
@@ -281,6 +282,9 @@ private:
 
     /** The list of all animated textures. */
     std::vector<MovingTexture*> m_animated_textures;
+
+    /** The zipper pads on the ground. */
+    std::shared_ptr<ZipperBelts> m_zipper_belts;
 
     /** Manager for all track objects. */
     TrackObjectManager *m_track_object_manager;
@@ -621,6 +625,9 @@ public:
     // ------------------------------------------------------------------------
     /** Returns the graphical effect mesh for this track. */
     const TriangleMesh& getGFXEffectMesh() const {return *m_gfx_effect_mesh;}
+    // ------------------------------------------------------------------------
+    /** Returns the belts of the zipper pads, or NULL. */
+    const ZipperBelts* getZipperBelts() const { return m_zipper_belts.get(); }
     // ------------------------------------------------------------------------
     /** Get the max players supported for this track, for arena only. */
     unsigned int getMaxArenaPlayers() const

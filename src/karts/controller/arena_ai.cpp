@@ -21,6 +21,7 @@
 #include "graphics/relativistic_vfx.hpp"
 #include "items/attachment.hpp"
 #include "items/item_manager.hpp"
+#include "items/photon.hpp"
 #include "items/powerup.hpp"
 #include "items/projectile_manager.hpp"
 #include "karts/abstract_kart.hpp"
@@ -559,8 +560,10 @@ void ArenaAI::useItems(const float dt)
             // Leave some time between shots
             if (m_time_since_last_shot < 1.0f) break;
 
-            // Photons only home in on karts closer than 30 units
+            // Photons only home in on karts closer than 30 units, and are only
+            // as fast as light
             if (dist_to_kart < 25.0f &&
+                Photon::getHitTime(m_kart, m_closest_kart) < 3.0f &&
                 (difficulty || perfect_aim) &&
                 !m_closest_kart->isInvulnerable())
             {

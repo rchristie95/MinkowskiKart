@@ -261,6 +261,15 @@ protected:
     /** Preferred-frame relativistic diagnostics for this kart. */
     Relativity::RelativisticState m_relativistic_state;
 
+    /** The speed before the kart got its warp bubble, as a part of the speed of
+     *  light, or < 0 without a warp bubble. */
+    float m_beta_before_bubble;
+    /** See getLapse. The velocity of the kart belongs to this value. It is not
+     *  part of the state for rewinds, since it follows from the position. */
+    float  m_lapse;
+    /** If a warp bubble made m_lapse 1. */
+    bool   m_is_lapse_of_bubble;
+
     /** Time that passed on the clock of this kart in the current time step, in
      *  ticks. Durations of power-ups count down with it. */
     int    m_clock_ticks;
@@ -313,8 +322,11 @@ protected:
     void          updateEngineSFX(float dt);
     void          updateSpeed();
     void          updateRelativisticState(int ticks);
+    void          updateWarpBubble();
+    float         findLapse(int ticks, bool* is_bubble) const;
     void          updateNitro(int ticks);
     const Material* getTriggeredZipperMaterial() const;
+    bool         moveWithZipperBelt(int ticks);
     float         applyAirFriction (float engine_power);
     float         getActualWheelForce();
     void          playCrashSFX(const Material* m, AbstractKart *k);
@@ -341,6 +353,9 @@ public:
     virtual void  collectedItem(ItemState *item) OVERRIDE;
     virtual float getStartupBoostFromStartTicks(int ticks) const OVERRIDE;
     virtual void syncPostPhysicsState(int ticks) OVERRIDE;
+    virtual void beginLapse() OVERRIDE;
+    virtual void endLapse(int ticks) OVERRIDE;
+    virtual float getLapse() const OVERRIDE { return m_lapse; }
     virtual float getStartupBoost() const OVERRIDE  { return m_startup_boost; }
     virtual void setStartupBoost(float val) OVERRIDE { m_startup_boost = val; }
     virtual const Material *getMaterial() const OVERRIDE;
@@ -496,7 +511,7 @@ public:
     // ----------------------------------------------------------------------------------------
     /** Sets the view to blocked by a plunger. The duration depends on
      *  the difficulty, see KartProperties getPhotonInFaceTime. */
-    virtual void blockViewWithPhoton() OVERRIDE;
+    virtual void blockViewWithPhoton(float strength = 1.0f) OVERRIDE;
     // ----------------------------------------------------------------------------------------
     /** Enables a kart shield protection for a certain amount of time. */
     virtual void setShieldTime(float t) OVERRIDE;

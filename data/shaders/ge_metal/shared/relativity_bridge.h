@@ -61,6 +61,8 @@ struct CameraBuffer
     float4   m_wormhole;                // [wx, wy, wz, radius] (radius=0 = inactive)
     float4   m_grav_wave;               // [origin.xyz, speed] (speed=0 = inactive)
     float4   m_grav_wave_light;        // [see getGravWave in sp_base.cpp, .w = age]
+    float4   m_grav_wave_calm[3];      // 3x [point on the way of its calm zone, .w of the first = top speed]
+    float4   m_grav_wave_exit[4];      // [end of a wormhole relative to the origin, way to it (0 = none)], 3x calm zone
     // Screen-space post effect parameters
     float4x4 m_previous_pv_matrix;      // previous frame projection*view
     float4   m_motion_blur;             // [boost_amount, exposure, blur_limit, 0]

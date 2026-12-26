@@ -323,21 +323,36 @@ float getConfiguredNormalCLight()
     return getConfiguredNormalCLightValue();
 }
 
-static float getTargetCLightForObserver(const AbstractKart* observer_kart)
+/** Returns the speed of light for an observer without the lapse at its place,
+ *  which is returned separately: its changes are already smooth. */
+static float getTargetCLightForObserver(const AbstractKart* observer_kart,
+                                        float* lapse)
 {
     const float baseline = getConfiguredNormalCLightValue();
-    if (!observer_kart)
+    float target = 0.0f;
+    AbstractKart::CLightTargetKind kind = AbstractKart::C_LIGHT_TARGET_NONE;
+    if (observer_kart)
+        target = observer_kart->getCLightTarget(&kind);
+    else
     {
         const ActiveCLightTarget active_target =
             getActiveLocalPlayerCLightTarget();
-        return active_target.m_active ? active_target.m_target_c_light : baseline;
+        if (active_target.m_active)
+        {
+            target = active_target.m_target_c_light;
+            kind = active_target.m_kind;
+        }
     }
-
-    const float target = observer_kart->getCLightTarget();
-    if (std::isfinite((double)target) && target > (float)MIN_C_LIGHT)
-        return target;
-    return baseline;
-}
+    *lapse = 1.0f;
+    if (!std::isfinite((double)target) || target <= (float)MIN_C_LIGHT)
+        return baseline;
+    if (kind == AbstractKart::C_LIGHT_TARGET_SLOW_TIME)
+    {
+        *lapse = target / baseline;
+        return baseline;
+    }
+    return target;
+}   // getTargetCLightForObserver
 
 // ----------------------------------------------------------------------------
 float getConfiguredPowerupCLight()
@@ -639,8 +654,13 @@ static float computeCurrentCLight(const AbstractKart* observer_kart,
     // The transition between the two configured values is ramped over
     // kCLightRampSeconds of real time so that the Doppler / contraction visuals
     // don't snap abruptly when a powerup activates or ends.
-    const float target_c_light = getTargetCLightForObserver(observer_kart);
-    return updateCLightRamp(target_c_light, StkTime::getRealTime(), ramp);
+    // In a region of slow time there is no ramp, otherwise the speed of the kart
+    // relative to light would seem to change.
+    float lapse;
+    const float target_c_light =
+        getTargetCLightForObserver(observer_kart, &lapse);
+    return lapse *
+        updateCLightRamp(target_c_light, StkTime::getRealTime(), ramp);
 }   // computeCurrentCLight
 
 // ----------------------------------------------------------------------------
@@ -956,11 +976,12 @@ double getEngineForceFactor(double gamma)
 
 // ----------------------------------------------------------------------------
 /** Returns the rate for a Lorentz factor. */
-static double getDriverClockTarget(double gamma, double slowdown)
+static double getDriverClockTarget(double gamma, double slowdown,
+                                   double lapse = 1.0)
 {
     if (!std::isfinite(gamma) || gamma < 1.0)
         gamma = 1.0;
-    return std::min(gamma * slowdown, MAX_DRIVER_CLOCK_RATE);
+    return std::min(gamma / lapse * slowdown, MAX_DRIVER_CLOCK_RATE);
 }   // getDriverClockTarget
 
 // ----------------------------------------------------------------------------
@@ -1038,7 +1059,7 @@ double updateDriverClockRate(double real_dt)
             kart->hasFinishedRace())
             continue;
         sum += getDriverClockTarget(kart->getRelativisticState().m_gamma,
-                                    slowdown);
+                                    slowdown, kart->getLapse());
         racing++;
     }
     double target = racing > 0 ? sum / racing : slowdown;
@@ -1086,7 +1107,7 @@ void updateState(RelativisticState *state,
                  const btVector3& coordinate_velocity,
                  double signed_speed,
                  double coordinate_dt,
-                 double c_light)
+                 double c_light, double lapse)
 {
     if (!state)
         return;
@@ -1101,7 +1122,9 @@ void updateState(RelativisticState *state,
     {
         state->m_coordinate_time_s += coordinate_dt;
         const double proper_dt = properDt(coordinate_dt, state->m_gamma);
-        state->m_proper_time_s += proper_dt;
+        // Where time is slow, the kart measures a speed that is higher by the
+        // same factor, so the lapse has no effect on the distance
+        state->m_proper_time_s += proper_dt * lapse;
         // Both frames agree on the relative speed, but not on the time
         state->m_track_distance      += abs_speed * coordinate_dt;
         state->m_contracted_distance += abs_speed * proper_dt;
@@ -1556,6 +1579,16 @@ void unitTesting()
                            0.6 * c_light / 1.25) < 0.0001);
         MK_CHECK(std::fabs((double)state.m_coordinate_velocity.getX() -
                            0.6 * c_light) < 0.01);
+
+        // Where time is slow, everything happens as before but takes longer
+        RelativisticState slow;
+        updateState(&slow, btVector3((float)(0.3 * c_light), 0.0f, 0.0f),
+                    0.3 * c_light, 2.0, 0.5 * c_light, 0.5);
+        MK_CHECK(std::fabs(slow.m_gamma - 1.25) < 0.00001);
+        MK_CHECK(std::fabs(slow.m_proper_time_s - state.m_proper_time_s) <
+                 0.00001);
+        MK_CHECK(std::fabs(slow.m_contracted_distance -
+                           state.m_contracted_distance) < 0.0001);
 
         const double prev_coord_t = state.m_coordinate_time_s;
         const double prev_proper_t = state.m_proper_time_s;

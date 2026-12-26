@@ -172,6 +172,8 @@ public:
     // ------------------------------------------------------------------------
     void enableTextureMatrix(unsigned mat_id);
     // ------------------------------------------------------------------------
+    void updateGLIndices();
+    // ------------------------------------------------------------------------
     std::array<std::shared_ptr<SPTexture>, 6>&
         getSPTextures(unsigned first_index = 0)
     {

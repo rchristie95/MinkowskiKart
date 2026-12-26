@@ -28,10 +28,15 @@ using namespace irr;
 
 #include "items/flyable.hpp"
 
+#include <vector>
+
 class XMLNode;
 class SFXBase;
 
-/**
+/** A heavy ball that is always slower than light. It attracts karts, and light
+  * and clocks are slower near it. Everything only depends on what is saved for
+  * a rewind: the position and velocity of the hole and the karts, and the age of
+  * the hole.
   * \ingroup items
   */
 class BlackHole : public Flyable
@@ -53,6 +58,19 @@ private:
     SFXBase     *m_roll_sfx;
     void removeRollSfx();
 
+    static std::vector<BlackHole*>& getAll();
+    bool  isInTrack() const;
+    float getMass() const;
+    float getOwnLapse(const btVector3& position, float time) const;
+    float getCLight(const btVector3& position, float time) const;
+    void  launch(const btVector3& gravity, float y_offset);
+    void  limitSpeed(int ticks);
+    bool  canAffect(const AbstractKart* kart) const;
+    bool  isSafeOwner(const AbstractKart* kart) const;
+    void  steer(float dt);
+    void  keepMomentum(float dt);
+    void  attractKarts(float dt);
+
 public:
              BlackHole(AbstractKart* kart);
     virtual ~BlackHole();
@@ -63,6 +81,17 @@ public:
     virtual HitEffect *getHitEffect() const OVERRIDE;
     // ------------------------------------------------------------------------
     virtual void onFireFlyable() OVERRIDE;
+    // ------------------------------------------------------------------------
+    /** A cheap check: without any black hole getLapse is always 1. */
+    static bool exists();
+    static bool   isNearLine(const btVector3& from, const btVector3& to,
+                             float earliest);
+    static bool canCatchUp(const AbstractKart* from, const AbstractKart* to);
+    // ------------------------------------------------------------------------
+    /** The lapse because of all black holes, see Spacetime::getLapse.
+     *  \param without This one is ignored, since it doesn't slow itself down. */
+    static float getLapse(const btVector3& position, float time,
+                          const BlackHole* without = NULL);
 
 };   // BlackHole
 

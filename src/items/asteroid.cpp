@@ -43,10 +43,13 @@
 #include "karts/abstract_kart.hpp"
 #include "karts/explosion_animation.hpp"
 #include "modes/world.hpp"
+#include "relativity/relativity_math.hpp"
+#include "relativity/spacetime_field.hpp"
 #include "tracks/mobius_surface.hpp"
 #include "utils/constants.hpp"
 #include "utils/random_generator.hpp"
 
+#include <algorithm>
 #include <cstdlib>
 #include <vector>
 
@@ -54,6 +57,21 @@
 // karts. The normal per-kart explosion radius is ~6, so this gives the
 // asteroid a markedly larger blast/stun footprint (see applyBigBlast).
 static const float ASTEROID_BLAST_RADIUS = 12.0f;
+/** It is not aimed at karts that it would reach later than this. */
+static const float MAX_AIM_TIME = 2.0f;
+/** Its highest speed compared to the speed of light. */
+static const float MAX_BETA = 0.99f;
+
+// ----------------------------------------------------------------------------
+/** The speed of light at a place, or practically no limit if there are no
+ *  relativistic effects. */
+static float getLightSpeed(const Vec3& position)
+{
+    if (!Relativity::isEnabled())
+        return 10000.0f;
+    return Spacetime::getLocalCLight(position,
+        stk_config->ticks2Time(World::getWorld()->getTicksSinceStart()));
+}   // getLightSpeed
 
 #ifndef SERVER_ONLY
 // Mesh flung from the explosion. velociraptor.spm was converted from the
@@ -391,6 +409,58 @@ HitEffect* Asteroid::getHitEffect() const
 }   // getHitEffect
 
 // ----------------------------------------------------------------------------
+/** The speed along the road with which a kart throws an asteroid. */
+float Asteroid::getLaunchSpeed(const AbstractKart* kart, bool backwards)
+{
+    const float c_light = getLightSpeed(kart->getXYZ());
+    float speed = backwards ? -kart->getSpeed() : kart->getSpeed();
+    speed = std::max(-0.95f * c_light, std::min(speed, 0.95f * c_light));
+    const float throw_speed = std::min(0.8f * c_light,
+                                       16.0f + 1.2f * std::max(0.0f, speed));
+    return std::max(1.0f,
+        Spacetime::addVelocities(speed, throw_speed, c_light));
+}   // getLaunchSpeed
+
+// ----------------------------------------------------------------------------
+/** If it reaches a kart before it would have to be thrown too high. A kart that
+ *  is almost as fast as light can only be hit from nearby. */
+bool Asteroid::canHitInTime(const AbstractKart* from, const AbstractKart* to,
+                            bool backwards)
+{
+    const Vec3 direction = to->getXYZ() - from->getXYZ();
+    const float distance = direction.length();
+    if (distance < 0.1f)
+        return false;
+    const float closing = getLaunchSpeed(from, backwards) -
+        Vec3(to->getVelocity()).dot(direction / distance);
+    return closing > 0.0f && distance / closing < MAX_AIM_TIME;
+}   // canHitInTime
+
+// ----------------------------------------------------------------------------
+/** The speed upwards counts, too. */
+void Asteroid::limitLaunchSpeed(float c_light)
+{
+    const float speed = m_initial_velocity.length();
+    if (speed > MAX_BETA * c_light)
+        m_initial_velocity *= MAX_BETA * c_light / speed;
+}   // limitLaunchSpeed
+
+// ----------------------------------------------------------------------------
+/** While it falls it gets faster, but it never reaches the speed of light. */
+bool Asteroid::updateAndDelete(int ticks)
+{
+    const bool is_over = Flyable::updateAndDelete(ticks);
+    if (!is_over && m_has_server_state && !hasAnimation())
+    {
+        const btVector3 velocity = m_body->getLinearVelocity();
+        const float max_speed = MAX_BETA * getLightSpeed(getXYZ());
+        if (velocity.length2() > max_speed * max_speed)
+            m_body->setLinearVelocity(velocity * (max_speed / velocity.length()));
+    }
+    return is_over;
+}   // updateAndDelete
+
+// ----------------------------------------------------------------------------
 void Asteroid::onFireFlyable()
 {
     Flyable::onFireFlyable();
@@ -416,15 +486,12 @@ void Asteroid::onFireFlyable()
 
     float up_velocity = m_speed/7.0f;
 
-    // give a speed proportional to kart speed. m_speed is defined in flyable
-    m_speed *= m_owner->getSpeed() / 23.0f;
-
-    // When going backwards, decrease speed of the asteroid by less.
-    if (m_owner->getSpeed() < 0) m_speed /= 3.6f;
-
-    m_speed += 16.0f;
-
-    if (m_speed < 1.0f) m_speed = 1.0f;
+    // It is thrown with this speed relative to the kart, which is always less
+    // than the speed of light. The velocities are added as in relativity, so
+    // it is also slower than light for the track.
+    const bool  backwards = m_owner->getControls().getLookBack();
+    const float c_light = getLightSpeed(m_owner->getXYZ());
+    m_speed = getLaunchSpeed(m_owner, backwards);
 
     btTransform trans = m_owner->getTrans();
 
@@ -432,7 +499,6 @@ void Asteroid::onFireFlyable()
     float pitch = m_owner->getTerrainPitch(heading);
 
     // Find closest kart in front of the current one
-    const bool  backwards = m_owner->getControls().getLookBack();
     const AbstractKart *closest_kart=NULL;
     Vec3        direction;
     float       kart_dist_squared;
@@ -446,7 +512,7 @@ void Asteroid::onFireFlyable()
     // vehicle if they were to continue travelling in the same direction and same speed
     // (barring any obstacles in the way of course)
     if(closest_kart != NULL && kart_dist_squared < m_st_max_distance_squared &&
-        m_speed>closest_kart->getSpeed())
+        canHitInTime(m_owner, closest_kart, backwards))
     {
         m_target = (AbstractKart*)closest_kart;
 
@@ -460,6 +526,7 @@ void Asteroid::onFireFlyable()
         q = trans.getRotation() * btQuaternion(btVector3(0, 1, 0), fire_angle);
         trans.setRotation(q);
         m_initial_velocity = Vec3(0.0f, up_velocity, m_speed);
+        limitLaunchSpeed(c_light);
 
         createPhysics(forward_offset, m_initial_velocity,
                       new btCylinderShape(0.5f*m_extend),
@@ -474,6 +541,7 @@ void Asteroid::onFireFlyable()
         trans = m_owner->getAlignedTransform(pitch);
 
         m_initial_velocity = Vec3(0.0f, up_velocity, m_speed);
+        limitLaunchSpeed(c_light);
 
         createPhysics(forward_offset, m_initial_velocity,
                       new btCylinderShape(0.5f*m_extend),

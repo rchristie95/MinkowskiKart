@@ -13,6 +13,10 @@ uniform highp vec4 u_relativity_observer_pos;
 uniform highp vec4 u_relativity_bubble;
 uniform highp vec4 u_black_holes[4];
 uniform highp vec4 u_wormhole;
+uniform highp vec4 u_grav_wave;
+uniform highp vec4 u_grav_wave_light;
+uniform highp vec4 u_grav_wave_calm[3];
+uniform highp vec4 u_grav_wave_exit[4];
 
 uniform vec3 sun_direction;
 uniform vec3 sun_col;
@@ -45,6 +49,10 @@ layout (std140) uniform Matrices
     highp vec4 u_relativity_bubble;
     highp vec4 u_black_holes[4];
     highp vec4 u_wormhole;
+    highp vec4 u_grav_wave;
+    highp vec4 u_grav_wave_light;
+    highp vec4 u_grav_wave_calm[3];
+    highp vec4 u_grav_wave_exit[4];
 };
 
 // Expand because of catalyst (14.12) not correctly associating array in UBO

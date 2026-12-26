@@ -26,6 +26,7 @@
 #include "items/attachment.hpp"
 #include "items/item_manager.hpp"
 #include "items/projectile_manager.hpp"
+#include "items/time_dilation_wave.hpp"
 #include "items/wormhole.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/kart_gfx.hpp"
@@ -37,6 +38,7 @@
 #include "network/network_string.hpp"
 #include "network/rewind_manager.hpp"
 #include "physics/triangle_mesh.hpp"
+#include "relativity/relativity_math.hpp"
 #include "tracks/track.hpp"
 #include "utils/string_utils.hpp"
 
@@ -448,7 +450,9 @@ void Powerup::use()
             m_kart->increaseMaxSpeed(MaxSpeed::MS_INCREASE_WARP_BUBBLE,
                                      7.5f, 0.0f,
                                      // As long as the (maybe extended) shield
+                                     // and nothing is left of it afterwards
                                      stk_config->time2Ticks(m_kart->getShieldTime()),
+                                     Relativity::isEnabled() ? 1 :
                                      stk_config->time2Ticks(0.5f));
 
             if (!has_played_sound)
@@ -508,15 +512,29 @@ void Powerup::use()
             // It is as fast as light in every direction, so it doesn't matter
             // how fast the kart is.
             const Vec3 wave_origin = m_kart->getXYZ();
+            const Vec3 direction =
+                TimeDilationWaveProjectile::getCalmDirection(m_kart);
             ProjectileManager::get()->newTimeDilationWave(
-                m_kart, wave_origin, Vec3(0.0f, 0.0f, 0.0f));
+                m_kart, wave_origin, direction);
 
             // Spawn the expanding gravitational-wave visual (GE/Vulkan
             // screen-space ring). Graphics-only; the gameplay effect above is
             // fully deterministic.
             if (RelativisticVFXManager::get())
+            {
+                const TimeDilationWaveProjectile::CalmZone calm =
+                    TimeDilationWaveProjectile::findCalmZone(m_kart,
+                        wave_origin, direction);
+                std::array<float, 12> data = {{ 0.0f }};
+                for (int i = 0; i < 3; i++)
+                {
+                    for (int j = 0; j < 3; j++)
+                        data[i * 4 + j] = calm.m_points[i][j];
+                }
+                data[3] = calm.m_top_speed;
                 RelativisticVFXManager::get()->triggerGravitationalWave(
-                    m_kart, wave_origin);
+                    m_kart, wave_origin, data);
+            }
 
             // should we position the sound at the kart that is hit,
             // or the kart using the powerup? Ideally it should be both.

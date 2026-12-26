@@ -33,6 +33,8 @@
 #include "physics/physics.hpp"
 #include "race/race_manager.hpp"
 #include "relativity/relativity_math.hpp"
+#include "relativity/spacetime_field.hpp"
+#include "config/stk_config.hpp"
 #include "utils/string_utils.hpp"
 
 #include <algorithm>
@@ -80,8 +82,6 @@ void RubberBand::reset()
  */
 void RubberBand::updatePosition()
 {
-    const Vec3 &k = m_owner->getXYZ();
-
     // Get the position to which the band is attached
     // ----------------------------------------------
     switch(m_attached_state)
@@ -89,7 +89,7 @@ void RubberBand::updatePosition()
     case RB_TO_KART:    m_end_position = m_hit_kart->getXYZ(); break;
     case RB_TO_TRACK:   m_end_position = m_hit_position;       break;
     case RB_TO_PHOTON: m_end_position = m_plunger->getXYZ();
-                        checkForHit(k, m_end_position);        break;
+                        checkForHit(m_end_position);           break;
     }   // switch(m_attached_state);
 }   // updatePosition
 
@@ -123,6 +123,11 @@ void RubberBand::update(int ticks)
     if (m_plunger->isReverseMode())
         return;
 
+    // The photon is guided by the road, so it can be anywhere. The band only
+    // exists after it hit something.
+    if (m_attached_state == RB_TO_PHOTON)
+        return;
+
     // Check for rubber band snapping
     // ------------------------------
     float l = (m_end_position-k).length2();
@@ -133,12 +138,27 @@ void RubberBand::update(int ticks)
         m_plunger->hit(NULL);
         // This causes the plunger to be removed at the next update
         m_plunger->setKeepAlive(0);
+        return;
     }
 
     // Apply forces (if applicable)
     // ----------------------------
-    if(m_attached_state!=RB_TO_PHOTON)
     {
+        // The kart that was hit feels it at once, the owner when the light
+        // from there has arrived. Both feel it for the same time.
+        const float duration = kp->getPhotonBandDuration();
+        const float c_light = Spacetime::getLocalCLight(k,
+            stk_config->ticks2Time(World::getWorld()->getTicksSinceStart()));
+        const float elapsed = duration + kp->getPhotonBandMaxLength() / c_light
+            - stk_config->ticks2Time(m_plunger->getKeepAlive());
+        const float delay = sqrtf(l) / c_light;
+        const bool owner_feels = elapsed >= delay && elapsed < delay + duration;
+        const bool other_feels = elapsed < duration;
+        if (elapsed >= delay + duration && !other_feels)
+        {
+            m_plunger->setKeepAlive(0);
+            return;
+        }
         float force = kp->getPhotonBandForce();
         Vec3 diff   = m_end_position-k;
 
@@ -154,24 +174,31 @@ void RubberBand::update(int ticks)
         // diff can be zero if the rubber band hits its owner
         if (diff.x() != 0.0f && diff.y() != 0.0f && diff.z() != 0.0f)
             diff.normalize();
-        m_owner->getBody()->applyCentralForce(diff*force);
-        m_owner->increaseMaxSpeed(MaxSpeed::MS_INCREASE_RUBBER,
-            kp->getPhotonBandSpeedIncrease(),
-            /*engine_force*/ 0.0f,
-            /*duration*/stk_config->time2Ticks(0.1f),
-            stk_config->time2Ticks(kp->getPhotonBandFadeOutTime()));
-        if(m_attached_state==RB_TO_KART)
+        if (owner_feels)
+        {
+            m_owner->getBody()->applyCentralForce(diff*force);
+            m_owner->increaseMaxSpeed(MaxSpeed::MS_INCREASE_RUBBER,
+                kp->getPhotonBandSpeedIncrease(),
+                /*engine_force*/ 0.0f,
+                /*duration*/stk_config->time2Ticks(0.1f),
+                stk_config->time2Ticks(kp->getPhotonBandFadeOutTime()));
+        }
+        if(m_attached_state==RB_TO_KART && other_feels)
             m_hit_kart->getBody()->applyCentralForce(diff*(-force));
     }
 }   // update
 
 // ----------------------------------------------------------------------------
-/** Uses a raycast to see if anything has hit the rubber band.
- *  \param k Position of the kart = one end of the rubber band
- *  \param p Position of the plunger = other end of the rubber band.
+/** Uses a raycast to see if the photon has hit anything since the last step,
+ *  in case that it is too fast for the collision detection.
+ *  \param p Position of the plunger.
  */
-void RubberBand::checkForHit(const Vec3 &k, const Vec3 &p)
+void RubberBand::checkForHit(const Vec3 &p)
 {
+    const Vec3 k = p - m_plunger->getBody()->getLinearVelocity() *
+        stk_config->ticks2Time(1);
+    if ((p - k).length2() < 0.0001f)
+        return;
     btCollisionWorld::ClosestRayResultCallback ray_callback(k, p);
     // Disable raycast collision detection for this plunger and this kart!
     short int old_plunger_group = m_plunger->getBody()->getBroadphaseHandle()->m_collisionFilterGroup;
@@ -192,12 +219,12 @@ void RubberBand::checkForHit(const Vec3 &k, const Vec3 &p)
         m_owner->getBody()->getBroadphaseHandle()->m_collisionFilterGroup = old_kart_group;
     if(ray_callback.hasHit())
     {
-        Vec3 pos(ray_callback.m_hitPointWorld);
+        // The photon tells this band what it hit
         UserPointer *up = (UserPointer*)ray_callback.m_collisionObject->getUserPointer();
         if(up && up->is(UserPointer::UP_KART))
-            hit(up->getPointerKart(), &pos);
+            m_plunger->hit(up->getPointerKart());
         else
-            hit(NULL, &pos);
+            m_plunger->hit(NULL);
     }  // if raycast hast hit
 
 }   // checkForHit

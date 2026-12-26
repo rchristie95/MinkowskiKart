@@ -52,6 +52,8 @@
 #include "network/network_string.hpp"
 #include "network/rewind_manager.hpp"
 #include "physics/physics.hpp"
+#include "relativity/relativity_math.hpp"
+#include "relativity/spacetime_field.hpp"
 #include "tracks/mobius_surface.hpp"
 #include "tracks/track.hpp"
 #include "utils/constants.hpp"
@@ -540,6 +542,8 @@ bool Flyable::updateAndDelete(int ticks)
         CompressNetworkBody::compress(m_body.get(), m_motion_state.get());
     // Save the compressed values if done in client
     Moveable::update(ticks);
+    travelThroughShortcut(ticks);
+    updateLapse(ticks);
 
     //Vec3 xyz=getBody()->getWorldTransform().getOrigin();
     const Vec3 &xyz=getXYZ();
@@ -660,6 +664,59 @@ bool Flyable::updateAndDelete(int ticks)
     }   // if m_adjust_up_velocity
     return false;
 }   // updateAndDelete
+
+// ----------------------------------------------------------------------------
+/** Moves this item to the other end of a wormhole if it has just entered one.
+ *  It keeps its speed. */
+void Flyable::travelThroughShortcut(int ticks)
+{
+    // A wormhole is a flyable, too
+    if (m_type == PowerupManager::POWERUP_WORMHOLE || !m_body)
+        return;
+    btTransform t = m_body->getWorldTransform();
+    const btVector3 velocity = m_body->getLinearVelocity();
+    btTransform change;
+    btVector3 centre;
+    btScalar radius;
+    m_body->getCollisionShape()->getBoundingSphere(centre, radius);
+    if (!Spacetime::entersShortcut(
+        t.getOrigin() - velocity * stk_config->ticks2Time(ticks),
+        t.getOrigin(), &change, radius))
+        return;
+    t = change * t;
+    m_body->proceedToTransform(t);
+    m_body->setLinearVelocity(change.getBasis() * velocity);
+    m_body->setInterpolationLinearVelocity(m_body->getLinearVelocity());
+    setTrans(t);
+    m_mobius_surface_cache_valid = false;
+}   // travelThroughShortcut
+
+// ----------------------------------------------------------------------------
+/** Keeps the velocity relative to that of light where this changes, like
+ *  Kart::endLapse. This only needs the state that is saved for a rewind. */
+void Flyable::updateLapse(int ticks)
+{
+    // A photon always has the local speed of light, a wormhole doesn't move, and
+    // a black hole isn't slowed down by itself, see BlackHole::limitSpeed
+    if (m_type == PowerupManager::POWERUP_WORMHOLE ||
+        m_type == PowerupManager::POWERUP_BLACK_HOLE ||
+        m_type == PowerupManager::POWERUP_PHOTON || !m_body)
+        return;
+    const float now =
+        stk_config->ticks2Time(World::getWorld()->getTicksSinceStart());
+    const float dt = stk_config->ticks2Time(ticks);
+    const btVector3 position = m_body->getWorldTransform().getOrigin();
+    const btVector3 velocity = m_body->getLinearVelocity();
+    const float lapse = Spacetime::getLapse(position, now);
+    const float old_lapse =
+        Spacetime::getLapse(position - velocity * dt, now - dt);
+    if (lapse == 1.0f && old_lapse == 1.0f)
+        return;
+    // Its path must have the same shape, so it also has to fall slower
+    m_body->setLinearVelocity(velocity * (lapse / old_lapse) -
+        m_body->getGravity() * ((1.0f - lapse * lapse) * dt));
+    m_body->setInterpolationLinearVelocity(m_body->getLinearVelocity());
+}   // updateLapse
 
 // ----------------------------------------------------------------------------
 /** Returns true if the item hit the kart who shot it (to avoid that an item

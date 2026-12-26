@@ -21,6 +21,7 @@
 #include "LinearMath/btVector3.h"
 #include <matrix4.h>
 #include "graphics/gl_headers.hpp"
+#include "items/time_dilation_wave.hpp"
 #include "utils/constants.hpp"
 #include "utils/no_copy.hpp"
 
@@ -129,13 +130,16 @@ void prepareDrawCalls();
 // Relativity bridge for the GE (Vulkan) renderer. These let the fixed
 // pipeline renderer feed the same relativistic parameters into the GE camera
 // UBO / per-object data that the SP pipeline uploads under OpenGL.
-std::array<float, 46> getRelativityUBOTail(unsigned player_index);
+std::array<float, 74> getRelativityUBOTail(unsigned player_index);
 // ----------------------------------------------------------------------------
 void setBlackHoleLens(const irr::scene::ISceneNode* node,
                       const irr::core::vector3df& offset, float radius);
 // ----------------------------------------------------------------------------
-void addGravWave(const AbstractKart* owner, const btVector3& origin);
+void addGravWave(const AbstractKart* owner, const btVector3& origin,
+                 const std::array<float, 12>& calm_zone);
 // ----------------------------------------------------------------------------
+void setGravWaveExit(const AbstractKart* owner, float time,
+                     const TimeDilationWaveProjectile::Exit& exit);
 void clearGravWaves();
 // ----------------------------------------------------------------------------
 void setProjectile(irr::scene::ISceneNode* node, const AbstractKart* owner,

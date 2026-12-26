@@ -17,12 +17,15 @@
 #include "karts/kart_properties.hpp"
 #include "modes/world.hpp"
 #include "physics/physical_object.hpp"
+#include "relativity/relativity_math.hpp"
+#include "relativity/spacetime_field.hpp"
 
 #include <ge_render_info.hpp>
 
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <vector>
 
 /**
  * Projectile-like mirrored kart clone spawned by the anti-karticle powerup.
@@ -34,6 +37,19 @@ private:
     float m_last_speed;
     float m_last_steer;
 
+    /** Where the owner was and how it drove at some time. */
+    struct OwnerControls
+    {
+        Vec3  m_xyz;
+        float m_speed;
+        float m_steer;
+        bool  m_known = false;
+    };
+    /** One for each tick since this was fired. A rewind goes back to an older
+     *  tick, and then overwrites all that follow. */
+    std::vector<OwnerControls> m_owner_history;
+
+    void copyDelayedControls();
 #ifndef SERVER_ONLY
     std::unique_ptr<KartModel> m_clone_model;
 #endif
@@ -130,6 +146,14 @@ inline void AntiKarticle::onFireFlyable()
     m_visual_distance = 0.0f;
     m_last_speed = std::fabs(m_owner->getSpeed());
     m_last_steer = -m_owner->getControls().getSteer();
+    if (Relativity::isEnabled())
+    {
+        // Not faster than light, not even in a warp bubble
+        m_last_speed = std::min(m_last_speed, 0.99f *
+            Spacetime::getLocalCLight(m_owner->getXYZ(),
+                stk_config->ticks2Time(
+                    World::getWorld()->getTicksSinceStart())));
+    }
 
     m_extend = Vec3(m_owner->getKartWidth(), m_owner->getKartHeight(),
                     m_owner->getKartLength());
@@ -169,14 +193,47 @@ inline void AntiKarticle::onFireFlyable()
 }   // onFireFlyable
 
 // ----------------------------------------------------------------------------
+/** What the owner does is only known here when its light arrives. */
+inline void AntiKarticle::copyDelayedControls()
+{
+    const size_t now = m_ticks_since_thrown;
+    if (m_owner_history.size() <= now)
+        m_owner_history.resize(now + 1);
+    OwnerControls& latest = m_owner_history[now];
+    latest.m_xyz   = m_owner->getXYZ();
+    // Relative to the light there
+    latest.m_speed = std::fabs(m_owner->getSpeed()) / m_owner->getLapse();
+    latest.m_steer = m_owner->getControls().getSteer();
+    latest.m_known = true;
+
+    size_t seen = now;
+    float c_light = 0.0f, lapse = 1.0f;
+    if (Relativity::isEnabled())
+    {
+        const float time =
+            stk_config->ticks2Time(World::getWorld()->getTicksSinceStart());
+        c_light = Spacetime::getLocalCLight(getXYZ(), time);
+        lapse = Spacetime::getLapse(getXYZ(), time);
+        // A client that joined later doesn't know what was before that
+        while (seen > 0 && m_owner_history[seen - 1].m_known &&
+               (m_owner_history[seen].m_xyz - getXYZ()).length() >
+               c_light * stk_config->ticks2Time((int)(now - seen)))
+            seen--;
+    }
+    m_last_speed = m_owner_history[seen].m_speed * lapse;
+    m_last_steer = -m_owner_history[seen].m_steer;
+    if (c_light > 0.0f)
+        m_last_speed = std::min(m_last_speed, 0.99f * c_light);
+}   // copyDelayedControls
+
+// ----------------------------------------------------------------------------
 inline void AntiKarticle::updateMirroredMotion(int ticks)
 {
     if (!m_body || !m_owner || m_owner->isEliminated())
         return;
 
     const float dt = stk_config->ticks2Time(ticks);
-    m_last_speed = std::fabs(m_owner->getSpeed());
-    m_last_steer = -m_owner->getControls().getSteer();
+    copyDelayedControls();
 
     btTransform trans = getTrans();
     Vec3 forward = trans.getBasis().getColumn(2);

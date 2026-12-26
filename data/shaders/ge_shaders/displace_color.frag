@@ -19,6 +19,7 @@ layout(push_constant) uniform Constants
 #include "../utils/relativity_visual.vert"
 #include "../utils/displace_utils.frag"
 #include "../utils/decodeNormal.frag"
+#include "../utils/slow_light.frag"
 
 // The skybox is aberrated by the observer's relativistic motion
 // (skybox.frag bends each view ray with transformObserverRayToWorldDirection),
@@ -1594,8 +1595,8 @@ void main()
     // Each point of the road is seen as it was when its light was emitted, so
     // the wave has to be evaluated for that time. The wave starts where the kart
     // fires, and its centre stays there.
-    // A spacetime shockwave that rolls outward to ~50 m and fades to nothing
-    // there; the c-light drop on each kart lands as this ring passes them.
+    // A spacetime shockwave that rolls outward to 75 m and fades to nothing
+    // there; time and light get slower as this ring passes, for a few seconds.
     // Pond-ripple shockwave: concentric sinusoidal waves trailing an expanding
     // front (radius wave_r, 0 -> 75 m). The wave is evaluated in world
     // space on the track surface (reconstructed from depth) so it looks like
@@ -1628,7 +1629,11 @@ void main()
             }
             vec3 wave_centre = u_camera.m_grav_wave.xyz;
             float wave_r = u_camera.m_grav_wave.w * age;
-            float d = distance(wpos, wave_centre);
+            vec3 offset = wpos - wave_centre;
+            float d = getWaveDistance(offset, u_camera.m_grav_wave_exit);
+            // Out of a wormhole
+            if (d < length(offset))
+                wave_centre += u_camera.m_grav_wave_exit[0].xyz;
 
             // only inside the expanding front
             if (age > 0.0 && d < wave_r + 3.0)
@@ -1673,6 +1678,11 @@ void main()
                     float crest = max(0.0, sin(phase)) * amp;
                     col += vec3(0.16, 0.28, 0.55) * (crest * 0.9);
                 }
+                float front;
+                float slowdown = getTimeSlowdown(offset, age,
+                    u_camera.m_grav_wave.w, u_camera.m_grav_wave_calm,
+                    u_camera.m_grav_wave_exit, front);
+                col = shadeSlowTime(col, slowdown, front);
             }
         }
     }

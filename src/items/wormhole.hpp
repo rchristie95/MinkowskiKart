@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "items/flyable.hpp"
+#include "relativity/spacetime_field.hpp"
 #include "utils/cpp2011.hpp"
 
 class AbstractKart;
@@ -82,6 +83,9 @@ private:
     btTransform         buildFallbackExitTransform() const;
     btVector3           projectToTrack(const btVector3 &position,
                                        const btVector3 &fallback_up) const;
+    float               getHeight(const btVector3& position,
+                                  const btVector3& up,
+                                  btVector3* normal = NULL) const;
     void                teleportKart(AbstractKart *kart, int source_index);
     void                rebuildCheckpointPath();
     void                updateTeleporters();
@@ -128,6 +132,11 @@ public:
     virtual void     restoreState(BareNetworkString *buffer, int count) OVERRIDE;
 
     void             getMinimapPositions(std::vector<Vec3>* positions) const;
+    bool             isOpen() const;
+    void             getShortcuts(float time,
+                             std::vector<Spacetime::Shortcut>* shortcuts) const;
+    bool             isEntered(const btVector3& from, const btVector3& to,
+                               float radius, btTransform* change);
 
     // ------------------------------------------------------------------------
     /** Returns true once both endpoints have been placed. */

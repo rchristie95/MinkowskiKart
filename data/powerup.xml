@@ -18,7 +18,7 @@
   <item name="black-hole"      icon="black-hole-icon.png"
         model="bowling.spm"    speed="4.0"
         min-height="0.2"       max-height="1.0"
-        force-updown="1"       force-to-target="40"
+        force-updown="1"       force-to-target="800"
         max-distance="30" />
 
   <!-- ZIPPER: rocket speed boost -->

@@ -124,22 +124,26 @@
       <div class="grid">
         <article class="card">
           <h3>Time Dilation</h3>
-          <p>A wave expands to a 75-unit radius over three seconds. Eligible opponents inside it receive a delayed, distance-scaled reduction in effective <em>c</em>; shields can absorb the effect.</p>
+          <p>A wave expands at the speed of light up to a radius of 75 units, which takes 75/<em>c</em> seconds: 3.75 at <em>c</em> = 20. For three seconds after it has passed a place, light and clocks there are slower by the same factor, from 1/2 at the origin to 1 at the border. This holds for everybody at that place, except in a warp bubble, which the wave pops when it arrives. Karts keep the ratio of their speed to that of light. A zone that moves ahead with the kart that sent the wave is left out. The first wormhole that a wave reaches lets it through: it continues from the other mouth, as if both mouths were the same place.</p>
           <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/src/items/powerup.cpp#L503-L532">Source</a></p>
         </article>
         <article class="card">
           <h3>Black Hole</h3>
-          <p>A heavy projectile steers toward a target, bringing analytic lensing and accretion-disc effects into the racing line.</p>
+          <p>A heavy projectile that is always slower than light. Its launch speed is the relativistic sum of the speeds of the kart and of the throw. It steers towards where it sees the next kart, pulls karts within 15 units, and slows down light and clocks around it.</p>
           <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/src/items/black_hole.cpp#L202-L215">Homing logic</a></p>
         </article>
         <article class="card">
           <h3>Wormhole</h3>
-          <p>Two linked endpoints form a bidirectional shortcut. Entering one moves the kart to the other while transforming orientation and velocity.</p>
+          <p>Two linked endpoints form a bidirectional shortcut. Entering one moves a kart, a projectile or light to the other while transforming orientation and velocity. So a kart that jumps is seen through the entrance before it is seen at the exit, if that way is shorter.</p>
           <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/src/items/wormhole.cpp#L498-L582">Teleport logic</a></p>
         </article>
         <article class="card">
+          <h3>Photon</h3>
+          <p>It flies along the road at the local speed of light, whatever the speed of the kart that fires it. The Doppler shift between the shot and the hit decides for how long it dazzles. The pull is felt only when light from the hit has come back.</p>
+        </article>
+        <article class="card">
           <h3>Warp Bubble</h3>
-          <p>A kart in a bubble can move faster than light does for everyone else. After it passes, its light arrives from several places at once, so others see one image driving on and a mirrored one driving backwards.</p>
+          <p>A kart in a bubble can move faster than light does for everyone else. After it passes, its light arrives from several places at once, so others see one image driving on and a mirrored one driving backwards. When the bubble ends, the kart has the speed again that it had before.</p>
           <p><a href="https://github.com/rchristie95/MinkowskiKart/blob/version_2.2/data/shaders/ge_shaders/displace_color.frag#L1128-L1184">Light bending around the bubble</a></p>
         </article>
         <article class="card">

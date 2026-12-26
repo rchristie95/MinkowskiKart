@@ -52,6 +52,8 @@ private:
 
     /** Applies the asteroid's oversized area stun on landing (see .cpp). */
     void applyBigBlast(const AbstractKart* direct_hit);
+    static float getLaunchSpeed(const AbstractKart* kart, bool backwards);
+    void limitLaunchSpeed(float c_light);
 
     /** If the plasma tail was already added. */
     bool m_has_trail;
@@ -61,6 +63,7 @@ public:
     virtual     ~Asteroid ();
     static  void init     (const XMLNode &node, scene::IMesh *asteroid_model);
     virtual void updateGraphics(float dt) OVERRIDE;
+    virtual bool updateAndDelete(int ticks) OVERRIDE;
     virtual bool hit(AbstractKart* kart, PhysicalObject* obj=NULL) OVERRIDE;
     virtual HitEffect* getHitEffect() const OVERRIDE;
     // ------------------------------------------------------------------------
@@ -86,6 +89,9 @@ public:
                                                     { m_initial_velocity = v; }
     // ------------------------------------------------------------------------
     virtual void onFireFlyable() OVERRIDE;
+    // ------------------------------------------------------------------------
+    static bool canHitInTime(const AbstractKart* from, const AbstractKart* to,
+                             bool backwards);
 };   // Asteroid
 
 #endif

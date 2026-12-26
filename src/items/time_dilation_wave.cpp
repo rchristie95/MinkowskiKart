@@ -21,14 +21,18 @@
 #include <cmath>
 
 #include "config/stk_config.hpp"
-#include "items/attachment.hpp"
+#include "graphics/sp/sp_base.hpp"
+#include "guiengine/engine.hpp"
 #include "items/projectile_manager.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/kart_properties.hpp"
+#include "modes/tutorial_world.hpp"
 #include "modes/world.hpp"
 #include "network/network_string.hpp"
-#include "race/race_manager.hpp"
 #include "relativity/relativity_math.hpp"
+#include "relativity/spacetime_field.hpp"
+#include "tracks/drive_graph.hpp"
+#include "tracks/drive_node.hpp"
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"
 
@@ -43,11 +47,51 @@ namespace
 const float WAVE_EPSILON = 0.0001f;
 const float QUADRATIC_EPSILON = 0.000001f;
 
-float clamp01(float value)
+float smoothstep01(float value)
 {
-    return std::max(0.0f, std::min(1.0f, value));
-}
-}
+    value = std::max(0.0f, std::min(1.0f, value));
+    return value * value * (3.0f - 2.0f * value);
+}   // smoothstep01
+
+// ----------------------------------------------------------------------------
+/** 0 in a calm zone, 1 outside of it.
+ *  \param offset Position relative to the start of the zone.
+ *  \param driven How far the owner has to drive to that start. */
+float getCalmFactor(const btVector3& offset, float age,
+                    const TimeDilationWaveProjectile::CalmZone& calm,
+                    float driven)
+{
+    // The part of its way where the owner can be
+    const float end = calm.m_top_speed * age;
+    if (calm.m_top_speed <= 0.0f || end < driven)
+        return 1.0f;
+    const float start = TimeDilationWave::CALM_SLOWEST * end;
+    float closest = 1.0e10f;
+    btVector3 from(0.0f, 0.0f, 0.0f);
+    for (int i = 0; i < 3; i++)
+    {
+        const btVector3 line = calm.m_points[i] - from;
+        const float length = std::max(line.length(), 0.01f);
+        const float a = std::max(start - driven, 0.0f);
+        const float b = i < 2 ? std::min(end - driven, length) :
+                                end - driven;
+        if (a <= b)
+        {
+            const btVector3 direction = line / length;
+            const float along = std::max(a,
+                std::min(b, (float)(offset - from).dot(direction)));
+            closest = std::min(closest,
+                (float)(offset - from - direction * along).length());
+        }
+        driven += length;
+        from = calm.m_points[i];
+    }
+    // It grows, because the owner only roughly follows this way
+    const float radius = TimeDilationWave::CALM_RADIUS +
+                         TimeDilationWave::CALM_GROWTH * end;
+    return smoothstep01((closest - radius) / TimeDilationWave::CALM_EDGE);
+}   // getCalmFactor
+}   // namespace
 
 // ----------------------------------------------------------------------------
 std::string TimeDilationWaveProjectile::makeIdentity(AbstractKart* owner,
@@ -63,24 +107,29 @@ std::string TimeDilationWaveProjectile::makeIdentity(AbstractKart* owner,
 
 // ----------------------------------------------------------------------------
 TimeDilationWaveProjectile::TimeDilationWaveProjectile(
-    AbstractKart* owner, const Vec3& origin, const Vec3& velocity)
-    : Rewinder(), m_owner(owner), m_origin(origin), m_velocity(velocity),
-      m_age_ticks(0), m_finished(false), m_active(true),
+    AbstractKart* owner, const Vec3& origin, const Vec3& direction)
+    : Rewinder(), m_owner(owner), m_origin(origin), m_direction(direction),
+      m_age_ticks(0), m_start_ticks(0), m_finished(false), m_active(true),
       m_has_confirmed_state(true)
 {
     const int now = World::getWorld() ? World::getWorld()->getTicksSinceStart()
                                       : 0;
+    m_start_ticks = now;
+    m_calm = findCalmZone(m_owner, m_origin, m_direction);
     setUniqueIdentity(makeIdentity(owner, now));
     ensureKartCapacity();
 }   // TimeDilationWaveProjectile
 
 // ----------------------------------------------------------------------------
 void TimeDilationWaveProjectile::refire(const Vec3& origin,
-                                        const Vec3& velocity)
+                                        const Vec3& direction)
 {
     m_origin = origin;
-    m_velocity = velocity;
+    m_direction = direction;
+    m_calm = findCalmZone(m_owner, m_origin, m_direction);
+    m_exit = Exit();
     m_age_ticks = 0;
+    m_start_ticks = World::getWorld()->getTicksSinceStart();
     m_finished = false;
     m_active = true;
     m_has_confirmed_state = true;
@@ -115,65 +164,152 @@ void TimeDilationWaveProjectile::ensureKartCapacity()
 }
 
 // ----------------------------------------------------------------------------
-void TimeDilationWaveProjectile::affectKart(AbstractKart* kart, float distance)
+/** The front of the wave pops warp bubbles. Afterwards the kart is in the region
+ *  like everybody else at this place.
+ */
+void TimeDilationWaveProjectile::hitShield(AbstractKart* kart)
 {
-    if (!kart || !m_owner || kart == m_owner || kart->isGhostKart() ||
-        kart->isEliminated() || kart->isInvulnerable())
+    if (!m_owner || kart->isInvulnerable())
         return;
 
-    // Don't slow down teammates in team world
+    // Not those of teammates
     World* world = World::getWorld();
     if (world->hasTeam() &&
         world->getKartTeam(kart->getWorldKartId()) ==
         world->getKartTeam(m_owner->getWorldKartId()))
         return;
 
-    const unsigned int kart_id = kart->getWorldKartId();
-    if (kart_id >= m_affected.size() || m_affected[kart_id])
-        return;
-
-    // A shield absorbs the wave exactly when the moving front reaches the
-    // kart.  Mark it consumed so a persistent shield/body contact cannot
-    // consume more than one wave hit.
     if (kart->isShielded())
-    {
         kart->decreaseShieldTime();
-        m_affected[kart_id] = 1;
-        return;
-    }
+    m_affected[kart->getWorldKartId()] = 1;
+}   // hitShield
 
-    const float distance_fraction = clamp01(
-        distance / TimeDilationWave::RADIUS);
-    const float c_factor = 0.5f + 0.5f * distance_fraction;
+// ----------------------------------------------------------------------------
+/** For how long (in seconds) the wave slows down time at a place. */
+float TimeDilationWaveProjectile::getDuration()
+{
+    // The demonstration in the lesson ends together with the pass
+    return TutorialWorld::isRelativityLesson() ? 200.0f :
+        TimeDilationWave::DURATION;
+}   // getDuration
 
-    // Positions only describe who is ahead in a race, not in an arena.
-    const bool is_arena = RaceManager::get()->isBattleMode() ||
-                          RaceManager::get()->isSoccerMode();
-    float rank_mult = 1.0f;
-    if (!is_arena && m_owner->getPosition() > kart->getPosition())
+// ----------------------------------------------------------------------------
+/** The direction of the calm zone of a new wave, or 0 if it has none. */
+Vec3 TimeDilationWaveProjectile::getCalmDirection(const AbstractKart* owner)
+{
+    // In the lesson the player waits next to the road ahead of the owner, and
+    // has to be reached
+    if (TutorialWorld::isRelativityLesson())
+        return Vec3(0.0f, 0.0f, 0.0f);
+    return owner->getTrans().getBasis().getColumn(2);
+}   // getCalmDirection
+
+// ----------------------------------------------------------------------------
+/** Finds the way that the owner of a wave will probably take. */
+TimeDilationWaveProjectile::CalmZone TimeDilationWaveProjectile::findCalmZone(
+    const AbstractKart* owner, const Vec3& origin, const Vec3& direction)
+{
+    CalmZone calm;
+    // Close to the origin the wave is strong, so the way is more exact there
+    const float distances[3] = { 20.0f, 42.0f, TimeDilationWave::RADIUS };
+    for (int i = 0; i < 3; i++)
+        calm.m_points[i] = direction * distances[i];
+    calm.m_top_speed = 0.0f;
+    if (!owner || direction.length2() < 0.5f)
+        return calm;
+    calm.m_top_speed = std::min(owner->getKartProperties()->getEngineMaxSpeed(),
+        TimeDilationWave::getSpeed() * (float)Relativity::getBetaLimit(
+            Relativity::getConfiguredMaxBeta(), 0.0, 0.0));
+
+    const DriveGraph* graph = DriveGraph::get();
+    if (!graph)
+        return calm;
+    int sector = Graph::UNKNOWN_SECTOR;
+    graph->findRoadSector(origin, &sector);
+    if (sector == Graph::UNKNOWN_SECTOR)
+        sector = graph->findOutOfRoadSector(origin);
+    if (sector == Graph::UNKNOWN_SECTOR)
+        return calm;
+    const DriveNode* node = graph->getNode(sector);
+    btVector3 along = node->getUpperCenter() - node->getLowerCenter();
+    if (along.length2() < 0.01f)
+        return calm;
+    along.normalize();
+    // Somebody driving in the wrong direction will not follow the road
+    if (along.dot(direction) < 0.5f)
+        return calm;
+    const btVector3 start = origin - node->getLowerCenter();
+    const btVector3 side = start - along * start.dot(along);
+    float driven = -start.dot(along);
+    int next = 0;
+    for (int i = 0; i < 100 && next < 3; i++)
     {
-        float position_factor = 1.0f;
-        if (kart->getPosition() != 1 && m_owner->getPosition() > 2)
+        const btVector3 line = node->getUpperCenter() - node->getLowerCenter();
+        const float length = line.length();
+        while (next < 3 && driven + length >= distances[next])
         {
-            const float rank_factor =
-                (float)(kart->getPosition() - 1) /
-                (float)(m_owner->getPosition() - 2);
-            position_factor = 1.0f - rank_factor;
+            // It returns to the middle of the road
+            const float f = (distances[next] - driven) / std::max(length, 0.01f);
+            calm.m_points[next] = node->getLowerCenter() + line * f - origin +
+                side * (1.0f - distances[next] / TimeDilationWave::RADIUS);
+            next++;
         }
-        position_factor = clamp01(position_factor);
-        rank_mult = 1.0f + position_factor *
-            (m_owner->getKartProperties()->getTimeDilationDurationRankMult()
-             - 1.0f);
+        driven += length;
+        node = graph->getNode(node->getSuccessor(0));
     }
+    return calm;
+}   // findCalmZone
 
-    kart->getAttachment()->set(
-        Attachment::ATTACH_TIME_DILATION,
-        stk_config->time2Ticks(
-            m_owner->getKartProperties()->getTimeDilationDurationOther() *
-            rank_mult),
-        m_owner, false, c_factor, 0);
-    m_affected[kart_id] = 1;
-}   // affectKart
+// ----------------------------------------------------------------------------
+/** The lapse of a wave. displace_color.frag and tonemap.frag draw the same
+ *  region, see data/shaders/utils/slow_light.frag.
+ *  \param offset Position relative to the origin.
+ *  \param age Seconds since the wave has started.
+ */
+float TimeDilationWaveProjectile::computeLapse(const btVector3& offset,
+    float age, float c_light, float duration, const CalmZone& calm,
+    const Exit& exit)
+{
+    // The shortest way counts. The front needs longer to the other mouth than
+    // to the places around the exit, so these are not reached before it is known.
+    float distance = offset.length();
+    if (exit.m_distance > 0.0f)
+    {
+        distance = std::min(distance, exit.m_distance +
+                            (float)(offset - exit.m_offset).length());
+    }
+    // Since when the front has passed
+    const float inside = age - distance / c_light;
+    if (inside <= 0.0f || inside >= duration ||
+        distance >= TimeDilationWave::RADIUS)
+        return 1.0f;
+    const float edge =
+        smoothstep01(inside / TimeDilationWave::EDGE_TIME) *
+        smoothstep01((duration - inside) / TimeDilationWave::EDGE_TIME);
+    float strength = TimeDilationWave::MAX_SLOWDOWN * edge *
+        (1.0f - distance / TimeDilationWave::RADIUS);
+
+    strength *= getCalmFactor(offset, age, calm, 0.0f);
+    if (exit.m_distance > 0.0f)
+    {
+        strength *= getCalmFactor(offset - exit.m_offset, age, exit.m_calm,
+                                  exit.m_distance);
+    }
+    return 1.0f - strength;
+}   // computeLapse
+
+// ----------------------------------------------------------------------------
+float TimeDilationWaveProjectile::getLapse(const btVector3& position,
+                                           float time) const
+{
+    // Not confirmed by the server, see saveTransform
+    if (!m_active)
+        return 1.0f;
+    return computeLapse(position - m_origin,
+        time - stk_config->ticks2Time(m_start_ticks),
+        TimeDilationWave::getSpeed(), getDuration(), m_calm,
+        m_exit);
+}   // getLapse
 
 // ----------------------------------------------------------------------------
 bool TimeDilationWaveProjectile::crossedWavefront(
@@ -255,6 +391,49 @@ bool TimeDilationWaveProjectile::crossedWavefront(
 }   // crossedWavefront
 
 // ----------------------------------------------------------------------------
+/** Tests if the front gets into a wormhole in this step. */
+void TimeDilationWaveProjectile::findExit(float previous_radius,
+                                          float current_radius)
+{
+    std::vector<Spacetime::Shortcut> shortcuts;
+    Spacetime::getShortcuts(stk_config->ticks2Time(
+        World::getWorld()->getTicksSinceStart()), &shortcuts);
+    float closest = current_radius;
+    for (const Spacetime::Shortcut& shortcut : shortcuts)
+    {
+        const float distance = (shortcut.m_entry - m_origin).length();
+        if (distance <= previous_radius || distance > closest ||
+            // The front already was at the other mouth
+            (shortcut.m_exit - m_origin).length() <= distance)
+            continue;
+        closest = distance;
+        m_exit.m_offset = shortcut.m_exit - m_origin;
+        m_exit.m_distance = distance;
+        m_exit_direction = quatRotate(shortcut.m_rotation, m_direction);
+    }
+    if (m_exit.m_distance <= 0.0f)
+        return;
+    m_exit.m_calm = findCalmZone(m_owner, m_origin + m_exit.m_offset,
+                                 m_exit_direction);
+    if (getenv("MK_GIVE_POWERUP"))
+    {
+        Log::info("TimeDilationWave", "Through a wormhole after %f to an exit "
+            "at a distance of %f.", m_exit.m_distance,
+            m_exit.m_offset.length());
+    }
+    showExit();
+}   // findExit
+
+// ----------------------------------------------------------------------------
+void TimeDilationWaveProjectile::showExit() const
+{
+#ifndef SERVER_ONLY
+    if (!GUIEngine::isNoGraphics())
+        SP::setGravWaveExit(m_owner, stk_config->ticks2Time(m_start_ticks), m_exit);
+#endif
+}   // showExit
+
+// ----------------------------------------------------------------------------
 bool TimeDilationWaveProjectile::update(int ticks)
 {
     if (!m_active || m_finished || ticks <= 0)
@@ -269,11 +448,19 @@ bool TimeDilationWaveProjectile::update(int ticks)
     m_age_ticks += ticks;
     const float current_time = stk_config->ticks2Time(m_age_ticks);
     const float speed = TimeDilationWave::getSpeed();
+    // The region stays for some time after the front has reached the end
+    m_finished = current_time >
+        TimeDilationWave::RADIUS / speed + getDuration();
     const float previous_radius = speed * previous_time;
+    if (previous_radius >= TimeDilationWave::RADIUS)
+        return m_finished;
     const float current_radius = std::min(TimeDilationWave::RADIUS,
                                           speed * current_time);
-    const Vec3 previous_center = m_origin + m_velocity * previous_time;
-    const Vec3 current_center = m_origin + m_velocity * current_time;
+    if (m_exit.m_distance <= 0.0f)
+        findExit(previous_radius, current_radius);
+    const bool has_exit = m_exit.m_distance > 0.0f &&
+                          m_exit.m_distance < current_radius;
+    const Vec3 exit = m_origin + m_exit.m_offset;
 
     for (unsigned int i = 0; i < world->getNumKarts(); i++)
     {
@@ -284,15 +471,17 @@ bool TimeDilationWaveProjectile::update(int ticks)
 
         const Vec3 previous_position = m_previous_positions[i];
         const Vec3 current_position = kart->getXYZ();
-        float contact_distance = 0.0f;
 
         // Test the swept kart path against the expanding front.  This also
         // catches a fast kart that enters and leaves the shell in one tick.
         if (crossedWavefront(previous_position, current_position,
-                             previous_center, current_center,
-                             previous_radius, current_radius,
-                             &contact_distance))
-            affectKart(kart, contact_distance);
+                             m_origin, m_origin,
+                             previous_radius, current_radius) ||
+            (has_exit && crossedWavefront(previous_position, current_position,
+                exit, exit,
+                std::max(0.0f, previous_radius - m_exit.m_distance),
+                current_radius - m_exit.m_distance)))
+            hitShield(kart);
 
         // Even an affected kart is no longer relevant to this wave, but
         // keeping the position current makes the state complete if a rewind
@@ -300,8 +489,6 @@ bool TimeDilationWaveProjectile::update(int ticks)
         m_previous_positions[i] = current_position;
     }
 
-    if (current_radius >= TimeDilationWave::RADIUS)
-        m_finished = true;
     return m_finished;
 }   // update
 
@@ -332,7 +519,7 @@ BareNetworkString* TimeDilationWaveProjectile::saveState(
         ru->push_back(getUniqueIdentity());
 
     BareNetworkString* buffer = new BareNetworkString();
-    buffer->add(m_origin).add(m_velocity)
+    buffer->add(m_origin).add(m_direction)
           .addUInt16((uint16_t)std::max(0, std::min(m_age_ticks, 65535)));
     const size_t count = std::min<size_t>(m_affected.size(), 255);
     buffer->addUInt8((uint8_t)count);
@@ -341,6 +528,9 @@ BareNetworkString* TimeDilationWaveProjectile::saveState(
     buffer->addUInt8((uint8_t)count);
     for (size_t i = 0; i < count; i++)
         buffer->add(m_previous_positions[i]);
+    buffer->addFloat(m_exit.m_distance);
+    if (m_exit.m_distance > 0.0f)
+        buffer->add(Vec3(m_exit.m_offset)).add(m_exit_direction);
     return buffer;
 }   // saveState
 
@@ -350,8 +540,11 @@ void TimeDilationWaveProjectile::restoreState(BareNetworkString* buffer,
 {
     (void)count;
     m_origin = buffer->getVec3();
-    m_velocity = buffer->getVec3();
+    m_direction = buffer->getVec3();
+    m_calm = findCalmZone(m_owner, m_origin, m_direction);
     m_age_ticks = buffer->getUInt16();
+    m_start_ticks = (World::getWorld() ?
+        World::getWorld()->getTicksSinceStart() : 0) - m_age_ticks;
     const unsigned int affected_count = buffer->getUInt8();
     m_affected.assign(affected_count, 0);
     for (unsigned int i = 0; i < affected_count; i++)
@@ -360,6 +553,16 @@ void TimeDilationWaveProjectile::restoreState(BareNetworkString* buffer,
     m_previous_positions.assign(position_count, Vec3());
     for (unsigned int i = 0; i < position_count; i++)
         m_previous_positions[i] = buffer->getVec3();
+    m_exit = Exit();
+    m_exit.m_distance = buffer->getFloat();
+    if (m_exit.m_distance > 0.0f)
+    {
+        m_exit.m_offset = buffer->getVec3();
+        m_exit_direction = buffer->getVec3();
+        m_exit.m_calm = findCalmZone(m_owner, m_origin + m_exit.m_offset,
+                                     m_exit_direction);
+        showExit();
+    }
     m_active = true;
     m_has_confirmed_state = true;
     m_finished = false;
@@ -400,6 +603,22 @@ void TimeDilationWaveProjectile::unitTesting()
                               25.0f, 50.0f),
             "re-hit kart already inside front");
 
+    // Behind a wormhole the way to its first mouth counts
+    CalmZone no_calm;
+    no_calm.m_top_speed = 0.0f;
+    Exit exit;
+    exit.m_offset.setValue(60.0f, 0.0f, 0.0f);
+    exit.m_distance = 10.0f;
+    require(fabsf(computeLapse(btVector3(55.0f, 0.0f, 0.0f), 2.0f, 20.0f,
+                               3.0f, no_calm, exit) - 0.6f) < 0.001f,
+            "wrong lapse behind a wormhole");
+    require(computeLapse(btVector3(55.0f, 0.0f, 0.0f), 2.0f, 20.0f, 3.0f,
+                         no_calm, Exit()) == 1.0f,
+            "too early without a wormhole");
+    require(computeLapse(btVector3(55.0f, 0.0f, 0.0f), 0.7f, 20.0f, 3.0f,
+                         no_calm, exit) == 1.0f,
+            "too early behind a wormhole");
+
     // The complete wave state, including per-victim/previous-position
     // vectors when present, must survive the rewinder serialization path.
     TimeDilationWaveProjectile original(nullptr, origin,
@@ -407,6 +626,8 @@ void TimeDilationWaveProjectile::unitTesting()
     original.m_age_ticks = 17;
     original.m_affected = {1, 0};
     original.m_previous_positions = {Vec3(2, 3, 4), Vec3(-5, 6, 7)};
+    original.m_exit.m_offset = btVector3(60.0f, 0.0f, 0.0f);
+    original.m_exit.m_distance = 10.0f;
     std::unique_ptr<BareNetworkString> state(original.saveState(nullptr));
     require(state != nullptr, "wave state was not serialized");
     TimeDilationWaveProjectile restored(nullptr, origin, origin);
@@ -416,4 +637,31 @@ void TimeDilationWaveProjectile::unitTesting()
     require(roundtrip != nullptr &&
                 roundtrip->getBuffer() == state->getBuffer(),
             "wave state failed roundtrip");
+
+    // The region starts and ends at the speed of light, and fades out towards
+    // its border
+    CalmZone calm;
+    calm.m_points[0] = btVector3( 0.0f, 0.0f, 20.0f);
+    calm.m_points[1] = btVector3(20.0f, 0.0f, 20.0f);
+    calm.m_points[2] = btVector3(20.0f, 0.0f, 60.0f);
+    calm.m_top_speed = 0.0f;
+    auto lapse = [&](float x, float z, float age)
+    {
+        return computeLapse(btVector3(x, 0.0f, z), age, 20.0f, 3.0f, calm, Exit());
+    };
+    require(lapse(0.0f, 30.0f, 1.49f) == 1.0f &&
+            std::fabs(lapse(0.0f,  30.0f, 2.0f) - 0.7f) < 0.001f &&
+            std::fabs(lapse(0.0f, -30.0f, 4.3f) - 0.7f) < 0.001f &&
+            lapse(0.0f, 30.0f, 4.51f) == 1.0f,
+            "wrong region behind the wave");
+    require(lapse(0.0f, 76.0f, 5.0f) == 1.0f, "region is too large");
+    // The owner stays in the calm zone if it follows the road
+    calm.m_top_speed = 17.0f;
+    require(lapse(0.0f, 17.0f, 1.0f) == 1.0f &&
+            lapse(14.0f, 20.0f, 2.0f) == 1.0f &&
+            lapse(20.0f, 28.0f, 4.0f) == 1.0f,
+            "owner is caught by its wave");
+    require(lapse(0.0f, 0.0f, 2.5f) < 0.51f &&
+            lapse(-14.0f, 20.0f, 2.0f) < 0.7f,
+            "calm zone is too large");
 }   // unitTesting

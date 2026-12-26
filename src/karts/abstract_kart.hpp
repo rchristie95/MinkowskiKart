@@ -288,7 +288,7 @@ public:
     // ------------------------------------------------------------------------
     /** Sets that the view is blocked by a plunger. The duration depends on
      *  the difficulty, see KartPorperties getPhotonInFaceTime. */
-    virtual void blockViewWithPhoton() = 0;
+    virtual void blockViewWithPhoton(float strength = 1.0f) = 0;
     // ------------------------------------------------------------------------
     /** Returns if the kart is currently being squashed. */
     virtual bool isSquashed() const = 0;
@@ -430,13 +430,18 @@ public:
     {
         C_LIGHT_TARGET_NONE = 0,
         C_LIGHT_TARGET_POWERUP,
-        C_LIGHT_TARGET_HALF_NORMAL
+        /** In a region of slow time, see spacetime_field.hpp */
+        C_LIGHT_TARGET_SLOW_TIME
     };
     // ------------------------------------------------------------------------
     /** Returns the current shared-c-light override target for this kart, or
      *  0 if it is not overriding c_light. If kind is non-null it receives the
      *  source of the override. */
     virtual float getCLightTarget(CLightTargetKind* kind = NULL) const = 0;
+    // ------------------------------------------------------------------------
+    /** The lapse at the place of this kart: time passes slower there by this
+     *  factor. 1 in a warp bubble, which carries its own space. */
+    virtual float getLapse() const { return 1.0f; }
     // ------------------------------------------------------------------------
     /** Returns true if this kart is currently under an on-kart powerup effect
      *  that should switch the shared relativity c_light override. */
@@ -449,6 +454,12 @@ public:
      *  race karts need this; ghost/special kart implementations can keep the
      *  default no-op. */
     virtual void syncPostPhysicsState(int ticks) {}
+    // ------------------------------------------------------------------------
+    /** Have to be called before and after everything that moves the kart in a
+     *  time step, so that it keeps its velocity relative to the speed of light
+     *  if this changes. */
+    virtual void beginLapse() {}
+    virtual void endLapse(int ticks) {}
     // ------------------------------------------------------------------------
     /** Returns the current material the kart is on. */
     virtual const Material *getMaterial() const = 0;

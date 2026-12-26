@@ -278,6 +278,13 @@ void RelativisticVFXManager::deactivateTimeDilation(unsigned int kart_id)
 void RelativisticVFXManager::updateTimeDilation(TimeDilationVFX &vfx, float dt,
                                                  AbstractKart *kart)
 {
+    // Time dilation belongs to a place, not to a kart
+    const bool is_slow = kart && !kart->isEliminated() &&
+                         kart->getLapse() < 0.98f;
+    if (is_slow && !vfx.active)
+        activateTimeDilation(kart->getWorldKartId());
+    else if (!is_slow && vfx.active)
+        deactivateTimeDilation((unsigned int)(&vfx - m_time_dilations.data()));
     if (!vfx.active) return;
 
     vfx.redshift_intensity = 0.0f;
@@ -324,11 +331,12 @@ void RelativisticVFXManager::triggerSuperPosition(const Vec3 &origin)
 // Time-dilation gravitational wave
 // ---------------------------------------------------------------------------
 void RelativisticVFXManager::triggerGravitationalWave(
-    const AbstractKart *owner, const Vec3 &origin)
+    const AbstractKart *owner, const Vec3 &origin,
+    const std::array<float, 12> &calm_zone)
 {
 #ifndef SERVER_ONLY
     if (!GUIEngine::isNoGraphics())
-        SP::addGravWave(owner, origin);
+        SP::addGravWave(owner, origin, calm_zone);
 #endif
 }
 

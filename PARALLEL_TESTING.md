@@ -35,7 +35,7 @@ Environment variables, given before the `--`:
 |---|---|
 | `MK_TEST_AI_PLAYER=1` | The computer drives the player's kart |
 | `MK_AUTO_SHOT=8,0.5` | A picture every 0.5 s, from 8 s after the start |
-| `MK_GIVE_POWERUP=photon` | Everybody always has this item (names in `data/powerup.xml`) |
+| `MK_GIVE_POWERUP=photon` | Everybody always has this item (names in `data/powerup.xml`). Several names with commas are given in turn |
 | `MK_AI_FIRE=3` | Computer karts use their item every 3 s |
 | `MK_TEST_END_CAMERA=2` | Films from the side of the road, 2 kart lengths wide |
 | `MK_TEST_LOOK_BACK=1` | Looks back |

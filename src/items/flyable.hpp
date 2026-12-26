@@ -190,6 +190,8 @@ protected:
                                     const btTransform* customDirection=NULL);
 
     void              moveToInfinity(bool set_moveable_trans = true);
+    void              travelThroughShortcut(int ticks);
+    void              updateLapse(int ticks);
     void              removePhysics();
     void              fixSFXSplitscreen(SFXBase* sfx);
 public:

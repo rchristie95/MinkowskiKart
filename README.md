@@ -29,7 +29,7 @@ Minkowski Kart turns selected ideas from special relativity into readable racing
 - **True redshift and blueshift** at the press of a key: the road is blue ahead and red behind, and other karts are shifted by their speed relative to yours.
 - **A photo finish** that shows you crossing the line in slow motion, first in track time and then in your own frame.
 - **Warp bubbles that outrun their own light**, so that others see the kart twice, with the scenery bent around it.
-- **Time Dilation** waves that temporarily reduce the effective speed of light for nearby opponents.
+- **Time Dilation** waves that leave behind a region in which light and all clocks are slower for a while.
 - **Black-hole lensing and linked wormholes** as arcade power-ups, alongside photons, warp bubbles, and other physics-themed items.
 - **Solo racing, local split-screen, and LAN play**, with keyboard and configurable gamepad or joystick controls.
 
@@ -84,7 +84,7 @@ The game computes beta and the Lorentz factor from each kart's speed and the con
 
 The visual pipeline applies aberration and apparent-position transforms while keeping scene positions, normals, and tangents stable for responsive racing. The option "True redshift and blueshift" shifts every pixel by the net Doppler factor of what it shows, and selected items and status effects activate a colour shift for a moment. Bullet physics and a relativistic velocity limit shape the arcade handling.
 
-Black holes combine a homing projectile with analytic screen-space lensing. Wormholes are linked, bidirectional teleporters whose lensing effects announce a shortcut through the track. Together they turn curved-spacetime inspiration into immediate arcade mechanics.
+All power-ups share one spacetime, ds² = −a²c²dt² + dx², with the track time t for everybody. Waves of time dilation and black holes lower the lapse a, which slows down light and clocks at that place by the same factor. Photons move at the local speed of light, and asteroids, black holes and anti-karticles are always slower. Wormholes are shortcuts between two places at the same track time, for karts, projectiles and light, so there are no time machines. Black holes combine a homing projectile with analytic screen-space lensing, which doesn't follow from this metric. Together they turn curved-spacetime inspiration into immediate arcade mechanics.
 
 For implementation detail and equations, see:
 

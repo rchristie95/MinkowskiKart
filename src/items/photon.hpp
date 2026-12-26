@@ -53,11 +53,26 @@ private:
     /** Ticks to keep the plunger alive while the rubber band is working. */
     int16_t      m_keep_alive;
 
-    btVector3    m_initial_velocity;
+    /** Where on the road it is, only a hint for the next search. */
+    int          m_sector;
+
+    /** Its frequency for the owner, divided by the one for the track. */
+    float        m_launch_doppler;
 
     bool m_reverse_mode, m_has_locally_played_sound, m_moved_to_infinity;
 
     void rememberHit(const AbstractKart *kart);
+    void guide(float dt);
+    bool getRoadAhead(const Vec3& position, const Vec3& direction,
+                      float distance, Vec3* ahead);
+    const AbstractKart* findKartAhead(const Vec3& position,
+                                      const Vec3& direction,
+                                      float max_distance) const;
+    static float getFrequencyForKart(const AbstractKart *kart,
+                                     const Vec3& direction);
+    float getHitDoppler(const AbstractKart *kart) const;
+    float getHitStrength(const AbstractKart *kart) const;
+    static float getLightSpeed(const Vec3& position);
 
 public:
                  Photon(AbstractKart *kart);
@@ -75,9 +90,13 @@ public:
      */
     void setKeepAlive(int16_t ticks)                  { m_keep_alive = ticks; }
     // ------------------------------------------------------------------------
+    int16_t getKeepAlive() const                      { return m_keep_alive; }
+    // ------------------------------------------------------------------------
     bool isReverseMode() const                        { return m_reverse_mode; }
     // ------------------------------------------------------------------------
     virtual HitEffect *getHitEffect() const OVERRIDE;
+    // ------------------------------------------------------------------------
+    static float getHitTime(const AbstractKart* from, const AbstractKart* to);
     // ------------------------------------------------------------------------
     /** Returns the Doppler shift with which a kart was last hit, and if the
      *  photon was fired backwards as a flare. */

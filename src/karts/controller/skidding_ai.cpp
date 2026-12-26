@@ -26,8 +26,11 @@
 #endif
 #include "graphics/show_curve.hpp"
 #include "graphics/slip_stream.hpp"
+#include "items/asteroid.hpp"
+#include "items/black_hole.hpp"
 #include "items/attachment.hpp"
 #include "items/item_manager.hpp"
+#include "items/photon.hpp"
 #include "items/powerup.hpp"
 #include "items/projectile_manager.hpp"
 #include "items/wormhole.hpp"
@@ -42,6 +45,7 @@
 #include "modes/profile_world.hpp"
 #include "physics/triangle_mesh.hpp"
 #include "race/race_manager.hpp"
+#include "relativity/spacetime_field.hpp"
 #include "tracks/drive_graph.hpp"
 #include "tracks/track.hpp"
 #include "utils/constants.hpp"
@@ -517,6 +521,10 @@ void SkiddingAI::handleSteering(float dt)
         //Manage item utilisation
         handleItems(dt, &aim_point, last_node, item_skill);
 
+        // Drive where time and light are less slow. Items are more important.
+        if (m_ai_properties->m_collect_avoid_items)
+            steerToFasterTime(&aim_point);
+
         // Potentially adjust the point to aim for in order to either
         // aim to collect item, or steer to avoid a bad item.
         if(m_ai_properties->m_collect_avoid_items && m_kart->getBlockedByPhotonTicks()<=0)
@@ -893,6 +901,66 @@ void SkiddingAI::steerToCollectWormholeEntrance(Vec3 *aim_point)
     if (best != -1)
         *aim_point = entries[best];
 }   // steerToCollectWormholeEntrance
+
+//-----------------------------------------------------------------------------
+/** Changes the point to aim for if light is faster on another part of the road.
+ *  A region of slow light is too large to drive around it, but the calm zone of
+ *  its owner and the surroundings of black holes are not.
+ *  \param aim_point The current aim point, which can be moved sideways.
+ */
+void SkiddingAI::steerToFasterTime(Vec3 *aim_point)
+{
+    if (m_kart->isShielded())
+        return;
+    const Vec3 start = m_kart->getXYZ();
+    btVector3 way = *aim_point - start;
+    const float length = way.length();
+    if (length < 3.0f)
+        return;
+    // Not so far that a curve matters
+    way *= std::min(1.0f, 20.0f / length);
+    const float speed = std::max(5.0f, m_kart->getSpeed());
+    const float now = stk_config->ticks2Time(m_world->getTicksSinceStart());
+    // The average on a straight line. It is at another time when the kart is there.
+    auto get_lapse = [&](const btVector3& line)
+    {
+        float sum = 0.0f;
+        for (int i = 1; i <= 3; i++)
+        {
+            const float part = i / 3.0f;
+            sum += Spacetime::getLapse(start + line * part,
+                                       now + line.length() * part / speed);
+        }
+        return sum / 3.0f;
+    };
+    const float current = get_lapse(way);
+    if (current > 0.97f)
+        return;
+
+    btVector3 side = way.cross(m_kart->getTrans().getBasis().getColumn(1));
+    if (side.length2() < 0.01f)
+        return;
+    side.normalize();
+    // A way to the side has to be worth it
+    const float MIN_GAIN = 0.02f;
+    float best = current + MIN_GAIN;
+    for (int i = -4; i <= 4; i++)
+    {
+        const float offset = 2.0f * i;
+        const btVector3 line = way + side * offset;
+        const float lapse = get_lapse(line) - 0.003f * fabsf(offset);
+        if (i == 0 || lapse <= best)
+            continue;
+        // Stay on the road, with some space for the kart
+        const Vec3 end = start + line + side * (i > 0 ? 1.5f : -1.5f);
+        int sector = Graph::UNKNOWN_SECTOR;
+        DriveGraph::get()->findRoadSector(end, &sector);
+        if (sector == Graph::UNKNOWN_SECTOR)
+            continue;
+        best = lapse;
+        *aim_point = start + line;
+    }
+}   // steerToFasterTime
 
 //-----------------------------------------------------------------------------
 /** Returns true if the AI would hit any of the listed bad items when trying
@@ -1370,15 +1438,19 @@ void SkiddingAI::handleItems(const float dt, const Vec3 *aim_point, int last_nod
             // time before a plunger effect becomes obvious.
             if(m_time_since_last_shot < 5.0f) break;
 
-            // Photons can be fired backwards and are faster,
-            // so allow more distance for shooting.
-            bool fire_backwards = (m_kart_behind && m_kart_ahead &&
-                                   m_distance_behind < m_distance_ahead) ||
-                                  !m_kart_ahead;
-            float distance      = fire_backwards ? m_distance_behind
-                                                 : m_distance_ahead;
-            m_controls->setFire(distance < 30.0f                 ||
-                                 m_time_since_last_shot > 10.0f    );
+            // A photon is only as fast as light: it takes long to reach a
+            // fast kart ahead, but meets a kart behind soon.
+            const float time_ahead = m_kart_ahead ?
+                Photon::getHitTime(m_kart, m_kart_ahead) : 1000.0f;
+            const float time_behind = m_kart_behind ?
+                Photon::getHitTime(m_kart, m_kart_behind) : 1000.0f;
+            // Prefer the kart ahead, which also pulls this kart forwards
+            const bool fire_backwards = time_ahead > 4.0f &&
+                                        time_behind < time_ahead;
+            const float time = fire_backwards ? time_behind : time_ahead;
+            m_controls->setFire(time < (fire_backwards ? 1.5f : 4.0f) ||
+                                (m_time_since_last_shot > 10.0f &&
+                                 time < 8.0f)                         );
             if(m_controls->getFire())
                 m_controls->setLookBack(fire_backwards);
             break;
@@ -1632,8 +1704,11 @@ void SkiddingAI::handleAsteroid(int item_skill)
     if(m_time_since_last_shot<2.0f) return;
 
     // Do not fire if the target is too far
-    bool kart_behind_is_close = m_distance_behind < 25.0f;
-    bool kart_ahead_is_close = m_distance_ahead < 20.0f;
+    // or too fast, as an asteroid is slower than light
+    bool kart_behind_is_close = m_kart_behind && m_distance_behind < 25.0f &&
+        Asteroid::canHitInTime(m_kart, m_kart_behind, /*backwards*/true);
+    bool kart_ahead_is_close = m_kart_ahead && m_distance_ahead < 20.0f &&
+        Asteroid::canHitInTime(m_kart, m_kart_ahead, /*backwards*/false);
 
     bool kart_ahead_has_gum = false;
 
@@ -1831,7 +1906,8 @@ void SkiddingAI::handleBlackHole(int item_skill)
     float distance = fire_backwards ? m_distance_behind
                                     : m_distance_ahead;
     m_controls->setFire( ( (fire_backwards && distance < 30.0f)  ||
-                           (!fire_backwards && distance <10.0f)    ));
+                           (!fire_backwards && distance <10.0f &&
+                            BlackHole::canCatchUp(m_kart, m_kart_ahead)) ));
     if(m_controls->getFire())
         m_controls->setLookBack(fire_backwards);
     return;

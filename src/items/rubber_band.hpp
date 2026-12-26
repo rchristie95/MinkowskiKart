@@ -56,7 +56,7 @@ private:
      *  plunger. */
     Vec3                m_end_position;
 
-    void checkForHit(const Vec3 &k, const Vec3 &p);
+    void checkForHit(const Vec3 &p);
     void updatePosition();
 
 public:

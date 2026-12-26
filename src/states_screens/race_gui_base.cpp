@@ -1362,10 +1362,15 @@ void RaceGUIBase::drawPlayerIcon(AbstractKart *kart, int x, int y, int w,
         }
     }
     //attachment
-    if (kart->getAttachment()->getType() != Attachment::ATTACH_NOTHING)
+    Attachment::AttachmentType attachment = kart->getAttachment()->getType();
+    // Nothing is attached to karts in a region of slow time, but it is shown
+    // like that
+    if (attachment == Attachment::ATTACH_NOTHING && kart->getLapse() < 0.98f)
+        attachment = Attachment::ATTACH_TIME_DILATION;
+    if (attachment != Attachment::ATTACH_NOTHING)
     {
         video::ITexture *icon_attachment =
-        attachment_manager->getIcon(kart->getAttachment()->getType())
+        attachment_manager->getIcon(attachment)
         ->getTexture();
         if (icon_attachment != NULL)
         {

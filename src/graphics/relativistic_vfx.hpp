@@ -30,12 +30,26 @@ class BlackboardOverlay;
 class CherenkovGlow;
 class LightEcho;
 
-// Time-dilation gravitational wave tuning. Shared by the gameplay path
-// (which slows down the light of a kart when it is reached) and the visual path
-// (the screen-space ring), so both happen at the same moment.
+// Time-dilation gravitational wave tuning. Shared by the gameplay path (the
+// region of slow time behind the front) and the visual path (the screen-space
+// ring), so both happen at the same moment.
+// The shaders have the same numbers in data/shaders/utils/slow_light.frag.
 namespace TimeDilationWave
 {
     constexpr float RADIUS = 75.0f;                 // world units (~meters)
+    /** How long time is slow at a place, in seconds. */
+    constexpr float DURATION = 3.0f;
+    /** How long the fronts at the start and the end take to pass. */
+    constexpr float EDGE_TIME = 0.15f;
+    /** 1 - lapse at the origin, falling to 0 at RADIUS. */
+    constexpr float MAX_SLOWDOWN = 0.5f;
+    /** The zone around the owner without an effect: its first radius, how much
+     *  it grows per distance, the width of its border, and which part of the
+     *  usual speed the owner has at least. */
+    constexpr float CALM_RADIUS = 5.0f;
+    constexpr float CALM_GROWTH = 0.15f;
+    constexpr float CALM_EDGE   = 4.0f;
+    constexpr float CALM_SLOWEST = 0.4f;
 
     /** Gravitational waves are as fast as light, so whoever is reached by one
      *  sees at the same time how it was started. */
@@ -287,11 +301,11 @@ public:
     void triggerSuperPosition(const Vec3 &origin);
 
     // Time-dilation expanding gravitational wave (screen-space ripple, rendered
-    // by displace_color.frag on the GE/Vulkan renderer). The ripple centre
-    // drifts at the emission velocity (the firing kart's velocity when used),
-    // so in the shooter's own frame the wave stays centred on them.
+    // by displace_color.frag on the GE/Vulkan renderer), and the region of slow
+    // time behind it. See TimeDilationWaveProjectile for the calm zone.
     void triggerGravitationalWave(const AbstractKart *owner,
-                                  const Vec3 &origin);
+                                  const Vec3 &origin,
+                                  const std::array<float, 12> &calm_zone);
 
     // Anti-karticle pair-production flash
     void triggerPairProduction(const AbstractKart *owner,

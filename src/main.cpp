@@ -274,6 +274,7 @@ extern "C" {
 #include "race/history.hpp"
 #include "race/race_manager.hpp"
 #include "relativity/relativity_math.hpp"
+#include "relativity/spacetime_field.hpp"
 #include "relativity/finish_frame.hpp"
 #include "relativity/observer_snapshot.hpp"
 #include "replay/replay_play.hpp"
@@ -3021,6 +3022,7 @@ void runUnitTests()
     ServerLobby::unitTesting();
     Log::info("UnitTest", "RelativityMath");
     Relativity::unitTesting();
+    Spacetime::unitTesting();
     Log::info("UnitTest", "RelativityObserverSnapshot");
     Relativity::observerSnapshotUnitTesting();
     Log::info("UnitTest", "FinishFrame");

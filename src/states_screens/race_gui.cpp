@@ -90,12 +90,10 @@ struct RelativisticLapHUDState
 };
 
 std::map<unsigned int, RelativisticLapHUDState> g_relativistic_lap_hud_state;
-bool g_time_dilation_music_slowed = false;
 
 void resetRelativisticLapHUDState()
 {
     g_relativistic_lap_hud_state.clear();
-    g_time_dilation_music_slowed = false;
 }   // resetRelativisticLapHUDState
 
 double getCurrentLapProperTime(const AbstractKart* kart, int finished_laps,
@@ -373,30 +371,6 @@ void RaceGUI::renderGlobal(float dt)
 #ifndef SERVER_ONLY
     RaceGUIBase::renderGlobal(dt);
     cleanupMessages(dt);
-
-    bool slow_music = false;
-    World* music_world = World::getWorld();
-    if (music_world)
-    {
-        for (unsigned int i = 0; i < music_world->getNumKarts(); i++)
-        {
-            AbstractKart* kart = music_world->getKart(i);
-            if (kart && kart->getController() &&
-                kart->getController()->isLocalPlayerController() &&
-                kart->getAttachment() &&
-                kart->getAttachment()->getType() ==
-                    Attachment::ATTACH_TIME_DILATION)
-            {
-                slow_music = true;
-                break;
-            }
-        }
-    }
-    if (music_manager && slow_music != g_time_dilation_music_slowed)
-    {
-        music_manager->setTemporarySpeed(slow_music ? 0.5f : 1.0f);
-        g_time_dilation_music_slowed = slow_music;
-    }
 
     // Special case : when 3 players play, use 4th window to display such
     // stuff (but we must clear it)
