@@ -782,12 +782,12 @@ void Flyable::updateGraphics(float dt)
     // emitted. A wormhole doesn't move, and its node is not used.
     if (getNode() && getBody() && m_type != PowerupManager::POWERUP_WORMHOLE)
     {
-        if (m_has_server_state)
+        if (m_has_server_state && isEmittingLight())
         {
             SP::setProjectile(getNode(), m_owner,
                 Vec3(getBody()->getLinearVelocity()).toIrrVector());
         }
-        else
+        else if (!m_has_server_state)
             SP::endProjectile(getNode(), true/*keep_node*/);
     }
 #endif

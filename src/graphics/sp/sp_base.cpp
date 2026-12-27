@@ -99,7 +99,10 @@ extern unsigned sp_cur_player;
 namespace
 {
 const size_t SP_MATRIX_UBO_BASE_FLOATS = 16 * 9 + 2;
-const size_t SP_MATRIX_UBO_FLOATS = 220;   // +16 black_holes[4], +4 wormhole, +36 grav_wave
+// Previous projection view matrix, kart position and time, parameters,
+// 6 warp bubbles, 4 lasers, delay of the gravitational wave
+const size_t SP_EFFECT_UBO_FLOAT_COUNT = 16 + 4 + 4 + 24 + 16 + 640;
+const size_t SP_MATRIX_UBO_FLOATS = 220 + SP_EFFECT_UBO_FLOAT_COUNT;
 const size_t SP_RELATIVITY_UBO_FLOAT_OFFSET = 146;
 const size_t SP_RELATIVITY_UBO_FLOAT_COUNT = 74; // +16 black_holes[4], +4 wormhole, +36 grav_wave
 
@@ -322,8 +325,11 @@ struct GravWave
     double              m_time;
     TimeDilationWaveProjectile::CalmZone m_calm;
     TimeDilationWaveProjectile::Exit m_exit;
+    TimeDilationWaveProjectile::Delay m_delay;
 };   // struct GravWave
 std::vector<GravWave> g_grav_waves;
+// The one that getGravWave has chosen for the last camera, or -1
+int g_drawn_grav_wave = -1;
 
 // The lapse on the way of light. The region behind a wave is remembered after the
 // wave has ended, because light that came through it can still be on its way.
@@ -338,7 +344,8 @@ float getWaveLapse(const GravWave& wave, const btVector3& position, double time)
     return TimeDilationWaveProjectile::computeLapse(
         position - wave.m_origin, (float)(time - wave.m_time),
         TimeDilationWave::getSpeed(),
-        TimeDilationWaveProjectile::getDuration(), wave.m_calm, wave.m_exit);
+        TimeDilationWaveProjectile::getDuration(), wave.m_calm, wave.m_exit,
+        &wave.m_delay);
 }   // getWaveLapse
 
 float getLightLapse(const btVector3& position, double time)
@@ -415,7 +422,7 @@ bool canMeetWave(const GravWave& wave, const btVector3& from,
 {
     const float radius = TimeDilationWave::RADIUS;
     if (latest < wave.m_time || earliest > wave.m_time +
-        radius / TimeDilationWave::getSpeed() +
+        radius / TimeDilationWave::getSpeed() + wave.m_delay.getMax() +
         TimeDilationWaveProjectile::getDuration())
         return false;
     const btVector3 line = to - from;
@@ -592,6 +599,17 @@ struct BlackHoleLens
     float           m_radius;
 };   // struct BlackHoleLens
 std::map<const scene::ISceneNode*, BlackHoleLens> g_black_hole_lenses;
+// The black holes that the shader knows, in the order of the last camera
+std::array<const scene::ISceneNode*, 4> g_black_hole_slots = {{ }};
+
+// The beam from a kart to its black hole
+struct BlackHoleLaser
+{
+    const scene::ISceneNode* m_hole;
+    float                    m_brightness;
+};   // struct BlackHoleLaser
+// The key is the node where the beam starts
+std::map<scene::ISceneNode*, BlackHoleLaser> g_black_hole_lasers;
 
 bool isFiniteVector(const core::vector3df& v)
 {
@@ -1567,6 +1585,7 @@ void getGravWave(Camera* camera,
 {
     const btVector3& eye = state.m_observer_position;
     const float c_light = state.m_c_light;
+    g_drawn_grav_wave = -1;
     if (g_grav_waves.empty() || c_light <= 0.0f)
         return;
     const LightPath& light = getLightPath();
@@ -1587,6 +1606,7 @@ void getGravWave(Camera* camera,
         if (seen_age <= 0.0f || seen_age >= min_age)
             continue;
         min_age = seen_age;
+        g_drawn_grav_wave = (int)(&wave - &g_grav_waves[0]);
         out[0] = wave.m_origin.x();
         out[1] = wave.m_origin.y();
         out[2] = wave.m_origin.z();
@@ -1796,6 +1816,7 @@ std::array<float, SP_RELATIVITY_UBO_FLOAT_COUNT> buildRelativityUBOTail(
     // w = 0 means the slot is inactive. Several black holes can be live at
     // the same time; each registers itself in g_black_hole_lenses.
     unsigned bh_slot = 0;
+    g_black_hole_slots.fill(NULL);
     for (auto& p : g_black_hole_lenses)
     {
         if (bh_slot >= 4)
@@ -1818,6 +1839,7 @@ std::array<float, SP_RELATIVITY_UBO_FLOAT_COUNT> buildRelativityUBOTail(
         tail[18 + bh_slot * 4 + 1] = hole.Y;
         tail[18 + bh_slot * 4 + 2] = hole.Z;
         tail[18 + bh_slot * 4 + 3] = p.second.m_radius;
+        g_black_hole_slots[bh_slot] = p.first;
         bh_slot++;
     }
     // u_wormhole: world-space position (xyz) + world-space radius (w).
@@ -1858,14 +1880,62 @@ std::array<float, 74> getRelativityUBOTail(unsigned player_index)
  *  \param node Node of the projectile, see setProjectile. The lens is seen
  *         together with it, and disappears with it.
  *  \param offset Position of the lens relative to the projectile. */
-void setBlackHoleLens(const scene::ISceneNode* node,
+/** \return False if the renderer can't draw it. */
+bool setBlackHoleLens(const scene::ISceneNode* node,
                       const irr::core::vector3df& offset, float radius)
 {
     BlackHoleLens lens;
     lens.m_offset = offset;
     lens.m_radius = radius;
     g_black_hole_lenses[node] = lens;
+    return hasDopplerPass();
 }   // setBlackHoleLens
+
+// ----------------------------------------------------------------------------
+/** Sets the laser beam that ends in a black hole. It has to be drawn after the
+ *  lens of the black hole, which would bend it around the horizon.
+ *  \param source Node where the beam starts.
+ *  \param hole Node of the black hole, or NULL if there is no beam.
+ *  \return False if the renderer can't draw it. */
+bool setBlackHoleLaser(scene::ISceneNode* source,
+                       const scene::ISceneNode* hole, float brightness)
+{
+    if (!hole || !hasDopplerPass())
+    {
+        g_black_hole_lasers.erase(source);
+        return false;
+    }
+    BlackHoleLaser laser;
+    laser.m_hole = hole;
+    laser.m_brightness = brightness;
+    g_black_hole_lasers[source] = laser;
+    return true;
+}   // setBlackHoleLaser
+
+// ----------------------------------------------------------------------------
+/** Writes [x, y, z, brightness] of the starts of the beams to the 4 black holes
+ *  of getRelativityUBOTail, which has to be called before. They are where the
+ *  current camera sees them, without the aberration. */
+void getBlackHoleLasers(float* out)
+{
+    std::fill(out, out + 16, 0.0f);
+    for (auto& p : g_black_hole_lasers)
+    {
+        for (unsigned i = 0; i < g_black_hole_slots.size(); i++)
+        {
+            if (g_black_hole_slots[i] != p.second.m_hole)
+                continue;
+            // Hidden nodes aren't updated otherwise
+            p.first->updateAbsolutePosition();
+            core::vector3df position = p.first->getAbsolutePosition();
+            getSeenNodePosition(p.first, &position);
+            out[i * 4 + 0] = position.X;
+            out[i * 4 + 1] = position.Y;
+            out[i * 4 + 2] = position.Z;
+            out[i * 4 + 3] = p.second.m_brightness;
+        }
+    }
+}   // getBlackHoleLasers
 
 // ----------------------------------------------------------------------------
 /** Adds the gravitational wave of time dilation, which is drawn by
@@ -1905,6 +1975,35 @@ void setGravWaveExit(const AbstractKart* owner, float time,
             wave.m_exit = exit;
     }
 }   // setGravWaveExit
+
+// ----------------------------------------------------------------------------
+void setGravWaveDelay(const AbstractKart* owner, float time,
+                      const TimeDilationWaveProjectile::Delay& delay)
+{
+    for (GravWave& wave : g_grav_waves)
+    {
+        if (wave.m_owner == owner && fabs(wave.m_time - time) < 0.1)
+            wave.m_delay = delay;
+    }
+}   // setGravWaveDelay
+
+// ----------------------------------------------------------------------------
+/** Writes how far the front of the wave of getRelativityUBOTail, which has to be
+ *  called before, is behind an undisturbed one: SECTORS * STEPS distances. */
+void getGravWaveDelay(float* out)
+{
+    typedef TimeDilationWaveProjectile::Delay Delay;
+    const int count = Delay::SECTORS * Delay::STEPS;
+    std::fill(out, out + count, 0.0f);
+    if (g_drawn_grav_wave < 0 || g_drawn_grav_wave >= (int)g_grav_waves.size())
+        return;
+    const Delay& delay = g_grav_waves[g_drawn_grav_wave].m_delay;
+    for (int i = 0; delay.m_active && i < count; i++)
+    {
+        out[i] = delay.m_times[i / Delay::STEPS][i % Delay::STEPS] *
+                 TimeDilationWave::getSpeed();
+    }
+}   // getGravWaveDelay
 
 // ----------------------------------------------------------------------------
 void clearGravWaves()
@@ -2069,6 +2168,29 @@ bool isEventSeen(const btVector3& position, double time,
     }
     return false;
 }   // isEventSeen
+
+// ----------------------------------------------------------------------------
+/** Finds a camera that shows a kart as its driver sees it.
+ *  \param state What it sees, if there is one.
+ *  \return False if there is none, or no relativistic effects. */
+bool getOwnView(const AbstractKart* kart,
+                Relativity::ObserverVisualState* state)
+{
+    if (!Relativity::isEnabled() || PhotoFinish::isPlaying())
+        return false;
+    for (unsigned int i = 0; i < Camera::getNumCameras(); i++)
+    {
+        Camera* camera = Camera::getCamera(i);
+        if (camera->getKart() != kart || camera->isStanding() ||
+            camera->getType() == Camera::CM_TYPE_END)
+            continue;
+        *state = getCameraVisualState(camera,
+            Vec3(camera->getCameraSceneNode()->getPosition()));
+        return state->m_valid && state->m_item_active &&
+            state->m_c_light > 0.0f;
+    }
+    return false;
+}   // getOwnView
 
 // ----------------------------------------------------------------------------
 /** The world time at which the karts are drawn. */
@@ -3812,6 +3934,47 @@ void uploadSkinningMatrices()
 }
 
 // ----------------------------------------------------------------------------
+/** The data of tonemap.frag for its effects, after the one of
+ *  buildRelativityUBOTail in header.txt. FixedPipelineRenderer gives the same to
+ *  displace_color.frag. */
+static std::array<float, SP_EFFECT_UBO_FLOAT_COUNT> buildEffectUBOTail(
+    unsigned player_index)
+{
+    std::array<float, SP_EFFECT_UBO_FLOAT_COUNT> tail = {{ 0.0f }};
+    if (player_index >= Camera::getNumCameras())
+        return tail;
+    const Camera* camera = Camera::getCamera(player_index);
+    const core::matrix4 previous = camera->getPreviousPVMatrix();
+    memcpy(&tail[0], previous.pointer(), 16 * sizeof(float));
+    const core::vector3df kart = getApparentKartPosition(camera);
+    tail[16] = kart.X;
+    tail[17] = kart.Y;
+    tail[18] = kart.Z;
+    tail[19] = (float)(GE::getMonoTimeMs() % 3600000) * 0.001f;
+    tail[20] = (float)UserConfigParams::m_vk_flare * 0.01f;
+
+    const unsigned max_bubbles = 6;
+    static_assert(GE::MAX_WARP_BUBBLES == max_bubbles,
+                  "Wrong number of warp bubbles");
+    std::array<float, max_bubbles * 4> bubbles;
+    getWarpBubbleLenses(bubbles.data(), max_bubbles);
+    // The matrices are followed by the size of the screen
+    const float* matrices = g_stk_sbr->getShadowMatrices()->getMatricesData();
+    core::matrix4 view, projection;
+    memcpy(view.pointer(), matrices, 16 * sizeof(float));
+    memcpy(projection.pointer(), matrices + 16, 16 * sizeof(float));
+    GE::GEVulkanCameraSceneNode::projectWarpBubbles(view, projection,
+        core::rectf(0.0f, 0.0f, matrices[144], matrices[145]),
+        bubbles.data(), &tail[24]);
+    getBlackHoleLasers(&tail[48]);
+    static_assert(TimeDilationWaveProjectile::Delay::SECTORS *
+                  TimeDilationWaveProjectile::Delay::STEPS == 640,
+                  "Wrong number of delays");
+    getGravWaveDelay(&tail[64]);
+    return tail;
+}   // buildEffectUBOTail
+
+// ----------------------------------------------------------------------------
 void uploadAll()
 {
     uploadSkinningMatrices();
@@ -3832,6 +3995,11 @@ void uploadAll()
         SP_RELATIVITY_UBO_FLOAT_OFFSET * sizeof(float),
         SP_RELATIVITY_UBO_FLOAT_COUNT * sizeof(float),
         relativity_tail.data());
+    const std::array<float, SP_EFFECT_UBO_FLOAT_COUNT> effect_tail =
+        buildEffectUBOTail(sp_cur_player);
+    glBufferSubData(GL_UNIFORM_BUFFER,
+        (SP_MATRIX_UBO_FLOATS - SP_EFFECT_UBO_FLOAT_COUNT) * sizeof(float),
+        SP_EFFECT_UBO_FLOAT_COUNT * sizeof(float), effect_tail.data());
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
 
     // Also feed relativity data into the GE Vulkan camera UBO so that

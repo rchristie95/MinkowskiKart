@@ -54,8 +54,11 @@ private:
     void applyBigBlast(const AbstractKart* direct_hit);
     static float getLaunchSpeed(const AbstractKart* kart, bool backwards);
     void limitLaunchSpeed(float c_light);
+    void search();
+    void open();
     void findExit(const AbstractKart* target);
     void findExitAhead(bool backwards);
+    btVector3 limitFall(const btVector3& velocity, float max_speed) const;
     void waitInWormhole();
     void updateContact();
     void comeOut();
@@ -64,6 +67,11 @@ private:
      *  ahead of its owner if there is no target. Until then nobody can see or
      *  hit it. */
     bool         m_is_out;
+    /** Where it was fired, and how long after that the wormhole opens, in ticks,
+     *  or -1 if this isn't known yet. No signal is faster than light, so this
+     *  is when light from the shot arrives at the exit. */
+    btVector3    m_start;
+    int          m_open_ticks;
     /** Where it comes out, and its velocity and gravity there. */
     btVector3    m_mouth;
     btVector3    m_exit_velocity;
@@ -91,6 +99,9 @@ public:
     }
     // ------------------------------------------------------------------------
     virtual bool isSolid() const OVERRIDE                  { return m_is_out; }
+    // ------------------------------------------------------------------------
+    /** It is hidden in the wormhole until it comes out. */
+    virtual bool isEmittingLight() const OVERRIDE          { return m_is_out; }
     // ------------------------------------------------------------------------
     virtual bool hasGravityInState() const OVERRIDE;
     // ------------------------------------------------------------------------

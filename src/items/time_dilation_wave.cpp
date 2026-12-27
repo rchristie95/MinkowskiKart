@@ -23,6 +23,7 @@
 #include "config/stk_config.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "guiengine/engine.hpp"
+#include "items/black_hole.hpp"
 #include "items/projectile_manager.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/kart_properties.hpp"
@@ -128,6 +129,7 @@ void TimeDilationWaveProjectile::refire(const Vec3& origin,
     m_direction = direction;
     m_calm = findCalmZone(m_owner, m_origin, m_direction);
     m_exit = Exit();
+    m_delay = Delay();
     m_age_ticks = 0;
     m_start_ticks = World::getWorld()->getTicksSinceStart();
     m_finished = false;
@@ -261,6 +263,155 @@ TimeDilationWaveProjectile::CalmZone TimeDilationWaveProjectile::findCalmZone(
 }   // findCalmZone
 
 // ----------------------------------------------------------------------------
+/** The direction of a place: 0 to SECTORS. */
+float TimeDilationWaveProjectile::Delay::getSector(const btVector3& offset)
+{
+    if (offset.x() == 0.0f && offset.z() == 0.0f)
+        return 0.0f;
+    const float sector = atan2f(offset.x(), offset.z()) *
+        ((float)SECTORS / (2.0f * (float)M_PI));
+    return sector < 0.0f ? sector + (float)SECTORS : sector;
+}   // getSector
+
+// ----------------------------------------------------------------------------
+/** How much later the front reaches a place, in seconds. The nearest direction
+ *  counts: between two of them the front would sometimes be faster than light, or
+ *  go back. Only getWaveLateness in displace_color.frag makes it smooth. */
+float TimeDilationWaveProjectile::Delay::get(const btVector3& offset) const
+{
+    if (!m_active)
+        return 0.0f;
+    const float* times = m_times[(int)(getSector(offset) + 0.5f) % SECTORS];
+    const float step = std::min((float)offset.length() * (float)STEPS /
+                                TimeDilationWave::RADIUS, (float)STEPS);
+    const int next = std::min((int)step, STEPS - 1);
+    const float before = next == 0 ? 0.0f : times[next - 1];
+    return before + (times[next] - before) * (step - (float)next);
+}   // get
+
+// ----------------------------------------------------------------------------
+/** How far the front is in a direction. */
+float TimeDilationWaveProjectile::Delay::getFront(float sector, float age) const
+{
+    const float speed = TimeDilationWave::getSpeed();
+    if (!m_active)
+        return speed * age;
+    const float* times = m_times[(int)(sector + 0.5f) % SECTORS];
+    const float length = TimeDilationWave::RADIUS / (float)STEPS;
+    float start = 0.0f;
+    for (int i = 0; i < STEPS; i++)
+    {
+        const float end = (float)(i + 1) * length / speed + times[i];
+        if (age < end)
+        {
+            return length * ((float)i + std::max(0.0f, age - start) /
+                             std::max(end - start, 0.0001f));
+        }
+        start = end;
+    }
+    return TimeDilationWave::RADIUS + speed * (age - start);
+}   // getFront
+
+// ----------------------------------------------------------------------------
+float TimeDilationWaveProjectile::Delay::getMax() const
+{
+    float result = 0.0f;
+    for (int i = 0; m_active && i < SECTORS; i++)
+        result = std::max(result, m_times[i][STEPS - 1]);
+    return result;
+}   // getMax
+
+// ----------------------------------------------------------------------------
+/** Moves the front on with the speed that light has where it is now.
+ *  \param age Age of the wave before this step.
+ *  \param dt Time step. */
+void TimeDilationWaveProjectile::updateDelay(float age, float dt)
+{
+    const float now =
+        stk_config->ticks2Time(World::getWorld()->getTicksSinceStart());
+    if (!m_delay.m_active && !BlackHole::exists())
+        return;
+
+    std::vector<btVector3> holes;
+    BlackHole::getPositions(&holes);
+    const float speed = TimeDilationWave::getSpeed();
+    const float length = TimeDilationWave::RADIUS / (float)Delay::STEPS;
+    const float angle = 2.0f * (float)M_PI / (float)Delay::SECTORS;
+    bool changed = false;
+    for (int i = 0; i < Delay::SECTORS; i++)
+    {
+        const float front = m_delay.getFront((float)i, age);
+        if (front >= TimeDilationWave::RADIUS)
+            continue;
+        const float heading = (float)i * angle;
+        float lapse = 1.0f;
+        for (const btVector3& hole : holes)
+        {
+            // Where the front of this sector is closest to the black hole, which
+            // can be higher or lower than the origin
+            const btVector3 offset = hole - m_origin;
+            const float height =
+                std::max(-front, std::min(front, (float)offset.y()));
+            float side = atan2f(offset.x(), offset.z()) - heading;
+            side -= 2.0f * (float)M_PI *
+                    std::floor(side / (2.0f * (float)M_PI) + 0.5f);
+            side = heading + std::max(-0.5f * angle, std::min(0.5f * angle, side));
+            const float r = sqrtf(front * front - height * height);
+            const btVector3 closest(sinf(side) * r, height, cosf(side) * r);
+            lapse = std::min(lapse, BlackHole::getLapse(m_origin + closest, now));
+        }
+        lapse = std::max(Spacetime::MIN_LAPSE, lapse);
+        if (!m_delay.m_active && lapse > 0.999f)
+            continue;
+
+        changed = true;
+        float* times = m_delay.m_times[i];
+        const float next_front = front + lapse * speed * dt;
+        const float late = age + dt - next_front / speed;
+        int next = std::min((int)(front / length), Delay::STEPS - 1);
+        if (next_front >= (float)(next + 1) * length)
+        {
+            // This one is final
+            const float part = ((float)(next + 1) * length - front) /
+                               (next_front - front);
+            const float before = age - front / speed;
+            const float value = std::max(0.0f, before + (late - before) * part);
+            for (int j = next; j < Delay::STEPS; j++)
+                times[j] = value;
+            next++;
+        }
+        if (next < Delay::STEPS)
+        {
+            // The line to the next one goes through the front
+            const float before = next == 0 ? 0.0f : times[next - 1];
+            const float max_slope = (1.0f / Spacetime::MIN_LAPSE - 1.0f) / speed;
+            const float slope = std::max(0.0f, std::min(max_slope,
+                (late - before) /
+                std::max(next_front - (float)next * length, 0.001f)));
+            for (int j = next; j < Delay::STEPS; j++)
+                times[j] = before + slope * length;
+        }
+    }
+    if (changed)
+    {
+        m_delay.m_active = true;
+        showDelay();
+    }
+}   // updateDelay
+
+// ----------------------------------------------------------------------------
+void TimeDilationWaveProjectile::showDelay() const
+{
+#ifndef SERVER_ONLY
+    if (!GUIEngine::isNoGraphics())
+    {
+        SP::setGravWaveDelay(m_owner, stk_config->ticks2Time(m_start_ticks),
+                             m_delay);
+    }
+#endif
+}   // showDelay
+
+// ----------------------------------------------------------------------------
 /** The lapse of a wave. displace_color.frag and tonemap.frag draw the same
  *  region, see data/shaders/utils/slow_light.frag.
  *  \param offset Position relative to the origin.
@@ -268,18 +419,24 @@ TimeDilationWaveProjectile::CalmZone TimeDilationWaveProjectile::findCalmZone(
  */
 float TimeDilationWaveProjectile::computeLapse(const btVector3& offset,
     float age, float c_light, float duration, const CalmZone& calm,
-    const Exit& exit)
+    const Exit& exit, const Delay* delay)
 {
     // The shortest way counts. The front needs longer to the other mouth than
     // to the places around the exit, so these are not reached before it is known.
     float distance = offset.length();
+    float late = delay ? delay->get(offset) : 0.0f;
     if (exit.m_distance > 0.0f)
     {
-        distance = std::min(distance, exit.m_distance +
-                            (float)(offset - exit.m_offset).length());
+        const float way = exit.m_distance +
+                          (float)(offset - exit.m_offset).length();
+        if (way < distance + late * c_light)
+        {
+            distance = way;
+            late = 0.0f;
+        }
     }
     // Since when the front has passed
-    const float inside = age - distance / c_light;
+    const float inside = age - distance / c_light - late;
     if (inside <= 0.0f || inside >= duration ||
         distance >= TimeDilationWave::RADIUS)
         return 1.0f;
@@ -308,7 +465,7 @@ float TimeDilationWaveProjectile::getLapse(const btVector3& position,
     return computeLapse(position - m_origin,
         time - stk_config->ticks2Time(m_start_ticks),
         TimeDilationWave::getSpeed(), getDuration(), m_calm,
-        m_exit);
+        m_exit, &m_delay);
 }   // getLapse
 
 // ----------------------------------------------------------------------------
@@ -393,18 +550,25 @@ bool TimeDilationWaveProjectile::crossedWavefront(
 // ----------------------------------------------------------------------------
 /** Tests if the front gets into a wormhole in this step. */
 void TimeDilationWaveProjectile::findExit(float previous_radius,
-                                          float current_radius)
+                                          float current_radius,
+                                          const Delay& previous_delay)
 {
     std::vector<Spacetime::Shortcut> shortcuts;
     Spacetime::getShortcuts(stk_config->ticks2Time(
         World::getWorld()->getTicksSinceStart()), &shortcuts);
+    const float speed = TimeDilationWave::getSpeed();
     float closest = current_radius;
     for (const Spacetime::Shortcut& shortcut : shortcuts)
     {
-        const float distance = (shortcut.m_entry - m_origin).length();
-        if (distance <= previous_radius || distance > closest ||
+        // The ways of the light for the same time
+        const btVector3 entry = shortcut.m_entry - m_origin;
+        const btVector3 other = shortcut.m_exit - m_origin;
+        const float distance = entry.length() + speed * m_delay.get(entry);
+        if (entry.length() + speed * previous_delay.get(entry) <=
+            previous_radius || distance > closest ||
+            entry.length() >= TimeDilationWave::RADIUS ||
             // The front already was at the other mouth
-            (shortcut.m_exit - m_origin).length() <= distance)
+            other.length() + speed * m_delay.get(other) <= distance)
             continue;
         closest = distance;
         m_exit.m_offset = shortcut.m_exit - m_origin;
@@ -449,15 +613,18 @@ bool TimeDilationWaveProjectile::update(int ticks)
     const float current_time = stk_config->ticks2Time(m_age_ticks);
     const float speed = TimeDilationWave::getSpeed();
     // The region stays for some time after the front has reached the end
+    const Delay previous_delay = m_delay;
+    updateDelay(previous_time, current_time - previous_time);
+    const float max_delay = m_delay.getMax();
     m_finished = current_time >
-        TimeDilationWave::RADIUS / speed + getDuration();
+        TimeDilationWave::RADIUS / speed + max_delay + getDuration();
+    // Without any delay
     const float previous_radius = speed * previous_time;
-    if (previous_radius >= TimeDilationWave::RADIUS)
+    const float current_radius = speed * current_time;
+    if (previous_radius >= TimeDilationWave::RADIUS + speed * max_delay)
         return m_finished;
-    const float current_radius = std::min(TimeDilationWave::RADIUS,
-                                          speed * current_time);
     if (m_exit.m_distance <= 0.0f)
-        findExit(previous_radius, current_radius);
+        findExit(previous_radius, current_radius, previous_delay);
     const bool has_exit = m_exit.m_distance > 0.0f &&
                           m_exit.m_distance < current_radius;
     const Vec3 exit = m_origin + m_exit.m_offset;
@@ -471,12 +638,19 @@ bool TimeDilationWaveProjectile::update(int ticks)
 
         const Vec3 previous_position = m_previous_positions[i];
         const Vec3 current_position = kart->getXYZ();
+        // It can come into another direction, where the front already is
+        const float previous_front = std::min(TimeDilationWave::RADIUS,
+            previous_delay.getFront(
+                Delay::getSector(previous_position - m_origin), previous_time));
+        const float current_front = std::min(TimeDilationWave::RADIUS,
+            m_delay.getFront(
+                Delay::getSector(current_position - m_origin), current_time));
 
         // Test the swept kart path against the expanding front.  This also
         // catches a fast kart that enters and leaves the shell in one tick.
         if (crossedWavefront(previous_position, current_position,
                              m_origin, m_origin,
-                             previous_radius, current_radius) ||
+                             previous_front, current_front) ||
             (has_exit && crossedWavefront(previous_position, current_position,
                 exit, exit,
                 std::max(0.0f, previous_radius - m_exit.m_distance),
@@ -531,6 +705,31 @@ BareNetworkString* TimeDilationWaveProjectile::saveState(
     buffer->addFloat(m_exit.m_distance);
     if (m_exit.m_distance > 0.0f)
         buffer->add(Vec3(m_exit.m_offset)).add(m_exit_direction);
+    // Only the directions with a delay, in units of 0.1 ms
+    buffer->addUInt8(m_delay.m_active ? 1 : 0);
+    if (m_delay.m_active)
+    {
+        for (int i = 0; i < Delay::SECTORS; i += 8)
+        {
+            uint8_t used = 0;
+            for (int j = 0; j < 8; j++)
+            {
+                if (m_delay.m_times[i + j][Delay::STEPS - 1] >= 0.00005f)
+                    used |= 1 << j;
+            }
+            buffer->addUInt8(used);
+            for (int j = 0; j < 8 * Delay::STEPS; j++)
+            {
+                if ((used >> (j / Delay::STEPS)) & 1)
+                {
+                    const float time = m_delay.m_times[i + j / Delay::STEPS]
+                                                      [j % Delay::STEPS];
+                    buffer->addUInt16((uint16_t)std::min(65535.0f,
+                                                    time * 10000.0f + 0.5f));
+                }
+            }
+        }
+    }
     return buffer;
 }   // saveState
 
@@ -562,6 +761,24 @@ void TimeDilationWaveProjectile::restoreState(BareNetworkString* buffer,
         m_exit.m_calm = findCalmZone(m_owner, m_origin + m_exit.m_offset,
                                      m_exit_direction);
         showExit();
+    }
+    m_delay = Delay();
+    m_delay.m_active = buffer->getUInt8() != 0;
+    if (m_delay.m_active)
+    {
+        for (int i = 0; i < Delay::SECTORS; i += 8)
+        {
+            const uint8_t used = buffer->getUInt8();
+            for (int j = 0; j < 8 * Delay::STEPS; j++)
+            {
+                if ((used >> (j / Delay::STEPS)) & 1)
+                {
+                    m_delay.m_times[i + j / Delay::STEPS][j % Delay::STEPS] =
+                        (float)buffer->getUInt16() / 10000.0f;
+                }
+            }
+        }
+        showDelay();
     }
     m_active = true;
     m_has_confirmed_state = true;
@@ -619,6 +836,25 @@ void TimeDilationWaveProjectile::unitTesting()
                          no_calm, exit) == 1.0f,
             "too early behind a wormhole");
 
+    // A front that was slowed down in one direction
+    Delay delay;
+    delay.m_active = true;
+    for (int i = 3; i < Delay::STEPS; i++)
+        delay.m_times[0][i] = 0.25f;
+    const btVector3 behind(0.0f, 0.0f, 45.0f);
+    require(fabsf(delay.get(behind) - 0.25f) < 0.001f &&
+            delay.get(-behind) == 0.0f &&
+            fabsf(delay.getFront(0.0f, 45.0f / TimeDilationWave::getSpeed() + 0.25f) -
+                  45.0f) < 0.01f &&
+            fabsf(delay.getFront(32.0f, 45.0f / TimeDilationWave::getSpeed()) -
+                  45.0f) < 0.01f,
+            "wrong delay of the front");
+    require(computeLapse(behind, 45.0f / 20.0f + 0.2f, 20.0f, 3.0f, no_calm,
+                         Exit(), &delay) == 1.0f &&
+            computeLapse(-behind, 45.0f / 20.0f + 0.2f, 20.0f, 3.0f, no_calm,
+                         Exit(), &delay) < 0.9f,
+            "wrong lapse with a delay");
+
     // The complete wave state, including per-victim/previous-position
     // vectors when present, must survive the rewinder serialization path.
     TimeDilationWaveProjectile original(nullptr, origin,
@@ -628,6 +864,7 @@ void TimeDilationWaveProjectile::unitTesting()
     original.m_previous_positions = {Vec3(2, 3, 4), Vec3(-5, 6, 7)};
     original.m_exit.m_offset = btVector3(60.0f, 0.0f, 0.0f);
     original.m_exit.m_distance = 10.0f;
+    original.m_delay = delay;
     std::unique_ptr<BareNetworkString> state(original.saveState(nullptr));
     require(state != nullptr, "wave state was not serialized");
     TimeDilationWaveProjectile restored(nullptr, origin, origin);

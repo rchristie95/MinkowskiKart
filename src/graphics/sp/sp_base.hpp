@@ -45,6 +45,7 @@ namespace irr
 
 class btQuaternion;
 class AbstractKart;
+namespace Relativity { struct ObserverVisualState; }
 class btVector3;
 class ShaderBasedRenderer;
 
@@ -132,14 +133,22 @@ void prepareDrawCalls();
 // UBO / per-object data that the SP pipeline uploads under OpenGL.
 std::array<float, 74> getRelativityUBOTail(unsigned player_index);
 // ----------------------------------------------------------------------------
-void setBlackHoleLens(const irr::scene::ISceneNode* node,
+bool setBlackHoleLens(const irr::scene::ISceneNode* node,
                       const irr::core::vector3df& offset, float radius);
+// ----------------------------------------------------------------------------
+bool setBlackHoleLaser(irr::scene::ISceneNode* source,
+                       const irr::scene::ISceneNode* hole, float brightness);
+// ----------------------------------------------------------------------------
+void getBlackHoleLasers(float* out);
 // ----------------------------------------------------------------------------
 void addGravWave(const AbstractKart* owner, const btVector3& origin,
                  const std::array<float, 12>& calm_zone);
 // ----------------------------------------------------------------------------
 void setGravWaveExit(const AbstractKart* owner, float time,
                      const TimeDilationWaveProjectile::Exit& exit);
+void setGravWaveDelay(const AbstractKart* owner, float time,
+                      const TimeDilationWaveProjectile::Delay& delay);
+void getGravWaveDelay(float* out);
 void clearGravWaves();
 // ----------------------------------------------------------------------------
 void setProjectile(irr::scene::ISceneNode* node, const AbstractKart* owner,
@@ -168,6 +177,9 @@ bool getOwnKartSeenFrom(const AbstractKart* kart, const btVector3& eye,
                         const btVector3& offset, btVector3* position);
 // ----------------------------------------------------------------------------
 irr::core::vector3df getApparentKartPosition(const Camera* camera);
+// ----------------------------------------------------------------------------
+bool getOwnView(const AbstractKart* kart,
+                Relativity::ObserverVisualState* state);
 // ----------------------------------------------------------------------------
 double getDrawnWorldTime();
 // ----------------------------------------------------------------------------

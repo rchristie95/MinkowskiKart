@@ -99,43 +99,47 @@ void GEVulkanCameraSceneNode::render()
         m_ubo_data.m_screensize.LowerRightCorner.X = GEMaterialManager::getWetness();
         m_ubo_data.m_screensize.LowerRightCorner.Y = 0.0;
     }
-    projectWarpBubbles();
+    projectWarpBubbles(m_ubo_data.m_view_matrix, m_ubo_data.m_projection_matrix,
+        m_ubo_data.m_viewport, m_warp_bubbles.data(),
+        m_ubo_data.m_warp_bubbles);
 }   // render
 
 // ----------------------------------------------------------------------------
-void GEVulkanCameraSceneNode::projectWarpBubbles()
+/** Where the warp bubbles are on the screen, for spacetime_effects.frag.
+ *  \param vp Its lower right corner is the size of the viewport.
+ *  \param bubbles Positions and radius of MAX_WARP_BUBBLES bubbles.
+ *  \param out Positions on the screen in pixels, radius and distance. */
+void GEVulkanCameraSceneNode::projectWarpBubbles(
+    const irr::core::matrix4& view_matrix, const irr::core::matrix4& p,
+    const irr::core::rectf& vp, const float* bubbles, float* out)
 {
-    std::fill(m_ubo_data.m_warp_bubbles,
-        m_ubo_data.m_warp_bubbles + MAX_WARP_BUBBLES * 4, 0.0f);
-    const irr::core::rectf& vp = m_ubo_data.m_viewport;
+    std::fill(out, out + MAX_WARP_BUBBLES * 4, 0.0f);
     const float width = vp.LowerRightCorner.X;
     const float height = vp.LowerRightCorner.Y;
     // Also right if the screen is rotated
-    const irr::core::matrix4& p = m_ubo_data.m_projection_matrix;
     const float focal_length = 0.5f * std::max(
         width * std::max(fabsf(p[0]), fabsf(p[4])),
         height * std::max(fabsf(p[1]), fabsf(p[5])));
-    unsigned count = 0;
     for (unsigned i = 0; i < MAX_WARP_BUBBLES; i++)
     {
-        const float* bubble = &m_warp_bubbles[i * 4];
+        const float* bubble = &bubbles[i * 4];
         const float radius = bubble[3];
         if (radius <= 0.0f)
             continue;
         irr::core::vector3df view(bubble[0], bubble[1], bubble[2]);
-        m_ubo_data.m_view_matrix.transformVect(view);
+        view_matrix.transformVect(view);
         // The approximation in the shader needs some distance
         if (view.Z < radius)
             continue;
         float clip[4];
         p.transformVect(clip, view);
-        float* out = m_ubo_data.m_warp_bubbles + 4 * count++;
         out[0] = vp.UpperLeftCorner.X + (clip[0] / clip[3] * 0.5f + 0.5f) *
             width;
         out[1] = vp.UpperLeftCorner.Y + (clip[1] / clip[3] * 0.5f + 0.5f) *
             height;
         out[2] = radius * focal_length / view.Z;
         out[3] = view.Z;
+        out += 4;
     }
 }   // projectWarpBubbles
 

@@ -158,7 +158,7 @@ BlackHole::BlackHole(AbstractKart *kart)
     m_roll_sfx->setLoop(true);
 
 #ifndef SERVER_ONLY
-    // Hide the sphere mesh — the shader event horizon renders the black core.
+    // The shader draws the black hole, see updateGraphics
     if (!GUIEngine::isNoGraphics() && getNode())
         getNode()->setVisible(false);
 #endif
@@ -187,6 +187,19 @@ bool BlackHole::exists()
 {
     return !getAll().empty();
 }   // exists
+
+// ----------------------------------------------------------------------------
+void BlackHole::getPositions(std::vector<btVector3>* positions)
+{
+    for (const BlackHole* hole : getAll())
+    {
+        if (hole->isInTrack())
+        {
+            positions->push_back(
+                hole->m_body->getWorldTransform().getOrigin());
+        }
+    }
+}   // getPositions
 
 // ----------------------------------------------------------------------------
 /** If a black hole can change the lapse on a line between a time and now. */
@@ -394,7 +407,7 @@ bool BlackHole::updateAndDelete(int ticks)
 
     const float dt = stk_config->ticks2Time(ticks);
     if (isCharging())
-        carry();
+        carry(dt);
     else if (m_is_pushed)
     {
         m_push_ticks += ticks;
@@ -442,9 +455,23 @@ bool BlackHole::canAffect(const AbstractKart* kart) const
 }   // canAffect
 
 // ----------------------------------------------------------------------------
-/** Stays at the focus of the lasers while the kart drives. The dish turns to the
- *  nearest kart ahead, or behind if the driver looks back. */
-void BlackHole::carry()
+/** Limits a velocity, so that it is slower than light for the track, even in a
+ *  warp bubble. Then it is slower than light for all observers. */
+btVector3 BlackHole::limitVelocity(const btVector3& velocity) const
+{
+    if (!Relativity::isEnabled())
+        return velocity;
+    const float max_speed = MAX_BETA * getCLight(getXYZ(), getNow());
+    const float speed = velocity.length();
+    return speed > max_speed ? velocity * (max_speed / speed) : velocity;
+}   // limitVelocity
+
+// ----------------------------------------------------------------------------
+/** Follows the focus of the lasers while the kart drives. The dish turns to the
+ *  nearest kart ahead, or behind if the driver looks back. If the focus moves
+ *  faster than light, the black hole stays behind it.
+ *  \param dt Time step, or 0 to start at the focus. */
+void BlackHole::carry(float dt)
 {
     btTransform t = m_owner->getTrans();
     const float sign = m_backwards ? -1.0f : 1.0f;
@@ -466,12 +493,23 @@ void BlackHole::carry()
     t.setBasis(btMatrix3x3(right.x(), up.x(), direction.x(),
                            right.y(), up.y(), direction.y(),
                            right.z(), up.z(), direction.z()));
+    btVector3 velocity = m_owner->getVelocity();
+    if (dt > 0.0f && Relativity::isEnabled())
+    {
+        // It moves to where the focus is after this step
+        const btVector3 position = m_body->getWorldTransform().getOrigin();
+        velocity = limitVelocity(
+            (t.getOrigin() - position) / dt + m_owner->getVelocity());
+        t.setOrigin(position);
+    }
+    else
+        velocity = limitVelocity(velocity);
     m_body->setCenterOfMassTransform(t);
     m_body->setInterpolationWorldTransform(t);
     m_motion_state->setWorldTransform(t);
     setTrans(t);
-    m_body->setLinearVelocity(m_owner->getVelocity());
-    m_body->setInterpolationLinearVelocity(m_owner->getVelocity());
+    m_body->setLinearVelocity(velocity);
+    m_body->setInterpolationLinearVelocity(velocity);
 }   // carry
 
 // ----------------------------------------------------------------------------
@@ -483,6 +521,10 @@ void BlackHole::push(float dt)
         Relativity::getConfiguredNormalCLight());
     guideAlongRoad(dt, getRadius() + ROAD_DISTANCE, NEAR_DISTANCE, TURN_RADIUS,
                    &m_sector);
+    // A warp bubble carries light along, but nothing with mass faster than light
+    const btVector3 velocity = limitVelocity(m_body->getLinearVelocity());
+    m_body->setLinearVelocity(velocity);
+    m_body->setInterpolationLinearVelocity(velocity);
 }   // push
 
 // ----------------------------------------------------------------------------
@@ -559,8 +601,12 @@ void BlackHole::updateGraphics(float dt)
         return;
 
     // It is as large as it is for collisions
-    SP::setBlackHoleLens(getNode(), core::vector3df(0.0f, 0.0f, 0.0f),
-                         getRadius());
+    const bool has_lens = SP::setBlackHoleLens(getNode(),
+        core::vector3df(0.0f, 0.0f, 0.0f), getRadius());
+    // Without advanced lighting there is only a black sphere
+    getNode()->setVisible(!has_lens);
+    const float scale = getRadius() / (0.5f * m_extend.getY());
+    getNode()->setScale(core::vector3df(scale, scale, scale));
 #endif
 }   // updateGraphics
 
@@ -693,6 +739,6 @@ void BlackHole::onFireFlyable()
     // Nothing can push it away, and its owner can drive through it
     m_body->setCollisionFlags(m_body->getCollisionFlags() |
                               btCollisionObject::CF_NO_CONTACT_RESPONSE);
-    carry();
+    carry(0.0f);
     updateShape();
 }   // onFireFlyable

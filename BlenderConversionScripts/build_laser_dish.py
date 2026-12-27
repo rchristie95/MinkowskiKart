@@ -51,7 +51,7 @@ for i in range(5):
     draw.line((0, r, W, r), fill=(44, 48, 52), width=5)
 for i in range(16):
     draw.line((i * W // 16, top, i * W // 16, H), fill=(48, 52, 56), width=6)
-draw.rectangle((0, top, W, top + 16), fill=(150, 255, 170))
+draw.rectangle((0, top, W, top + 16), fill=(150, 190, 255))
 draw.rectangle((0, H - 14, W, H), fill=(168, 172, 178))
 image.resize((512, 512), Image.LANCZOS).save(out / "mk_dish.png")
 
@@ -118,7 +118,7 @@ W, H = 64, 64
 u = (np.arange(W) + .5) / W
 v = np.abs((np.arange(H)[:, None] + .5) / H * 2 - 1)
 core, glow = np.exp(-(v / .22) ** 2), np.clip(1 - v, 0, 1) ** 1.6
-rgb = np.stack([60 + 195 * core, 255 * np.ones_like(v), 90 + 165 * core], -1)
+rgb = np.stack([40 + 160 * core, 90 + 130 * core, 255 * np.ones_like(v)], -1)
 rgba = np.concatenate([rgb, 255 * np.maximum(core, .75 * glow)[..., None]], -1)
 Image.fromarray(np.broadcast_to(rgba, (H, W, 4)).clip(0, 255).astype("uint8")
                 ).save(out / "mk_dish_beams.png")

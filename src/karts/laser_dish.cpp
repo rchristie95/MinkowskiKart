@@ -18,6 +18,7 @@
 #include "karts/laser_dish.hpp"
 
 #include "graphics/irr_driver.hpp"
+#include "graphics/sp/sp_base.hpp"
 #include "io/file_manager.hpp"
 #include "items/black_hole.hpp"
 #include "karts/abstract_kart.hpp"
@@ -89,7 +90,7 @@ LaserDish::LaserDish(const AbstractKart* kart, bool light)
     if (light)
     {
         m_light = irr_driver->addLight(position.toIrrVector(), /*force*/0.15f,
-            /*radius*/5.0f, 0.3f, 1.0f, 0.4f, false, kart->getNode());
+            /*radius*/5.0f, 0.25f, 0.45f, 1.0f, false, kart->getNode());
         m_light->grab();
         m_light->setVisible(false);
     }
@@ -99,6 +100,8 @@ LaserDish::LaserDish(const AbstractKart* kart, bool light)
 /** The nodes are removed together with the kart. */
 LaserDish::~LaserDish()
 {
+    if (m_beam)
+        SP::setBlackHoleLaser(m_beam, NULL, 0.0f);
     for (scene::ISceneNode* node : { m_beam, m_beams, m_dish, m_mast, m_light })
     {
         if (node)
@@ -119,6 +122,8 @@ void LaserDish::setVisible(bool visible, bool beams)
         if (node)
             node->setVisible(visible && beams);
     }
+    if (m_beam && !(visible && beams))
+        SP::setBlackHoleLaser(m_beam, NULL, 0.0f);
 }   // setVisible
 
 // ----------------------------------------------------------------------------
@@ -192,12 +197,17 @@ void LaserDish::update(float dt)
             const float width = 1.0f + 0.2f * std::sin(m_time * 160.0f);
             m_beam->setPosition(core::vector3df(0.0f, 0.0f, -meet / dish_size));
             m_beam->setScale(core::vector3df(width, width,
-                                             (distance - meet) / dish_size));
+                std::max(0.01f, distance - meet - hole->getRadius()) /
+                dish_size));
         }
         if (m_light)
             m_light->setPosition(local.toIrrVector());
     }
     setVisible(true, beams);
+    // The beam can also be drawn with its redshift near the horizon
+    if (beams && m_beam && SP::setBlackHoleLaser(m_beam, hole->getNode(),
+        0.9f + 0.1f * std::sin(m_time * 160.0f)))
+        m_beam->setVisible(false);
 }   // update
 
 #endif

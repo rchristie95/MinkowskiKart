@@ -28,6 +28,7 @@ using namespace irr;
 #include "items/flyable.hpp"
 
 #include <memory>
+#include <vector>
 
 class AbstractKart;
 class PhysicalObject;
@@ -59,10 +60,23 @@ private:
     /** Its frequency for the owner, divided by the one for the track. */
     float        m_launch_doppler;
 
+    /** Where it was, so that it can be drawn there for its owner. */
+    std::vector<Vec3> m_path;
+
+    /** Its distance from the owner, measured by the owner. */
+    float        m_own_distance;
+
+    /** World time at which it was drawn last, or negative. */
+    double       m_drawn_time;
+
+    /** If the owner sees it like everybody else does. */
+    bool         m_is_seen_late;
+
     bool m_reverse_mode, m_has_locally_played_sound, m_moved_to_infinity;
 
     void rememberHit(const AbstractKart *kart);
     void guide(float dt);
+    bool getOwnImage(core::vector3df* start, core::vector3df* end);
     static float getFrequencyForKart(const AbstractKart *kart,
                                      const Vec3& direction);
     float getHitDoppler(const AbstractKart *kart) const;

@@ -49,7 +49,12 @@ private:
      *  tick, and then overwrites all that follow. */
     std::vector<OwnerControls> m_owner_history;
 
+    /** Where it was at the end of the last step. */
+    Vec3 m_last_position;
+    bool m_has_last_position;
+
     void copyDelayedControls();
+    void limitStep(int ticks);
 #ifndef SERVER_ONLY
     std::unique_ptr<KartModel> m_clone_model;
 #endif
@@ -72,6 +77,7 @@ public:
     virtual bool updateAndDelete(int ticks) OVERRIDE;
     virtual void updateGraphics(float dt) OVERRIDE;
     virtual bool hit(AbstractKart *kart, PhysicalObject *obj = NULL) OVERRIDE;
+    virtual void restoreState(BareNetworkString *buffer, int count) OVERRIDE;
 };
 
 // ----------------------------------------------------------------------------
@@ -79,7 +85,8 @@ inline AntiKarticle::AntiKarticle(AbstractKart *kart)
         : Flyable(kart, PowerupManager::POWERUP_ANTI_KARTICLE, 50.0f),
           m_visual_distance(0.0f),
           m_last_speed(0.0f),
-          m_last_steer(0.0f)
+          m_last_steer(0.0f),
+          m_has_last_position(false)
 {
     createCloneVisual();
 }   // AntiKarticle
@@ -276,13 +283,54 @@ inline void AntiKarticle::updateMirroredMotion(int ticks)
 // ----------------------------------------------------------------------------
 inline bool AntiKarticle::updateAndDelete(int ticks)
 {
+    limitStep(ticks);
     const bool can_be_deleted = Flyable::updateAndDelete(ticks);
     if (can_be_deleted)
         return true;
 
     updateMirroredMotion(ticks);
+    if (m_body && m_has_server_state && !hasAnimation())
+    {
+        m_last_position = m_body->getWorldTransform().getOrigin();
+        m_has_last_position = true;
+    }
     return false;
 }   // updateAndDelete
+
+// ----------------------------------------------------------------------------
+/** If it is a bit inside of the road or a wall, the physics moves it out within a
+ *  few steps, whatever its speed is. This must not be faster than light. */
+inline void AntiKarticle::limitStep(int ticks)
+{
+    if (!m_body || !m_has_server_state || hasAnimation() ||
+        !Relativity::isEnabled())
+    {
+        m_has_last_position = false;
+        return;
+    }
+    if (!m_has_last_position)
+        return;
+    btTransform t = m_body->getWorldTransform();
+    const btVector3 step = t.getOrigin() - m_last_position;
+    const float max_step = 0.99f * stk_config->ticks2Time(ticks) *
+        Spacetime::getLocalCLight(m_last_position, stk_config->ticks2Time(
+            World::getWorld()->getTicksSinceStart()));
+    const float length = step.length();
+    if (length <= max_step)
+        return;
+    t.setOrigin(m_last_position + step * (max_step / length));
+    m_body->setCenterOfMassTransform(t);
+    m_body->setInterpolationWorldTransform(t);
+    m_motion_state->setWorldTransform(t);
+}   // limitStep
+
+// ----------------------------------------------------------------------------
+inline void AntiKarticle::restoreState(BareNetworkString *buffer, int count)
+{
+    Flyable::restoreState(buffer, count);
+    // It isn't known where it was one step before
+    m_has_last_position = false;
+}   // restoreState
 
 // ----------------------------------------------------------------------------
 inline void AntiKarticle::updateGraphics(float dt)

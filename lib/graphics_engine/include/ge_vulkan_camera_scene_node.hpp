@@ -11,6 +11,8 @@ namespace GE
 {
 // Must match m_warp_bubbles in camera.glsl
 const unsigned MAX_WARP_BUBBLES = 6;
+// Must match m_grav_wave_delay in camera.glsl
+const unsigned GRAV_WAVE_DELAYS = 640;
 
 struct GEVulkanCameraUBO
 {
@@ -56,6 +58,12 @@ float m_beauty_params[4];
 // Lenses of warp bubbles: [x, y, radius (all in pixels), distance]
 // (radius=0 = this and all following are inactive)
 float m_warp_bubbles[MAX_WARP_BUBBLES * 4];
+// Start of the laser beam to each black hole: [wx, wy, wz, brightness]
+// (brightness=0 = no beam)
+float m_black_hole_lasers[16];
+// How far the front of the gravitational wave is behind an undisturbed one, for
+// 64 directions with 10 distances each
+float m_grav_wave_delay[GRAV_WAVE_DELAYS];
 
 GEVulkanCameraUBO()
 {
@@ -74,6 +82,8 @@ GEVulkanCameraUBO()
     memset(m_postfx_flags2, 0, sizeof(m_postfx_flags2));
     memset(m_shadow_params_far, 0, sizeof(m_shadow_params_far));
     memset(m_warp_bubbles, 0, sizeof(m_warp_bubbles));
+    memset(m_black_hole_lasers, 0, sizeof(m_black_hole_lasers));
+    memset(m_grav_wave_delay, 0, sizeof(m_grav_wave_delay));
     // Sane style defaults for cameras that are never fed per frame
     // (RTT previews, menus)
     m_beauty_params[0] = 2.2f;
@@ -93,7 +103,6 @@ private:
     // Apparent position and radius in the world
     std::array<float, MAX_WARP_BUBBLES * 4> m_warp_bubbles;
 
-    void projectWarpBubbles();
 public:
     // ------------------------------------------------------------------------
     GEVulkanCameraSceneNode(irr::scene::ISceneNode* parent,
@@ -141,6 +150,16 @@ public:
     void setWarpBubbleData(const float* data)
       { std::copy(data, data + m_warp_bubbles.size(), m_warp_bubbles.begin()); }
     // ------------------------------------------------------------------------
+    // 4x [start of the beam, brightness], for the same slots as the black holes
+    void setBlackHoleLasers(const float* data)
+                      { memcpy(m_ubo_data.m_black_hole_lasers, data, 64); }
+    // ------------------------------------------------------------------------
+    void setGravWaveDelay(const float* data)
+    {
+        memcpy(m_ubo_data.m_grav_wave_delay, data,
+               sizeof(m_ubo_data.m_grav_wave_delay));
+    }
+    // ------------------------------------------------------------------------
     // Per-camera screen-space post effect parameters, applied by
     // displace_color.frag: motion blur [boost, exposure, blur_limit, 0] and
     // compactification [strength, apparent kart position].
@@ -182,6 +201,11 @@ public:
     // Stores the current projection*view as last frame's matrix for
     // reprojection-based effects. Call exactly once per frame, before the
     // scene render recomputes the current matrix.
+    static void projectWarpBubbles(const irr::core::matrix4& view_matrix,
+                                   const irr::core::matrix4& p,
+                                   const irr::core::rectf& vp,
+                                   const float* bubbles, float* out);
+    // ------------------------------------------------------------------------
     void updatePreviousPVMatrix()
     {
         m_ubo_data.m_previous_pv_matrix = m_ubo_data.m_projection_view_matrix;

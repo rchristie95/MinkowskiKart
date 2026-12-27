@@ -62,6 +62,28 @@ public:
             m_calm.m_top_speed = 0.0f;
         }
     };
+    /** How much later the front reaches a place than without other sources of
+     *  gravity: like light it is slower near black holes. (Other waves don't slow it
+     *  down.)
+     *  It is stored for some directions around the vertical axis. */
+    struct Delay
+    {
+        static const int SECTORS = 64;
+        static const int STEPS = 10;
+        /** False if nothing has slowed it down yet: all are 0. */
+        bool  m_active;
+        /** In seconds, at the distances (i + 1) * RADIUS / STEPS. */
+        float m_times[SECTORS][STEPS];
+        Delay() : m_active(false)
+        {
+            for (int i = 0; i < SECTORS * STEPS; i++)
+                m_times[i / STEPS][i % STEPS] = 0.0f;
+        }
+        static float getSector(const btVector3& offset);
+        float get(const btVector3& offset) const;
+        float getFront(float sector, float age) const;
+        float getMax() const;
+    };
 private:
     AbstractKart*       m_owner;
     Vec3                m_origin;
@@ -70,6 +92,7 @@ private:
     /** Follows from the origin and the direction. */
     CalmZone            m_calm;
     Exit                m_exit;
+    Delay               m_delay;
     /** The direction of the calm zone at the exit. */
     Vec3                m_exit_direction;
     int                 m_age_ticks;
@@ -87,7 +110,10 @@ private:
     static std::string makeIdentity(AbstractKart* owner, int created_ticks);
     void ensureKartCapacity();
     void hitShield(AbstractKart* kart);
-    void findExit(float previous_radius, float current_radius);
+    void findExit(float previous_radius, float current_radius,
+                  const Delay& previous_delay);
+    void updateDelay(float age, float dt);
+    void showDelay() const;
     void showExit() const;
 
 public:
@@ -107,7 +133,8 @@ public:
                                  const Vec3& direction);
     static float computeLapse(const btVector3& offset, float age,
                               float c_light, float duration,
-                              const CalmZone& calm, const Exit& exit);
+                              const CalmZone& calm, const Exit& exit,
+                              const Delay* delay = nullptr);
     void resetKartPosition(unsigned int kart_id, const Vec3& position);
 
     static bool crossedWavefront(const Vec3& previous_position,

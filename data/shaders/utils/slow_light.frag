@@ -30,10 +30,43 @@ float getCalmFactor(vec3 offset, float end, vec4 calm[3], float driven)
     return smoothstep(radius, radius + 4.0, closest);
 }
 
+// Black holes slow down the front. GRAV_WAVE_DELAY is how far it is behind an
+// undisturbed one: vec4[160] for 64 directions with 10 distances each.
+#ifndef NO_WAVE_LATENESS
+float getWaveDelayAt(int sector, int step)
+{
+    int i = (sector % 64) * 10 + step;
+    return GRAV_WAVE_DELAY[i / 4][i % 4];
+}
+#endif
+
+// See TimeDilationWaveProjectile::Delay::get. Here it is smooth between the
+// directions.
+float getWaveLateness(vec3 offset)
+{
+#ifdef NO_WAVE_LATENESS
+    return 0.0;
+#else
+    if (offset.x == 0.0 && offset.z == 0.0)
+        return 0.0;
+    float sector = atan(offset.x, offset.z) * (64.0 / 6.2831853);
+    if (sector < 0.0)
+        sector += 64.0;
+    int i = int(sector);
+    float f = sector - float(i);
+    float s = min(length(offset) * (10.0 / 75.0), 10.0);
+    int next = min(int(s), 9);
+    float before = next == 0 ? 0.0 :
+        mix(getWaveDelayAt(i, next - 1), getWaveDelayAt(i + 1, next - 1), f);
+    float after = mix(getWaveDelayAt(i, next), getWaveDelayAt(i + 1, next), f);
+    return mix(before, after, s - float(next));
+#endif
+}
+
 // How far the wave has to go to a place. It can take a way through a wormhole.
 float getWaveDistance(vec3 offset, vec4 exit[4])
 {
-    float d = length(offset);
+    float d = length(offset) + getWaveLateness(offset);
     return exit[0].w > 0.0 ?
         min(d, exit[0].w + distance(offset, exit[0].xyz)) : d;
 }
@@ -49,6 +82,10 @@ float getTimeSlowdown(vec3 offset, float age, float speed, vec4 calm[3],
 {
     float d = getWaveDistance(offset, exit);
     float inside = age - d / speed;
+    // The strength depends on the way without the delay
+    float late = getWaveLateness(offset);
+    if (d >= length(offset) + late)
+        d = length(offset);
     // Without a calm zone it is the one of the lesson, which doesn't end
     float left = calm[0].w > 0.0 ? 3.0 - inside : 1.0;
     front = 0.0;

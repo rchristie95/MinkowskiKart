@@ -384,7 +384,7 @@ public:
 };   // LensBlendShader
 
 // ============================================================================
-class ToneMapShader : public TextureShader<ToneMapShader, 3, float>
+class ToneMapShader : public TextureShader<ToneMapShader, 4, float>
 {
 public:
 
@@ -393,17 +393,18 @@ public:
         loadProgram(OBJECT, GL_VERTEX_SHADER, "screenquad.vert",
                             GL_FRAGMENT_SHADER, "tonemap.frag");
         assignUniforms("vignette_weight");
-        assignSamplerNames(0, "text", ST_NEAREST_FILTERED,
+        assignSamplerNames(0, "tex", ST_BILINEAR_CLAMPED_FILTERED,
                            1, "dtex",  ST_NEAREST_FILTERED,
-                           2, "diffuse_color", ST_NEAREST_FILTERED);
+                           2, "diffuse_color", ST_NEAREST_FILTERED,
+                           3, "ntex", ST_NEAREST_FILTERED);
     }   // ToneMapShader
     // ----------------------------------------------------------------------------
     void render(const FrameBuffer &fbo, GLuint rtt, GLuint depth_stencil,
-                GLuint diffuse_color, float vignette_weight)
+                GLuint diffuse_color, GLuint normal, float vignette_weight)
     {
         fbo.bind();
         glClear(GL_COLOR_BUFFER_BIT);
-        setTextureUnits(rtt, depth_stencil, diffuse_color);
+        setTextureUnits(rtt, depth_stencil, diffuse_color, normal);
         drawFullScreenEffect(vignette_weight);
     }   // render
 };   // ToneMapShader
@@ -1328,6 +1329,7 @@ FrameBuffer *PostProcessing::render(scene::ICameraSceneNode * const camnode,
         ToneMapShader::getInstance()->render(*out_fbo, in_fbo->getRTT()[0],
                                              irr_driver->getDepthStencilTexture(),
                                              rtts->getRenderTarget(RTT_SP_DIFF_COLOR),
+                                             rtts->getRenderTarget(RTT_NORMAL_AND_DEPTH),
                                              isRace ? 1.0f : 0.0f);
         in_fbo = &rtts->getFBO(FBO_RGBA_1);
         PROFILER_POP_CPU_MARKER();

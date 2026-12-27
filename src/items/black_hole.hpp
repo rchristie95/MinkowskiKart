@@ -63,13 +63,13 @@ private:
     bool  isInTrack() const;
     float getRemainder() const;
     float getGrowth() const;
-    float getRadius() const;
     float getRangeScale() const;
     float getMass() const;
     float getOwnLapse(const btVector3& position, float time) const;
     float getCLight(const btVector3& position, float time) const;
     bool  isCharging() const;
-    void  carry();
+    btVector3 limitVelocity(const btVector3& velocity) const;
+    void  carry(float dt);
     void  push(float dt);
     void  updateShape();
     bool  canAffect(const AbstractKart* kart) const;
@@ -93,6 +93,7 @@ public:
     // ------------------------------------------------------------------------
     /** A cheap check: without any black hole getLapse is always 1. */
     static bool exists();
+    static void   getPositions(std::vector<btVector3>* positions);
     static bool   isNearLine(const btVector3& from, const btVector3& to,
                              float earliest);
     static bool   canReach(const AbstractKart* kart,
@@ -101,6 +102,7 @@ public:
                            bool* backwards);
     static const BlackHole* getPushed(const AbstractKart* kart);
     Vec3          getSeenOffset() const;
+    float         getRadius() const;
     // ------------------------------------------------------------------------
     /** The lapse because of all black holes, see Spacetime::getLapse.
      *  \param without This one is ignored, since it doesn't slow itself down. */

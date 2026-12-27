@@ -243,6 +243,9 @@ public:
     /** False while other projectiles can't meet it. */
     virtual bool isSolid() const { return true; }
     // ------------------------------------------------------------------------
+    /** False while it can't be seen by anybody, wherever its light is. */
+    virtual bool isEmittingLight() const { return true; }
+    // ------------------------------------------------------------------------
     /** If its state has the gravity. The server and all clients must agree. */
     virtual bool hasGravityInState() const { return m_do_terrain_info; }
     // ------------------------------------------------------------------------

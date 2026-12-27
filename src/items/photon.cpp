@@ -38,6 +38,7 @@
 #include "physics/physical_object.hpp"
 #include "physics/physics.hpp"
 #include "physics/triangle_mesh.hpp"
+#include "relativity/observer_snapshot.hpp"
 #include "relativity/relativity_math.hpp"
 #include "relativity/spacetime_field.hpp"
 #include "tracks/drive_graph.hpp"
@@ -67,6 +68,9 @@ namespace
     const float MAX_DISTANCE = 400.0f;
     /** Its height above the road. */
     const float HEIGHT = 0.85f;
+    /** How long it is drawn with its tail, and when it waits at a kart. */
+    const float TAIL_LENGTH = 14.0f;
+    const float MIN_TAIL_LENGTH = 1.0f;
 }   // namespace
 
 // -----------------------------------------------------------------------------
@@ -80,6 +84,9 @@ Photon::Photon(AbstractKart *kart)
     m_target = NULL;
     m_sector = Graph::UNKNOWN_SECTOR;
     m_launch_doppler = 1.0f;
+    m_own_distance = 0.0f;
+    m_drawn_time = -1.0;
+    m_is_seen_late = false;
 }   // Photon
 
 // ----------------------------------------------------------------------------
@@ -101,6 +108,11 @@ void Photon::onFireFlyable()
 
     const float forward_offset =
         0.5f * m_owner->getKartLength() + 0.5f * m_extend.getZ();
+
+    m_path.clear();
+    m_own_distance = 0.0f;
+    m_drawn_time = -1.0;
+    m_is_seen_late = false;
 
     // if the kart is looking backwards, release from the back
     m_reverse_mode = m_owner->getControls().getLookBack();
@@ -226,6 +238,9 @@ void Photon::updateGraphics(float dt)
     }
     else if (attached)
         state.m_end = m_rubber_band->getHitPosition().toIrrVector();
+    else if (getOwnImage(&state.m_start, &state.m_end))
+    {
+    }
     else if (!node || !SP::getSeenProjectile(node, &state.m_end))
     {
         // Its light did not arrive yet
@@ -237,7 +252,7 @@ void Photon::updateGraphics(float dt)
         // It is guided by the road, so its tail doesn't end at the owner
         const Vec3 direction =
             m_body->getWorldTransform().getBasis().getColumn(2);
-        const float tail = std::min(14.0f,
+        const float tail = std::min(TAIL_LENGTH,
             m_speed * stk_config->ticks2Time(m_ticks_since_thrown));
         state.m_start = state.m_end - Vec3(direction * tail).toIrrVector();
     }
@@ -257,6 +272,121 @@ void Photon::updateGraphics(float dt)
     m_wave->update(dt, state);
 #endif
 }   // updateGraphics
+
+// ----------------------------------------------------------------------------
+/** Finds where the photon is for the kart that fired it. By its own clock and
+ *  its own measure of distances, light always moves away with the speed of
+ *  light, also while the kart accelerates or brakes: a signal that is sent at t0
+ *  and reflected back at t2 is by definition c (t2 - t0) / 2 away at the time
+ *  (t0 + t2) / 2. If it were drawn where its light comes from, it would only
+ *  have half of this speed, and almost stand still for a kart that brakes.
+ *  This only changes the picture, not when and where it hits something.
+ *  \param start, end The ends of the wave.
+ *  \return False if it has to be drawn where it is seen. */
+bool Photon::getOwnImage(core::vector3df* start, core::vector3df* end)
+{
+#ifndef SERVER_ONLY
+    Relativity::ObserverVisualState view;
+    if (m_is_seen_late || m_moved_to_infinity || !getNode() ||
+        !SP::getOwnView(m_owner, &view))
+        return false;
+
+    const Vec3 position(getNode()->getPosition());
+    const double now = SP::getDrawnWorldTime();
+    const bool is_first = m_drawn_time < 0.0;
+    const float dt = is_first ? 0.0f :
+        (float)std::max(0.0, now - m_drawn_time);
+    m_drawn_time = now;
+    // It went through a wormhole
+    if (!m_path.empty() && (position - m_path.back()).length() >
+        5.0f + 3.0f * m_speed * dt)
+    {
+        m_is_seen_late = true;
+        return false;
+    }
+    if (m_path.empty() || dt > 0.0f)
+        m_path.push_back(position);
+
+    // The shader shows a point this many times further away, because the
+    // directions of light are different for a moving kart
+    const Vec3 kart = m_owner->getSmoothedXYZ();
+    auto getScale = [&](const Vec3& point)
+    {
+        const Vec3 way = point - kart;
+        const float distance = way.length();
+        return distance < 0.01f ? 1.0f : view.m_gamma *
+            (1.0f + (float)view.m_beta_vector.dot(way) / distance);
+    };
+    auto getOwnDistance = [&](const Vec3& point)
+    {
+        return getScale(point) * (point - kart).length();
+    };
+
+    if (is_first)
+        m_own_distance = getOwnDistance(position);
+    else if (view.m_c_light > 1.1f * Relativity::getConfiguredNormalCLight())
+    {
+        // In a warp bubble light is faster, but the photon can be outside
+        m_own_distance = std::max(m_own_distance, getOwnDistance(position));
+    }
+    else
+        m_own_distance += view.m_c_light * dt / std::max(1.0f, view.m_gamma);
+
+    Vec3 direction = m_body->getWorldTransform().getBasis().getColumn(2);
+    Vec3 image = position;
+    const float missing = m_own_distance - getOwnDistance(position);
+    if (missing > 0.0f)
+    {
+        // It is where the photon will be soon
+        image = position + direction *
+            (missing / std::max(0.05f, getScale(position)));
+        btVector3 wall;
+        const Material* material = NULL;
+        if (Track::getCurrentTrack()->getTriangleMesh().castRay(position,
+            image, &wall, &material) && material)
+            image = wall;
+    }
+    else
+    {
+        for (int i = (int)m_path.size() - 1; i > 0; i--)
+        {
+            const float near_distance = getOwnDistance(m_path[i - 1]);
+            if (near_distance > m_own_distance && i > 1)
+                continue;
+            const float far_distance = getOwnDistance(m_path[i]);
+            const float f = far_distance - near_distance > 0.001f ?
+                (m_own_distance - near_distance) /
+                (far_distance - near_distance) : 1.0f;
+            const Vec3 step = m_path[i] - m_path[i - 1];
+            image = m_path[i - 1] + step * std::max(0.0f, std::min(f, 1.0f));
+            if (step.length2() > 0.0001f)
+                direction = step.normalized();
+            break;
+        }
+    }
+
+    float tail = std::min(TAIL_LENGTH, (float)(image - kart).length());
+    *end = image.toIrrVector();
+    // At the image of its target it waits until the light of the hit arrives
+    if (m_target && direction.dot(m_target->getXYZ() - position) > -1.0f)
+    {
+        core::vector3df seen = m_target->getSmoothedXYZ().toIrrVector();
+        SP::getSeenKart(m_target->getNode(), &seen);
+        const Vec3 way = Vec3(seen) - kart;
+        const float too_far = (float)(image - kart).length() - way.length();
+        if (too_far > 0.0f && way.length2() > 0.01f &&
+            direction.dot(way) > 0.8f * way.length())
+        {
+            tail = std::max(MIN_TAIL_LENGTH, tail - too_far);
+            *end = seen + core::vector3df(0.0f, 0.35f, 0.0f);
+        }
+    }
+    *start = *end - Vec3(direction * tail).toIrrVector();
+    return true;
+#else
+    return false;
+#endif
+}   // getOwnImage
 
 // ----------------------------------------------------------------------------
 /** Updates the plunger in each frame. If this function returns true, the

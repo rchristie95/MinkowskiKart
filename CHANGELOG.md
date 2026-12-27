@@ -12,7 +12,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
   - Time dilation slows down light and time for everybody in the region behind the wave, for three seconds. The road ahead of the kart that uses it is left out. The effect no longer depends on the rank.
   - Asteroids, black holes, photons, anti-karticles and waves of time dilation go through wormholes, and so does the light of karts and projectiles.
   - When a warp bubble ends, the kart has the speed again that it had before the bubble.
-- Asteroids no longer come from the kart. They fall out of a mini wormhole that opens for a moment about four metres above the road ahead of the next kart, and further ahead of a faster kart, so that they fall onto it. If the driver looks back, that is the next kart behind.
+- Asteroids no longer come from the kart. They fall out of a mini wormhole that opens for a moment about two and a half metres above the next kart, and move along with it while they fall. If the driver looks back, that is the next kart behind. The wormhole opens when light from the shot arrives there and not earlier, because nothing is faster than light. So it takes longer for a kart that is far away or fast. If light can't catch up within about five seconds of the simulation, the asteroid comes out just ahead of the kart that fired.
 - Black holes are no longer thrown. A dish above the kart focuses its lasers until their light is a tiny black hole, a kugelblitz. The lasers push it with 99.5 % of the speed of light along the road to the next kart, or to the next one behind if the driver looks back. Meanwhile their light makes it larger, and its weak pull stronger, but it never pulls the kart that made it. It stops when it hits a kart, and at its end it evaporates with a blue flash.
 - In the tutorial, crates are blown away with asteroids.
 - Computer drivers take into account how long photons need to their target, and use the part of the road where light is less slow.
@@ -40,6 +40,14 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - Live join offers all karts, and add-on karts without a group are shown.
 - Lap trial high scores are sorted by the right column.
 - Resetting the settings no longer risks a crash.
+- An asteroid is seen when it falls out of its wormhole. Before, it often stayed invisible until it exploded.
+- Black holes are slower than light for all observers, also while the lasers swing them to another kart and in warp bubbles.
+- The laser that makes a black hole is blue and ends in it. Near the horizon its light is redshifted until nothing is left. Before, it seemed to go around the black hole.
+- Black holes slow down the front of a time dilation wave like all other light, so it arrives later behind them.
+- OpenGL draws the same effects as Vulkan: glowing black holes with their lasers, the ripples of time dilation waves, and warp bubbles that bend light.
+- Black holes are visible without advanced lighting, as black spheres.
+- Anti-karticles are always slower than light. Before, slopes and walls could push them away faster than that.
+- For the kart that fired it, a photon moves away with the speed of light, also while the kart accelerates or brakes. Before, it was drawn where its light came from, with only half of this speed, and it almost stood still for a kart that braked. When it reaches the picture of its target, it waits there until the hit.
 - Online, all players and the server need this version.
 
 ## 2.2.1 — 2026-12-26
@@ -101,7 +109,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - In offline races, power-ups, boosts and slowdowns last as long as intended on the clock of the affected kart. Before, a warp bubble could last four times too long for its driver.
 - The speed of light of a warp bubble ends together with its shield, also if the shield is hit or was extended.
 - A kart in a warp bubble can overtake its own light. Others then see it at several places at once: driving away in both directions after it passed, with the backwards one mirrored and stretched as its light arrives in reverse order.
-- Warp bubbles of other karts bend the light of the scenery around them (not with OpenGL).
+- Warp bubbles of other karts bend the light of the scenery around them.
 - Other karts are tinted by the Doppler effect: bluer and brighter if they approach, redder and darker if they move away.
 - The karts of local players have headlights on night tracks. They illuminate the road more brightly at high speed, and in split screen the beam of a kart that moves faster than the observer is narrower. The H key (or pressing the right stick of a gamepad) switches them on and off on any track, and can be changed in the controls options.
 - High scores on kart time are kept separately from older ones on track time.

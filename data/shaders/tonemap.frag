@@ -1,6 +1,7 @@
 uniform sampler2D tex;
 uniform sampler2D dtex;
 uniform sampler2D diffuse_color;
+uniform sampler2D ntex;
 uniform float vignette_weight;
 
 out vec4 FragColor;
@@ -10,84 +11,149 @@ out vec4 FragColor;
 #stk_include "utils/doppler_mark.frag"
 #stk_include "utils/relativity_color.frag"
 #stk_include "utils/relativity_visual.vert"
+#stk_include "utils/decodeNormal.frag"
+
+// The same names as in camera.glsl, for spacetime_effects.frag
+struct EffectCamera
+{
+    mat4 m_view_matrix;
+    mat4 m_projection_matrix;
+    mat4 m_inverse_view_matrix;
+    mat4 m_inverse_projection_matrix;
+    mat4 m_projection_view_matrix;
+    mat4 m_previous_pv_matrix;
+    vec4 m_viewport;
+    vec2 m_screensize;
+    vec4 m_relativity_observer_pos;
+    vec4 m_black_holes[4];
+    vec4 m_black_hole_lasers[4];
+    vec4 m_warp_bubbles[6];
+    vec4 m_grav_wave;
+    vec4 m_grav_wave_light;
+    vec4 m_grav_wave_calm[3];
+    vec4 m_grav_wave_exit[4];
+    vec4 m_compactification;
+    vec4 m_postfx_flags2;
+};
+EffectCamera u_camera;
+
+void initEffectCamera()
+{
+    u_camera.m_view_matrix = u_view_matrix;
+    u_camera.m_projection_matrix = u_projection_matrix;
+    u_camera.m_inverse_view_matrix = u_inverse_view_matrix;
+    u_camera.m_inverse_projection_matrix = u_inverse_projection_matrix;
+    u_camera.m_projection_view_matrix = u_projection_view_matrix;
+    u_camera.m_viewport = vec4(0.0, 0.0, u_screen);
+    u_camera.m_screensize = u_screen;
+    u_camera.m_relativity_observer_pos = u_relativity_observer_pos;
+    u_camera.m_black_holes = u_black_holes;
+    u_camera.m_grav_wave = u_grav_wave;
+    u_camera.m_grav_wave_light = u_grav_wave_light;
+    u_camera.m_grav_wave_calm = u_grav_wave_calm;
+    u_camera.m_grav_wave_exit = u_grav_wave_exit;
+#ifdef UBO_DISABLED
+    u_camera.m_previous_pv_matrix = u_projection_view_matrix;
+    for (int i = 0; i < 4; i++)
+        u_camera.m_black_hole_lasers[i] = vec4(0.0);
+    for (int i = 0; i < 6; i++)
+        u_camera.m_warp_bubbles[i] = vec4(0.0);
+    u_camera.m_compactification = vec4(0.0);
+    u_camera.m_postfx_flags2 = vec4(0.0);
+#else
+    u_camera.m_previous_pv_matrix = u_previous_projection_view_matrix;
+    u_camera.m_black_hole_lasers = u_black_hole_lasers;
+    u_camera.m_warp_bubbles = u_warp_bubbles;
+    u_camera.m_compactification = vec4(0.0, u_kart_position.xyz);
+    u_camera.m_postfx_flags2 = vec4(0.0, 0.0, u_effect_params.x,
+        u_kart_position.w);
+#endif
+}
+
+#define u_depth dtex
+#define u_gbuffer_normal ntex
+#ifdef UBO_DISABLED
+#define NO_WAVE_LATENESS
+#else
+#define GRAV_WAVE_DELAY u_grav_wave_delay
+#endif
+
+float sceneLuma(vec3 c)
+{
+    return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+vec3 viewPosAt(vec2 px)
+{
+    vec2 uv = px / u_screen;
+    vec4 p = u_inverse_projection_matrix *
+        vec4(vec3(uv, texture(dtex, uv).x) * 2.0 - 1.0, 1.0);
+    return p.xyz / p.w;
+}
+
+// Uncharted2 tonemap with Auria's custom coefficients
+vec3 toneMap(vec3 c)
+{
+    return (c * (6.9 * c + .5)) / (c * (5.2 * c + 1.7) + 0.06);
+}
+
+// Color shift for the direction from which the light at uv comes
+vec3 shiftScene(vec3 c, vec2 uv)
+{
+    vec4 view = u_inverse_projection_matrix * vec4(uv * 2.0 - 1.0, 1.0, 1.0);
+    vec3 eyedir = normalize((u_inverse_view_matrix *
+        vec4(view.xyz / view.w, 0.0)).xyz);
+    return applyDopplerShift(c, eyedir, texture(diffuse_color, uv).w);
+}
+
+// The picture before any effect of this shader
+vec3 sampleScene(vec2 px)
+{
+    vec2 uv = px / u_screen;
+    return toneMap(shiftScene(texture(tex, uv).rgb, uv));
+}
+
 #stk_include "utils/slow_light.frag"
+#stk_include "utils/spacetime_effects.frag"
 
 void main()
 {
-    vec2 uv = gl_FragCoord.xy / u_screen;
-    bool in_event_horizon = false;  // Track if we're inside the black hole shadow
-    float distortion_strength = 0.0; // Track how strong the lensing is at this pixel
+    initEffectCamera();
+    vec2 frag_px = gl_FragCoord.xy;
+    initBlackHoles(frag_px);
 
-    // ---- Gravitational lensing from the active black holes ----
-    // u_black_holes[i].w = world-space sphere radius (0 = slot inactive).
-    // Several black holes can be live at once; apply each in turn.
-    for (int bh_i = 0; bh_i < 4; bh_i++)
+    // ---- Black holes and warp bubbles bend the light ----
+    vec2 src_px = frag_px;
+    float distortion_strength;
+    vec2 fringe_direction;
+    float fringe;
+    if (lensBlackHoles(frag_px, src_px, distortion_strength, fringe_direction,
+        fringe))
     {
-        if (in_event_horizon || u_black_holes[bh_i].w <= 0.001)
-            continue;
-        vec4 bh_clip = u_projection_view_matrix * vec4(u_black_holes[bh_i].xyz, 1.0);
-        if (bh_clip.w > 0.001 && bh_clip.z > 0.0)
-        {
-            vec2 bh_ndc    = bh_clip.xy / bh_clip.w;
-            vec2 bh_screen = (bh_ndc * 0.5 + 0.5) * u_screen;
-
-            // Project the world-space sphere radius to screen pixels for R_E.
-            vec3 cam_right = vec3(u_view_matrix[0][0],
-                                  u_view_matrix[1][0],
-                                  u_view_matrix[2][0]);
-            vec4 rim_clip  = u_projection_view_matrix
-                           * vec4(u_black_holes[bh_i].xyz + cam_right * u_black_holes[bh_i].w, 1.0);
-            vec2 rim_ndc    = rim_clip.xy / max(rim_clip.w, 0.001);
-            vec2 rim_screen = (rim_ndc * 0.5 + 0.5) * u_screen;
-            float R_E = max(length(rim_screen - bh_screen), 2.0);
-
-            float bh_depth01 = bh_clip.z / bh_clip.w * 0.5 + 0.5;
-
-            vec2  delta = uv * u_screen - bh_screen;
-            float r     = length(delta);
-
-            if (r > 0.5 && r < R_E * 6.0)
-            {
-                // Per-pixel occlusion: skip lensing where scene is in front of the black hole.
-                float this_depth = texture(dtex, gl_FragCoord.xy / u_screen).x;
-                if (this_depth >= bh_depth01 - 0.02)
-                {
-                    float r_src = r - (R_E * R_E) / r;
-
-                    if (r_src <= 0.0)
-                    {
-                        in_event_horizon = true;
-                        uv = vec2(-1.0);
-                    }
-                    else
-                    {
-                        vec2 sample_pos = bh_screen + normalize(delta) * r_src;
-                        uv = sample_pos / u_screen;
-
-                        distortion_strength = max(distortion_strength,
-                            clamp(1.0 - (r_src / (R_E * 3.0)), 0.0, 1.0));
-                    }
-                    uv = clamp(uv, vec2(0.0), vec2(1.0));
-                }
-            }
-        }
-    }
-    // -------------------------------------------------------
-
-    vec4 col = texture(tex, uv);
-
-    // Darken the distorted region near the black hole to emphasize gravitational pull
-    if (distortion_strength > 0.01)
-    {
-        col.rgb *= (1.0 - distortion_strength * 0.4);  // Darken by up to 40% near event horizon
-    }
-
-    // If inside event horizon, enforce pure black (no tone-mapping brightness leakage)
-    if (in_event_horizon)
-    {
-        FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+        FragColor = vec4(addBlackHoleLasers(kerrAccretion(frag_px), frag_px),
+            1.0);
         return;
     }
+    float bubble_fringe;
+    vec2 bubble_direction;
+    src_px = warpBubbleLens(src_px, frag_px, bubble_fringe, bubble_direction);
+    if (bubble_fringe > fringe)
+    {
+        fringe = bubble_fringe;
+        fringe_direction = bubble_direction;
+    }
+
+    vec2 uv = src_px / u_screen;
+    vec4 col = texture(tex, uv);
+    if (fringe > 0.01)
+    {
+        vec2 shift = fringe_direction * fringe;
+        col.r = texture(tex, clamp((src_px + shift) / u_screen, 0.0, 1.0)).r;
+        col.b = texture(tex, clamp((src_px - shift) / u_screen, 0.0, 1.0)).b;
+    }
+    // Darken the distorted region near the black hole
+    if (distortion_strength > 0.01)
+        col.rgb *= 1.0 - distortion_strength * 0.4;
 
     // ---- Wormhole: Interstellar-style gravitational lensing mouth ----
     //
@@ -230,45 +296,14 @@ void main()
     }
     // -----------------------------------------------------------------
 
-    vec3 eyedir = vec3(uv * 2.0 - 1.0, 1.0);
-    vec4 tmp = (u_inverse_projection_matrix * vec4(eyedir, 1.0));
-    tmp /= tmp.w;
-    eyedir = normalize((u_inverse_view_matrix * vec4(tmp.xyz, 0.0)).xyz);
+    vec3 result = toneMap(shiftScene(col.rgb, uv));
+    result += kerrAccretion(frag_px);
+    result = addBlackHoleLasers(result, frag_px);
+    result = shadeGravWave(result, frag_px);
 
-    col.xyz = applyDopplerShift(col.xyz, eyedir,
-        texture(diffuse_color, uv).w);
-
-    // The region of slow time behind a wave, see displace_color.frag
-    float depth = texture(dtex, uv).x;
-    if (u_grav_wave.w > 0.0 && depth < 1.0)
-    {
-        vec4 view_pos = u_inverse_projection_matrix *
-            vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
-        view_pos /= view_pos.w;
-        vec3 position = (u_inverse_view_matrix * view_pos).xyz;
-        float age = u_grav_wave_light.w;
-        if (relativityVisualsEnabled())
-        {
-            vec3 eye = u_relativity_observer_pos.xyz;
-            float eye_distance = distance(position, eye);
-            age -= eye_distance < u_grav_wave_light.x ?
-                eye_distance * u_grav_wave_light.y / u_grav_wave_light.x :
-                u_grav_wave_light.y +
-                (eye_distance - u_grav_wave_light.x) * u_grav_wave_light.z;
-            position = eye + eye_distance *
-                transformObserverRayToWorldDirection(position - eye);
-        }
-        float front;
-        float slowdown = getTimeSlowdown(position - u_grav_wave.xyz, age,
-            u_grav_wave.w, u_grav_wave_calm, u_grav_wave_exit, front);
-        col.xyz = shadeSlowTime(col.xyz, slowdown, front);
-    }
-
-    // Uncharted2 tonemap with Auria's custom coefficients
-    vec4 perChannel = (col * (6.9 * col + .5)) / (col * (5.2 * col + 1.7) + 0.06);
-    vec2 inside = uv - 0.5;
+    vec2 inside = frag_px / u_screen - 0.5;
     float vignette = 1. - dot(inside, inside) * vignette_weight;
     vignette = clamp(pow(vignette, 0.8), 0., 1.);
 
-    FragColor = vec4(perChannel.xyz * vignette, col.a);
+    FragColor = vec4(result * vignette, col.a);
 }

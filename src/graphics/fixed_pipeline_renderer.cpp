@@ -194,6 +194,16 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
                 SP::getWarpBubbleLenses(warp_bubbles.data(),
                     GE::MAX_WARP_BUBBLES);
                 cam_node->setWarpBubbleData(warp_bubbles.data());
+                std::array<float, 16> lasers;
+                SP::getBlackHoleLasers(lasers.data());
+                cam_node->setBlackHoleLasers(lasers.data());
+                std::array<float, GE::GRAV_WAVE_DELAYS> wave_delay;
+                static_assert(GE::GRAV_WAVE_DELAYS ==
+                    TimeDilationWaveProjectile::Delay::SECTORS *
+                    TimeDilationWaveProjectile::Delay::STEPS,
+                    "Wrong number of delays");
+                SP::getGravWaveDelay(wave_delay.data());
+                cam_node->setGravWaveDelay(wave_delay.data());
 
                 // Screen-space post effect parameters, mirroring the
                 // SP/OpenGL post processing chain: boost motion blur
