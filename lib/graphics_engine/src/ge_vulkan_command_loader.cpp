@@ -160,7 +160,11 @@ void GEVulkanCommandLoader::init(GEVulkanDriver* vk)
 // ----------------------------------------------------------------------------
 void GEVulkanCommandLoader::destroy()
 {
-    g_loader_count.store(0);
+    {
+        // With the lock, or a thread that is about to wait misses it
+        std::lock_guard<std::mutex> lock(g_loaders_mutex);
+        g_loader_count.store(0);
+    }
     if (!g_loaders.empty())
     {
         g_loaders_cv.notify_all();

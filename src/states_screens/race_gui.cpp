@@ -828,6 +828,7 @@ void RaceGUI::drawMovingMiniMap(int lower_y)
     const core::vector2df center(m_map_left + 0.5f * m_map_width,
                                  lower_y - 0.5f * m_map_height);
     const float radius = 0.5f * m_map_width;
+    prepareDrawing();
     const Points window = ellipse(center, radius, radius, 64);
     drawPolygon(window, video::SColor(150, 8, 13, 24));
 

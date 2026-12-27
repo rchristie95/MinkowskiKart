@@ -847,6 +847,8 @@ void UserConfig::saveConfig()
 /** Reset settings to their compiled default values. */
 void UserConfig::resetToDefaults()
 {
+    // The race manager has a pointer to an entry of the list deleted below
+    RaceManager::get()->clearSavedGP();
     for (UserConfigParam* param : all_params)
     {
         param->revertToDefaults();

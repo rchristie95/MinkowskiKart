@@ -121,6 +121,9 @@ private:
     /** Real time at which the player last had a power-up to try. */
     double      m_try_empty;
 
+    /** Real time at which the menu was opened, or 0. */
+    double      m_pause_time;
+
     /** Where the kart of the player waits. */
     btTransform m_demo_player;
 
@@ -225,6 +228,8 @@ public:
     virtual void update(int ticks) OVERRIDE;
     // ------------------------------------------------------------------------
     virtual void pause(Phase phase) OVERRIDE;
+    // ------------------------------------------------------------------------
+    virtual void unpause() OVERRIDE;
     // ------------------------------------------------------------------------
     void startRelativityLesson();
     // ------------------------------------------------------------------------

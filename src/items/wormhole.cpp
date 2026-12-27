@@ -127,6 +127,7 @@ Wormhole::Wormhole(AbstractKart *kart)
 #ifndef SERVER_ONLY
     , m_spawn_sfx(nullptr)
     , m_teleport_sfx(nullptr)
+    , m_has_played_spawn_sfx(false)
 #endif
 {
     m_endpoint_transforms[0].setIdentity();
@@ -154,8 +155,11 @@ Wormhole::~Wormhole()
     // This is only a supplemental post effect. The live wormhole instance
     // that updates last will republish its location on the next frame.
 #ifndef SERVER_ONLY
-    SP::sp_wormhole_active = false;
-    SP::sp_wormhole_radius = 0.0f;
+    if (!GUIEngine::isNoGraphics())
+    {
+        SP::sp_wormhole_active = false;
+        SP::sp_wormhole_radius = 0.0f;
+    }
 #endif
 }   // ~Wormhole
 
@@ -451,6 +455,11 @@ void Wormhole::alignBodyToEndpoints()
 void Wormhole::updateLensingAnchor() const
 {
 #ifndef SERVER_ONLY
+    // The server of a hosted game is a thread of the same program, and must
+    // not use the cameras or the lens of the player
+    if (GUIEngine::isNoGraphics())
+        return;
+
     if (!m_have_endpoints)
     {
         SP::sp_wormhole_active = false;
@@ -577,7 +586,15 @@ void Wormhole::teleportKart(AbstractKart *kart, int source_index)
         World::getWorld()->getTicksSinceStart() + m_reentry_cooldown_ticks;
 
 #ifndef SERVER_ONLY
-    playPortalSound(exit_position);
+    // A rewind can repeat this, but the sound must not start again
+    const int now = World::getWorld()->getTicksSinceStart();
+    auto last = m_portal_sound_ticks.find(kart->getWorldKartId());
+    if (last == m_portal_sound_ticks.end() ||
+        std::abs(now - last->second) > stk_config->time2Ticks(0.5f))
+    {
+        m_portal_sound_ticks[kart->getWorldKartId()] = now;
+        playPortalSound(exit_position);
+    }
 #endif
 }   // teleportKart
 
@@ -708,8 +725,9 @@ void Wormhole::createVisuals()
     // The wormhole should read as warped space, not as a physical blue/white
     // object. Endpoint visibility now comes from the screen-space lensing pass
     // in tonemap.frag, so no sphere or halo scene nodes are spawned here.
-    if (m_spawn_sfx)
+    if (m_spawn_sfx && !m_has_played_spawn_sfx)
     {
+        m_has_played_spawn_sfx = true;
         m_spawn_sfx->setPosition(Vec3(m_endpoint_transforms[0].getOrigin()));
         m_spawn_sfx->play();
     }
@@ -884,6 +902,10 @@ void Wormhole::onFireFlyable()
                   false /* rotates */, false /* backwards */, &midpoint);
     int flags = getBody()->getCollisionFlags();
     getBody()->setCollisionFlags(flags | btCollisionObject::CF_NO_CONTACT_RESPONSE);
+    // Nothing can touch the body, it is halfway between the mouths. This also
+    // hides it from the rays of photons and wheels.
+    getBody()->getBroadphaseHandle()->m_collisionFilterGroup = 0;
+    getBody()->getBroadphaseHandle()->m_collisionFilterMask = 0;
     getBody()->setLinearVelocity(btVector3(0.0f, 0.0f, 0.0f));
     getBody()->setAngularVelocity(btVector3(0.0f, 0.0f, 0.0f));
 

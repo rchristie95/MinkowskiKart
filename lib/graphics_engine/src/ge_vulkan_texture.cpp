@@ -444,8 +444,10 @@ void GEVulkanTexture::copyBufferToImage(VkCommandBuffer command_buffer,
 
     VkBufferImageCopy region = {};
     region.bufferOffset = offset;
-    region.bufferRowLength = w;
-    region.bufferImageHeight = h;
+    // 0 means tightly packed. Other values have to be multiples of the block
+    // size, which small mipmaps of compressed textures are not.
+    region.bufferRowLength = copy_w == w ? 0 : w;
+    region.bufferImageHeight = copy_h == h ? 0 : h;
     region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     region.imageSubresource.mipLevel = mipmap_level;
     region.imageSubresource.baseArrayLayer = layer_level;

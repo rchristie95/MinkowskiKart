@@ -320,8 +320,12 @@ bool KartPropertiesManager::loadKart(const std::string &dir)
     }
 
     std::vector<std::string> groups=kart_properties->getGroups();
-    if (std::find(groups.begin(), groups.end(), "standard") != groups.end())
+    // Hide the karts of the original game, but not add-ons of the player
+    if (!kart_properties->isAddon() &&
+        std::find(groups.begin(), groups.end(), "standard") != groups.end())
     {
+        Log::info("[KartPropertiesManager]", "Kart '%s' of the group "
+            "'standard' is ignored.", config_filename.c_str());
         delete kart_properties;
         return false;
     }
@@ -666,7 +670,7 @@ void KartPropertiesManager::getRandomKartList(int count,
                 getKartsInGroup(UserConfigParams::m_last_used_kart_group);
 
             if (karts_in_group.empty())
-                karts_in_group = getKartsInGroup(DEFAULT_GROUP_NAME);
+                karts_in_group = getKartsInGroup(ALL_KART_GROUPS_ID);
 
             // first try not to use a kart already used by a player
             for (unsigned int i=0; i<karts_in_group.size(); i++)

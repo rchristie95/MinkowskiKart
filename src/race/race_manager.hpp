@@ -435,6 +435,9 @@ public:
     void startGP(const GrandPrixData &gp, bool from_overworld,
                  bool continue_saved_gp);
     void saveGP();
+    /** Has to be called before all saved grand prix are deleted. The current
+     *  one is saved as a new entry after the next race. */
+    void clearSavedGP()                                { m_saved_gp = NULL; }
     void startSingleRace(const std::string &track_ident, const int num_laps,
                           bool from_overworld);
     void startWatchingReplay(const std::string &track_ident, const int num_laps);

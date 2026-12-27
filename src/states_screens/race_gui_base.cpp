@@ -1415,9 +1415,7 @@ void RaceGUIBase::drawPhotonInFace(const Camera *camera, float dt)
     m_plunger_state = PHOTON_STATE_INIT;
 
     // How long ago the kart was hit
-    const float t = std::max(0.0f, kart->getKartProperties()
-        ->getPhotonInFaceTime() -
-        stk_config->ticks2Time(kart->getBlockedByPhotonTicks()));
+    const float t = Photon::getTimeSinceHit(kart);
     // The realistic Doppler view follows, see buildObserverVisualState
     const float duration = 1.2f;
     if (t > duration)

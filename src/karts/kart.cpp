@@ -77,6 +77,7 @@
 #include "physics/btKart.hpp"
 #include "physics/btKartRaycast.hpp"
 #include "physics/physics.hpp"
+#include "physics/triangle_mesh.hpp"
 #include "race/history.hpp"
 #include "relativity/observer_snapshot.hpp"
 #include "relativity/relativity_math.hpp"
@@ -1336,6 +1337,10 @@ const Material* Kart::getTriggeredZipperMaterial() const
     }
 
     const Vec3 up = getTrans().getBasis() * Vec3(0.0f, 1.0f, 0.0f);
+    // Many tracks only have other surfaces there, e.g. water
+    if (!Track::getCurrentTrack()->getGFXEffectMesh().hasZipper())
+        return NULL;
+
     Vec3 probe_points[5];
     probe_points[0] = m_terrain_info->getOrigin();
     for (unsigned int i = 0; i < 4; i++)

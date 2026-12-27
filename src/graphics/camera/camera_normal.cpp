@@ -262,7 +262,8 @@ float getSupportUpTimeConstant(const Kart* kart, const btVector3& support_up)
     const float bank_amount = 1.0f - fabsf((float)support_up.getY());
     const float speed = kart ? fabsf(kart->getSpeed()) : 0.0f;
     const float speed_reference = Relativity::isEnabled()
-        ? std::max(1.0f, Relativity::getMaxCoordinateSpeed())
+        ? std::max(1.0f, Relativity::getCurrentCLight(kart) *
+                         Relativity::getConfiguredMaxBeta())
         : std::max(1.0f, kart ? kart->getCurrentMaxSpeed() : 1.0f);
     const float speed_fraction = clamp01(speed / speed_reference);
 

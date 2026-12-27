@@ -51,7 +51,6 @@ ReplayRecorder::ReplayRecorder()
 {
     m_complete_replay = false;
     m_incorrect_replay = false;
-    m_previous_steer   = 0.0f;
 
     assert(stk_config->m_replay_max_frames >= 0);
     m_max_frames = stk_config->m_replay_max_frames;
@@ -75,6 +74,7 @@ void ReplayRecorder::reset()
     m_kart_replay_event.clear();
     m_count_transforms.clear();
     m_last_saved_time.clear();
+    m_previous_steer.clear();
 
 #ifdef DEBUG
     m_count                       = 0;
@@ -105,6 +105,7 @@ void ReplayRecorder::init()
 
     m_count_transforms.resize(RaceManager::get()->getNumberOfKarts(), 0);
     m_last_saved_time.resize(RaceManager::get()->getNumberOfKarts(), -1.0f);
+    m_previous_steer.resize(RaceManager::get()->getNumberOfKarts(), 0.0f);
 
 }   // init
 
@@ -151,13 +152,14 @@ void ReplayRecorder::update(int ticks)
 
         if (attachment == -1)
         {
+            // Only this attachment is missing then, not the whole kart
             Log::error("ReplayRecorder", "Unknown attachment type");
-            return;
+            attachment = 0;
         }
         if (powerup_type == -1)
         {
             Log::error("ReplayRecorder", "Unknown powerup type");
-            return;
+            powerup_type = 0;
         }
 
         if (m_count_transforms[i] >= 2)
@@ -167,7 +169,7 @@ void ReplayRecorder::update(int ticks)
             PhysicInfo *q_prev      = &(m_physic_info[i][m_count_transforms[i]-1]);
 
             // If the kart changes its steering
-            if (fabsf(kart->getControls().getSteer() - m_previous_steer) >
+            if (fabsf(kart->getControls().getSteer() - m_previous_steer[i]) >
                                             stk_config->m_replay_delta_steering)
                 force_update = true;
 
@@ -246,7 +248,7 @@ void ReplayRecorder::update(int ticks)
             continue;
         }
 
-        m_previous_steer = kart->getControls().getSteer();
+        m_previous_steer[i] = kart->getControls().getSteer();
         m_last_saved_time[i] = time;
         m_count_transforms[i]++;
         if (m_count_transforms[i] >= m_transform_events[i].size())
@@ -495,7 +497,9 @@ int ReplayRecorder::enumToCode (Attachment::AttachmentType type)
         (type == Attachment::ATTACH_BOMB)             ? 3 :
         (type == Attachment::ATTACH_ANTI_KARTICLE)          ? 4 :
         (type == Attachment::ATTACH_WARP_BUBBLE) ? 5 :
+        (type == Attachment::ATTACH_NOLOK_WARP_BUBBLE) ? 5 :
         (type == Attachment::ATTACH_SUPERPOSITION_CAT) ? 6 :
+        (type == Attachment::ATTACH_COMPACTIFICATION) ? 7 :
                                                        -1 ;
 
     return code;
@@ -517,6 +521,7 @@ int ReplayRecorder::enumToCode (PowerupManager::PowerupType type)
         (type == PowerupManager::POWERUP_ANTI_KARTICLE) ? 7 :
         (type == PowerupManager::POWERUP_WORMHOLE) ? 8 :
         (type == PowerupManager::POWERUP_TIME_DILATION)  ? 9 :
+        (type == PowerupManager::POWERUP_MAXWELL_BOLTZMANN) ? 10 :
                                                       -1 ;
 
     return code;
@@ -533,6 +538,7 @@ Attachment::AttachmentType ReplayRecorder::codeToEnumAttach (int code)
         (code == 4) ? Attachment::ATTACH_ANTI_KARTICLE          :
         (code == 5) ? Attachment::ATTACH_WARP_BUBBLE :
         (code == 6) ? Attachment::ATTACH_SUPERPOSITION_CAT :
+        (code == 7) ? Attachment::ATTACH_COMPACTIFICATION :
                       Attachment::ATTACH_NOTHING ;
 
     return type;
@@ -552,6 +558,7 @@ PowerupManager::PowerupType ReplayRecorder::codeToEnumItem (int code)
         (code == 7) ? PowerupManager::POWERUP_ANTI_KARTICLE :
         (code == 8) ? PowerupManager::POWERUP_WORMHOLE :
         (code == 9) ? PowerupManager::POWERUP_TIME_DILATION  :
+        (code == 10) ? PowerupManager::POWERUP_MAXWELL_BOLTZMANN :
                       PowerupManager::POWERUP_NOTHING ;
 
     return type;

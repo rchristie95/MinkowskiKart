@@ -215,7 +215,8 @@ bool FollowTheLeaderRace::isRaceOver()
         }
         else
         {
-            m_is_over_delay -= GUIEngine::getLatestDt();
+            // Called once per tick
+            m_is_over_delay -= stk_config->ticks2Time(1);
             return false;
         }
     }

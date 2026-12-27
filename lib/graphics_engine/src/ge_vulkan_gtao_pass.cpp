@@ -83,6 +83,10 @@ bool GEVulkanGTAOPass::prepare(GEVulkanCameraSceneNode* cam)
         m_active = false;
         return changed;
     }
+    // There is no FBO while the window is minimized
+    GEVulkanFBOTexture* fbo = m_vk->getRTTTexture();
+    if (!fbo || !fbo->isDeferredFBO())
+        return false;
 
     const GEVulkanCameraUBO* ubo = cam->getUBOData();
     irr::core::recti viewport(irr::core::position2di(
@@ -104,13 +108,15 @@ bool GEVulkanGTAOPass::prepare(GEVulkanCameraSceneNode* cam)
     if (descriptors_changed)
         m_reset_history = true;
 
-    if (m_viewport != viewport || !m_ao_result)
+    if (m_viewport != viewport || !m_ao_result ||
+        m_swap_chain_generation != m_vk->getSwapChainGeneration())
     {
         // prepare() only has this frame slot's fence; another submitted frame
         // can still be using the old AO resources when the viewport changes.
         if (m_ao_result)
             m_vk->waitIdle();
         m_viewport = viewport;
+        m_swap_chain_generation = m_vk->getSwapChainGeneration();
         destroy();
         init();
         m_reset_history = true;

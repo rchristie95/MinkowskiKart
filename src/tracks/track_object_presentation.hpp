@@ -205,6 +205,8 @@ public:
     virtual void update(float dt) OVERRIDE;
     virtual void reset() OVERRIDE
     {
+        // Its timers and disabled objects were reset, too
+        m_start_executed = false;
         m_reset_executed = false;
         TrackObjectPresentationSceneNode::reset();
     }

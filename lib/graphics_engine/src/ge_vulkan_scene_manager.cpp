@@ -166,6 +166,15 @@ void GEVulkanSceneManager::drawAllInternal()
     OnAnimate(os::Timer::getTime());
     if (cam)
     {
+        // The camera of the minimap never gets a viewport otherwise, but
+        // passes like Hi-Z depth need its size
+        GEVulkanFBOTexture* rtt = static_cast<GEVulkanDriver*>(
+            getVideoDriver())->getSeparateRTTTexture();
+        if (rtt)
+        {
+            cam->setViewPort(
+                core::recti(0, 0, rtt->getSize().Width, rtt->getSize().Height));
+        }
         cam->render();
         auto it = m_draw_calls.find(cam);
         if (it == m_draw_calls.end())
@@ -173,7 +182,13 @@ void GEVulkanSceneManager::drawAllInternal()
 
         it->second->prepare(cam);
         OnRegisterSceneNode();
-        it->second->generate(static_cast<GEVulkanDriver*>(getVideoDriver()));
+        GEVulkanDriver* vk = static_cast<GEVulkanDriver*>(getVideoDriver());
+        // Without a swapchain (minimized window) nothing is drawn, and there
+        // is no render pass to create pipelines for
+        if (!vk->getRTTTexture() && vk->getRenderPass() == VK_NULL_HANDLE)
+            it->second->reset();
+        else
+            it->second->generate(vk);
     }
 }   // drawAllInternal
 

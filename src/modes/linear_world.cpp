@@ -881,7 +881,11 @@ unsigned int LinearWorld::getRescuePositionIndex(AbstractKart *kart)
             const int opposite = (index + node_count / 2) % node_count;
             const Vec3& opp_normal =
                 DriveGraph::get()->getNode(opposite)->getNormal();
-            if (opp_normal.dot(up) > normal.dot(up))
+            // On other tracks that node is at a different place
+            const Vec3 offset =
+                DriveGraph::get()->getNode(opposite)->getCenter() -
+                DriveGraph::get()->getNode(index)->getCenter();
+            if (opp_normal.dot(up) > 0.0f && offset.length2() < 1.0f)
                 index = opposite;
         }
     }

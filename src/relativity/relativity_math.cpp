@@ -35,6 +35,7 @@
 #include "tracks/track.hpp"
 #include "tracks/track_object_manager.hpp"
 #include "utils/log.hpp"
+#include "utils/stk_process.hpp"
 #include "utils/vec3.hpp"
 #include "utils/time.hpp"
 
@@ -555,8 +556,15 @@ UserConfigParams::RelativityTrackClippingMode getTrackClippingMode()
     {
         return UserConfigParams::RelativityTrackClippingMode::DISABLED;
     }
+    if (mode == (int)UserConfigParams::RelativityTrackClippingMode::
+            TESSELLATION_AND_HEIGHT_CORRECTION)
+    {
+        return UserConfigParams::RelativityTrackClippingMode::
+            TESSELLATION_AND_HEIGHT_CORRECTION;
+    }
+    // Unknown values: the default
     return UserConfigParams::RelativityTrackClippingMode::
-        WARPED_COLLISION_PHYSICS;
+        DYNAMIC_TESSELLATION;
 }   // getTrackClippingMode
 
 // ----------------------------------------------------------------------------
@@ -705,6 +713,10 @@ void resetCurrentCLight()
     // the new race always starts from the configured baseline rather than from
     // wherever the previous race's ramp left off. Also invalidate the per-tick
     // cache so the first call after reset never serves a stale value.
+    // A server in the same process must not touch what the player's thread is
+    // using for drawing.
+    if (STKProcess::getType() != PT_MAIN)
+        return;
     g_clight_ramps.clear();
     g_global_clight_ramp = CLightRampState();
     // The observer snapshot cache contains the c_light used to build each
@@ -793,9 +805,8 @@ bool setCurrentCLight(float c_light,
         noteRulesChange();
 
     resetCurrentCLight();
-    const float current_c_light = getCurrentCLight();
     if (applied_c_light)
-        *applied_c_light = current_c_light;
+        *applied_c_light = getConfiguredNormalCLightValue();
     return true;
 }   // setCurrentCLight
 

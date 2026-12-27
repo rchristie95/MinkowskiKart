@@ -71,6 +71,8 @@ bool applyGhostZipperMaterialAtSurface(const Vec3 &hit_point,
         normal.normalize();
 
     const TriangleMesh &gfx_tm = Track::getCurrentTrack()->getGFXEffectMesh();
+    if (!gfx_tm.hasZipper())
+        return false;
     Vec3 gfx_hit_point;
     const Material *gfx_material = NULL;
     Vec3 gfx_normal;

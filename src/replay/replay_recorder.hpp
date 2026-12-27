@@ -61,9 +61,9 @@ private:
 
     unsigned int m_max_frames;
 
-    // Stores the steering value at the previous transform.
+    // Stores the steering value of each kart at its previous transform.
     // Used to trigger the recording of new transforms.
-    float m_previous_steer = 0.0f;
+    std::vector<float> m_previous_steer;
 
     const float DISTANCE_FAST_UPDATES = 10.0f;
 

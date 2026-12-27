@@ -94,7 +94,7 @@ void  resetCurrentCLight();
 // Sets the active slider-backed c_light, clamped to the adjustable range.
 // The current runtime powerup state decides whether this writes to the normal
 // slider or the powerup slider. If applied_c_light is non-null it receives
-// the post-clamp runtime c_light.
+// the new setting, without the temporary effect of a powerup.
 bool setCurrentCLight(float c_light,
                       float* applied_c_light = 0);
 bool scaleCurrentCLight(float factor,

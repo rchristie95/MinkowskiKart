@@ -284,17 +284,8 @@ GEVulkanDrawCall::GEVulkanDrawCall()
     m_shadow_cascade = 0;
     GEVulkanDriver* vk = static_cast<GEVulkanDriver*>(getDriver());
     m_texture_descriptor = vk->getMeshTextureDescriptor();
-    GEVulkanDeferredFBO* dfbo =
-        dynamic_cast<GEVulkanDeferredFBO*>(vk->getRTTTexture());
-    if (dfbo && dfbo->getAttachment<GVDFT_DISPLACE_COLOR>() &&
-        getGEConfig()->m_screen_space_reflection_type >= GSSRT_HIZ)
-        m_hiz_depth = new GEVulkanHiZDepth(vk);
-    else
-        m_hiz_depth = NULL;
-    if (dfbo)
-        m_gtao_pass = new GEVulkanGTAOPass(vk);
-    else
-        m_gtao_pass = NULL;
+    m_hiz_depth = NULL;
+    m_gtao_pass = NULL;
 }   // GEVulkanDrawCall
 
 // ----------------------------------------------------------------------------
@@ -391,9 +382,10 @@ void GEVulkanDrawCall::addNode(irr::scene::ISceneNode* node)
         const irr::video::SMaterial& m = node->getMaterial(i);
         TexturesList t = getTexturesList(m);
         std::pair<GESPMBuffer*, TexturesList> k = std::make_pair(buffer, t);
+        auto& visible_nodes = m_visible_nodes[k][shader];
         for (int image : images)
         {
-            m_visible_nodes[k][getShader(m)].emplace_back(node,
+            visible_nodes.emplace_back(node,
                 (int)i + image * IMAGE_STRIDE);
         }
         m_mb_map[k] = mesh;
@@ -636,6 +628,7 @@ start:
             }
             InstanceKey key;
             key.m_nodes.reserve(q.second.size());
+            key.m_images.reserve(q.second.size());
             key.m_instance_count = visible_count;
             key.m_first_instance = accumulated_instance;
             key.m_hue_change = false;
@@ -671,7 +664,7 @@ start:
             if (!skip_instance_key)
             {
                 it = std::find_if(cur_key.begin(), cur_key.end(),
-                    [key](const InstanceKey& k)
+                    [&key](const InstanceKey& k)
                     {
                         return k.m_nodes == key.m_nodes &&
                             k.m_images == key.m_images &&
@@ -799,7 +792,7 @@ start:
             m_cmds.push_back({ cmd, cur_shader, sorting_key, mb, material_id,
                 offset_map[cmd.firstInstance], group_glow });
             if (!skip_instance_key && it == cur_key.end())
-                 cur_key.push_back(key);
+                 cur_key.push_back(std::move(key));
         }
     }
     if (!bind_mesh_textures)
@@ -1004,6 +997,20 @@ void GEVulkanDrawCall::prepare(GEVulkanCameraSceneNode* cam)
     m_culling_tool->init(cam);
     m_view_position = cam->getAbsolutePosition();
     m_billboard_rotation = MiniGLM::getBulletQuaternion(cam->getViewMatrix());
+    if (m_data_layout == VK_NULL_HANDLE)
+    {
+        // Not in the constructor, because there is no FBO if the window is
+        // minimized then. The pipelines that depend on it are created later.
+        GEVulkanDriver* vk = getVKDriver();
+        GEVulkanDeferredFBO* dfbo =
+            dynamic_cast<GEVulkanDeferredFBO*>(vk->getRTTTexture());
+        if (!m_hiz_depth && dfbo &&
+            dfbo->getAttachment<GVDFT_DISPLACE_COLOR>() &&
+            getGEConfig()->m_screen_space_reflection_type >= GSSRT_HIZ)
+            m_hiz_depth = new GEVulkanHiZDepth(vk);
+        if (!m_gtao_pass && dfbo)
+            m_gtao_pass = new GEVulkanGTAOPass(vk);
+    }
     if (m_hiz_depth)
         m_hiz_depth->prepare(cam);
     if (m_gtao_pass)
@@ -2797,7 +2804,8 @@ void GEVulkanDrawCall::renderPipeline(GEVulkanDriver* vk, VkCommandBuffer cmd,
                     m_pipeline_layout, 2, 1,
                     vk->getSkyBoxRenderer()->getEnvDescriptorSet(), 0, NULL);
                 vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,
-                    m_pipeline_layout, 3, 1, m_hiz_depth ?
+                    m_pipeline_layout, 3, 1,
+                    m_hiz_depth && m_hiz_depth->isReady() ?
                     m_hiz_depth->getRenderingDescriptorSet() :
                     dfbo->getDescriptorSet(GVDFP_DISPLACE_MASK), 0, NULL);
             }
@@ -3472,7 +3480,11 @@ void GEVulkanDrawCall::addLightNode(irr::scene::ILightSceneNode* node)
     else
     {
         const video::SLight& l = node->getLightData();
-        if (m_culling_tool->isCulled(l.Position, l.Radius))
+        // The light handler moves it to the same position
+        irr::core::vector3df position = l.Position;
+        if (getNodeSeenPositionFunction())
+            getNodeSeenPositionFunction()(node, &position);
+        if (m_culling_tool->isCulled(position, l.Radius))
             return;
         m_light_handler->addLightNode(node);
     }

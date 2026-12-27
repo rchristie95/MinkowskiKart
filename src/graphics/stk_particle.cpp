@@ -24,6 +24,7 @@
 #include "graphics/irr_driver.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "guiengine/engine.hpp"
+#include "relativity/relativity_math.hpp"
 
 #include <cmath>
 #include "../../lib/irrlicht/source/Irrlicht/os.h"
@@ -56,6 +57,7 @@ STKParticle::STKParticle(bool randomize_initial_y, ISceneNode* parent, s32 id,
     m_max_count = 0;
     m_hidden_for_kart = NULL;
     m_kart_node = NULL;
+    m_last_frame = Relativity::getFrameNumber() - 1;
     drop();
 }   // STKParticle
 
@@ -329,7 +331,11 @@ void STKParticle::generate(std::vector<CPUParticle>* out)
         m_first_execution = false;
     }
 
-    float dt = GUIEngine::getLatestDt() * 1000.f;
+    // All cameras share the particles, so only the first one moves them
+    const unsigned frame = Relativity::getFrameNumber();
+    const float dt = frame == m_last_frame ?
+        0.0f : GUIEngine::getLatestDt() * 1000.f;
+    m_last_frame = frame;
     if (m_hm != NULL)
     {
         stimulateHeightMap(dt, active_count, out);

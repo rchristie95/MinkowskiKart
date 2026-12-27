@@ -24,9 +24,11 @@
 #include "karts/abstract_kart.hpp"
 #include "karts/kart.hpp"
 #include "items/attachment.hpp"
+#include "items/photon.hpp"
 #include "modes/world.hpp"
 #include "relativity/relativity_math.hpp"
 #include "utils/log.hpp"
+#include "utils/stk_process.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -364,8 +366,7 @@ ObserverVisualState buildObserverVisualState(
         // then the realistic Doppler effect
         const float left =
             stk_config->ticks2Time(kart->getBlockedByPhotonTicks());
-        const float since = kart->getKartProperties()->getPhotonInFaceTime() -
-            left;
+        const float since = Photon::getTimeSinceHit(kart);
         const float amount = std::min(1.0f, std::min(
             (since - 0.15f) / 0.45f, left / 0.4f));
         if (amount > 0.01f)
@@ -458,6 +459,9 @@ ObserverVisualState buildObserverVisualState(
 // ----------------------------------------------------------------------------
 void clearVisualMotionFilterForKart(unsigned int kart_id)
 {
+    // Only the thread of the player draws
+    if (STKProcess::getType() != PT_MAIN)
+        return;
     if (kart_id < g_visual_motion_filters.size())
         g_visual_motion_filters[kart_id] = VisualMotionFilterState();
     if (kart_id < g_observer_visual_state_cache.size())
@@ -468,6 +472,8 @@ void clearVisualMotionFilterForKart(unsigned int kart_id)
 // ----------------------------------------------------------------------------
 void clearAllVisualMotionFilters()
 {
+    if (STKProcess::getType() != PT_MAIN)
+        return;
     g_visual_motion_filters.clear();
     g_observer_visual_state_cache.clear();
 }   // clearAllVisualMotionFilters

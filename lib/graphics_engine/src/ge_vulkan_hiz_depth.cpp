@@ -34,19 +34,28 @@ GEVulkanHiZDepth::~GEVulkanHiZDepth()
 // ----------------------------------------------------------------------------
 void GEVulkanHiZDepth::prepare(GEVulkanCameraSceneNode* cam)
 {
+    // There is no FBO while the window is minimized
+    GEVulkanFBOTexture* fbo = m_vk->getRTTTexture();
+    if (!fbo || !fbo->isDeferredFBO())
+        return;
     irr::core::recti hiz_size(irr::core::position2di(
         cam->getUBOData()->m_viewport.UpperLeftCorner.X,
         cam->getUBOData()->m_viewport.UpperLeftCorner.Y),
         irr::core::dimension2du(
         cam->getUBOData()->m_viewport.LowerRightCorner.X,
         cam->getUBOData()->m_viewport.LowerRightCorner.Y));
-    if (m_hiz_size != hiz_size)
+    // A camera without a view, see isReady()
+    if (hiz_size.getWidth() < 4 || hiz_size.getHeight() < 4)
+        return;
+    if (m_hiz_size != hiz_size ||
+        m_swap_chain_generation != m_vk->getSwapChainGeneration())
     {
         // The other frame slot may still reference the old viewport's image,
         // descriptors and pipeline. Retire it before replacing those objects.
         if (m_hiz_depth)
             m_vk->waitIdle();
         m_hiz_size = hiz_size;
+        m_swap_chain_generation = m_vk->getSwapChainGeneration();
         destroy();
         init();
     }
@@ -332,6 +341,8 @@ void GEVulkanHiZDepth::destroy()
 // ----------------------------------------------------------------------------
 void GEVulkanHiZDepth::generate(VkCommandBuffer cmd)
 {
+    if (!isReady())
+        return;
     const uint32_t mip_levels = m_hiz_depth->getMipmapLevels();
 
     VkImageMemoryBarrier barrier = {};

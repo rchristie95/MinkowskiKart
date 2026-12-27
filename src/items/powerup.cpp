@@ -683,7 +683,10 @@ void Powerup::hitSuperPosition(ItemState *item_state)
         return;
     }
 
-    if (SFXManager::get())
+    // It isn't positional, so it is only heard by the player who is hit
+    if (SFXManager::get() &&
+        m_kart->getController()->isLocalPlayerController() &&
+        !RewindManager::get()->isRewinding())
         SFXManager::get()->quickSound("cat_meow");
 
     const KartProperties *kp = m_kart->getKartProperties();

@@ -38,6 +38,9 @@ private:
 
     irr::core::recti m_hiz_size;
 
+    // Of the FBO whose textures are in the descriptor sets
+    unsigned m_swap_chain_generation = 0;
+
     // ------------------------------------------------------------------------
     void destroy();
     // ------------------------------------------------------------------------
@@ -53,6 +56,8 @@ public:
     void prepare(GEVulkanCameraSceneNode* cam);
     // ------------------------------------------------------------------------
     void generate(VkCommandBuffer cmd);
+    // ------------------------------------------------------------------------
+    bool isReady() const                        { return m_hiz_depth != NULL; }
     // ------------------------------------------------------------------------
     const VkDescriptorSet* getRenderingDescriptorSet() const
                                         { return &m_rendering_descriptor_set; }

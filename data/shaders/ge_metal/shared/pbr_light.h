@@ -167,7 +167,7 @@ inline float3 accumulateLights(int light_count, float3 diffuse_color, float3 nor
         {
             float3 sdir =
                 float3(u_global_light.m_lights[i].m_direction_scale_offset.xy, 0.);
-            sdir.z = sqrt(1. - dot(sdir, sdir)) * sign(sscale);
+            sdir.z = sqrt(max(1. - dot(sdir, sdir), 0.)) * sign(sscale);
             sdir = (u_camera.m_view_matrix * float4(sdir, 0.0)).xyz;
             sattenuation = clamp(dot(-sdir, L) *
                 abs(sscale) +
@@ -218,7 +218,7 @@ inline float3 calculateLight(int i, float3 diffuse_color, float3 normal, float3 
     {
         float3 sdir =
             float3(u_global_light.m_lights[i].m_direction_scale_offset.xy, 0.);
-        sdir.z = sqrt(1. - dot(sdir, sdir)) * sign(sscale);
+        sdir.z = sqrt(max(1. - dot(sdir, sdir), 0.)) * sign(sscale);
         sdir = (u_camera.m_view_matrix * float4(sdir, 0.0)).xyz;
         sattenuation = clamp(dot(-sdir, L) *
             abs(sscale) +

@@ -82,6 +82,8 @@ namespace Scripting
 
         void addPendingTimeout(double time, const std::string& callback_name);
         void addPendingTimeout(double time, asIScriptFunction* delegate_fn);
+        /** Forgets all timers, e.g. those of the race before a restart. */
+        void clearPendingTimeouts() { m_pending_timeouts.clearAndDeleteAll(); }
         void update(float dt);
 
         asIScriptEngine* getEngine() { init(); return m_engine; }

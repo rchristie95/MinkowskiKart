@@ -1493,7 +1493,7 @@ void ClientLobby::startLiveJoinKartSelection()
 {
     NetworkKartSelectionScreen::getInstance()->setLiveJoin(true);
     std::vector<int> all_k =
-        kart_properties_manager->getKartsInGroup("standard");
+        kart_properties_manager->getKartsInGroup(ALL_KART_GROUPS_ID);
     std::set<std::string> karts;
     for (int kart : all_k)
     {

@@ -58,6 +58,8 @@ private:
     std::vector<VkDescriptorSet> m_descriptor_sets;
 
     irr::core::recti m_viewport;
+    // Of the FBO whose textures are in the descriptor sets
+    unsigned m_swap_chain_generation = 0;
     irr::core::dimension2df m_screen_size;
     irr::core::matrix4 m_inverse_projection;
     irr::core::matrix4 m_inverse_view;

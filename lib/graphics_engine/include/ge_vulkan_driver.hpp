@@ -394,6 +394,9 @@ namespace GE
         GEVulkanTextureDescriptor* getMeshTextureDescriptor() const
                                            { return m_mesh_texture_descriptor; }
         GEVulkanFBOTexture* getRTTTexture() const      { return m_rtt_texture; }
+        // Changes whenever the textures of the FBO above are destroyed
+        unsigned getSwapChainGeneration() const
+                                             { return m_swap_chain_generation; }
         GEVulkanFBOTexture* getSeparateRTTTexture() const
                                               { return m_separate_rtt_texture; }
         void handleDeletedTextures();
@@ -592,6 +595,7 @@ namespace GE
         GEVulkanFBOTexture* m_rtt_texture;
         GEVulkanFBOTexture* m_prev_rtt_texture;
         GEVulkanFBOTexture* m_separate_rtt_texture;
+        unsigned m_swap_chain_generation = 0;
         u32 m_rtt_polycount;
 
         std::vector<std::unique_ptr<GEVulkanDrawCall> > m_draw_calls_cache;

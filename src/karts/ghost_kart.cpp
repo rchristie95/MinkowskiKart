@@ -46,6 +46,7 @@ GhostKart::GhostKart(const std::string& ident, unsigned int world_kart_id,
 {
     m_graphical_y_offset = 0;
     m_finish_computed = false;
+    m_replay_velocity = Vec3(0.0f, 0.0f, 0.0f);
 }   // GhostKart
 
 // ----------------------------------------------------------------------------
@@ -122,6 +123,7 @@ void GhostKart::update(int ticks)
         getKartGFX()->setGFXInvisible();
         if(m_engine_sound)
             m_engine_sound->stop();
+        m_replay_velocity = Vec3(0.0f, 0.0f, 0.0f);
 
         return;
     }
@@ -229,6 +231,7 @@ void GhostKart::update(int ticks)
     getKartGFX()->update(dt);
 
     m_speed = getSpeed();
+    m_replay_velocity = Vec3(getTrans().getBasis().getColumn(2) * m_speed);
 
     Vec3 front(0, 0, getKartLength()*0.5f);
     m_xyz_front = getTrans()(front);

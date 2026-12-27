@@ -21,6 +21,25 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - Only real hits with a black hole count for the achievement, not touching teammates.
 - An asteroid that is still in its wormhole no longer destroys other projectiles or bumps into anything.
 - Actions without a key are no longer saved with random numbers.
+- The simulation of a race needs about half the processor time, because items that are far away and pads that don't exist are no longer checked in each step. Drawing also needs a bit less.
+- Races against a ghost and replays no longer crash.
+- A kart that lies on its roof is rescued to the road where it is, not to the other half of the track.
+- The game no longer freezes when a race starts after the last kart was chosen in the tab of favorites.
+- Items that were changed by Super Position change back after five seconds in all races. Before, online they stayed changed, and a second use offline changed them for good.
+- The flash of a photon starts when it hits, also if it arrives blueshifted or redshifted.
+- A wormhole no longer stops projectiles halfway between its mouths, where nothing is seen.
+- Wheels no longer lose the road below a black hole or an asteroid.
+- Water and reflections are right after the size of the window has changed, and a race can be loaded while the window is minimized.
+- In split screen, smoke and other particles are no longer too fast.
+- The sounds of rescues and Super Position of other karts are no longer as loud as those of the player, and the sounds of wormholes play only once online.
+- Recording a race doesn't stop when a kart is made smaller, and steering is recorded for each kart.
+- After a restart, old waves of time dilation and the timers of track effects are gone.
+- Negative scores are shown in free-for-all and capture the flag.
+- Power-up demos: time in the pause menu doesn't count, the power-up can't be used before its turn, and "Setup New Race" really leaves the demo.
+- Follow the leader ends two seconds after the last elimination on all computers.
+- Live join offers all karts, and add-on karts without a group are shown.
+- Lap trial high scores are sorted by the right column.
+- Resetting the settings no longer risks a crash.
 - Online, all players and the server need this version.
 
 ## 2.2.1 — 2026-12-26

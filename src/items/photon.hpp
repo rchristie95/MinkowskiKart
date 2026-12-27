@@ -67,6 +67,7 @@ private:
                                      const Vec3& direction);
     float getHitDoppler(const AbstractKart *kart) const;
     float getHitStrength(const AbstractKart *kart) const;
+    static float getHitStrength(float doppler);
     static float getLightSpeed(const Vec3& position);
 
 public:
@@ -97,6 +98,8 @@ public:
      *  photon was fired backwards as a flare. */
     static void getLastHit(const AbstractKart *kart, float *doppler,
                            bool *flare);
+    // ------------------------------------------------------------------------
+    static float getTimeSinceHit(const AbstractKart *kart);
     // ------------------------------------------------------------------------
     virtual BareNetworkString* saveState(std::vector<std::string>* ru)
         OVERRIDE;

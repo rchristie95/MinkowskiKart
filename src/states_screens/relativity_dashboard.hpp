@@ -34,6 +34,8 @@ namespace HUDShapes
 {
     typedef std::vector<irr::core::vector2df> Points;
 
+    /** Has to be called each time before some of these shapes are drawn. */
+    void prepareDrawing();
     /** Draws a convex polygon, with one colour for each vertex. */
     void drawPolygon(const Points& points,
                      const std::vector<irr::video::SColor>& colors);

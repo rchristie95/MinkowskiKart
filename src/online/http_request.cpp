@@ -144,8 +144,8 @@ namespace Online
     {
         const bool secure_url = m_url.compare(0, 8, "https://") == 0;
         const bool local_ipv4 =
-            m_url.compare(0, 17, "http://127.0.0.1") == 0 &&
-            (m_url.size() == 17 || m_url[17] == ':' || m_url[17] == '/');
+            m_url.compare(0, 16, "http://127.0.0.1") == 0 &&
+            (m_url.size() == 16 || m_url[16] == ':' || m_url[16] == '/');
         const bool local_hostname =
             m_url.compare(0, 16, "http://localhost") == 0 &&
             (m_url.size() == 16 || m_url[16] == ':' || m_url[16] == '/');

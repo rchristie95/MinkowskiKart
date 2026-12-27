@@ -413,6 +413,8 @@ GUIEngine::EventPropagation
             {
                 World::getWorld()->scheduleUnpause();
                 RaceManager::get()->exitRace();
+                // Otherwise the end of the next race opens the help screen
+                TutorialWorld::setDemo(PowerupManager::POWERUP_NOTHING);
                 Screen* new_stack[] =
                     {
                         MainMenuScreen::getInstance(),

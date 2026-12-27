@@ -474,6 +474,10 @@ void World::reset(bool restart)
     {
         m_restart_camera = true;
     }
+    // The onStart functions of the scripts run again and start new timers
+    if (m_process_type == PT_MAIN)
+        Scripting::ScriptEngine::getInstance()->clearPendingTimeouts();
+
     // Note: track reset must be called after all karts exist, since check
     // objects need to allocate data structures depending on the number
     // of karts.

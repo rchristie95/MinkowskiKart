@@ -469,6 +469,7 @@ TutorialWorld::TutorialWorld()
     m_demo_used                = false;
     m_demo_time                = 0.0;
     m_try_empty                = 0.0;
+    m_pause_time               = 0.0;
     m_demo_player.setIdentity();
     m_flyby_player.setIdentity();
     m_flyby_parked.setIdentity();
@@ -539,6 +540,9 @@ bool TutorialWorld::lookAction(PlayerAction action, int value)
     case PA_STEER_RIGHT: key = 1; break;
     case PA_ACCEL:       key = 2; break;
     case PA_BRAKE:       key = 3; break;
+    // The demo uses the power-up itself
+    case PA_FIRE:
+    case PA_RESCUE:      return value != 0;
     default:             return false;
     }
     m_look_keys[key] = std::min(1.0f, (float)value / Input::MAX_VALUE);
@@ -730,8 +734,28 @@ void TutorialWorld::newLap(unsigned int kart_index)
 void TutorialWorld::pause(Phase phase)
 {
     std::fill(m_look_keys, m_look_keys + 4, 0.0f);
+    m_pause_time = StkTime::getRealTime();
     StandardRace::pause(phase);
 }   // pause
+
+//-----------------------------------------------------------------------------
+/** The time in the menu doesn't count for the demos and messages. */
+void TutorialWorld::unpause()
+{
+    StandardRace::unpause();
+    if (m_pause_time <= 0.0)
+        return;
+    const double duration = StkTime::getRealTime() - m_pause_time;
+    m_pause_time = 0.0;
+    for (double* time : { &m_demo_time, &m_try_empty, &m_flyby_time })
+    {
+        if (*time > 0.0)
+            *time += duration;
+    }
+    if (m_lesson_result_end > 0.0f &&
+        m_lesson_result_end < std::numeric_limits<float>::max())
+        m_lesson_result_end += (float)duration;
+}   // unpause
 
 //-----------------------------------------------------------------------------
 void TutorialWorld::update(int ticks)
@@ -1305,6 +1329,12 @@ void TutorialWorld::startDemo()
     m_demo_used    = false;
     m_demo_time    = StkTime::getRealTime();
     m_lesson_state = LESSON_DEMO;
+    // After a restart it is still where startTry() has put it
+    if (getPowerupDemo(m_demo)->m_distance == 0.0f)
+    {
+        m_flyby_parked = StandardRace::getRescueTransform(findNearestNode(
+            m_lesson_gate + m_lesson_direction * FLYBY_PARKED));
+    }
 
     placeDemoKarts();
     player->setPowerup(m_demo, 1);

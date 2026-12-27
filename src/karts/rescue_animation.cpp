@@ -150,7 +150,7 @@ void RescueAnimation::startHelicopterSound()
     m_helicopter_sound =
         SFXManager::get()->createSoundSource("helicopter_rescue");
     if (m_helicopter_sound != NULL)
-        m_helicopter_sound->play();
+        m_helicopter_sound->play(m_kart->getXYZ());
 }   // startHelicopterSound
 
 //-----------------------------------------------------------------------------
@@ -355,6 +355,8 @@ void RescueAnimation::updateGraphics(float dt)
     const float left = std::max(0.0f, 1.0f - m_graphics_time / arrival);
     m_referee->updateRescueVisuals(m_created_ticks,
                                    m_arrival_offset * (left * left));
+    if (m_helicopter_sound != NULL)
+        m_helicopter_sound->setPosition(m_kart->getSmoothedXYZ());
     AbstractKartAnimation::updateGraphics(dt);
 }   // updateGraphics
 

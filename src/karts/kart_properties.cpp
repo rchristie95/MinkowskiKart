@@ -297,7 +297,7 @@ void KartProperties::load(const std::string &filename, const std::string &node)
 
     // Set a default group (that has to happen after init_default and load)
     if(m_groups.size()==0)
-        m_groups.push_back(DEFAULT_GROUP_NAME);
+        m_groups.push_back(m_is_addon ? "Add-Ons" : DEFAULT_GROUP_NAME);
 
 
     // Load material

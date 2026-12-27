@@ -19,6 +19,7 @@
 #include "physics/triangle_mesh.hpp"
 
 #include "config/stk_config.hpp"
+#include "graphics/material.hpp"
 #include "main_loop.hpp"
 #include "physics/physics.hpp"
 #include "utils/constants.hpp"
@@ -38,6 +39,7 @@ TriangleMesh::TriangleMesh(bool can_be_transformed) : m_mesh()
     m_free_body          = true;
     m_motion_state       = NULL;
     m_can_be_transformed = can_be_transformed;
+    m_has_zipper         = false;
     // FIXME: on VS in release mode this statement actually overwrites
     // part of the data of m_mesh, causing a crash later. Debugging
     // shows that apparently m_collision_shape is at the same address
@@ -70,6 +72,8 @@ void TriangleMesh::addTriangle(const btVector3 &t1, const btVector3 &t2,
                                const Material* m)
 {
     m_triangleIndex2Material.push_back(m);
+    if (m && m->isZipper())
+        m_has_zipper = true;
 
     btVector3 normal = (t2-t1).cross(t3-t1);
     normal.normalize();

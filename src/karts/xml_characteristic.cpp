@@ -486,7 +486,7 @@ void XmlCharacteristic::load(const XMLNode *node)
 
     const XMLNode *anti_karticle_node = node->getNode("anti-karticle");
     if (!anti_karticle_node)
-        anti_karticle_node = node->getNode("Swatter");
+        anti_karticle_node = node->getNode("swatter");
     if (const XMLNode *sub_node = anti_karticle_node)
     {
         sub_node->get("duration",

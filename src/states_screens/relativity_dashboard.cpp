@@ -48,6 +48,19 @@ using namespace irr;
 namespace HUDShapes
 {
 // ----------------------------------------------------------------------------
+static video::ITexture* g_white = NULL;
+
+// ----------------------------------------------------------------------------
+/** Finds the texture of drawPolygon. This can be slow, because some skins search
+ *  their folders for each icon. So it is done once before the shapes are drawn,
+ *  and not for each of them. It is not kept for longer, since textures can be
+ *  reloaded. */
+void prepareDrawing()
+{
+    g_white = irr_driver->getTexture(FileManager::GUI_ICON, "hud_white.png");
+}   // prepareDrawing
+
+// ----------------------------------------------------------------------------
 static void drawFan(video::ITexture* texture,
                     std::vector<video::S3DVertex>& vertices)
 {
@@ -102,15 +115,13 @@ void drawTexturedPolygon(video::ITexture* texture, const Points& points,
 void drawPolygon(const Points& points,
                  const std::vector<video::SColor>& colors)
 {
-    video::ITexture* white =
-        irr_driver->getTexture(FileManager::GUI_ICON, "hud_white.png");
     std::vector<video::S3DVertex> vertices;
     for (unsigned int i = 0; i < points.size(); i++)
     {
         vertices.push_back(video::S3DVertex(points[i].X, points[i].Y, 0.0f,
             0.0f, 0.0f, 0.0f, colors[i], 0.5f, 0.5f));
     }
-    drawFan(white, vertices);
+    drawFan(g_white, vertices);
 }   // drawPolygon
 
 // ----------------------------------------------------------------------------
@@ -412,7 +423,9 @@ void RelativityDashboard::drawTape(const AbstractKart* kart, State* state,
     const float middle = y + 0.5f * h;
     const video::SColor white(255, 240, 240, 240);
     // Chequered edges, which move with the tape
-    const float offset = fmodf(state->m_position * step, 2.0f * square);
+    float offset = fmodf(state->m_position * step, 2.0f * square);
+    if (offset < 0.0f)
+        offset += 2.0f * square;
     for (float left = x - offset; left < x + w; left += 2.0f * square)
     {
         for (int row = 0; row < 2; row++)
@@ -435,7 +448,9 @@ void RelativityDashboard::drawTape(const AbstractKart* kart, State* state,
 
     const bool is_rank = RaceManager::get()->isLinearRaceMode() ||
                          RaceManager::get()->isTutorialMode();
-    const int first = is_rank ? 1 : 0;
+    // Only lives can't be negative, a kart that hits itself loses a point
+    const int first = is_rank ? 1 : RaceManager::get()->getMinorMode() ==
+                      RaceManager::MINOR_MODE_3_STRIKES ? 0 : -9999;
     // The other kart of the tutorial doesn't take part in a race
     const int last  = RaceManager::get()->isTutorialMode() ? 1 :
                       is_rank ? (int)world->getNumKarts() : 9999;
@@ -706,6 +721,7 @@ void RelativityDashboard::draw(const AbstractKart* kart,
                                     -0.8f, 0.8f);
     }
 
+    prepareDrawing();
     drawBox(0.0f, 0.0f, DASHBOARD_WIDTH, DASHBOARD_HEIGHT, 9.0f, PANEL, &BORDER);
     drawTape(kart, &state, dt);
     drawBeta(state.m_beta);

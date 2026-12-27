@@ -27,6 +27,7 @@
 #include "graphics/sp/sp_mesh_node.hpp"
 #include "guiengine/engine.hpp"
 #include "io/file_manager.hpp"
+#include "items/attachment_manager.hpp"
 #include "items/item_manager.hpp"
 #include "karts/abstract_kart.hpp"
 #include "modes/world.hpp"
@@ -154,27 +155,6 @@ bool triggerHitsKart(const Item& item, const AbstractKart* kart,
     return sweep.hasHit();
 }   // triggerHitsKart
 }
-
-#ifndef SERVER_ONLY
-namespace
-{
-scene::IAnimatedMesh* getSuperPositionCatMesh()
-{
-    static scene::IAnimatedMesh* s_cat_mesh = NULL;
-    static bool s_attempted_load = false;
-    if (!s_attempted_load)
-    {
-        s_attempted_load = true;
-        const std::string cat_model = file_manager->getAsset(
-        FileManager::MODEL, "superposition-cat.spm");
-        s_cat_mesh = irr_driver->getAnimatedMesh(cat_model);
-        if (s_cat_mesh != NULL)
-            s_cat_mesh->grab();
-    }
-    return s_cat_mesh;
-}
-}
-#endif
 
 // ----------------------------------------------------------------------------
 /** Constructor.
@@ -505,6 +485,11 @@ Item::~Item()
         
         m_node->removeChild(m_appear_anime_node);
 
+#ifndef SERVER_ONLY
+        // Another node can get the same address later
+        for (auto* node : m_node->getAllNodes())
+            SP::setVulkanNodeGlowColor(node, video::SColorf(0.0f, 0.0f, 0.0f));
+#endif
         irr_driver->removeNode(m_node);
         m_node->drop();
     }
@@ -583,7 +568,9 @@ void Item::handleNewMesh(ItemType type)
         if (!superposition_parent)
             superposition_parent = m_node;
 
-        scene::IAnimatedMesh* cat_mesh = getSuperPositionCatMesh();
+        // It is loaded again when the graphics settings change
+        scene::IAnimatedMesh* cat_mesh = attachment_manager->getMesh(
+            Attachment::ATTACH_SUPERPOSITION_CAT);
         if (cat_mesh != NULL)
         {
             m_superposition_node = irr_driver->addAnimatedMesh(
@@ -772,6 +759,22 @@ bool Item::hitKartPhysically(const AbstractKart *kart) const
     const Vec3& center = ItemManager::getPickupTriggerCenter(getType());
     const Vec3& half_extents =
         ItemManager::getPickupTriggerHalfExtents(getType());
+
+    // Most items are too far away for the exact tests in triggerHitsKart. The
+    // last metre is only a margin.
+    if (trigger_shape != ItemManager::PTS_NONE)
+    {
+        const btRigidBody *body = kart->getBody();
+        if (!body)
+            return false;
+        const btScalar range =
+            body->getCollisionShape()->getAngularMotionDisc() +
+            center.length() + half_extents.length() +
+            btSqrt(MAX_PHYSICAL_PICKUP_SWEEP_DISTANCE2) + btScalar(1.0f);
+        if (body->getWorldTransform().getOrigin().distance2(getXYZ()) >
+            range * range)
+            return false;
+    }
 
     switch (trigger_shape)
     {

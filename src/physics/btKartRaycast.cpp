@@ -40,6 +40,9 @@ void* btKartRaycaster::castRay(const btVector3& from, const btVector3& to,
         virtual    btScalar addSingleResult(btCollisionWorld::LocalRayResult& rayResult,
                                          bool normalInWorldSpace)
         {
+            // E.g. black holes: they are no ground, but the road below is
+            if (!rayResult.m_collisionObject->hasContactResponse())
+                return m_closestHitFraction;
             // We don't always get a triangle index, sometimes (e.g. ray hits
             // other kart) we get shapePart=-1, or no localShapeInfo at all
             if(rayResult.m_localShapeInfo &&

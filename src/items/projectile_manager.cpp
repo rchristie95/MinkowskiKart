@@ -98,7 +98,9 @@ void ProjectileManager::cleanup()
 
     m_active_hit_effects.clear();
 #ifndef SERVER_ONLY
-    SP::clearProjectiles();
+    // The nodes belong to the player, not to a server in the same process
+    if (STKProcess::getType() == PT_MAIN)
+        SP::clearProjectiles();
 #endif
 }   // cleanup
 

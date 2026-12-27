@@ -103,6 +103,9 @@ private:
     /** Maximum count of particles. */
     unsigned m_max_count;
 
+    /** The frame in which the particles were moved last. */
+    unsigned m_last_frame;
+
     static std::vector<float> m_flips_data;
 
     static GLuint m_flips_buffer;

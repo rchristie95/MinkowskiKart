@@ -72,6 +72,7 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <cstring>
 #include <deque>
 #include <functional>
 #include <string>
@@ -262,6 +263,15 @@ public:
         return a.m_speed + (b.m_speed - a.m_speed) *
             (float)((time - a.m_time) / (b.m_time - a.m_time));
     }   // getSpeed
+    // ------------------------------------------------------------------------
+    // getSpeed is never slower than this, except for rounding
+    float getMinSpeed() const
+    {
+        float speed = m_samples.front().m_speed;
+        for (const LightSample& s : m_samples)
+            speed = std::min(speed, s.m_speed);
+        return speed;
+    }   // getMinSpeed
     // ------------------------------------------------------------------------
     // How long light that arrives at a time needed for a distance.
     double getDelay(double time, double distance) const
@@ -595,11 +605,10 @@ bool isItemPickupNode(const scene::ISceneNode* node)
     const scene::ISceneNode* current = node;
     while (current)
     {
-        const std::string name = current->getName();
-        if (name == "item" ||
-            name.rfind("item_", 0) == 0 ||
-            name.rfind("item_lo_", 0) == 0 ||
-            name.rfind("item:", 0) == 0)
+        // "item", "item_..." or "item:..."
+        const char* name = current->getName();
+        if (strncmp(name, "item", 4) == 0 &&
+            (name[4] == '\0' || name[4] == '_' || name[4] == ':'))
         {
             return true;
         }
@@ -894,6 +903,8 @@ std::vector<KartSample> findSeenSamples(const std::deque<KartSample>& history,
         return seen;
     };
 
+    // Most samples are slower than this, so they can't be faster than light
+    const float slow = 0.999f * light.getMinSpeed();
     bool all_passed = true;
     // From the latest part to the oldest one
     size_t last = history.size() - 1;
@@ -904,8 +915,12 @@ std::vector<KartSample> findSeenSamples(const std::deque<KartSample>& history,
         while (true)
         {
             const KartSample& s = history[first];
-            const float c_light = light.getSpeed(s.m_time);
-            overtakes_light |= s.m_velocity.length2() > c_light * c_light;
+            const float speed2 = s.m_velocity.length2();
+            if (!overtakes_light && speed2 > slow * slow)
+            {
+                const float c_light = light.getSpeed(s.m_time);
+                overtakes_light = speed2 > c_light * c_light;
+            }
             if (first == 0 || s.m_jumped)
                 break;
             first--;
@@ -2002,6 +2017,8 @@ void clearProjectiles()
                          g_projectiles.begin()->second.m_owns_node);
     }
     g_black_hole_lenses.clear();
+    // Otherwise they appear again when a restarted race reaches their time
+    clearGravWaves();
 }   // clearProjectiles
 
 // ----------------------------------------------------------------------------

@@ -2789,6 +2789,7 @@ void GEVulkanDriver::unpauseRendering()
 void GEVulkanDriver::destroySwapChainRelated(bool handle_surface)
 {
     waitIdle();
+    m_swap_chain_generation++;
     destroyScreenShotBuffer();
     if (m_depth_texture)
     {

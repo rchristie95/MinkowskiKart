@@ -431,14 +431,24 @@ void HighScoreSelection::onColumnClicked(int column_id, bool sort_desc, bool sor
         if (m_major_mode == RaceManager::MAJOR_MODE_GRAND_PRIX)
             Highscores::setSortOrder(Highscores::SO_MODE);
         else
-            Highscores::setSortOrder(Highscores::SO_LAPS);
+        {
+            // Lap trials have no column for laps, but a time limit at the end
+            Highscores::setSortOrder(
+                m_active_mode == RaceManager::MINOR_MODE_LAP_TRIAL ?
+                Highscores::SO_REV : Highscores::SO_LAPS);
+        }
     }
     else if (column_id == 4)
     {
         if (m_major_mode == RaceManager::MAJOR_MODE_GRAND_PRIX)
             Highscores::setSortOrder(Highscores::SO_REV_GP);
         else
-            Highscores::setSortOrder(Highscores::SO_REV);
+        {
+            // The time limit of lap trials is stored as number of laps
+            Highscores::setSortOrder(
+                m_active_mode == RaceManager::MINOR_MODE_LAP_TRIAL ?
+                Highscores::SO_LAPS : Highscores::SO_REV);
+        }
     }
     else
         assert(0);

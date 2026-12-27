@@ -519,7 +519,8 @@ void ThreeStrikesBattle::updateSpontaneousBreakdownEvents(int ticks)
         goldstone_y,
         std::sin(m_sb_goldstone_angle) * valley_r);
     core::vector3df goldstone_hpr(
-        dt * 720.0f,
+        // An integer number of turns per orbit, about 700 degrees per second
+        17.0f * m_sb_goldstone_angle * RAD_TO_DEGREE,
         90.0f - m_sb_goldstone_angle * RAD_TO_DEGREE,
         m_sb_goldstone_angle * RAD_TO_DEGREE);
     m_sb_goldstone->move(goldstone_xyz, goldstone_hpr,

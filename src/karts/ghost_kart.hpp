@@ -52,6 +52,9 @@ private:
 
     bool m_finish_computed;
 
+    /** Velocity according to the replay, since there is no physics body. */
+    Vec3 m_replay_velocity;
+
     // ----------------------------------------------------------------------------
     /** Compute the time at which the ghost finished the race */
     void          computeFinishTime();
@@ -93,6 +96,10 @@ public:
     // ------------------------------------------------------------------------
     /** Returns the speed of the kart in meters/second. */
     virtual float getSpeed() const OVERRIDE;
+    // ------------------------------------------------------------------------
+    /** A ghost kart has no physics body which could be asked. */
+    virtual const btVector3 &getVelocity() const OVERRIDE
+                                                  { return m_replay_velocity; }
     // ------------------------------------------------------------------------
     /** Returns the finished time for a ghost kart. */
     float  getGhostFinishTime();

@@ -250,7 +250,7 @@ std::pair<int, video::SColor> FreeForAll::getSpeedometerDigit(
 
     if (sorted_scores.size() == 1)
     {
-        int s = sorted_scores[id];
+        int s = m_scores[id];
         video::SColor color = video::SColor(255, s <= 0 ? 255 : 0, s >= 0 ? 255 : 0, 0);
         return std::make_pair(s, color);
     }

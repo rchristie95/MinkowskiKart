@@ -57,6 +57,9 @@ private:
      *  to the current transform of the body. */
     bool m_can_be_transformed;
 
+    /** If any triangle has a zipper material. */
+    bool m_has_zipper;
+
 public:
     class RigidBodyTriangleMesh : public btRigidBody
     {
@@ -100,6 +103,9 @@ public:
         m_body = body;
     }
     const btRigidBody *getBody() const { return m_body; }
+    // ------------------------------------------------------------------------
+    /** Returns if any triangle has a zipper material. */
+    bool hasZipper() const { return m_has_zipper; }
     // ------------------------------------------------------------------------
     const Material* getMaterial(int n) const
                                           {return m_triangleIndex2Material[n];}

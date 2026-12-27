@@ -20,6 +20,7 @@
 #define HEADER_WORMHOLE_HPP
 
 #include <array>
+#include <map>
 #include <vector>
 
 #include "items/flyable.hpp"
@@ -109,6 +110,10 @@ private:
     std::array<EndpointVisual, 2> m_visuals;
     SFXBase*           m_spawn_sfx;
     SFXBase*           m_teleport_sfx;
+    /** A rewind restores or fires it again, but it is only heard once. */
+    bool               m_has_played_spawn_sfx;
+    /** When each kart was last heard to go through it. */
+    std::map<unsigned int, int> m_portal_sound_ticks;
 
     void                createVisuals();
     void                destroyVisuals();
@@ -126,6 +131,10 @@ public:
     virtual bool     updateAndDelete(int ticks) OVERRIDE;
     virtual bool     hit(AbstractKart* kart, PhysicalObject* obj=NULL) OVERRIDE;
     virtual HitEffect* getHitEffect() const OVERRIDE;
+    // ------------------------------------------------------------------------
+    /** Its body is halfway between the mouths, where nothing is seen. */
+    virtual bool     isSolid() const OVERRIDE                 { return false; }
+    // ------------------------------------------------------------------------
     virtual void     updateGraphics(float dt) OVERRIDE;
     virtual BareNetworkString* saveState(std::vector<std::string>* ru)
         OVERRIDE;

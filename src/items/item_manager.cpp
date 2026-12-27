@@ -634,7 +634,9 @@ void ItemManager::switchItemsInternal(std::vector<ItemState*> &all_items)
 
         ItemState::ItemType new_type = m_switch_to[(*i)->getType()];
 
-        if (new_type == (*i)->getType())
+        // A switched item can already have the type that it is mapped to, but
+        // it still has to be switched back
+        if (m_switch_ticks < 0 && new_type == (*i)->getType())
             continue;
         if(m_switch_ticks<0)
             (*i)->switchTo(new_type);

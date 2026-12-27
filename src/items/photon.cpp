@@ -494,7 +494,13 @@ float Photon::getHitDoppler(const AbstractKart *kart) const
 /** A blueshifted photon has more energy, and dazzles longer. */
 float Photon::getHitStrength(const AbstractKart *kart) const
 {
-    return std::max(0.5f, std::min(getHitDoppler(kart), 2.0f));
+    return getHitStrength(getHitDoppler(kart));
+}   // getHitStrength
+
+// ----------------------------------------------------------------------------
+float Photon::getHitStrength(float doppler)
+{
+    return std::max(0.5f, std::min(doppler, 2.0f));
 }   // getHitStrength
 
 // ----------------------------------------------------------------------------
@@ -518,3 +524,17 @@ void Photon::getLastHit(const AbstractKart *kart, float *doppler, bool *flare)
     *doppler = it != g_last_hits.end() ? it->second.m_doppler : 1.0f;
     *flare = it != g_last_hits.end() && it->second.m_flare;
 }   // getLastHit
+
+// ----------------------------------------------------------------------------
+/** How long ago a kart whose view is still blocked was hit, in seconds. The
+ *  duration depends on the Doppler effect of the hit. */
+float Photon::getTimeSinceHit(const AbstractKart *kart)
+{
+    float doppler = 1.0f;
+    bool flare = false;
+    if (!GUIEngine::isNoGraphics())
+        getLastHit(kart, &doppler, &flare);
+    return std::max(0.0f, getHitStrength(doppler) *
+        kart->getKartProperties()->getPhotonInFaceTime() -
+        stk_config->ticks2Time(kart->getBlockedByPhotonTicks()));
+}   // getTimeSinceHit

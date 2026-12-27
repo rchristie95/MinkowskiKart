@@ -504,7 +504,8 @@ void KartGFX::updateTerrain(const ParticleKind *pk, bool dust)
         float top_speed = m_kart->getCurrentMaxSpeed();
         if (Relativity::isEnabled())
         {
-            top_speed = std::min(top_speed, Relativity::getCurrentCLight() *
+            top_speed = std::min(top_speed,
+                Relativity::getCurrentCLight(m_kart) *
                 (float)Relativity::getBetaLimit(
                     Relativity::getConfiguredMaxBeta(), 0.0, 0.0));
         }

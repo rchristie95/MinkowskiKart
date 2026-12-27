@@ -48,7 +48,7 @@ void main()
     if (sscale != 0.)
     {
         sdir = vec3(direction_scale_offset.xy, 0.);
-        sdir.z = sqrt(1. - dot(sdir, sdir)) * sign(sscale);
+        sdir.z = sqrt(max(1. - dot(sdir, sdir), 0.)) * sign(sscale);
         sdir = (u_view_matrix * vec4(sdir, 0.0)).xyz;
     }
 
