@@ -546,6 +546,8 @@ RenderTarget* Graph::makeMiniMap(const core::dimension2du &dimension,
 #ifndef SERVER_ONLY
     if (CVS->isGLSL())
     {
+        // The only light on the map. The track sets its own light later.
+        irr_driver->setAmbientLight(video::SColor(255, 255, 255, 255));
         createMeshSP(/*show_invisible part of the track*/ false,
             /*enable_transparency*/ false, /*track_color*/&fill_color,
             invert_x_z);

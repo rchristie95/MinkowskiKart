@@ -46,6 +46,11 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - Black holes slow down the front of a time dilation wave like all other light, so it arrives later behind them.
 - OpenGL draws the same effects as Vulkan: glowing black holes with their lasers, the ripples of time dilation waves, and warp bubbles that bend light.
 - Black holes are visible without advanced lighting, as black spheres.
+- OpenGL with advanced lighting now looks almost like Vulkan: the same light from the sky, colors and contrast. Tracks that were too bright or too dark are fixed.
+- OpenGL has shadows again. They fade out at high speed, as with Vulkan.
+- OpenGL has the round map that turns with the kart, and its road is easier to see.
+- The sun no longer has a huge white halo with OpenGL.
+- The settings for exposure, saturation and vignette work with OpenGL too, and lens flare for black holes.
 - Anti-karticles are always slower than light. Before, slopes and walls could push them away faster than that.
 - For the kart that fired it, a photon moves away with the speed of light, also while the kart accelerates or brakes. Before, it was drawn where its light came from, with only half of this speed, and it almost stood still for a kart that braked. When it reaches the picture of its target, it waits there until the hit.
 - Online, all players and the server need this version.

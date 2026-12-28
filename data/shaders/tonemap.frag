@@ -34,6 +34,7 @@ struct EffectCamera
     vec4 m_grav_wave_exit[4];
     vec4 m_compactification;
     vec4 m_postfx_flags2;
+    vec4 m_beauty_params;
 };
 EffectCamera u_camera;
 
@@ -60,6 +61,7 @@ void initEffectCamera()
         u_camera.m_warp_bubbles[i] = vec4(0.0);
     u_camera.m_compactification = vec4(0.0);
     u_camera.m_postfx_flags2 = vec4(0.0);
+    u_camera.m_beauty_params = vec4(2.2, 1.06, 0.22, 0.0);
 #else
     u_camera.m_previous_pv_matrix = u_previous_projection_view_matrix;
     u_camera.m_black_hole_lasers = u_black_hole_lasers;
@@ -67,6 +69,7 @@ void initEffectCamera()
     u_camera.m_compactification = vec4(0.0, u_kart_position.xyz);
     u_camera.m_postfx_flags2 = vec4(0.0, 0.0, u_effect_params.x,
         u_kart_position.w);
+    u_camera.m_beauty_params = vec4(u_effect_params.yzw, 0.0);
 #endif
 }
 
@@ -91,11 +94,7 @@ vec3 viewPosAt(vec2 px)
     return p.xyz / p.w;
 }
 
-// Uncharted2 tonemap with Auria's custom coefficients
-vec3 toneMap(vec3 c)
-{
-    return (c * (6.9 * c + .5)) / (c * (5.2 * c + 1.7) + 0.06);
-}
+#stk_include "utils/filmic_color.frag"
 
 // Color shift for the direction from which the light at uv comes
 vec3 shiftScene(vec3 c, vec2 uv)
@@ -110,7 +109,7 @@ vec3 shiftScene(vec3 c, vec2 uv)
 vec3 sampleScene(vec2 px)
 {
     vec2 uv = px / u_screen;
-    return toneMap(shiftScene(texture(tex, uv).rgb, uv));
+    return shiftScene(gradeColor(filmicToneMap(texture(tex, uv).rgb)), uv);
 }
 
 #stk_include "utils/slow_light.frag"
@@ -296,14 +295,12 @@ void main()
     }
     // -----------------------------------------------------------------
 
-    vec3 result = toneMap(shiftScene(col.rgb, uv));
+    vec3 result = shiftScene(gradeColor(filmicToneMap(col.rgb)), uv);
     result += kerrAccretion(frag_px);
     result = addBlackHoleLasers(result, frag_px);
     result = shadeGravWave(result, frag_px);
 
-    vec2 inside = frag_px / u_screen - 0.5;
-    float vignette = 1. - dot(inside, inside) * vignette_weight;
-    vignette = clamp(pow(vignette, 0.8), 0., 1.);
+    result *= mix(1.0, getVignette(frag_px / u_screen), vignette_weight);
 
-    FragColor = vec4(result * vignette, col.a);
+    FragColor = vec4(result, col.a);
 }

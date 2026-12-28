@@ -56,7 +56,7 @@ layout (std140) uniform Matrices
     // Only for tonemap.frag, see uploadAll in sp_base.cpp
     highp mat4 u_previous_projection_view_matrix;
     highp vec4 u_kart_position; // w: time
-    highp vec4 u_effect_params; // x: strength of lens flares
+    highp vec4 u_effect_params; // lens flares, exposure, saturation, vignette
     highp vec4 u_warp_bubbles[6];
     highp vec4 u_black_hole_lasers[4];
     highp vec4 u_grav_wave_delay[160];

@@ -624,6 +624,7 @@ ShaderBasedRenderer::ShaderBasedRenderer()
 ShaderBasedRenderer::~ShaderBasedRenderer()
 {
     delete m_spherical_harmonics;
+    m_spherical_harmonics = NULL;
     delete m_skybox;
     delete m_rtts;
     ShaderBase::killShaders();
@@ -675,14 +676,11 @@ void ShaderBasedRenderer::giveBoost(unsigned int cam_index)
 }
 
 // ----------------------------------------------------------------------------
-void ShaderBasedRenderer::addSkyBox(const std::vector<video::IImage*> &texture,
-                                    const std::vector<video::IImage*> &spherical_harmonics_textures)
+void ShaderBasedRenderer::addSkyBox(const std::vector<video::IImage*> &texture)
 {
+    // Before Skybox changes and drops the textures
+    m_spherical_harmonics->setSky(texture);
     m_skybox = new Skybox(texture);
-    if(spherical_harmonics_textures.size() == 6)
-    {
-        m_spherical_harmonics->setTextures(spherical_harmonics_textures);
-    }
 }
 
 // ----------------------------------------------------------------------------
@@ -690,6 +688,8 @@ void ShaderBasedRenderer::removeSkyBox()
 {
     delete m_skybox;
     m_skybox = NULL;
+    if (m_spherical_harmonics)
+        m_spherical_harmonics->setSky({});
 }
 
 // ----------------------------------------------------------------------------
@@ -711,11 +711,9 @@ GLuint ShaderBasedRenderer::getDepthStencilTexture() const
 }
 
 // ----------------------------------------------------------------------------
-void ShaderBasedRenderer::setAmbientLight(const video::SColorf &light,
-                                          bool force_SH_computation)
+void ShaderBasedRenderer::setAmbientLight(const video::SColorf &light)
 {
-    if (force_SH_computation)
-        m_spherical_harmonics->setAmbientLight(light.toSColor());
+    m_spherical_harmonics->setAmbientLight(light.toSColor());
 }
 
 // ----------------------------------------------------------------------------

@@ -3941,6 +3941,10 @@ static std::array<float, SP_EFFECT_UBO_FLOAT_COUNT> buildEffectUBOTail(
     unsigned player_index)
 {
     std::array<float, SP_EFFECT_UBO_FLOAT_COUNT> tail = {{ 0.0f }};
+    // Also needed for the minimap and the karts in the menus
+    tail[21] = (float)UserConfigParams::m_vk_exposure * 0.1f;
+    tail[22] = (float)UserConfigParams::m_vk_saturation * 0.01f;
+    tail[23] = (float)UserConfigParams::m_vk_vignette * 0.01f;
     if (player_index >= Camera::getNumCameras())
         return tail;
     const Camera* camera = Camera::getCamera(player_index);

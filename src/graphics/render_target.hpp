@@ -19,6 +19,7 @@
 #define HEADER_RENDER_TARGET_HPP
 
 #include <dimension2d.h>
+#include <memory>
 #include <rect.h>
 #include <string>
 
@@ -89,6 +90,8 @@ private:
     std::string m_name;
     RTT* m_rtts;
     FrameBuffer* m_frame_buffer;
+    /** Lets the result be used like any other texture. */
+    std::unique_ptr<irr::video::ITexture> m_texture;
 
 public:
     GL3RenderTarget(const irr::core::dimension2du &dimension,
@@ -101,7 +104,8 @@ public:
                      bool use_alpha_channel_of_texture) const;
     irr::core::dimension2du getTextureSize() const;
     void renderToTexture(irr::scene::ICameraSceneNode* camera, float dt);
-    void setFrameBuffer(FrameBuffer* fb) { m_frame_buffer = fb; }
+    void setFrameBuffer(FrameBuffer* fb);
+    irr::video::ITexture* getTexture() const { return m_texture.get(); }
 
 };
 

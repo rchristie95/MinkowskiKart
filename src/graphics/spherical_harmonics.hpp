@@ -40,10 +40,10 @@ struct SHCoefficients
 class SphericalHarmonics
 {
 private:
-    /** The 6 spherical harmonics textures */
-    std::vector<irr::video::IImage *> m_spherical_harmonics_textures;
-    
-    /** Ambient light is used for tracks without spherical harmonics textures */
+    /** The part of the sky in the coefficients below */
+    SHCoefficients m_sky_coeff;
+
+    /** The ambient light of the track */
     irr::video::SColor m_ambient;
     
     /** The spherical harmonics coefficients */
@@ -52,16 +52,13 @@ private:
     void generateSphericalHarmonics(unsigned char *sh_rgba[6], unsigned int edge_size);
     
 public:
-    SphericalHarmonics(const std::vector<irr::video::IImage *> &spherical_harmonics_textures);
     SphericalHarmonics(const irr::video::SColor &ambient);
     ~SphericalHarmonics();
     
-    void setTextures(const std::vector<irr::video::IImage *> &spherical_harmonics_textures);
+    void setSky(const std::vector<irr::video::IImage *> &textures);
     void setAmbientLight(const irr::video::SColor &ambient);
 
     inline const SHCoefficients* getCoefficients() const { return m_SH_coeff;  }
-    
-    inline bool has6Textures() const {return m_spherical_harmonics_textures.size()==6;}
     
     void printCoeff();
     

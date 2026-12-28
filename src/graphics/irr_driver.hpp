@@ -223,8 +223,7 @@ public:
     scene::IMesh         *getMesh(const std::string &name);
     void displayFPS();
     bool                  OnEvent(const irr::SEvent &event);
-    void                  setAmbientLight(const video::SColorf &light,
-                                          bool force_SH_computation = true);
+    void                  setAmbientLight(const video::SColorf &light);
     video::ITexture      *getTexture(FileManager::AssetType type,
                                      const std::string &filename);
     video::ITexture      *getTexture(const std::string &filename);

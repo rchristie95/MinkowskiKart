@@ -31,5 +31,7 @@ void main()
 		decay *= decaystep;
 	}
 
-	FragColor = vec4(col, 1.0) * 0.8;
+	// About as bright as the rays of ge_shaders/displace_color.frag. Those are
+	// added after the tone mapping, but these before it, so undo its curve.
+	FragColor = vec4(0.5 * pow(col * 0.2, vec3(2.2)), 1.0);
 }

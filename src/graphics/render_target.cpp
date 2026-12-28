@@ -106,6 +106,31 @@ void GL1RenderTarget::draw2DImage(const irr::core::rect<s32>& dest_rect,
 }
 
 //-----------------------------------------------------------------------------
+/** The color of a frame buffer. Its first line is at the bottom. */
+class FrameBufferTexture : public video::ITexture
+{
+private:
+    GLuint m_handle;
+    core::dimension2du m_size;
+
+public:
+    FrameBufferTexture(FrameBuffer* fb) : video::ITexture("frame_buffer"),
+        m_handle(fb->getRTT()[0]),
+        m_size((u32)fb->getWidth(), (u32)fb->getHeight()) {}
+    void* lock(video::E_TEXTURE_LOCK_MODE mode, u32 level)     { return NULL; }
+    void unlock()                                                            {}
+    const core::dimension2d<u32>& getOriginalSize() const    { return m_size; }
+    const core::dimension2d<u32>& getSize() const            { return m_size; }
+    video::E_DRIVER_TYPE getDriverType() const   { return video::EDT_OPENGL; }
+    video::ECOLOR_FORMAT getColorFormat() const
+                                                { return video::ECF_A8R8G8B8; }
+    u32 getPitch() const                                          { return 0; }
+    void regenerateMipMapLevels(void* data)                                  {}
+    bool isRenderTarget() const                                { return true; }
+    u64 getTextureHandler() const                          { return m_handle; }
+};   // FrameBufferTexture
+
+//-----------------------------------------------------------------------------
 GL3RenderTarget::GL3RenderTarget(const irr::core::dimension2du &dimension,
                                  const std::string &name,
                                  ShaderBasedRenderer *renderer)
@@ -124,10 +149,17 @@ GL3RenderTarget::~GL3RenderTarget()
 }   // ~GL3RenderTarget
 
 //-----------------------------------------------------------------------------
+void GL3RenderTarget::setFrameBuffer(FrameBuffer* fb)
+{
+    m_frame_buffer = fb;
+    m_texture.reset(fb ? new FrameBufferTexture(fb) : NULL);
+}   // setFrameBuffer
+
+//-----------------------------------------------------------------------------
 void GL3RenderTarget::renderToTexture(irr::scene::ICameraSceneNode* camera,
                                       float dt)
 {
-    m_frame_buffer = NULL;
+    setFrameBuffer(NULL);
     m_renderer->setRTT(m_rtts);
     m_renderer->renderToTexture(this, camera, dt);
 

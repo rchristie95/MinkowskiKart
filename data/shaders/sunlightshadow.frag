@@ -35,14 +35,14 @@ out vec4 Spec;
 #stk_include "utils/DiffuseBRDF.frag"
 #stk_include "utils/getPosFromUVDepth.frag"
 #stk_include "utils/SunMRP.frag"
+#stk_include "utils/shadow_position.frag"
 
 // https://web.archive.org/web/20230210095515/http://the-witness.net/news/2013/09/shadow-mapping-summary-part-1
-float getShadowFactor(vec3 pos, int index)
+float getShadowFactor(vec3 pos, vec3 geo_norm, vec3 sundir, int index)
 {
-    vec4 shadowcoord = (u_shadow_projection_view_matrices[index] * u_inverse_view_matrix * vec4(pos, 1.0));
-    shadowcoord.xy /= shadowcoord.w;
-    vec2 shadowtexcoord = shadowcoord.xy * 0.5 + 0.5;
-    float d = .5 * shadowcoord.z + .5;
+    vec3 shadowcoord = getShadowPosition(pos, geo_norm, sundir, index);
+    vec2 shadowtexcoord = shadowcoord.xy;
+    float d = shadowcoord.z;
 
     vec2 uv = shadowtexcoord * shadow_res;
     vec2 base_uv = floor(uv + 0.5);
@@ -88,16 +88,13 @@ float blend_start(float x) {
     return x * (1.0 - overlap_proportion);
 }
 
+// As in ge_shaders/utils/sun_shadow.glsl: shadows are correct when slow, and
+// vanish before the warp makes them visibly misplaced.
 float getRelativisticShadowFade()
 {
     if (u_relativity_params.x <= 0.5)
         return 0.0;
-
-    // Cascaded shadow maps are generated from unwarped world positions, while
-    // relativity visuals warp the visible receiver geometry. If this depends on
-    // beta, parked karts can be shadowed while moving karts are lit. Keep the
-    // lighting model consistent whenever relativity visuals are active.
-    return 1.0;
+    return clamp((length(u_relativity_beta.xyz) - 0.25) * 4.0, 0.0, 1.0);
 }
 
 vec3 getXcYcZc(int x, int y, float zC)
@@ -117,6 +114,8 @@ void main() {
     vec3 ddx = dFdx(xpos.xyz);
     vec3 ddy = dFdy(xpos.xyz);
     vec3 geo_norm = normalize(cross(ddy, ddx));
+    geo_norm *= sign(-dot(geo_norm, xpos.xyz));
+    vec3 sundir = normalize((u_view_matrix * vec4(sundirection, 0.0)).xyz);
 
     vec3 norm = (u_view_matrix * vec4(DecodeNormal(texture(ntex, uv).xy), 0)).xyz;
     float roughness = texture(ntex, uv).z;
@@ -130,30 +129,26 @@ void main() {
 
     // Shadows
     float factor;
-    vec3 lbias = 40. * Lightdir / shadow_res; // Scale with blur kernel size
-    vec3 nbias = geo_norm * (1.0 - max(dot(-geo_norm, Lightdir), 0.)) / shadow_res;
-    nbias -= Lightdir * dot(nbias, Lightdir); // Slope-scaled normal bias
-
     if (xpos.z < split0) {
-        factor = getShadowFactor(xpos.xyz + lbias + nbias * texel0, 0);
+        factor = getShadowFactor(xpos.xyz, geo_norm, sundir, 0);
         if (xpos.z > blend_start(split0)) {
-            factor = mix(factor, getShadowFactor(xpos.xyz + lbias + nbias * texel1, 1), 
+            factor = mix(factor, getShadowFactor(xpos.xyz, geo_norm, sundir, 1), 
                             (xpos.z - blend_start(split0)) / split0 / overlap_proportion);
         }
     } else if (xpos.z < split1) {
-        factor = getShadowFactor(xpos.xyz + lbias + nbias * texel1, 1);
+        factor = getShadowFactor(xpos.xyz, geo_norm, sundir, 1);
         if (xpos.z > blend_start(split1)) {
-            factor = mix(factor, getShadowFactor(xpos.xyz + lbias + nbias * texel2, 2), 
+            factor = mix(factor, getShadowFactor(xpos.xyz, geo_norm, sundir, 2), 
                             (xpos.z - blend_start(split1)) / split1 / overlap_proportion);
         }
     } else if (xpos.z < split2) {
-        factor = getShadowFactor(xpos.xyz + lbias + nbias * texel2, 2);
+        factor = getShadowFactor(xpos.xyz, geo_norm, sundir, 2);
         if (xpos.z > blend_start(split2)) {
-            factor = mix(factor, getShadowFactor(xpos.xyz + lbias + nbias * texel3, 3), 
+            factor = mix(factor, getShadowFactor(xpos.xyz, geo_norm, sundir, 3), 
                             (xpos.z - blend_start(split2)) / split2 / overlap_proportion);
         }
     } else if (xpos.z < splitmax) {
-        factor = getShadowFactor(xpos.xyz + lbias + nbias * texel3, 3);
+        factor = getShadowFactor(xpos.xyz, geo_norm, sundir, 3);
         if (xpos.z > blend_start(splitmax)) {
             factor = mix(factor, 1.0, (xpos.z - blend_start(splitmax)) / splitmax / overlap_proportion);
         }

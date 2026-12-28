@@ -430,11 +430,11 @@ void CustomVideoSettingsDialog::updateActivation(const std::string& renderer)
     // both renderers whenever the advanced (dynamic-light) pipeline is on.
     getWidget<CheckBoxWidget>("ssao")->setActive(light || (vk && real_light));
     // Vulkan post-processing style knobs (the GL pipeline ignores them)
-    getWidget<SpinnerWidget>("vk_exposure")->setActive(vk && real_light);
-    getWidget<SpinnerWidget>("vk_saturation")->setActive(vk && real_light);
-    getWidget<SpinnerWidget>("vk_vignette")->setActive(vk && real_light);
+    getWidget<SpinnerWidget>("vk_exposure")->setActive(light || (vk && real_light));
+    getWidget<SpinnerWidget>("vk_saturation")->setActive(light || (vk && real_light));
+    getWidget<SpinnerWidget>("vk_vignette")->setActive(light || (vk && real_light));
     getWidget<SpinnerWidget>("vk_sharpness")->setActive(vk && real_light);
-    getWidget<SpinnerWidget>("vk_flare")->setActive(vk && real_light);
+    getWidget<SpinnerWidget>("vk_flare")->setActive(light || (vk && real_light));
     getWidget<CheckBoxWidget>("ssr")->setActive(light || (vk && real_light));
     getWidget<CheckBoxWidget>("lightshaft")->setActive(light || (vk && real_light));
     getWidget<CheckBoxWidget>("ibl")->setActive(light || (vk && real_light));

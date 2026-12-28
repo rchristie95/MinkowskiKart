@@ -2357,10 +2357,7 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
             std::vector<video::IImage*> sky;
             for (void* t : m_sky_textures)
                 sky.push_back((video::IImage*)t);
-            std::vector<video::IImage*> sh;
-            for (void* t : m_spherical_harmonics_textures)
-                sh.push_back((video::IImage*)t);
-            SP::getRenderer()->addSkyBox(sky, sh);
+            SP::getRenderer()->addSkyBox(sky);
         }
         else
         {
@@ -2379,8 +2376,7 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
 
     // ---- Set ambient color
     m_ambient_color = m_default_ambient_color;
-    irr_driver->setAmbientLight(m_ambient_color,
-        m_spherical_harmonics_textures.size() != 6/*force_SH_computation*/);
+    irr_driver->setAmbientLight(m_ambient_color);
 
     // ---- Create sun (non-ambient directional light)
     if (m_sun_position.getLengthSQ() < 0.03f)
@@ -2543,7 +2539,6 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
     // render driver switch) would then see size() != 6, skip the skybox
     // SH and fall back to the ambient-colour SH (x4), blowing out all lit
     // materials with the track's ambient tint.
-    m_spherical_harmonics_textures.clear();
 #endif   // !SERVER_ONLY
 }   // loadTrackModel
 
@@ -2778,35 +2773,6 @@ void Track::handleSky(const XMLNode &xml_node, const std::string &filename)
         {
             m_sky_type = SKY_BOX;
         }
-
-        std::string sh_textures;
-        xml_node.get("sh-texture", &sh_textures);
-        v = StringUtils::split(sh_textures, ' ');
-
-#ifndef SERVER_ONLY
-        for (unsigned int i = 0; i<v.size(); i++)
-        {
-            if (CVS->isGLSL())
-            {
-                video::IImage* img = getSkyTexture(v[i]);
-                if (img)
-                {
-                    m_spherical_harmonics_textures.push_back(img);
-                }
-                else
-                {
-                    Log::error("Track", "Sky-box spherical harmonics texture '%s' not found - ignored.",
-                        v[i].c_str());
-                }
-            }
-            else
-            {
-                // We only need m_spherical_harmonics_textures.size()
-                m_spherical_harmonics_textures.push_back((void*)0x0);
-            }
-        }   // for i<v.size()
-#endif   // !SERVER_ONLY
-
     }
     else if (xml_node.getName() == "sky-color")
     {
@@ -3073,8 +3039,6 @@ void Track::drawMiniMap(const core::rect<s32>& dest_rect) const
 video::ITexture* Track::getMiniMapTexture() const
 {
 #ifndef SERVER_ONLY
-    if (CVS->isGLSL())
-        return NULL;
     if (m_ident == "mobius_track")
     {
         video::ITexture *texture = irr_driver->getTexture(m_root + "mobius_minimap.png");
@@ -3231,8 +3195,6 @@ void Track::copyFromMainProcess()
     m_detached_cached_meshes.shrink_to_fit();
     m_sky_textures.clear();
     m_sky_textures.shrink_to_fit();
-    m_spherical_harmonics_textures.clear();
-    m_spherical_harmonics_textures.shrink_to_fit();
     m_meta_library.clear();
     m_meta_library.shrink_to_fit();
 

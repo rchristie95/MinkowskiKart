@@ -88,8 +88,7 @@ public:
     virtual GLuint getRenderTargetTexture(TypeRTT which) const { return 0;}
     virtual GLuint getDepthStencilTexture(             ) const { return 0;}
     
-    virtual void setAmbientLight(const irr::video::SColorf &light,
-                                  bool force_SH_computation = true) {}
+    virtual void setAmbientLight(const irr::video::SColorf &light) {}
 
     virtual void addSunLight(const irr::core::vector3df &pos){}
 

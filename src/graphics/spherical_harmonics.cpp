@@ -143,6 +143,17 @@ namespace
     }   // displayCoeff
 
     // ------------------------------------------------------------------------
+    void scale(SHCoefficients *coeff, float factor)
+    {
+        for (unsigned i = 0; i < 9; i++)
+        {
+            coeff->blue_SH_coeff[i] *= factor;
+            coeff->green_SH_coeff[i] *= factor;
+            coeff->red_SH_coeff[i] *= factor;
+        }
+    }   // scale
+
+    // ------------------------------------------------------------------------
     /** Compute the value of the (i,j) texel of the environment map
      * from the spherical harmonics coefficients
      *  \param i The texel line
@@ -282,8 +293,8 @@ void SphericalHarmonics::generateSphericalHarmonics(unsigned char *sh_rgba[6],
                 fj = (float(j) * edge_size_inv) - 1.0f;
                 d = sqrtf(fi2p1 + (fj * fj));
                 dinv = 1.0f / d;
-                // Constant obtained by projecting unprojected ref values
-                solidangle = 2.75f / (wh * sqrtf(d*d*d));
+                // Of a texel of the cube around the unit sphere
+                solidangle = 4.0f / (wh * d * d * d);
  #if SIMD_SSE4_1_SUPPORT
                 vrgb = _mm_cvtepi32_ps( _mm_cvtepu8_epi32( _mm_castps_si128( _mm_load_ss( (float *)&shface[shidx+0] ) ) ) );
  #else
@@ -337,8 +348,9 @@ void SphericalHarmonics::generateSphericalHarmonics(unsigned char *sh_rgba[6],
                 sh3 = _mm_add_ps( sh3, _mm_mul_ps( vrgb, _mm_set1_ps( shx ) ) );
                 sh4 = _mm_add_ps( sh4, _mm_mul_ps( vrgb, _mm_set1_ps( shx * shy ) ) );
                 sh5 = _mm_add_ps( sh5, _mm_mul_ps( vrgb, _mm_set1_ps( shy * shz ) ) );
-                sh6 = _mm_add_ps( sh6, _mm_mul_ps( vrgb, _mm_set1_ps( shx * shz ) ) );
-                sh7 = _mm_add_ps( sh7, _mm_mul_ps( vrgb, _mm_set1_ps( ((3.0f * shz * shz) - 1.0f) ) ) );
+                // The same order as below and in DiffuseIBL.frag: L20, then L21
+                sh6 = _mm_add_ps( sh6, _mm_mul_ps( vrgb, _mm_set1_ps( ((3.0f * shz * shz) - 1.0f) ) ) );
+                sh7 = _mm_add_ps( sh7, _mm_mul_ps( vrgb, _mm_set1_ps( shx * shz ) ) );
                 sh8 = _mm_add_ps( sh8, _mm_mul_ps( vrgb, _mm_set1_ps( ((shx * shx) - (shy * shy)) ) ) );
             }
         }
@@ -350,8 +362,8 @@ void SphericalHarmonics::generateSphericalHarmonics(unsigned char *sh_rgba[6],
     sh3 = _mm_mul_ps( sh3, _mm_set1_ps( c11 ) );
     sh4 = _mm_mul_ps( sh4, _mm_set1_ps( c2minus2 ) );
     sh5 = _mm_mul_ps( sh5, _mm_set1_ps( c2minus1 ) );
-    sh6 = _mm_mul_ps( sh6, _mm_set1_ps( c21 ) );
-    sh7 = _mm_mul_ps( sh7, _mm_set1_ps( c20 ) );
+    sh6 = _mm_mul_ps( sh6, _mm_set1_ps( c20 ) );
+    sh7 = _mm_mul_ps( sh7, _mm_set1_ps( c21 ) );
     sh8 = _mm_mul_ps( sh8, _mm_set1_ps( c22 ) );
 
     m_SH_coeff->blue_SH_coeff[0] = _mm_cvtss_f32( sh0 );
@@ -419,8 +431,8 @@ void SphericalHarmonics::generateSphericalHarmonics(unsigned char *sh_rgba[6],
                 fj = (float(j) * edge_size_inv) - 1.0f;
 
                 float d = sqrtf(fi2p1 + (fj * fj));
-                // Constant obtained by projecting unprojected ref values
-                float solidangle = 2.75f / (wh * sqrtf(d*d*d));
+                // Of a texel of the cube around the unit sphere
+                float solidangle = 4.0f / (wh * d * d * d);
                 float r, g, b;
                 float y00, y1m1, y10, y11, y2m2, y2m1, y21, y20, y22;
                 float shx, shy, shz;
@@ -512,108 +524,62 @@ printf( "#### SH ; Coeffs B ; %f %f %f %f %f %f %f %f\n", m_SH_coeff->blue_SH_co
 }   // projectSH
 
 // ----------------------------------------------------------------------------
-SphericalHarmonics::SphericalHarmonics(const std::vector<video::IImage *> &spherical_harmonics_textures)
-{
-    m_SH_coeff = new SHCoefficients;
-    setTextures(spherical_harmonics_textures);
-}
-
-// ----------------------------------------------------------------------------
-/** When spherical harmonics textures are not defined, SH coefficents are computed
- *  from ambient light
- */
 SphericalHarmonics::SphericalHarmonics(const video::SColor &ambient)
 {
-    //make sure m_ambient and ambient are not equal
-    m_ambient = (ambient==0) ? 1 : 0;
-    m_SH_coeff = new SHCoefficients;
+    m_SH_coeff = new SHCoefficients();
+    m_sky_coeff = SHCoefficients();
     setAmbientLight(ambient);
-}
+}   // SphericalHarmonics
 
+// ----------------------------------------------------------------------------
 SphericalHarmonics::~SphericalHarmonics()
 {
     delete m_SH_coeff;
-}
+}   // ~SphericalHarmonics
 
-
-/** Compute spherical harmonics coefficients from 6 textures */
-void SphericalHarmonics::setTextures(const std::vector<video::IImage *> &spherical_harmonics_textures)
+// ----------------------------------------------------------------------------
+/** Adds the light of the sky to the ambient light.
+ *  \param textures The 6 textures of the sky, or nothing if there is no sky. */
+void SphericalHarmonics::setSky(const std::vector<video::IImage *> &textures)
 {
-    assert(spherical_harmonics_textures.size() == 6);
-    
-    m_spherical_harmonics_textures = spherical_harmonics_textures;
-
-    const unsigned texture_permutation[] = { 2, 3, 0, 1, 5, 4 };
-    unsigned char *sh_rgba[6];
-    unsigned sh_w = 0, sh_h = 0;
-
-    for (unsigned i = 0; i < 6; i++)
+    m_sky_coeff = SHCoefficients();
+    if (textures.size() == 6)
     {
-        sh_w = std::max(sh_w, m_spherical_harmonics_textures[i]->getDimension().Width);
-        sh_h = std::max(sh_h, m_spherical_harmonics_textures[i]->getDimension().Height);
+        const unsigned texture_permutation[] = { 2, 3, 0, 1, 5, 4 };
+        // There are only 9 coefficients, so a small size is enough
+        const unsigned size = 128;
+        std::vector<unsigned char> faces[6];
+        unsigned char *sh_rgba[6];
+        for (unsigned i = 0; i < 6; i++)
+        {
+            faces[i].resize(size * size * 4);
+            sh_rgba[i] = faces[i].data();
+            textures[texture_permutation[i]]->copyToScaling(sh_rgba[i], size,
+                size);
+        }
+        generateSphericalHarmonics(sh_rgba, size);
+        // The irradiance is pi times the light, and IBL.frag multiplies it by
+        // 0.25. The sky is 0.6 of the light, see PBRSunAmbientEmitLight.
+        m_sky_coeff = *m_SH_coeff;
+        scale(&m_sky_coeff, 4.0f * 0.6f / 3.14159265f);
     }
+    setAmbientLight(m_ambient);
+}   // setSky
 
-    for (unsigned i = 0; i < 6; i++)
-        sh_rgba[i] = new unsigned char[sh_w * sh_h * 4];
-    
-    for (unsigned i = 0; i < 6; i++)
-    {
-        unsigned idx = texture_permutation[i];
-        m_spherical_harmonics_textures[idx]->copyToScaling(sh_rgba[i], sh_w, sh_h);
-        m_spherical_harmonics_textures[idx]->drop();
-    } //for (unsigned i = 0; i < 6; i++)
-
-    generateSphericalHarmonics(sh_rgba, sh_w);
-
-    for (unsigned i = 0; i < 6; i++)
-        delete[] sh_rgba[i];
-} //setSphericalHarmonicsTextures
-
-/** Compute spherical harmonics coefficients from ambient light */
+// ----------------------------------------------------------------------------
+/** Compute spherical harmonics coefficients from ambient light and the sky */
 void SphericalHarmonics::setAmbientLight(const video::SColor &ambient)
 {
-    //do not recompute SH coefficients if we already use the same ambient light
-    if((m_spherical_harmonics_textures.size() != 6) && (ambient == m_ambient))
-        return;
-        
-    m_spherical_harmonics_textures.clear();
     m_ambient = ambient;
-    
-    unsigned char *sh_rgba[6];
-    unsigned sh_w = 16;
-    unsigned sh_h = 16;
-    unsigned ambr, ambg, ambb;
-
-    ambr = ambient.getRed();
-    ambg = ambient.getGreen();
-    ambb = ambient.getBlue();
-
-    for (unsigned i = 0; i < 6; i++)
-    {
-        sh_rgba[i] = new unsigned char[sh_w * sh_h * 4];
-        for (unsigned j = 0; j < sh_w * sh_h * 4; j += 4)
-        {
-            sh_rgba[i][j] = ambb;
-            sh_rgba[i][j + 1] = ambg;
-            sh_rgba[i][j + 2] = ambr;
-            sh_rgba[i][j + 3] = 255;
-        }
-    }
-
-    generateSphericalHarmonics(sh_rgba, sh_w);
-
-    for (unsigned i = 0; i < 6; i++)
-        delete[] sh_rgba[i];
-
-    // Diffuse env map is x 0.25, compensate. The ambient light is 0.4 of the
-    // light, the rest would come from a sky, see PBRSunAmbientEmitLight.
-    for (unsigned i = 0; i < 9; i++)
-    {
-        m_SH_coeff->blue_SH_coeff[i] *= 4 * 0.4f;
-        m_SH_coeff->green_SH_coeff[i] *= 4 * 0.4f;
-        m_SH_coeff->red_SH_coeff[i] *= 4 * 0.4f;
-    }
-} //setAmbientLight
+    *m_SH_coeff = m_sky_coeff;
+    // The same from everywhere, so only the first coefficient is needed. IBL.frag
+    // multiplies it by 0.25, and DiffuseIBL.frag by 0.886227. The ambient light
+    // is 0.4 of the light, see PBRSunAmbientEmitLight.
+    const float factor = 0.4f * 4.0f / 0.886227f / 255.0f;
+    m_SH_coeff->blue_SH_coeff[0] += factor * ambient.getBlue();
+    m_SH_coeff->green_SH_coeff[0] += factor * ambient.getGreen();
+    m_SH_coeff->red_SH_coeff[0] += factor * ambient.getRed();
+}   // setAmbientLight
 
 // ----------------------------------------------------------------------------
 /** Print spherical harmonics coefficients (debug) */

@@ -846,7 +846,9 @@ void RaceGUI::drawMovingMiniMap(int lower_y)
     image = HUDShapes::clip(image, core::rectf(0.0f, 0.0f, 1.0f, 1.0f));
 
     Points points;
-    for (const core::vector2df& uv : image)
+    video::ITexture* texture = Track::getCurrentTrack()->getMiniMapTexture();
+    const bool upside_down = CVS->isGLSL() && texture->isRenderTarget();
+    for (core::vector2df& uv : image)
     {
         const core::vector2df d(uv.X * m_map_width - map.m_center.X,
                                 (1.0f - uv.Y) * m_map_height - map.m_center.Y);
@@ -854,9 +856,12 @@ void RaceGUI::drawMovingMiniMap(int lower_y)
         const float y = d.X * map.m_up.X + d.Y * map.m_up.Y;
         points.push_back(core::vector2df(center.X + x * map.m_zoom,
             center.Y - y * map.m_zoom * map.m_contraction));
+        if (upside_down)
+            uv.Y = 1.0f - uv.Y;
     }
-    drawTexturedPolygon(Track::getCurrentTrack()->getMiniMapTexture(), points,
-                        image, video::SColor(215, 255, 255, 255));
+    // The other map is half transparent already
+    drawTexturedPolygon(texture, points, image,
+        video::SColor(upside_down ? 150 : 215, 255, 255, 255));
 
     // Circles on the track, which become ellipses for a moving kart
     const float line = std::max(1.0f, m_map_width / 170.0f);

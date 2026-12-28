@@ -38,7 +38,9 @@ vec3 gtaoMultiBounce(float visibility, vec3 albedo)
 void main(void)
 {
     vec2 uv = gl_FragCoord.xy / u_screen;
-    vec3 normal = (u_view_matrix * vec4(DecodeNormal(texture(ntex, uv).xy), 0)).xyz;
+    // DiffuseIBL needs it in world space, the rest in view space
+    vec3 world_normal = DecodeNormal(texture(ntex, uv).xy);
+    vec3 normal = (u_view_matrix * vec4(world_normal, 0)).xyz;
 
     float z = texture(dtex, uv).x;
 
@@ -51,10 +53,11 @@ void main(void)
     // Lagarde and de Rousiers 2014, "Moving Frostbite to PBR"
     float ao_spec = clamp(pow(max(dot(normal, eyedir), 0.) + ao, exp2(-16.0 * (1.0 - specval) - 1.0)) - 1.0 + ao, 0.0, 1.0);
 
+    // As in Vulkan, 0.6 of the light comes from the sky
     if (ssr == 0)
     {
-        Diff = vec4(0.25 * DiffuseIBL(normal) * ao, 1.);
-        Spec = vec4(.25 * SpecularIBL(normal, eyedir, specval) * ao_spec, 1.);
+        Diff = vec4(0.25 * DiffuseIBL(world_normal) * ao, 1.);
+        Spec = vec4(0.6 * SpecularIBL(normal, eyedir, specval) * ao_spec, 1.);
         return;
     }
 
@@ -68,7 +71,7 @@ void main(void)
     vec3 outColor;
 
     // Fallback (if the ray can't find an intersection we display the sky)
-    vec3 fallback = .25 * SpecularIBL(normal, eyedir, specval);
+    vec3 fallback = 0.6 * SpecularIBL(normal, eyedir, specval);
 
     // Reflection vector
     vec3 reflected              = reflect(-eyedir, normal);
@@ -103,7 +106,7 @@ void main(void)
         }
     }
 
-    Diff = vec4(0.25 * DiffuseIBL(normal) * ao_multi, 1.);
+    Diff = vec4(0.25 * DiffuseIBL(world_normal) * ao_multi, 1.);
     Spec = vec4(outColor.rgb * ao_spec_multi, 1.0);
 
 }

@@ -575,6 +575,7 @@ vec3 lightScatter(vec2 px)
 }
 
 #include "../utils/spacetime_effects.frag"
+#include "../utils/filmic_color.frag"
 
 void main()
 {
@@ -896,15 +897,7 @@ void main()
     col = shadeGravWave(col, frag_px);
 
     // ---- Vignette ----
-    // Subtle corner darkening; aspect-softened so it reads as a gentle
-    // photographic falloff rather than an oval frame. Strength from the
-    // settings knob.
-    {
-        vec2 q = (frag_px - vp_xy) / vp_wh * 2.0 - 1.0;
-        q.x *= 0.85;
-        float r = length(q) * 0.7071;
-        col *= 1.0 - u_camera.m_beauty_params.z * smoothstep(0.55, 1.0, r);
-    }
+    col *= getVignette((frag_px - vp_xy) / vp_wh);
 
     o_color = vec4(col, 1.0);
 #endif

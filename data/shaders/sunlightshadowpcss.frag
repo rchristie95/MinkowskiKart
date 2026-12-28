@@ -43,6 +43,7 @@ out vec4 Spec;
 #stk_include "utils/DiffuseBRDF.frag"
 #stk_include "utils/getPosFromUVDepth.frag"
 #stk_include "utils/SunMRP.frag"
+#stk_include "utils/shadow_position.frag"
 
 // PCF with Vogel Disk Sampling
 // From https://drdesten.github.io/web/tools/vogel_disk/
@@ -228,16 +229,13 @@ float blend_start(float x) {
     return x * (1.0 - overlap_proportion);
 }
 
+// As in ge_shaders/utils/sun_shadow.glsl: shadows are correct when slow, and
+// vanish before the warp makes them visibly misplaced.
 float getRelativisticShadowFade()
 {
     if (u_relativity_params.x <= 0.5)
         return 0.0;
-
-    // PCSS is especially sensitive to camera-relative optical warping because
-    // both blocker search and filter radii depend on the receiver's projected
-    // shadow-map position. Keep the relativistic lighting model independent of
-    // beta so parked and moving karts do not jump between dark and lit states.
-    return 1.0;
+    return clamp((length(u_relativity_beta.xyz) - 0.25) * 4.0, 0.0, 1.0);
 }
 
 void main() {
@@ -257,17 +255,13 @@ void main() {
 
     // Shadows
     // Calculate all shadow positions to prevent bug of dFdx
-    vec4 position = (u_shadow_projection_view_matrices[0] * u_inverse_view_matrix * vec4(xpos.xyz, 1.0));
-    vec3 position1 = position.xyz * (1.0 / position.w) * 0.5 + 0.5;
-
-         position = (u_shadow_projection_view_matrices[1] * u_inverse_view_matrix * vec4(xpos.xyz, 1.0));
-    vec3 position2 = position.xyz * (1.0 / position.w) * 0.5 + 0.5;
-
-         position = (u_shadow_projection_view_matrices[2] * u_inverse_view_matrix * vec4(xpos.xyz, 1.0));
-    vec3 position3 = position.xyz * (1.0 / position.w) * 0.5 + 0.5;
-
-         position = (u_shadow_projection_view_matrices[3] * u_inverse_view_matrix * vec4(xpos.xyz, 1.0));
-    vec3 position4 = position.xyz * (1.0 / position.w) * 0.5 + 0.5;
+    vec3 sundir = normalize((u_view_matrix * vec4(sundirection, 0.0)).xyz);
+    vec3 geo_norm = normalize(cross(dFdy(xpos.xyz), dFdx(xpos.xyz)));
+    geo_norm *= sign(dot(geo_norm, eyedir));
+    vec3 position1 = getShadowPosition(xpos.xyz, geo_norm, sundir, 0);
+    vec3 position2 = getShadowPosition(xpos.xyz, geo_norm, sundir, 1);
+    vec3 position3 = getShadowPosition(xpos.xyz, geo_norm, sundir, 2);
+    vec3 position4 = getShadowPosition(xpos.xyz, geo_norm, sundir, 3);
 
     // We need to use the shadow receiver plane depth bias to combat shadow acne due to the
     // large kernel.

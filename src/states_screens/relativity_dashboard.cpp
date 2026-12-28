@@ -83,14 +83,18 @@ static void drawFan(video::ITexture* texture,
     for (unsigned int i = 0; i < count; i++)
         indices[i] = (u16)i;
 
-    video::SMaterial m;
-    m.setTexture(0, texture);
-    m.MaterialType = video::EMT_TRANSPARENT_ALPHA_CHANNEL;
-    irr_driver->getVideoDriver()->setMaterial(m);
     if (CVS->isGLSL())
     {
+        // transparent.frag has multiplied the color by alpha already
         glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    }
+    else
+    {
+        video::SMaterial m;
+        m.setTexture(0, texture);
+        m.MaterialType = video::EMT_TRANSPARENT_ALPHA_CHANNEL;
+        irr_driver->getVideoDriver()->setMaterial(m);
     }
     draw2DVertexPrimitiveList(texture, vertices.data(), count, indices.data(),
         count - 2, video::EVT_STANDARD, scene::EPT_TRIANGLE_FAN);

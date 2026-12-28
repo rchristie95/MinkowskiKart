@@ -1988,10 +1988,8 @@ void IrrDriver::onUnloadWorld()
 // --------------------------------------------------------------------------------------------
 /** Sets the ambient light.
  *  \param light The colour of the light to set.
- *  \param force_SH_computation If false, do not recompute spherical harmonics
- *  coefficient when spherical harmonics textures have been defined
  */
-void IrrDriver::setAmbientLight(const video::SColorf &light, bool force_SH_computation)
+void IrrDriver::setAmbientLight(const video::SColorf &light)
 {
 #ifndef SERVER_ONLY
     video::SColorf color = light;
@@ -2002,7 +2000,7 @@ void IrrDriver::setAmbientLight(const video::SColorf &light, bool force_SH_compu
         color.b = powf(color.b, 1.0f / 2.2f);
     }
     m_scene_manager->setAmbientLight(color);
-    m_renderer->setAmbientLight(light, force_SH_computation);
+    m_renderer->setAmbientLight(light);
 #endif
 }   // setAmbientLight
 

@@ -95,15 +95,13 @@ public:
     void resetPostProcessing() OVERRIDE;
     void giveBoost(unsigned int cam_index) OVERRIDE;
 
-    void addSkyBox(const std::vector<irr::video::IImage*> &texture,
-                   const std::vector<irr::video::IImage*> &spherical_harmonics_textures);
+    void addSkyBox(const std::vector<irr::video::IImage*> &texture);
     void removeSkyBox() OVERRIDE;
     const SHCoefficients* getSHCoefficients() const OVERRIDE;
     GLuint getRenderTargetTexture(TypeRTT which) const OVERRIDE;
     GLuint getDepthStencilTexture() const OVERRIDE;
     
-    void                  setAmbientLight(const irr::video::SColorf &light,
-                                          bool force_SH_computation = true) OVERRIDE;
+    void                  setAmbientLight(const irr::video::SColorf &light) OVERRIDE;
 
     void addSunLight(const irr::core::vector3df &pos) OVERRIDE;
 
