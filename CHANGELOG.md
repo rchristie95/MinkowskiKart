@@ -2,7 +2,7 @@
 
 This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart history remains available in Git.
 
-## Unreleased
+## 2.3 — 2026-12-28
 
 - Zipper pads on the ground are moving belts, like a travelator. The boost is the same as before in their direction. Karts that drive against a belt are braked and carried back.
 - All power-ups follow the same rules of relativity for all observers:

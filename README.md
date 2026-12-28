@@ -37,10 +37,10 @@ Minkowski Kart is a physics-inspired arcade game built for fast, playful racing.
 
 ## Download and play
 
-**Minkowski Kart 2.2.1** is available for Windows, Mac, Linux, and 64-bit Android devices running Android 7.0 or later. There are also downloads for iOS developers and Switch homebrew.
+**Minkowski Kart 2.3** is available for Windows, Mac, Linux, and 64-bit Android devices running Android 7.0 or later. There are also downloads for iOS developers and Switch homebrew.
 
 - [Choose your device and see how to start](https://rchristie95.github.io/MinkowskiKart/download.html).
-- [Get the 2.2.1 release files and checksums](https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.2.1).
+- [Get the 2.3 release files and checksums](https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.3).
 - [Try the latest development preview](https://github.com/rchristie95/MinkowskiKart/releases/tag/preview).
 
 ## Controls
@@ -63,7 +63,7 @@ cmake -S . -B build -G Ninja `
   -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/Toolchain-llvm-mingw.cmake" `
   -DCHECK_ASSETS=OFF `
   -DUSE_WIIUSE=OFF `
-  -DSTK_RELEASE_VERSION=version_2.2.1
+  -DSTK_RELEASE_VERSION=version_2.3
 
 cmake --build build --parallel
 ```
@@ -71,7 +71,7 @@ cmake --build build --parallel
 The executable is written to `build/bin/MinkowskiKart.exe`. Match the data marker to the compiled version, then run it with the repository data root:
 
 ```powershell
-Copy-Item ./data/supertuxkart.git ./data/supertuxkart.version_2.2.1
+Copy-Item ./data/supertuxkart.git ./data/supertuxkart.version_2.3
 $env:SUPERTUXKART_DATADIR = "$PWD"
 ./build/bin/MinkowskiKart.exe
 ```
