@@ -253,6 +253,13 @@ bool AbstractKart::isInExplosionAnimation() const
 }   // isInExplosionAnimation
 
 // ----------------------------------------------------------------------------
+bool AbstractKart::isSwallowed() const
+{
+    return m_kart_animation &&
+        m_kart_animation->getAnimationType() == KAT_SWALLOWED;
+}   // isSwallowed
+
+// ----------------------------------------------------------------------------
 bool AbstractKart::isInCannonAnimation() const
 {
     return m_kart_animation &&

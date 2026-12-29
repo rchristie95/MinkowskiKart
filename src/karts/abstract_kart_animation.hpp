@@ -36,7 +36,8 @@ enum KartAnimationType : uint8_t
 {
     KAT_RESCUE = 0,
     KAT_EXPLOSION = 1,
-    KAT_CANNON = 2
+    KAT_CANNON = 2,
+    KAT_SWALLOWED = 3
 };
 
 /** Exception for kart animation creation in networking, so if thrown it will

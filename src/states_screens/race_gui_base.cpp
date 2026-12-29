@@ -1466,6 +1466,17 @@ void RaceGUIBase::drawPlayerIcon(AbstractKart *kart, int x, int y, int w,
                                                   true);
     }
 
+    if (icon  && kart->isSwallowed())
+    {
+        // Small and red like its image at the horizon
+        const core::rect<s32> source(core::position2d<s32>(0,0),
+                                     icon->getSize());
+        const core::rect<s32> small_pos(x + w / 6, y + w / 6,
+                                        x + w * 5 / 6, y + w * 5 / 6);
+        draw2DImage(icon, small_pos, source, NULL,
+                    video::SColor(255, 190, 60, 40), true);
+    }
+
     if (icon  && kart->isInExplosionAnimation())
     {
         //exploses into 4 parts

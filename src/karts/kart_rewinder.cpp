@@ -26,6 +26,7 @@
 #include "karts/cannon_animation.hpp"
 #include "karts/explosion_animation.hpp"
 #include "karts/rescue_animation.hpp"
+#include "karts/swallowed_animation.hpp"
 #include "karts/controller/player_controller.hpp"
 #include "karts/kart_properties.hpp"
 #include "karts/max_speed.hpp"
@@ -351,6 +352,9 @@ void KartRewinder::restoreState(BareNetworkString *buffer, int count)
                     break;
                 case KAT_CANNON:
                     new CannonAnimation(this, buffer);
+                    break;
+                case KAT_SWALLOWED:
+                    new SwallowedAnimation(this, buffer);
                     break;
                 }
             }

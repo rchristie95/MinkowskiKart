@@ -61,6 +61,10 @@ private:
     /** The value of m_ticks_since_thrown when the ring released it. */
     int  m_release_ticks;
 
+    /** The value of m_ticks_since_thrown when the first kart fell into it, or -1.
+     *  Then it doesn't move any more, and will evaporate soon. */
+    int  m_catch_ticks;
+
     /** How long it is in the ring, in seconds on the clock of the driver. */
     float m_ring_time;
 
@@ -77,7 +81,11 @@ private:
     static std::vector<BlackHole*>& getAll();
     bool  isInTrack() const;
     float getAge() const;
+    float getLifeTime() const;
     float getRemainder() const;
+    void  setLifespan();
+    bool  swallow(AbstractKart* kart);
+    btVector3 getUp() const;
     float getMass() const;
     float getOwnLapse(const btVector3& position, float time) const;
     float getCLight(const btVector3& position, float time) const;
@@ -132,8 +140,10 @@ public:
     float         getSwings() const;
     float         getSpin() const;
     // ------------------------------------------------------------------------
-    /** Other projectiles can't meet it in the ring. */
-    virtual bool  isSolid() const OVERRIDE { return m_is_released; }
+    /** Other projectiles can't meet it in the ring. If karts are in it, it has to
+     *  stay until they are free. */
+    virtual bool  isSolid() const OVERRIDE
+                              { return m_is_released && m_catch_ticks < 0; }
     // ------------------------------------------------------------------------
     bool          isBackwards() const { return m_backwards; }
     // ------------------------------------------------------------------------

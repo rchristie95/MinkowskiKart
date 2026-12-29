@@ -51,6 +51,7 @@ using namespace irr;
 #include "karts/controller/controller.hpp"
 #include "karts/controller/spare_tire_ai.hpp"
 #include "karts/kart_properties.hpp"
+#include "karts/swallowed_animation.hpp"
 #include "karts/kart_properties_manager.hpp"
 #include "modes/capture_the_flag.hpp"
 #include "modes/follow_the_leader.hpp"
@@ -501,6 +502,7 @@ void RaceGUI::renderPlayerView(const Camera *camera, float dt)
                 double track_time =
                     World::getWorld()->getClockMode() == WorldStatus::CLOCK_CHRONO
                     ? World::getWorld()->getTime() : state.m_coordinate_time_s;
+                track_time = SwallowedAnimation::getOutsideTime(kart, track_time);
                 double kart_time = state.m_proper_time_s;
                 double track_distance = state.m_track_distance;
                 double kart_distance  = state.m_contracted_distance;
@@ -597,6 +599,11 @@ void RaceGUI::drawGlobalTimer()
     {
         elapsed_time = dynamic_cast<TutorialWorld*>(World::getWorld())
                      ->getLessonRoadTime();
+    }
+    if (Camera::getNumCameras() == 1)
+    {
+        elapsed_time = (float)SwallowedAnimation::getOutsideTime(
+            Camera::getCamera(0)->getKart(), elapsed_time);
     }
     // In linear mode with a time target, the internal time
     // still counts up but needs to be displayed down.

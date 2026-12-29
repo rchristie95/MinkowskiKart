@@ -2068,7 +2068,7 @@ void Kart::updateSpeed()
     // At low velocity, forces on kart push it back and forth so we ignore this
     // - quick'n'dirty workaround for bug 1776883
     if (fabsf(m_speed) < 0.2f                                   ||
-        isInRescueAnimation() || isInExplosionAnimation())
+        isInRescueAnimation() || isInExplosionAnimation() || isSwallowed())
     {
         m_speed          = 0;
     }
@@ -2136,7 +2136,8 @@ float Kart::findLapse(int ticks, bool* is_bubble) const
 {
     *is_bubble =
         m_max_speed->isSpeedIncreaseActive(MaxSpeed::MS_INCREASE_WARP_BUBBLE) != 0;
-    if (*is_bubble || !m_body || isGhostKart())
+    // The driver in a black hole notices nothing of the clocks outside
+    if (*is_bubble || !m_body || isGhostKart() || isSwallowed())
         return 1.0f;
     return Spacetime::getLapse(m_body->getWorldTransform().getOrigin(),
         stk_config->ticks2Time(World::getWorld()->getTicksSinceStart() + ticks));
@@ -2415,6 +2416,7 @@ void Kart::handleMaterialSFX()
     bool m_schedule_pause = m_flying ||
                         isInRescueAnimation() ||
                         isInExplosionAnimation() ||
+                        isSwallowed() ||
                         World::getWorld()->getPhase() == World::IN_GAME_MENU_PHASE;
 
     // terrain sound is not necessarily a looping sound so check its status before

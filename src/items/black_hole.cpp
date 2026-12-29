@@ -34,6 +34,10 @@
 #include "io/xml_node.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/cannon_animation.hpp"
+#include "karts/controller/controller.hpp"
+#include "karts/swallowed_animation.hpp"
+#include "modes/follow_the_leader.hpp"
+#include "config/player_manager.hpp"
 #include "modes/world.hpp"
 #include "network/network_string.hpp"
 #include "physics/triangle_mesh.hpp"
@@ -106,6 +110,9 @@ const float CURVE_TIME           = 1.5f;
 // How long it exists after the throw, including the time to evaporate
 const float LIFE_TIME            = 20.0f;
 const float EVAPORATION_TIME     = 0.8f;
+// How long it exists after the first kart fell into it. This is also measured by
+// the clock of the track, so that all karts in it are free at the same time.
+const float CATCH_TIME           = 4.0f;
 // A shield protects its kart for this long, or it would be hit again at once
 const float SHIELD_TIME          = 1.2f;
 
@@ -250,6 +257,7 @@ BlackHole::BlackHole(AbstractKart *kart)
     m_backwards = false;
     m_spin = 0;
     m_release_ticks = 0;
+    m_catch_ticks = -1;
     m_ring_time = 0.0f;
     m_disk_phase = 0.0f;
     m_is_rolling = false;
@@ -476,10 +484,25 @@ bool BlackHole::isAimed() const
 }   // isAimed
 
 // ----------------------------------------------------------------------------
+/** How long it exists after the throw. */
+float BlackHole::getLifeTime() const
+{
+    return m_catch_ticks < 0 ? LIFE_TIME : CATCH_TIME +
+        stk_config->ticks2Time(m_catch_ticks - m_release_ticks);
+}   // getLifeTime
+
+// ----------------------------------------------------------------------------
+/** Sets when it has to be removed. */
+void BlackHole::setLifespan()
+{
+    m_max_lifespan = m_release_ticks + stk_config->time2Ticks(getLifeTime());
+}   // setLifespan
+
+// ----------------------------------------------------------------------------
 /** 1 until it starts to evaporate, 0 at its end. */
 float BlackHole::getRemainder() const
 {
-    return smoothStep((LIFE_TIME - getAge()) / EVAPORATION_TIME);
+    return smoothStep((getLifeTime() - getAge()) / EVAPORATION_TIME);
 }   // getRemainder
 
 // ----------------------------------------------------------------------------
@@ -608,7 +631,7 @@ bool BlackHole::updateAndDelete(int ticks)
 {
     const float dt = stk_config->ticks2Time(ticks);
     const bool relativistic = Relativity::isEnabled();
-    if (relativistic && isInTrack() && m_is_released)
+    if (relativistic && isInTrack() && m_is_released && m_catch_ticks < 0)
         limitSpeed(ticks);
 
     bool can_be_deleted = Flyable::updateAndDelete(ticks);
@@ -622,6 +645,13 @@ bool BlackHole::updateAndDelete(int ticks)
     if (!m_is_released)
         return holdInRing(dt);
     updateShape();
+    if (m_catch_ticks >= 0)
+    {
+        // Only heavy, but at rest. Flyable has set the gravity.
+        updatePhase();
+        attractKarts(dt);
+        return false;
+    }
 
     // Flyable's normal terrain query looks along gravity.  If that found no
     // road below us, look in the opposite direction: a road more than five
@@ -728,16 +758,22 @@ void BlackHole::updateShape()
 
 // ----------------------------------------------------------------------------
 /** Nothing can touch it while the ring of the kart holds it. Then it is a normal
- *  heavy ball. */
+ *  heavy ball, until a kart falls into it. */
 void BlackHole::updatePhase()
 {
     const int no_contact = btCollisionObject::CF_NO_CONTACT_RESPONSE;
     const int flags = m_body->getCollisionFlags();
-    m_body->setCollisionFlags(m_is_released ? flags & ~no_contact :
-                                              flags | no_contact);
-    m_body->setAngularFactor(m_is_released ? 1.0f : 0.0f);
-    if (!m_is_released)
+    const bool is_free = m_is_released && m_catch_ticks < 0;
+    m_body->setCollisionFlags(is_free ? flags & ~no_contact :
+                                        flags | no_contact);
+    m_body->setAngularFactor(is_free ? 1.0f : 0.0f);
+    if (!is_free)
         m_body->setGravity(btVector3(0.0f, 0.0f, 0.0f));
+    if (m_catch_ticks >= 0)
+    {
+        m_body->setLinearVelocity(btVector3(0.0f, 0.0f, 0.0f));
+        m_body->setAngularVelocity(btVector3(0.0f, 0.0f, 0.0f));
+    }
 }   // updatePhase
 
 // ----------------------------------------------------------------------------
@@ -1093,7 +1129,8 @@ void BlackHole::updateGraphics(float dt)
     Flyable::updateGraphics(dt);
 
     // It only rolls after the throw
-    if (m_roll_sfx && m_is_rolling != (m_is_released && isInTrack()))
+    if (m_roll_sfx && m_is_rolling != (m_is_released && m_catch_ticks < 0 &&
+                                       isInTrack()))
     {
         m_is_rolling = !m_is_rolling;
         if (m_is_rolling)
@@ -1122,7 +1159,7 @@ void BlackHole::updateGraphics(float dt)
 
 // -----------------------------------------------------------------------------
 /** Callback from the physics in case that a kart or physical object is hit.
- *  A kart is hit by an explosion, but the black hole rolls on until its end.
+ *  A kart falls into it, and the black hole stays there until it evaporates.
  *  \param kart The kart hit (NULL if no kart was hit).
  *  \param object The object that was hit (NULL if none).
  *  \returns True if there was actually a hit (i.e. not owner, and target is
@@ -1152,9 +1189,9 @@ bool BlackHole::hit(AbstractKart* kart, PhysicalObject* obj)
         }
         else
         {
-            // Direct-hit-only explosion; do NOT call Flyable::hit(), since
-            // that flag schedules this projectile for deletion next tick.
-            explode(kart, obj, /*hit_secondary*/false);
+            // Do NOT call Flyable::hit(), since that flag schedules this
+            // projectile for deletion next tick.
+            return swallow(kart);
         }
         return true;
     }
@@ -1167,16 +1204,82 @@ bool BlackHole::hit(AbstractKart* kart, PhysicalObject* obj)
 }   // hit
 
 // ----------------------------------------------------------------------------
+btVector3 BlackHole::getUp() const
+{
+    const btVector3 up = Vec3(m_owner->getNormal());
+    // The terrain below it, which can be upside down. Its own gravity is 0 while
+    // it is at rest.
+    const btVector3 gravity = m_body->getGravity();
+    return gravity.length2() > 0.01f ? -gravity.normalized() : up;
+}   // getUp
+
+// ----------------------------------------------------------------------------
+/** A kart falls into it. Then it stays where it is, and evaporates soon: all karts
+ *  in it get out at the same time.
+ *  \return False if the kart doesn't fall into it. */
+bool BlackHole::swallow(AbstractKart* kart)
+{
+    World* world = World::getWorld();
+    // At the end it is too small
+    if (kart->isInvulnerable() || kart->isEliminated() || kart->isGhostKart() ||
+        world->isGoalPhase() || getAge() > getLifeTime() - EVAPORATION_TIME)
+        return false;
+    if (FollowTheLeaderRace* race = dynamic_cast<FollowTheLeaderRace*>(world))
+    {
+        if (race->isLeader(kart->getWorldKartId()))
+            race->leaderHit();
+    }
+    if (m_catch_ticks < 0)
+    {
+        m_catch_up = getUp();
+        m_catch_ticks = m_ticks_since_thrown;
+        setLifespan();
+        updatePhase();
+    }
+    new SwallowedAnimation(kart, getXYZ(), m_catch_up, getRadius(), getSpin(),
+        world->getTicksSinceStart() + m_max_lifespan - m_ticks_since_thrown);
+
+    world->kartHit(kart->getWorldKartId(), m_owner->getWorldKartId());
+    if (m_owner->getController()->canGetAchievements())
+    {
+        if (m_owner != kart)
+            PlayerManager::addKartHit(kart->getWorldKartId());
+        PlayerManager::increaseAchievement(AchievementsStatus::ALL_HITS, 1);
+        if (RaceManager::get()->isLinearRaceMode())
+        {
+            PlayerManager::increaseAchievement(
+                AchievementsStatus::ALL_HITS_1RACE, 1);
+        }
+    }
+    Controller* controller = kart->getController();
+    if (controller && controller->isLocalPlayerController())
+        controller->rumble(0, 0.8f, 500);
+
+    // Debug: see Powerup::use
+    static const bool log_catch = getenv("MK_GIVE_POWERUP") != NULL;
+    if (log_catch)
+    {
+        Log::info("BlackHole", "Kart %d fell into the black hole of kart %d at "
+            "%.2f s, which will evaporate in %.2f s.", kart->getWorldKartId(),
+            m_owner->getWorldKartId(), getNow(), getLifeTime() - getAge());
+    }
+    return true;
+}   // swallow
+
+// ----------------------------------------------------------------------------
 BareNetworkString* BlackHole::saveState(std::vector<std::string>* ru)
 {
     BareNetworkString* buffer = Flyable::saveState(ru);
     if (buffer)
     {
-        buffer->addUInt8((m_is_released ? 1 : 0) | (m_backwards ? 2 : 0));
+        buffer->addUInt8((m_is_released ? 1 : 0) | (m_backwards ? 2 : 0) |
+                         (m_catch_ticks >= 0 ? 4 : 0));
         if (m_is_released)
         {
             buffer->addUInt8((uint8_t)m_spin)
                    .addUInt16((uint16_t)m_release_ticks).addFloat(m_speed);
+            if (m_catch_ticks >= 0)
+                buffer->addUInt16((uint16_t)m_catch_ticks);
         }
         else
             buffer->addFloat(m_ring_time);
@@ -1191,14 +1294,17 @@ void BlackHole::restoreState(BareNetworkString* buffer, int count)
     const uint8_t flags = buffer->getUInt8();
     m_is_released = (flags & 1) != 0;
     m_backwards = (flags & 2) != 0;
+    m_catch_ticks = -1;
     if (m_is_released)
     {
         m_spin = buffer->getInt8();
         m_release_ticks = buffer->getUInt16();
         m_speed = buffer->getFloat();
+        if (flags & 4)
+            m_catch_ticks = buffer->getUInt16();
         // If it was thrown in a state that never happened here
         m_ring_time = std::max(m_ring_time, CHARGE_TIME);
-        m_max_lifespan = m_release_ticks + stk_config->time2Ticks(LIFE_TIME);
+        setLifespan();
     }
     else
     {
@@ -1248,6 +1354,7 @@ void BlackHole::onFireFlyable()
     m_backwards = m_owner->getControls().getLookBack();
     m_spin = 0;
     m_release_ticks = 0;
+    m_catch_ticks = -1;
     m_ring_time = 0.0f;
     m_max_lifespan = -1;
     // Do not adjust the up velociy depending on height above terrain, since
@@ -1270,7 +1377,7 @@ void BlackHole::onFireFlyable()
  *  kart and of the throw, so it is always slower than light. */
 void BlackHole::launch()
 {
-    m_max_lifespan = m_release_ticks + stk_config->time2Ticks(LIFE_TIME);
+    setLifespan();
     const btVector3 direction =
         m_owner->getAlignedTransform().getBasis().getColumn(2);
     if (!Relativity::isEnabled())
