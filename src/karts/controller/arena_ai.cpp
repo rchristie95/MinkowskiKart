@@ -20,6 +20,7 @@
 
 #include "graphics/relativistic_vfx.hpp"
 #include "items/attachment.hpp"
+#include "items/black_hole.hpp"
 #include "items/item_manager.hpp"
 #include "items/photon.hpp"
 #include "items/powerup.hpp"
@@ -421,6 +422,12 @@ bool ArenaAI::gettingUnstuck(int ticks)
 void ArenaAI::useItems(const float dt)
 {
     m_controls->setFire(false);
+    // The second press throws the black hole in the ring with the present spin
+    if (const BlackHole* hole = BlackHole::getHeld(m_kart))
+    {
+        m_controls->setFire(hole->isAimed());
+        return;
+    }
     if (m_kart->getKartAnimation() ||
         m_kart->getPowerup()->getType() == PowerupManager::POWERUP_NOTHING)
         return;

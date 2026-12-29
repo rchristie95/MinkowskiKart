@@ -100,8 +100,9 @@ namespace
 {
 const size_t SP_MATRIX_UBO_BASE_FLOATS = 16 * 9 + 2;
 // Previous projection view matrix, kart position and time, parameters,
-// 6 warp bubbles, 4 lasers, delay of the gravitational wave
-const size_t SP_EFFECT_UBO_FLOAT_COUNT = 16 + 4 + 4 + 24 + 16 + 640;
+// 6 warp bubbles, 4 lasers, delay of the gravitational wave, 4 spins
+const size_t SP_EFFECT_UBO_FLOAT_COUNT = 16 + 4 + 4 + 24 + 16 + 640 +
+                                        16;
 const size_t SP_MATRIX_UBO_FLOATS = 220 + SP_EFFECT_UBO_FLOAT_COUNT;
 const size_t SP_RELATIVITY_UBO_FLOAT_OFFSET = 146;
 const size_t SP_RELATIVITY_UBO_FLOAT_COUNT = 74; // +16 black_holes[4], +4 wormhole, +36 grav_wave
@@ -597,6 +598,8 @@ struct BlackHoleLens
     // Relative to the projectile
     core::vector3df m_offset;
     float           m_radius;
+    float           m_spin;
+    float           m_disk_phase;
 };   // struct BlackHoleLens
 std::map<const scene::ISceneNode*, BlackHoleLens> g_black_hole_lenses;
 // The black holes that the shader knows, in the order of the last camera
@@ -1879,14 +1882,19 @@ std::array<float, 74> getRelativityUBOTail(unsigned player_index)
 /** Registers or refreshes the screen-space lensing data of one live black hole.
  *  \param node Node of the projectile, see setProjectile. The lens is seen
  *         together with it, and disappears with it.
- *  \param offset Position of the lens relative to the projectile. */
-/** \return False if the renderer can't draw it. */
+ *  \param offset Position of the lens relative to the projectile.
+ *  \param spin From -1 (to the left, i.e. counterclockwise from above) to 1.
+ *  \param disk_phase By how much the disk was turned: the spin times the time.
+ *  \return False if the renderer can't draw it. */
 bool setBlackHoleLens(const scene::ISceneNode* node,
-                      const irr::core::vector3df& offset, float radius)
+                      const irr::core::vector3df& offset, float radius,
+                      float spin, float disk_phase)
 {
     BlackHoleLens lens;
     lens.m_offset = offset;
     lens.m_radius = radius;
+    lens.m_spin = spin;
+    lens.m_disk_phase = disk_phase;
     g_black_hole_lenses[node] = lens;
     return hasDopplerPass();
 }   // setBlackHoleLens
@@ -1936,6 +1944,22 @@ void getBlackHoleLasers(float* out)
         }
     }
 }   // getBlackHoleLasers
+
+// ----------------------------------------------------------------------------
+/** Writes [spin, phase of the disk, 0, 0] of the 4 black holes of
+ *  getRelativityUBOTail, which has to be called before. */
+void getBlackHoleSpins(float* out)
+{
+    std::fill(out, out + 16, 0.0f);
+    for (unsigned i = 0; i < g_black_hole_slots.size(); i++)
+    {
+        auto it = g_black_hole_lenses.find(g_black_hole_slots[i]);
+        if (it == g_black_hole_lenses.end())
+            continue;
+        out[i * 4 + 0] = it->second.m_spin;
+        out[i * 4 + 1] = it->second.m_disk_phase;
+    }
+}   // getBlackHoleSpins
 
 // ----------------------------------------------------------------------------
 /** Adds the gravitational wave of time dilation, which is drawn by
@@ -3975,6 +3999,7 @@ static std::array<float, SP_EFFECT_UBO_FLOAT_COUNT> buildEffectUBOTail(
                   TimeDilationWaveProjectile::Delay::STEPS == 640,
                   "Wrong number of delays");
     getGravWaveDelay(&tail[64]);
+    getBlackHoleSpins(&tail[704]);
     return tail;
 }   // buildEffectUBOTail
 

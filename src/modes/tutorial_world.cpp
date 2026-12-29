@@ -33,6 +33,7 @@
 #include "items/item_manager.hpp"
 #include "items/projectile_manager.hpp"
 #include "items/powerup.hpp"
+#include "items/black_hole.hpp"
 #include "karts/controller/controller.hpp"
 #include "karts/controller/kart_control.hpp"
 #include "karts/kart.hpp"
@@ -137,7 +138,7 @@ struct PowerupDemo
 const PowerupDemo POWERUP_DEMOS[] =
 {
     { PowerupManager::POWERUP_ASTEROID,           18.0f, 6.0f, -1.0f, 14.0f },
-    { PowerupManager::POWERUP_BLACK_HOLE,         32.0f, 6.0f, -1.0f, 11.0f },
+    { PowerupManager::POWERUP_BLACK_HOLE,         32.0f, 7.0f, -1.0f, 10.0f },
     { PowerupManager::POWERUP_ZIPPER,              0.0f, 6.0f,  0.0f, 14.0f },
     { PowerupManager::POWERUP_PHOTON,             7.0f, 8.0f, -1.0f, 12.0f },
     { PowerupManager::POWERUP_SUPER_POSITION,      0.0f, 6.0f,  4.0f, 18.0f },
@@ -263,10 +264,11 @@ core::stringw getDemoText(PowerupManager::PowerupType type, bool is_used)
             _("Asteroid: a big rock that falls out of a wormhole\nin front of the kart ahead of you.");
     case PowerupManager::POWERUP_BLACK_HOLE:
         return is_used ?
-            _("Its gravity bends the light that passes it,\n"
-              "so the road behind it looks distorted.") :
-            _("Black hole: lasers squeeze light into a tiny black hole,\n"
-              "make it grow and push it to the next kart.");
+            _("The bar chooses the spin: fire again to throw it.\n"
+              "It curves to the left or right, or flies straight\n"
+              "from the middle, without any spin.") :
+            _("Black hole: two lasers in a ring squeeze light\n"
+              "until it becomes a tiny black hole.");
     case PowerupManager::POWERUP_ZIPPER:
         return is_used ?
             _("The closer you are to the speed of light,\n"
@@ -1399,6 +1401,14 @@ void TutorialWorld::updateDemo()
                                 getDemoText(m_demo, /*is_used*/true));
         Log::info("TutorialWorld", "Demo: used power-up %d.", (int)m_demo);
         return;
+    }
+
+    if (m_demo == PowerupManager::POWERUP_BLACK_HOLE)
+    {
+        // Shows the whole bar first. The other kart is straight ahead.
+        BlackHole* hole = BlackHole::getHeld(player);
+        if (hole && hole->getSwings() > 1.0f && hole->getSpin() == 0.0f)
+            hole->release();
     }
 
     if ((time < demo->m_duration && !(is_photon && ahead > DEMO_PHOTON_AHEAD)) ||

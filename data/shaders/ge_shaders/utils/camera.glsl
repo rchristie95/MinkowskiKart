@@ -43,10 +43,13 @@ layout(std140, set = 1, binding = 0) uniform CameraBuffer
     // Lenses of warp bubbles: [x, y, radius (all in pixels), distance]
     // (radius=0 = this and all following are inactive)
     vec4 m_warp_bubbles[6];
-    // Start of the laser beam to each black hole: [wx, wy, wz, brightness]
+    // Start of the laser beam to each black hole: [wx, wy, wz, brightness]. Another
+    // one comes from the opposite side.
     // (brightness=0 = no beam)
     vec4 m_black_hole_lasers[4];
     // How far the front of m_grav_wave is behind an undisturbed one, for 64
     // directions with 10 distances each
     vec4 m_grav_wave_delay[160];
+    // Of each black hole: [spin from -1 (left) to 1, phase of its disk, 0, 0]
+    vec4 m_black_hole_spins[4];
 } u_camera;

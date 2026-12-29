@@ -12,9 +12,10 @@
   <item name="asteroid"        icon="asteroid-icon.png"
         model="asteroid-meshy.spm" speed="50"
         min-height="0.2"       max-height="1.0"
-        force-updown="25"      max-distance="90" />
+        force-updown="25"      max-distance="50" />
 
-  <!-- POCKET BLACK HOLE: made by lasers, which push it to the next kart -->
+  <!-- POCKET BLACK HOLE: made by lasers in a ring, thrown with the spin that
+       the driver chooses -->
   <item name="black-hole"      icon="black-hole-icon.png"
         model="mk_hole.spm"    speed="4.0"
         min-height="0.2"       max-height="1.0"

@@ -518,6 +518,9 @@ void RaceGUI::renderPlayerView(const Camera *camera, float dt)
         }
     }
 
+    if (!isSpectatorCam)
+        drawBlackHoleSpin(kart, viewport, scaling);
+
     if (!m_is_tutorial || TutorialWorld::isRelativityLesson())
         drawLap(kart, viewport, scaling);
     FontDrawer::endBatching();

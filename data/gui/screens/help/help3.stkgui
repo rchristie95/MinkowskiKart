@@ -68,7 +68,7 @@
                     <icon align="center" width="8%" height="100%" icon="gui/icons/black-hole-icon.png"/>
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="1" height="100%"
-                            text="Black Hole: Your lasers squeeze light into a tiny kugelblitz, make it grow and push it to the next racer. Look back to aim behind you. Its gravity pulls in everybody but you. Spaghettified, Mama Mia!"/>
+                            text="Black Hole: Fire once, and two lasers in a ring squeeze light into a tiny black hole. Fire again to throw it: the swinging bar chooses its spin. It curves to the left or right, or goes straight from the middle. Look back to throw it behind you. Mama Mia!"/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_black-hole" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>

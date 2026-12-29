@@ -1294,6 +1294,12 @@ void SkiddingAI::evaluateItems(const ItemState *item, Vec3 kart_aim_direction,
 void SkiddingAI::handleItems(const float dt, const Vec3 *aim_point, int last_node, int item_skill)
 {
     m_controls->setFire(false);
+    // The second press throws the black hole in the ring with the present spin
+    if (const BlackHole* hole = BlackHole::getHeld(m_kart))
+    {
+        m_controls->setFire(hole->isAimed());
+        return;
+    }
     if(m_kart->getKartAnimation() ||
         m_kart->getPowerup()->getType() == PowerupManager::POWERUP_NOTHING )
         return;

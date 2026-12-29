@@ -39,6 +39,7 @@ Environment variables, given before the `--`:
 | `MK_AI_FIRE=3` | Computer karts use their item every 3 s |
 | `MK_TEST_END_CAMERA=2` | Films from the side of the road, 2 kart lengths wide |
 | `MK_TEST_LOOK_BACK=1` | Looks back |
+| `MK_TEST_SPIN=-0.9` | The spin that computer drivers choose for black holes, from -1 (left) to 1 |
 | `MKT_FPS=120` | Frame rate limit, 60 by default |
 | `MKT_ALONE=1` | Waits until no other game or build runs, to measure frame rates |
 

@@ -36,7 +36,7 @@
 #include "karts/kart.hpp"
 #include "karts/kart_model.hpp"
 #include "karts/kart_properties.hpp"
-#include "karts/laser_dish.hpp"
+#include "karts/black_hole_ring.hpp"
 #include "karts/rocket_boosters.hpp"
 #include "karts/skidding.hpp"
 #include "modes/world.hpp"
@@ -172,7 +172,7 @@ KartGFX::KartGFX(const AbstractKart *kart, bool is_day)
     if (!GUIEngine::isNoGraphics())
     {
         m_rocket_boosters.reset(new RocketBoosters(m_kart, supportsLight()));
-        m_laser_dish.reset(new LaserDish(m_kart, supportsLight()));
+        m_black_hole_ring.reset(new BlackHoleRing(m_kart, supportsLight()));
     }
 #endif
 
@@ -295,8 +295,8 @@ void KartGFX::reset()
     }
     if (m_rocket_boosters)
         m_rocket_boosters->hide();
-    if (m_laser_dish)
-        m_laser_dish->hide();
+    if (m_black_hole_ring)
+        m_black_hole_ring->hide();
 #endif
 }   // reset
 
@@ -599,8 +599,8 @@ void KartGFX::update(float dt)
     }
     if (m_rocket_boosters)
         m_rocket_boosters->update(dt);
-    if (m_laser_dish)
-        m_laser_dish->update(dt);
+    if (m_black_hole_ring)
+        m_black_hole_ring->update(dt);
 #endif
 
 }  // update
@@ -782,8 +782,8 @@ void KartGFX::setGFXInvisible()
 #ifndef SERVER_ONLY
     if (m_rocket_boosters)
         m_rocket_boosters->hide();
-    if (m_laser_dish)
-        m_laser_dish->hide();
+    if (m_black_hole_ring)
+        m_black_hole_ring->hide();
     if (!GUIEngine::isNoGraphics() && supportsLight())
     {
         m_nitro_light->setVisible(false);
@@ -808,13 +808,13 @@ void KartGFX::fireRocketBoosters(float duration)
 
 // ----------------------------------------------------------------------------
 /** Shows how the kart makes a black hole, see BlackHole. */
-void KartGFX::fireLaserDish()
+void KartGFX::showBlackHoleRing()
 {
 #ifndef SERVER_ONLY
-    if (m_laser_dish)
-        m_laser_dish->fire();
+    if (m_black_hole_ring)
+        m_black_hole_ring->fire();
 #endif
-}   // fireLaserDish
+}   // showBlackHoleRing
 
 // ----------------------------------------------------------------------------
 /** Stops all particles and lights of the kart while the race stands still but
@@ -866,8 +866,8 @@ void KartGFX::setPaused(bool paused)
     }
     if (m_rocket_boosters)
         m_rocket_boosters->setPaused(paused);
-    if (m_laser_dish)
-        m_laser_dish->setPaused(paused);
+    if (m_black_hole_ring)
+        m_black_hole_ring->setPaused(paused);
 #endif
 }   // setPaused
 

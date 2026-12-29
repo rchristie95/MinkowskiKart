@@ -197,6 +197,9 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
                 std::array<float, 16> lasers;
                 SP::getBlackHoleLasers(lasers.data());
                 cam_node->setBlackHoleLasers(lasers.data());
+                std::array<float, 16> spins;
+                SP::getBlackHoleSpins(spins.data());
+                cam_node->setBlackHoleSpins(spins.data());
                 std::array<float, GE::GRAV_WAVE_DELAYS> wave_delay;
                 static_assert(GE::GRAV_WAVE_DELAYS ==
                     TimeDilationWaveProjectile::Delay::SECTORS *

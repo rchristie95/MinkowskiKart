@@ -35,6 +35,7 @@
 #include "io/file_manager.hpp"
 #include "items/attachment_manager.hpp"
 #include "items/attachment.hpp"
+#include "items/black_hole.hpp"
 #include "items/photon.hpp"
 #include "items/photon_wave.hpp"
 #include "items/powerup.hpp"
@@ -557,6 +558,86 @@ void RaceGUIBase::drawPowerupIcons(const AbstractKart* kart,
     }
 #endif
 }   // drawPowerupIcons
+
+// ----------------------------------------------------------------------------
+/** Draws the bar for the spin of the black hole in the ring of the kart: a pointer
+ *  swings from left to right, and in the middle there is no spin. */
+void RaceGUIBase::drawBlackHoleSpin(const AbstractKart* kart,
+                                    const core::recti &viewport,
+                                    const core::vector2df &scaling)
+{
+#ifndef SERVER_ONLY
+    float position, middle;
+    bool chosen;
+    if (!kart || kart->hasFinishedRace() ||
+        !BlackHole::getSpinBar(kart, &position, &middle, &chosen))
+        return;
+
+    const float scale = std::min(scaling.X, scaling.Y);
+    const int half_width = std::min((int)(170.0f * scale),
+                                    viewport.getWidth() * 2 / 5);
+    const int height = std::max(8, (int)(15.0f * scale));
+    const int line = std::max(1, (int)(1.5f * scale));
+    const int x = viewport.getCenter().X;
+    const int y = viewport.UpperLeftCorner.Y + viewport.getHeight() * 27 / 100;
+    auto rectangle = [&](const video::SColor& color, int x0, int y0, int x1,
+                         int y1)
+    {
+        GL32_draw2DRectangle(color, core::rect<s32>(x0, y0, x1, y1));
+    };
+
+    rectangle(video::SColor(170, 6, 8, 16), x - half_width - 2 * line,
+              y - 2 * line, x + half_width + 2 * line, y + height + 2 * line);
+    // Stronger colours for a higher spin, blue to the left and orange to the right
+    const int STEPS = 12;
+    const int middle_width = (int)(middle * half_width);
+    for (int i = 0; i < STEPS; i++)
+    {
+        const int a = middle_width + (half_width - middle_width) * i / STEPS;
+        const int b = middle_width + (half_width - middle_width) * (i + 1) / STEPS;
+        const int alpha = 70 + 150 * (i + 1) / STEPS;
+        rectangle(video::SColor(alpha, 60, 140, 255), x - b, y, x - a, y + height);
+        rectangle(video::SColor(alpha, 255, 140, 40), x + a, y, x + b, y + height);
+    }
+    const bool no_spin = std::fabs(position) <= middle;
+    rectangle(video::SColor(no_spin ? 255 : 150, 235, 240, 255),
+              x - middle_width, y, x + middle_width, y + height);
+
+    // The pointer
+    const int pointer = x + (int)(position * half_width);
+    const int thickness = std::max(2, (int)((chosen ? 5.0f : 3.5f) * scale));
+    const int over = (int)(7.0f * scale);
+    rectangle(video::SColor(255, 0, 0, 0), pointer - thickness - line,
+              y - over - line, pointer + thickness + line,
+              y + height + over + line);
+    rectangle(chosen ? video::SColor(255, 255, 225, 60) :
+                       video::SColor(255, 255, 255, 255),
+              pointer - thickness, y - over, pointer + thickness,
+              y + height + over);
+
+    gui::ScalableFont* font = GUIEngine::getSmallFont();
+    font->setBlackBorder(true);
+    const int text_y = y + height + over + 2 * line;
+    const int text_height = GUIEngine::getSmallFontHeight() * 5 / 4;
+    const video::SColor weak(255, 190, 196, 208);
+    const video::SColor strong(255, 255, 255, 255);
+    //I18N: Spin of a black hole. Keep it short!
+    font->draw(_("Left"), core::rect<s32>(x - half_width, text_y,
+        x - half_width / 2, text_y + text_height),
+        !no_spin && position < 0.0f ? strong : weak, false, false);
+    //I18N: A black hole that doesn't rotate. Keep it short!
+    font->draw(_("No spin"), core::rect<s32>(x - half_width / 2, text_y,
+        x + half_width / 2, text_y + text_height),
+        no_spin ? strong : weak, true, false);
+    //I18N: Spin of a black hole. Keep it short!
+    const core::stringw right = _("Right");
+    font->draw(right, core::rect<s32>(
+        x + half_width - (int)font->getDimension(right.c_str()).Width, text_y,
+        x + half_width + 1, text_y + text_height),
+        !no_spin && position > 0.0f ? strong : weak, false, false);
+    font->setBlackBorder(false);
+#endif
+}   // drawBlackHoleSpin
 
 // ----------------------------------------------------------------------------
 /** Draws the compact receiver-side Maxwell-Boltzmann status package. */

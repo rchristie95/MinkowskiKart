@@ -33,27 +33,42 @@ using namespace irr;
 class XMLNode;
 class SFXBase;
 
-/** The lasers of a kart make a small black hole of light, a kugelblitz. Then
-  * their light pushes it along the road to the nearest kart, and makes it larger
-  * and heavier, until it hits a kart. At its end it evaporates with a flash. It
-  * attracts all karts but its own, and light and clocks are slower near it.
-  * Everything only depends on what is saved for a rewind.
+/** The lasers in a ring at the kart make a small black hole of light, a
+  * kugelblitz. The ring carries it while a bar swings to choose its spin, and the
+  * second press of the fire key throws it. Then it is a heavy ball that is always
+  * slower than light. Without spin it is a Schwarzschild black hole. With spin it is
+  * a Kerr black hole: its way is curved, and it drags karts and light around itself.
+  * It attracts karts, and light and clocks are slower near it. Everything only
+  * depends on what is saved for a rewind.
   * \ingroup items
   */
 class BlackHole : public Flyable
 {
 private:
-    /** If the lasers still push it, i.e. it hasn't hit any kart yet. */
-    bool m_is_pushed;
+    static float m_st_max_distance;   // maximum distance for a black hole to be attracted
+    static float m_st_max_distance_squared;
+    static float m_st_force_to_target;
 
-    /** If the driver looked back when it was made. */
+    /** If it was thrown, i.e. the ring doesn't hold it any more. */
+    bool m_is_released;
+
+    /** If the driver looked back when the ring appeared. */
     bool m_backwards;
 
-    /** For how long the lasers have pushed it. */
-    int  m_push_ticks;
+    /** The spin with which it was thrown, from -127 (left) to 127. */
+    int8_t m_spin;
 
-    /** Where on the road it is, only a hint for the next search. */
-    int  m_sector;
+    /** The value of m_ticks_since_thrown when the ring released it. */
+    int  m_release_ticks;
+
+    /** How long it is in the ring, in seconds on the clock of the driver. */
+    float m_ring_time;
+
+    /** Only for graphics: by how much its disk was turned. */
+    float m_disk_phase;
+
+    /** If the sound effect is played. */
+    bool m_is_rolling;
 
     /** A sound effect for rolling ball. */
     SFXBase     *m_roll_sfx;
@@ -61,18 +76,24 @@ private:
 
     static std::vector<BlackHole*>& getAll();
     bool  isInTrack() const;
+    float getAge() const;
     float getRemainder() const;
-    float getGrowth() const;
-    float getRangeScale() const;
     float getMass() const;
     float getOwnLapse(const btVector3& position, float time) const;
     float getCLight(const btVector3& position, float time) const;
-    bool  isCharging() const;
+    float getCurve() const;
     btVector3 limitVelocity(const btVector3& velocity) const;
+    bool  holdInRing(float dt);
     void  carry(float dt);
-    void  push(float dt);
+    void  launch();
+    void  limitSpeed(int ticks);
     void  updateShape();
+    void  updatePhase();
     bool  canAffect(const AbstractKart* kart) const;
+    bool  isSafeOwner(const AbstractKart* kart) const;
+    void  curve(float dt);
+    void  steer(float dt);
+    void  keepMomentum(float dt);
     void  attractKarts(float dt);
 
 public:
@@ -100,7 +121,24 @@ public:
                            const AbstractKart* ahead, float distance_ahead,
                            const AbstractKart* behind, float distance_behind,
                            bool* backwards);
-    static const BlackHole* getPushed(const AbstractKart* kart);
+    static BlackHole* getHeld(const AbstractKart* kart);
+    static BlackHole* getLastThrown(const AbstractKart* kart, float max_age);
+    static bool   getSpinBar(const AbstractKart* kart, float* position,
+                             float* middle, bool* chosen);
+    static Vec3   getRingCentre(float length, bool backwards);
+    void          release();
+    bool          isReady() const;
+    bool          isAimed() const;
+    float         getSwings() const;
+    float         getSpin() const;
+    // ------------------------------------------------------------------------
+    /** Other projectiles can't meet it in the ring. */
+    virtual bool  isSolid() const OVERRIDE { return m_is_released; }
+    // ------------------------------------------------------------------------
+    bool          isBackwards() const { return m_backwards; }
+    // ------------------------------------------------------------------------
+    float         getDiskPhase() const { return m_disk_phase; }
+    // ------------------------------------------------------------------------
     Vec3          getSeenOffset() const;
     float         getRadius() const;
     // ------------------------------------------------------------------------

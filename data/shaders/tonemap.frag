@@ -27,6 +27,7 @@ struct EffectCamera
     vec4 m_relativity_observer_pos;
     vec4 m_black_holes[4];
     vec4 m_black_hole_lasers[4];
+    vec4 m_black_hole_spins[4];
     vec4 m_warp_bubbles[6];
     vec4 m_grav_wave;
     vec4 m_grav_wave_light;
@@ -56,7 +57,10 @@ void initEffectCamera()
 #ifdef UBO_DISABLED
     u_camera.m_previous_pv_matrix = u_projection_view_matrix;
     for (int i = 0; i < 4; i++)
+    {
         u_camera.m_black_hole_lasers[i] = vec4(0.0);
+        u_camera.m_black_hole_spins[i] = vec4(0.0);
+    }
     for (int i = 0; i < 6; i++)
         u_camera.m_warp_bubbles[i] = vec4(0.0);
     u_camera.m_compactification = vec4(0.0);
@@ -65,6 +69,7 @@ void initEffectCamera()
 #else
     u_camera.m_previous_pv_matrix = u_previous_projection_view_matrix;
     u_camera.m_black_hole_lasers = u_black_hole_lasers;
+    u_camera.m_black_hole_spins = u_black_hole_spins;
     u_camera.m_warp_bubbles = u_warp_bubbles;
     u_camera.m_compactification = vec4(0.0, u_kart_position.xyz);
     u_camera.m_postfx_flags2 = vec4(0.0, 0.0, u_effect_params.x,

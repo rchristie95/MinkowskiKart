@@ -35,7 +35,7 @@ class ParticleKind;
 
 #ifndef SERVER_ONLY
 class ParticleEmitter;
-class LaserDish;
+class BlackHoleRing;
 class RocketBoosters;
 #endif
 
@@ -90,8 +90,8 @@ private:
 
     /** Shown while the rocket boost powerup is used, or NULL. */
     std::unique_ptr<RocketBoosters> m_rocket_boosters;
-    /** The lasers that make a black hole. */
-    std::unique_ptr<LaserDish> m_laser_dish;
+    /** The ring with lasers that makes a black hole. */
+    std::unique_ptr<BlackHoleRing> m_black_hole_ring;
 
     /** The creation rates of all emitters and the visible lights before
      *  setPaused, or empty. */
@@ -158,7 +158,7 @@ public:
                           int skidding, bool red_skidding);
     void setGFXInvisible();
     void fireRocketBoosters(float duration);
-    void fireLaserDish();
+    void showBlackHoleRing();
     void setPaused(bool paused);
 
 };   // KartWGFX

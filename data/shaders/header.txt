@@ -60,6 +60,7 @@ layout (std140) uniform Matrices
     highp vec4 u_warp_bubbles[6];
     highp vec4 u_black_hole_lasers[4];
     highp vec4 u_grav_wave_delay[160];
+    highp vec4 u_black_hole_spins[4];
 };
 
 // Expand because of catalyst (14.12) not correctly associating array in UBO

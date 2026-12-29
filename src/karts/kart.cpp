@@ -44,6 +44,7 @@
 #include "guiengine/scalable_font.hpp"
 #include "io/file_manager.hpp"
 #include "items/attachment.hpp"
+#include "items/black_hole.hpp"
 #include "items/item_manager.hpp"
 #include "items/powerup.hpp"
 #include "items/powerup_manager.hpp"
@@ -1847,7 +1848,17 @@ void Kart::update(int ticks)
 
     if(!m_controls.getFire()) m_fire_clicked = 0;
 
-    if(m_controls.getFire() && !m_fire_clicked && !m_kart_animation)
+    BlackHole* held_hole = m_controls.getFire() && !m_fire_clicked ?
+        BlackHole::getHeld(this) : NULL;
+    if (held_hole)
+    {
+        // Chooses the spin of the black hole in the ring and throws it. Other
+        // power-ups have to wait.
+        held_hole->release();
+        World::getWorld()->onFirePressed(getController());
+        m_fire_clicked = 1;
+    }
+    else if(m_controls.getFire() && !m_fire_clicked && !m_kart_animation)
     {
         if (m_powerup->getType() != PowerupManager::POWERUP_NOTHING)
         {

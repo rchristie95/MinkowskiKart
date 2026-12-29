@@ -4,7 +4,10 @@
 // sampleScene, DecodeNormal, relativity_visual.vert and slow_light.frag. Colours
 // are the ones after the tone mapping.
 
-// ---- Kerr black hole accretion ----
+// ---- Black hole accretion ----
+// The spin of each black hole is in m_black_hole_spins. Without spin it is a
+// Schwarzschild black hole: its shadow is round, its glow is the same on both
+// sides, and nothing is dragged around it. With spin it is a Kerr black hole.
 // Visuals for the thrown black hole powerup: an inclined accretion disk
 // (the iconic Interstellar look) built in a screen-space frame aligned to
 // the disk's real orientation, with a gravitationally lensed top arc,
@@ -73,9 +76,14 @@ vec3 bhBlackbody(float t01)
 //    (the "headlight effect" — approaching side bright/blue, receding dim/red).
 // The churning plasma is procedural: domain-warped fbm scrolled by the same
 // Keplerian flow (Omega ~ r^-3/2) so inner annuli visibly shear faster.
-vec3 diskSample(float a, float b, float doppler, out float bright)
+// spin is from 0 to 1, and doppler is already multiplied with it. phase is the time
+// multiplied with the spin and its direction.
+vec3 diskSample(float a, float b, float doppler, float spin, float phase,
+                out float bright)
 {
-    const float DISK_IN = 1.45;   // inner edge (~ISCO) in R_E units
+    // Inner edge (~ISCO) in R_E units: orbits with the spin are stable closer to
+    // the horizon
+    float DISK_IN = mix(1.75, 1.3, spin);
     const float DISK_OUT = 3.6;   // nominal outer radius
     float rho = sqrt(a * a + b * b);
     bright = 0.0;
@@ -91,7 +99,7 @@ vec3 diskSample(float a, float b, float doppler, out float bright)
     // it boils smoothly instead of strobing. Slow inward drift on top.
     float r_phys  = max(rho, DISK_IN);
     float omega   = 1.6 * pow(r_phys / DISK_IN, -1.5);
-    float u = phi + t * omega;               // along-orbit coordinate
+    float u = phi + phase * omega;           // along-orbit coordinate
     float v = rho * 0.8 - t * 0.16;          // slow inward drift
     // Sample the noise on a slowly orbiting ring (seamless around the disk).
     vec2 tc = vec2(cos(u), sin(u)) * (1.2 + rho * 0.5) + vec2(0.0, v);
@@ -149,8 +157,10 @@ struct BlackHoleProjection
     float view_z;
     vec2 minor_axis;
     vec2 major_axis;
-    vec2 bright_dir;
+    vec2 bright_dir;    // to the right, seen along the road
     float inclination;
+    float spin;         // -1 to 1
+    float phase;        // of the disk
 };
 
 // Built once per output fragment in main and reused by the lens, emission,
@@ -196,6 +206,8 @@ BlackHoleProjection projectBlackHole(int index)
     bh.major_axis = vec2(-1.0, 0.0);
     bh.bright_dir = vec2(1.0, 0.0);
     bh.inclination = 0.42;
+    bh.spin = clamp(u_camera.m_black_hole_spins[index].x, -1.0, 1.0);
+    bh.phase = u_camera.m_black_hole_spins[index].y;
 
     float radius = u_camera.m_black_holes[index].w;
     if (radius <= 0.001)
@@ -292,9 +304,25 @@ BlackHoleProjection projectBlackHole(int index)
                 bh.bright_dir = normalize(bright_delta);
         }
     }
+    // The angle in the disk increases from the right to the top, no matter where
+    // the origin of the screen is
+    if (dot(bh.major_axis, bh.bright_dir) < 0.0)
+        bh.major_axis = -bh.major_axis;
 
     bh.valid = true;
     return bh;
+}
+
+// Changes an offset from the centre so that the edge of the shadow is at the length
+// R_E. Light that moves along with a Kerr black hole gets closer to it without
+// falling in, so the shadow is flat on the side that approaches and is shifted to the
+// other side. Without spin it is round.
+vec2 roundShadow(vec2 d, BlackHoleProjection bh)
+{
+    float x = dot(d, bh.bright_dir);
+    float k = x * bh.spin > 0.0 ? 1.0 / (1.0 - 0.42 * abs(bh.spin)) :
+                                  1.0 / (1.0 + 0.10 * abs(bh.spin));
+    return d + bh.bright_dir * (x * (k - 1.0));
 }
 
 // Keep the stable shared black-hole projection, but let genuinely nearer
@@ -366,18 +394,20 @@ vec3 bhEmissionAt(vec2 px)
         // Local disk coordinates (un-squash the across axis by inclination).
         float a = dot(d, major) / R_E;
         float b = dot(d, minor) / R_E;
-        // Constant spin: the disk always orbits the same way about world up,
-        // so the approaching (Doppler-boosted) side is a stable world
-        // direction projected to screen - it tracks smoothly as the camera
-        // moves instead of flipping.
-        float doppler = dot(d / max(length(d), 1e-3), bh.bright_dir);
+        // The disk orbits with the spin about world up, so the approaching
+        // (Doppler-boosted) side is a stable world direction projected to
+        // screen - it tracks smoothly as the camera moves instead of flipping.
+        float doppler = dot(d / max(length(d), 1e-3), bh.bright_dir) * bh.spin;
+        // For everything that follows the edge of the shadow
+        rr = length(roundShadow(d, bh)) / R_E;
         float dwarm = clamp(doppler * 0.5 + 0.5, 0.0, 1.0);
 
         vec3 bh_em = vec3(0.0);
 
         // Primary (direct) disk image: the inclined annulus ellipse.
         float bd;
-        vec3 dcol = diskSample(a, b / incl, doppler, bd);
+        vec3 dcol = diskSample(a, b / incl, doppler, abs(bh.spin), bh.phase,
+                               bd);
         bh_em += dcol * bd;
 
         // Lensed arcs: the far side of the disk is bent up and over the top
@@ -636,16 +666,21 @@ vec3 redshiftedLaser(float g)
 vec3 addBlackHoleLasers(vec3 result, vec2 px)
 {
     // Half width in the world, with its glow
-    const float WIDTH = 0.05;
+    const float WIDTH = 0.04;
     const float NEAR = 0.1;
-    for (int i = 0; i < 4; i++)
+    // Two for each, from opposite sides of the ring
+    for (int beam = 0; beam < 8; beam++)
     {
+        int i = beam / 2;
         float brightness = u_camera.m_black_hole_lasers[i].w;
         float radius = u_camera.m_black_holes[i].w;
         if (brightness <= 0.0 || radius <= 0.001)
             continue;
+        vec3 source = u_camera.m_black_hole_lasers[i].xyz;
+        if (beam % 2 == 1)
+            source = 2.0 * u_camera.m_black_holes[i].xyz - source;
         vec3 start = (u_camera.m_view_matrix * applyRelativisticVisualPosition(
-            vec4(u_camera.m_black_hole_lasers[i].xyz, 1.0), vec3(0.0), 1.0)).xyz;
+            vec4(source, 1.0), vec3(0.0), 1.0)).xyz;
         vec3 end = (u_camera.m_view_matrix * applyRelativisticVisualPosition(
             vec4(u_camera.m_black_holes[i].xyz, 1.0), vec3(0.0), 1.0)).xyz;
         float len = length(end - start);
@@ -750,6 +785,7 @@ bool lensBlackHoles(vec2 frag_px, inout vec2 src_px,
             // used only to compose the background lookup below.
             vec2 visible_delta = frag_px - bh_screen;
             float visible_r = length(visible_delta);
+            float shadow_r = length(roundShadow(visible_delta, bh));
 
             // Outer bound scales with the boosted reach so the wider warp
             // isn't clipped; the deflection eases off gradually toward it.
@@ -760,13 +796,16 @@ bool lensBlackHoles(vec2 frag_px, inout vec2 src_px,
                 // the road cut a horizontal seam through the lens.
                 // Frame dragging (Kerr): the deflection direction is
                 // swirled around the spin axis, strongest near the horizon.
+                // Nothing is dragged without spin.
+                float handedness = sign(bh.bright_dir.x * bh.minor_axis.y -
+                                        bh.bright_dir.y * bh.minor_axis.x);
                 float drag = min(0.9 * (R_L * R_L) /
-                    (visible_r * visible_r), 0.9);
+                    (visible_r * visible_r), 0.9) * bh.spin * handedness;
                 float cd = cos(drag), sd = sin(drag);
                 vec2 visible_dragged = vec2(
                     cd * visible_delta.x - sd * visible_delta.y,
                     sd * visible_delta.x + cd * visible_delta.y);
-                if (visible_r < R_E && foreground_visibility > 0.5)
+                if (shadow_r < R_E && foreground_visibility > 0.5)
                 {
                     // True shadow (ball-sized) stays pure black.
                     in_event_horizon = true;
@@ -794,7 +833,7 @@ bool lensBlackHoles(vec2 frag_px, inout vec2 src_px,
                         clamp(1.0 - (r_src / (R_L * 2.0)), 0.0, 1.0) *
                         fade);
                     // Chromatic fringe near the rim, at wormhole strength.
-                    float ring_dist = abs(visible_r - R_E) / R_E;
+                    float ring_dist = abs(shadow_r - R_E) / R_E;
                     float ca = min(2.0 / max(ring_dist + 0.15, 0.15),
                         12.0) * fade;
                     ca = min(ca, max(1.0, R_E * 0.25));
