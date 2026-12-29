@@ -580,6 +580,9 @@ public:
     void               getAABB(const Vec3 **min, const Vec3 **max) const
                        { *min = &m_aabb_min; *max = &m_aabb_max; }
     // ------------------------------------------------------------------------
+    /** The box in which projectiles can fly and in which the physics works. */
+    void               getProjectileAABB(Vec3* min, Vec3* max) const;
+    // ------------------------------------------------------------------------
     /** Returns 'a' angle for quad n. This angle is used to position a kart
      *  after a rescue, and to detect wrong directions. This function will
      *  always return the angle towards the first successor, i.e. the angle

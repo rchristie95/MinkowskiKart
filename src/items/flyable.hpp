@@ -254,6 +254,9 @@ public:
      *  but gravity will basically be disabled.                          */
     bool         hasHit      () { return m_has_hit_something; }
     // ------------------------------------------------------------------------
+    /** Upwards for the terrain below it. This is saved for a rewind. */
+    Vec3         getTerrainUp() const;
+    // ------------------------------------------------------------------------
     /** Indicates that something was hit and that this object must
      *  be removed. */
     void         setHasHit   () { m_has_hit_something = true; }

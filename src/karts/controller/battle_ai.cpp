@@ -116,6 +116,9 @@ void BattleAI::findClosestKart(bool consider_difficulty, bool find_sta)
 
         float dist_to_kart = m_graph->getDistance(getCurrentNode(),
             m_world->getSectorForKart(kart));
+        // Not into the black hole, too, if there is anybody else
+        if (kart->isSwallowed())
+            dist_to_kart += 10000.0f;
         if (dist_to_kart <= distance)
         {
             distance = dist_to_kart;

@@ -1471,7 +1471,9 @@ bool Track::loadMainTrack(const XMLNode &root)
     // could be relaxed to fix this, it is not certain how the physics
     // will handle items that are out of the AABB
     m_aabb_max.setY(m_aabb_max.getY()+30.0f);
-    Physics::get()->init(m_aabb_min, m_aabb_max);
+    Vec3 projectile_min, projectile_max;
+    getProjectileAABB(&projectile_min, &projectile_max);
+    Physics::get()->init(projectile_min, projectile_max);
 
     ModelDefinitionLoader lodLoader(this);
 
@@ -2972,6 +2974,21 @@ void Track::itemCommand(const XMLNode *node)
 }   // itemCommand
 
 // ----------------------------------------------------------------------------
+void Track::getProjectileAABB(Vec3* min, Vec3* max) const
+{
+    *min = m_aabb_min;
+    *max = m_aabb_max;
+    // This road can be on its side or upside down, so there has to be space above
+    // it in all directions
+    if (m_ident == "mobius_track")
+    {
+        const Vec3 space(30.0f, 30.0f, 30.0f);
+        *min -= space;
+        *max += space;
+    }
+}   // getProjectileAABB
+
+// ----------------------------------------------------------------------------
 
 std::vector< std::vector<float> > Track::buildHeightMap()
 {
@@ -3249,7 +3266,9 @@ void Track::initChildTrack()
         (m_item_manager)->initServer();
 
     // We call physics init in child process too
-    Physics::get()->init(m_aabb_min, m_aabb_max);
+    Vec3 projectile_min, projectile_max;
+    getProjectileAABB(&projectile_min, &projectile_max);
+    Physics::get()->init(projectile_min, projectile_max);
     m_track_mesh->createPhysicalBody(m_friction);
     m_gfx_effect_mesh->createCollisionShape();
 

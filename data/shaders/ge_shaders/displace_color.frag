@@ -588,6 +588,12 @@ void main()
 
     // Source pixel in the scene colour texture for this output pixel.
     vec2 src_px = frag_px;
+    vec3 fall_tint = lensFall(frag_px, src_px);
+    if (fall_tint.r < 0.0)
+    {
+        o_color = vec4(addFallFlash(vec3(0.0), frag_px), 1.0);
+        return;
+    }
     float distortion_strength;
     // Chromatic aberration of the lensed background (wormhole-style): radial
     // direction and fringe magnitude of the strongest lensing at this pixel.
@@ -708,6 +714,8 @@ void main()
     if (distortion_strength > 0.01)
         col *= (1.0 - distortion_strength * 0.4);
 
+    col *= fall_tint;
+
     // Kerr accretion disk, photon ring and lensed arcs (additive, computed
     // at the true pixel direction rather than the lens-warped lookup).
     col += kerrAccretion(frag_px);
@@ -818,7 +826,8 @@ void main()
     }
 
     // ---- Depth of field (dof.frag port) ----
-    if (u_camera.m_postfx_flags.z > 0.5)
+    // It would show the scene without the changes inside of a black hole
+    if (u_camera.m_postfx_flags.z > 0.5 && u_camera.m_fall[0].w <= 0.0)
         col = applyDOF(col, frag_px);
 
     // ---- Motion blur (reprojection-based, motion_blur.frag) ----
@@ -895,6 +904,7 @@ void main()
     }
 
     col = shadeGravWave(col, frag_px);
+    col = addFallFlash(col, frag_px);
 
     // ---- Vignette ----
     col *= getVignette((frag_px - vp_xy) / vp_wh);

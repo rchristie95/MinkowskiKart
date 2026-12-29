@@ -67,11 +67,16 @@ friend class KartRewinder;
      *  lands then. */
     bool m_thrown_back;
     Vec3 m_landing;
+    /** How far that is, see findLanding. This is saved, so that all computers use
+     *  the same. */
+    int  m_landing_steps;
 
     // ------------------------------------------------------------------------
     void restoreData(BareNetworkString* b);
     // ------------------------------------------------------------------------
     void findLanding();
+    // ------------------------------------------------------------------------
+    bool findRoad(int step, Vec3* road) const;
     // ------------------------------------------------------------------------
     void init(bool direct_hit, const Vec3& normal,
               const btTransform& reset_trans);
@@ -102,6 +107,9 @@ public:
     bool hasResetAlready() const;
     // ------------------------------------------------------------------------
     void throwBack();
+    // ------------------------------------------------------------------------
+    /** How far the kart that is drawn was already thrown back along the road. */
+    Vec3 getThrownOffset() const;
 
 };   // ExplosionAnimation
 #endif

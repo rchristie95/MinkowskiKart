@@ -34,6 +34,7 @@
 #include "karts/kart_properties.hpp"
 #include "karts/rescue_animation.hpp"
 #include "karts/skidding.hpp"
+#include "karts/swallowed_animation.hpp"
 #include "modes/soccer_world.hpp"
 #include "modes/tutorial_world.hpp"
 #include "physics/btKart.hpp"
@@ -518,16 +519,7 @@ void CameraNormal::updateRelativityCamera(float dt)
         }
     }
 
-    if (m_shake > 0.01f)
-    {
-        const float frame_time = Relativity::getFrameTime();
-        m_shake_time += frame_time;
-        m_shake *= expf(-SHAKE_DECAY * frame_time);
-        const float size = (m_rc_target - m_rc_pos).length() * SHAKE_ANGLE *
-            m_shake;
-        m_rc_target += (support_up * sinf(m_shake_time * 61.0f) +
-            support_right * sinf(m_shake_time * 47.0f + 1.0f)) * size;
-    }
+    m_rc_target += getShake() * (m_rc_target - m_rc_pos).length();
 
     m_camera->setPosition(core::vector3df(
         m_rc_pos.getX(), m_rc_pos.getY(), m_rc_pos.getZ()));
@@ -570,6 +562,29 @@ void CameraNormal::addRescueView()
     m_camera->setPosition(Vec3(position).toIrrVector());
     m_camera->setTarget(Vec3(target).toIrrVector());
 }   // addRescueView
+
+// ----------------------------------------------------------------------------
+/** The shake fades out in all modes of the camera. */
+void CameraNormal::updateShake()
+{
+    if (m_shake <= 0.01f)
+    {
+        m_shake = 0.0f;
+        return;
+    }
+    const float frame_time = Relativity::getFrameTime();
+    m_shake_time += frame_time;
+    m_shake *= expf(-SHAKE_DECAY * frame_time);
+}   // updateShake
+
+// ----------------------------------------------------------------------------
+/** How far the shake moves a target at a distance of 1 m. */
+btVector3 CameraNormal::getShake() const
+{
+    return (m_rc_up * sinf(m_shake_time * 61.0f) +
+        m_rc_up.cross(m_rc_forward) * sinf(m_shake_time * 47.0f + 1.0f)) *
+        (SHAKE_ANGLE * m_shake);
+}   // getShake
 
 // ----------------------------------------------------------------------------
 /** Shakes the cameras after a big impact, the more the closer it is. */
@@ -691,8 +706,11 @@ CameraNormal::CameraNormal(Camera::CameraType type,  int camera_index,
     m_rc_forward     = btVector3(0, 0, 1);
     m_rc_up          = btVector3(0, 1, 0);
     m_rc_initialized = false;
+    m_in_black_hole  = false;
     m_shake          = 0.0f;
     m_shake_time     = 0.0f;
+    m_waiting_position = btVector3(0, 0, 0);
+    m_is_waiting     = false;
     m_rescue_camera_blend = 0.0f;
     m_unturned_target = btVector3(0, 0, 0);
     m_has_unturned_target = false;
@@ -798,6 +816,8 @@ void CameraNormal::restart()
 {
     resetLook();
     m_has_unturned_target = false;
+    m_is_waiting = false;
+    m_shake = 0.0f;
     if (m_kart)
     {
         btTransform btt = m_kart->getSmoothedTrans();
@@ -947,6 +967,49 @@ void CameraNormal::getCameraSettings(Mode mode,
 }   // getCameraSettings
 
 //-----------------------------------------------------------------------------
+/** A kart that fell into a black hole takes its camera with it, until the black hole
+ *  evaporates. If the view from the inside can't be drawn, the camera stands still
+ *  and looks at the black hole.
+ *  \return False if the kart is not in a black hole. */
+bool CameraNormal::updateInBlackHole()
+{
+    SwallowedAnimation* fall = SwallowedAnimation::get(m_kart);
+    if (!fall)
+    {
+        if (m_in_black_hole)
+        {
+            m_in_black_hole = false;
+            m_camera->setUpVector(core::vector3df(0.0f, 1.0f, 0.0f));
+        }
+        return false;
+    }
+    m_in_black_hole = true;
+    // Afterwards the usual camera starts from the direction of the kart
+    m_rc_initialized = false;
+    m_is_waiting = false;
+    m_has_unturned_target = false;
+    m_rescue_camera_blend = 0.0f;
+    m_camera->setFOV(getBaseFov());
+#ifndef SERVER_ONLY
+    if (SP::hasBlackHoleInside())
+    {
+        btVector3 eye = toBt(m_camera->getPosition());
+        btVector3 target = toBt(m_camera->getTarget());
+        btVector3 up = toBt(m_camera->getUpVector());
+        float near_value = 1.0f;
+        fall->updateCamera(&eye, &target, &up, &near_value);
+        m_camera->setPosition(Vec3(eye).toIrrVector());
+        m_camera->setTarget(Vec3(target).toIrrVector());
+        m_camera->setUpVector(Vec3(up).toIrrVector());
+        m_camera->setNearValue(near_value);
+        return true;
+    }
+#endif
+    m_camera->setTarget(fall->getCentre().toIrrVector());
+    return true;
+}   // updateInBlackHole
+
+//-----------------------------------------------------------------------------
 /** Called once per time frame to move the camera to the right position.
  *  \param dt Time step.
  */
@@ -956,6 +1019,9 @@ void CameraNormal::update(float dt)
     if(!m_kart) return;
 
     m_camera->setNearValue(1.0f);
+    updateShake();
+    if (updateInBlackHole())
+        return;
     RescueAnimation* rescue_animation = m_kart->isInRescueAnimation()
         ? static_cast<RescueAnimation*>(m_kart->getKartAnimation()) : NULL;
     const float rescue_target = rescue_animation
@@ -981,6 +1047,7 @@ void CameraNormal::update(float dt)
             : NULL;
         if (!ea || ea->hasResetAlready())
         {
+            m_is_waiting = false;
             updateRelativityCamera(dt);
             if (m_rescue_camera_blend > 0.0f)
                 addRescueView();
@@ -992,8 +1059,28 @@ void CameraNormal::update(float dt)
         {
             m_rc_initialized = false;
             // The camera waits for the end of the explosion, but the player can
-            // still look around.
-            m_camera->setTarget(Vec3(m_unturned_target).toIrrVector());
+            // still look around. It only follows a kart that is thrown back.
+            if (!m_is_waiting)
+            {
+                m_is_waiting = true;
+                m_waiting_position = toBt(m_camera->getPosition());
+            }
+            btVector3 offset = ea->getThrownOffset();
+            btVector3 hit_point;
+            // Not into a wall behind it
+            if (offset.length2() > 0.01f && castDriveableSurfaceRay(
+                m_waiting_position, m_waiting_position + offset * 1.1f,
+                &hit_point, NULL))
+            {
+                offset *= std::min(1.0f, 0.8f *
+                    (float)(hit_point - m_waiting_position).length() /
+                    (float)offset.length());
+            }
+            const btVector3 position = m_waiting_position + offset;
+            const btVector3 target = m_unturned_target + offset;
+            m_camera->setPosition(Vec3(position).toIrrVector());
+            m_camera->setTarget(Vec3(target +
+                getShake() * (target - position).length()).toIrrVector());
             addLook();
         }
         // Debug: measures how close the camera is to the road
@@ -1010,6 +1097,8 @@ void CameraNormal::update(float dt)
     }
     // Start from the direction of the kart, e.g. after looking back
     m_rc_initialized = false;
+    m_is_waiting = false;
+    m_has_unturned_target = false;
 
     float above_kart, cam_angle, side_way, distance, cam_roll_angle;
     bool  smoothing;

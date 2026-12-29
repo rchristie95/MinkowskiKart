@@ -161,6 +161,7 @@ struct BlackHoleProjection
     float inclination;
     float spin;         // -1 to 1
     float phase;        // of the disk
+    vec3 catch_up;      // upwards if karts are at the horizon, otherwise 0
 };
 
 // Built once per output fragment in main and reused by the lens, emission,
@@ -208,6 +209,19 @@ BlackHoleProjection projectBlackHole(int index)
     bh.inclination = 0.42;
     bh.spin = clamp(u_camera.m_black_hole_spins[index].x, -1.0, 1.0);
     bh.phase = u_camera.m_black_hole_spins[index].y;
+    bh.catch_up = vec3(0.0);
+    vec2 catch_up = u_camera.m_black_hole_spins[index].zw;
+    if (catch_up.x > 0.5)
+    {
+        // See SP::getBlackHoleSpins
+        catch_up.x -= 2.0;
+        vec3 n = vec3(catch_up.x, 1.0 - abs(catch_up.x) - abs(catch_up.y),
+            catch_up.y);
+        float below = max(-n.y, 0.0);
+        n.x += n.x < 0.0 ? below : -below;
+        n.z += n.z < 0.0 ? below : -below;
+        bh.catch_up = normalize(n);
+    }
 
     float radius = u_camera.m_black_holes[index].w;
     if (radius <= 0.001)
@@ -342,6 +356,16 @@ float blackHoleSurfaceVisibility(vec2 px, BlackHoleProjection bh,
         return 1.0;
 
     vec3 surface_pos = viewPosAt(sample_px);
+    if (dot(bh.catch_up, bh.catch_up) > 0.5)
+    {
+        // Karts are seen in front of the shadow, frozen at the horizon. Everything
+        // else that is so close to it is the road below.
+        vec3 offset = (u_camera.m_inverse_view_matrix *
+            vec4(surface_pos, 1.0)).xyz - bh.apparent_pos;
+        if (length(offset) < 1.7 * world_radius &&
+            dot(offset, bh.catch_up) > -0.8 * world_radius)
+            return 0.0;
+    }
     if (surface_pos.z >= bh.view_z - world_radius * 10.0)
         return 1.0;
 
@@ -848,6 +872,86 @@ bool lensBlackHoles(vec2 frag_px, inout vec2 src_px,
         }
     }
     return in_event_horizon;
+}
+
+// ---- The view from the inside of a black hole ----
+// The driver falls towards the shadow below, which gets as large as half of the sky.
+// The light from the outside is squeezed into a band around it: it is blue and bright
+// along the shadow, and red and dark away from it.
+
+// The direction in which a pixel is seen, relative to the camera
+vec3 getViewRay(vec2 px)
+{
+    vec2 ndc = (px - u_camera.m_viewport.xy) / u_camera.m_viewport.zw * 2.0 - 1.0;
+    vec4 p = u_camera.m_inverse_projection_matrix * vec4(ndc, 0.5, 1.0);
+    return normalize(p.xyz / p.w);
+}
+
+// If a pixel belongs to a kart in the same black hole, which is drawn very close to
+// the camera
+bool isFallingKart(vec2 px)
+{
+    return length(viewPosAt(px)) < u_camera.m_fall[1].w;
+}
+
+// Changes src_px, the pixel of the scene that is seen at frag_px. Returns by what its
+// colour has to be multiplied, or a negative number in the shadow.
+vec3 lensFall(vec2 frag_px, inout vec2 src_px)
+{
+    vec4 lens = u_camera.m_fall[1];
+    if (u_camera.m_fall[0].w <= 0.0 || isFallingKart(frag_px))
+        return vec3(1.0);
+    vec3 axis = normalize((u_camera.m_view_matrix *
+        vec4(u_camera.m_fall[0].xyz, 0.0)).xyz);
+    vec3 ray = getViewRay(frag_px);
+    float cosine = clamp(dot(ray, axis), -1.0, 1.0);
+    float theta = acos(cosine);
+    float b = theta - u_camera.m_fall[0].w;
+    if (b < 0.0)
+        return vec3(-1.0);
+
+    vec3 aside = ray - axis * cosine;
+    aside = dot(aside, aside) > 1e-8 ? normalize(aside) :
+        normalize(cross(axis, vec3(0.3, 0.5, 0.8)));
+    float swirl = lens.y * lens.x * exp(-b / 0.5);
+    aside = aside * cos(swirl) + cross(axis, aside) * sin(swirl);
+    float bend = 0.65 * lens.x * exp(-b / 0.28);
+    vec2 low = u_camera.m_viewport.xy;
+    vec2 size = u_camera.m_viewport.zw;
+    // A kart in front of the scene must not be seen twice, so then the light comes
+    // from next to it
+    for (int i = 0; i < 6; i++)
+    {
+        float source = theta - bend * (1.0 - float(i) / 6.0);
+        vec3 from = axis * cos(source) + aside * sin(source);
+        vec4 clip = u_camera.m_projection_matrix * vec4(from, 1.0);
+        vec2 uv = clip.xy / max(clip.w, 0.05) * 0.5 + 0.5;
+        // Mirrored at the borders of the view
+        uv = 1.0 - abs(mod(uv, 2.0) - 1.0);
+        src_px = low + clamp(uv, 0.001, 0.999) * size;
+        if (!isFallingKart(src_px))
+            break;
+    }
+    float near_shadow = exp(-b / 0.33);
+    vec3 tint = mix(vec3(0.62, 0.30, 0.20), vec3(1.5, 1.95, 2.9), near_shadow);
+    // The edge of the shadow is smooth
+    tint *= smoothstep(0.0, 0.012, b);
+    return mix(vec3(1.0), tint, lens.x);
+}
+
+// The last changes of the picture for the view from the inside. The black hole
+// evaporates in a flash of Hawking radiation.
+vec3 addFallFlash(vec3 col, vec2 frag_px)
+{
+    // The light that falls in with the karts gets bluer and brighter. Without this,
+    // dark karts couldn't be seen in front of the shadow.
+    float strength = u_camera.m_fall[1].x;
+    if (strength > 0.0 && isFallingKart(frag_px))
+    {
+        vec3 lit = pow(max(col, vec3(0.0)), vec3(0.55)) * vec3(0.92, 1.0, 1.18);
+        col = mix(col, lit, strength);
+    }
+    return mix(col, vec3(0.65, 0.82, 1.25), clamp(u_camera.m_fall[1].z, 0.0, 1.0));
 }
 
 vec3 shadeGravWave(vec3 col, vec2 frag_px)

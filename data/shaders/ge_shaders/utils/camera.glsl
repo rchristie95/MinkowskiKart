@@ -50,6 +50,10 @@ layout(std140, set = 1, binding = 0) uniform CameraBuffer
     // How far the front of m_grav_wave is behind an undisturbed one, for 64
     // directions with 10 distances each
     vec4 m_grav_wave_delay[160];
-    // Of each black hole: [spin from -1 (left) to 1, phase of its disk, 0, 0]
+    // Of each black hole: [spin from -1 (left) to 1, phase of its disk, upwards if
+    // there are karts at its horizon (see SP::getBlackHoleSpins)]
     vec4 m_black_hole_spins[4];
+    // If the camera is in a black hole: [direction to the centre of the shadow in the
+    // world, its angle], [strength, swirl, flash, distance of what is in it, too]
+    vec4 m_fall[2];
 } u_camera;

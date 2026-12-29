@@ -34,7 +34,15 @@
 #include "tracks/track.hpp"
 #include "mini_glm.hpp"
 
+#include "tracks/drive_graph.hpp"
+#include <algorithm>
+#include <cmath>
 #include <cstring>
+
+/** An impact from ahead throws a kart back by up to so many steps of this length.
+ *  The number of steps is saved in three bits. */
+static const int   MAX_LANDING_STEPS = 4;
+static const float LANDING_STEP      = 2.0f;
 
 /** A static create function that does only create an explosion if
  *  the explosion happens to be close enough to affect the kart.
@@ -154,8 +162,13 @@ void ExplosionAnimation::restoreData(BareNetworkString* b)
             MiniGLM::decompressbtTransform(m_reset_trans_compressed);
     }
     init(direct_hit, normal, reset_transform);
-    if ((flags & 2) != 0)
-        throwBack();
+    if ((flags & 2) != 0 && m_reset_ticks == -1)
+    {
+        m_thrown_back   = true;
+        m_landing_steps = (flags >> 2) & 7;
+        if (m_landing_steps == 0 || !findRoad(m_landing_steps, &m_landing))
+            m_landing = m_created_transform.getOrigin();
+    }
 }   // restoreData
 
 // ----------------------------------------------------------------------------
@@ -171,32 +184,83 @@ void ExplosionAnimation::throwBack()
 }   // throwBack
 
 // ----------------------------------------------------------------------------
-/** Finds a place behind the kart where it can land. This only depends on the
- *  track and on where the kart was, so all computers find the same. */
+/** Finds the road behind the kart.
+ *  \param step How far behind it.
+ *  \return False if there is none, or if it is steep or resets karts. */
+bool ExplosionAnimation::findRoad(int step, Vec3* road) const
+{
+    const Vec3 back = Vec3(m_created_transform.getBasis().getColumn(2)) * -1.0f;
+    const Vec3 above = Vec3(m_created_transform.getOrigin()) + m_normal +
+        back * (LANDING_STEP * step);
+    btVector3 hit, normal;
+    const Material* material = NULL;
+    Track::getCurrentTrack()->getTriangleMesh().castRay(above,
+        above - m_normal * 2.5f, &hit, &material, &normal);
+    if (!material || normal.dot(m_normal) < 0.8f || material->isDriveReset())
+        return false;
+    *road = Vec3(hit) + m_normal * 0.05f;
+    return true;
+}   // findRoad
+
+// ----------------------------------------------------------------------------
+/** Finds a place behind the kart where it can land. It is not thrown through
+ *  walls or off the road. */
 void ExplosionAnimation::findLanding()
 {
     const Vec3 start = m_created_transform.getOrigin();
-    const Vec3 back = Vec3(m_created_transform.getBasis().getColumn(2)) * -1.0f;
-    const Vec3 from = start + m_normal;
+    const Vec3 back  = Vec3(m_created_transform.getBasis().getColumn(2)) * -1.0f;
+    const Vec3 right = m_created_transform.getBasis().getColumn(0);
     const TriangleMesh& mesh = Track::getCurrentTrack()->getTriangleMesh();
-    m_landing = start;
-    for (float distance = 2.0f; distance <= 8.0f; distance += 2.0f)
+    const float half_width  = 0.5f * m_kart->getKartWidth() + 0.1f;
+    const float half_length = 0.5f * m_kart->getKartLength();
+    const DriveGraph* graph = DriveGraph::get();
+    auto is_on_road = [graph](const Vec3& place)
     {
-        const Vec3 above = from + back * distance;
-        btVector3 hit, normal;
-        const Material* material = NULL;
-        // Not through a wall
-        mesh.castRay(from, above, &hit, &material);
-        if (material)
-            break;
-        mesh.castRay(above, above - m_normal * 2.5f, &hit, &material, &normal);
-        // Not off the road, onto a steep slope or into water
-        if (!material || normal.dot(m_normal) < 0.8f ||
-            material->isDriveReset())
-            break;
-        m_landing = Vec3(hit) + m_normal * 0.05f;
+        int sector = Graph::UNKNOWN_SECTOR;
+        graph->findRoadSector(place, &sector);
+        return sector != Graph::UNKNOWN_SECTOR;
+    };
+    const bool stay_on_road = graph && is_on_road(start);
+    m_landing = start;
+    m_landing_steps = 0;
+    for (int step = 1; step <= MAX_LANDING_STEPS; step++)
+    {
+        // Not through a wall, also if it is low or at the side
+        const float length = LANDING_STEP * step + half_length;
+        for (int i = 0; i < 6; i++)
+        {
+            const Vec3 from = start + m_normal * (i < 3 ? 1.0f : 0.35f) +
+                right * (half_width * (i % 3 - 1));
+            btVector3 hit, normal;
+            const Material* material = NULL;
+            mesh.castRay(from, from + back * length, &hit, &material, &normal);
+            // The road can also go up there
+            if (material && std::fabs(normal.dot(m_normal)) < 0.8f)
+                return;
+        }
+        Vec3 road;
+        if (!findRoad(step, &road) || (stay_on_road && !is_on_road(road)))
+            return;
+        m_landing = road;
+        m_landing_steps = step;
     }
 }   // findLanding
+
+// ----------------------------------------------------------------------------
+Vec3 ExplosionAnimation::getThrownOffset() const
+{
+    if (!m_thrown_back)
+        return Vec3(0.0f, 0.0f, 0.0f);
+    const Vec3 thrown = m_landing - Vec3(m_created_transform.getOrigin());
+    const float length2 = thrown.length2();
+    if (length2 < 0.01f)
+        return Vec3(0.0f, 0.0f, 0.0f);
+    // Without the flight upwards
+    const Vec3 along = m_kart->getSmoothedXYZ() -
+        Vec3(m_created_transform.getOrigin());
+    const float f = (along - m_normal * along.dot(m_normal)).dot(thrown) / length2;
+    return thrown * std::max(0.0f, std::min(1.0f, f));
+}   // getThrownOffset
 
 //-----------------------------------------------------------------------------
 ExplosionAnimation::~ExplosionAnimation()
@@ -229,6 +293,7 @@ void ExplosionAnimation::init(bool direct_hit, const Vec3& normal,
 {
     m_direct_hit = direct_hit;
     m_thrown_back = false;
+    m_landing_steps = 0;
     m_reset_ticks = -1;
     float timer = m_kart->getKartProperties()->getExplosionDuration();
     m_normal = normal;
@@ -367,7 +432,8 @@ bool ExplosionAnimation::hasResetAlready() const
 void ExplosionAnimation::saveState(BareNetworkString* buffer)
 {
     AbstractKartAnimation::saveState(buffer);
-    buffer->addUInt8((m_direct_hit ? 1 : 0) | (m_thrown_back ? 2 : 0));
+    buffer->addUInt8((m_direct_hit ? 1 : 0) | (m_thrown_back ? 2 : 0) |
+        (m_landing_steps << 2));
     if (RaceManager::get()->getMinorMode() ==
         RaceManager::MINOR_MODE_CAPTURE_THE_FLAG && m_direct_hit)
     {

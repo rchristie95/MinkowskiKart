@@ -28,6 +28,7 @@ struct EffectCamera
     vec4 m_black_holes[4];
     vec4 m_black_hole_lasers[4];
     vec4 m_black_hole_spins[4];
+    vec4 m_fall[2];
     vec4 m_warp_bubbles[6];
     vec4 m_grav_wave;
     vec4 m_grav_wave_light;
@@ -61,6 +62,7 @@ void initEffectCamera()
         u_camera.m_black_hole_lasers[i] = vec4(0.0);
         u_camera.m_black_hole_spins[i] = vec4(0.0);
     }
+    u_camera.m_fall[0] = u_camera.m_fall[1] = vec4(0.0);
     for (int i = 0; i < 6; i++)
         u_camera.m_warp_bubbles[i] = vec4(0.0);
     u_camera.m_compactification = vec4(0.0);
@@ -70,6 +72,7 @@ void initEffectCamera()
     u_camera.m_previous_pv_matrix = u_previous_projection_view_matrix;
     u_camera.m_black_hole_lasers = u_black_hole_lasers;
     u_camera.m_black_hole_spins = u_black_hole_spins;
+    u_camera.m_fall = u_fall;
     u_camera.m_warp_bubbles = u_warp_bubbles;
     u_camera.m_compactification = vec4(0.0, u_kart_position.xyz);
     u_camera.m_postfx_flags2 = vec4(0.0, 0.0, u_effect_params.x,
@@ -128,6 +131,12 @@ void main()
 
     // ---- Black holes and warp bubbles bend the light ----
     vec2 src_px = frag_px;
+    vec3 fall_tint = lensFall(frag_px, src_px);
+    if (fall_tint.r < 0.0)
+    {
+        FragColor = vec4(addFallFlash(vec3(0.0), frag_px), 1.0);
+        return;
+    }
     float distortion_strength;
     vec2 fringe_direction;
     float fringe;
@@ -301,9 +310,11 @@ void main()
     // -----------------------------------------------------------------
 
     vec3 result = shiftScene(gradeColor(filmicToneMap(col.rgb)), uv);
+    result *= fall_tint;
     result += kerrAccretion(frag_px);
     result = addBlackHoleLasers(result, frag_px);
     result = shadeGravWave(result, frag_px);
+    result = addFallFlash(result, frag_px);
 
     result *= mix(1.0, getVignette(frag_px / u_screen), vignette_weight);
 

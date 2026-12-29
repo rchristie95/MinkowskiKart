@@ -65,6 +65,12 @@ private:
      *  Then it doesn't move any more, and will evaporate soon. */
     int  m_catch_ticks;
 
+    /** Upwards at the place where it stays then. */
+    btVector3 m_catch_up;
+
+    /** The direction in which all its karts will look when they are free. */
+    btVector3 m_catch_forward;
+
     /** How long it is in the ring, in seconds on the clock of the driver. */
     float m_ring_time;
 
@@ -82,6 +88,7 @@ private:
     bool  isInTrack() const;
     float getAge() const;
     float getLifeTime() const;
+    float getEvaporationTime() const;
     float getRemainder() const;
     void  setLifespan();
     bool  swallow(AbstractKart* kart);

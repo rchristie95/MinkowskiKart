@@ -135,10 +135,13 @@ struct PowerupDemo
     float        m_drive_delay;
     float        m_duration;
 };   // struct PowerupDemo
+/** Real time after which the demo of the black hole ends in any case. */
+const float MAX_DEMO_FALL_TIME = 50.0f;
+
 const PowerupDemo POWERUP_DEMOS[] =
 {
     { PowerupManager::POWERUP_ASTEROID,           18.0f, 6.0f, -1.0f, 14.0f },
-    { PowerupManager::POWERUP_BLACK_HOLE,         32.0f, 7.0f, -1.0f, 10.0f },
+    { PowerupManager::POWERUP_BLACK_HOLE,         32.0f, 7.0f, -1.0f, 14.0f },
     { PowerupManager::POWERUP_ZIPPER,              0.0f, 6.0f,  0.0f, 14.0f },
     { PowerupManager::POWERUP_PHOTON,             7.0f, 8.0f, -1.0f, 12.0f },
     { PowerupManager::POWERUP_SUPER_POSITION,      0.0f, 6.0f,  4.0f, 18.0f },
@@ -1391,6 +1394,7 @@ void TutorialWorld::updateDemo()
 #endif
         m_demo_used = true;
         m_demo_time = StkTime::getRealTime();
+        m_demo_fall_end = -1.0;
         player->setPowerup(m_demo, 1);
         player->getPowerup()->use();
         player->setPowerup(PowerupManager::POWERUP_NOTHING, 0);
@@ -1407,9 +1411,32 @@ void TutorialWorld::updateDemo()
     {
         // Shows the whole bar first. The other kart is straight ahead.
         BlackHole* hole = BlackHole::getHeld(player);
-        if (hole && hole->getSwings() > 1.0f && hole->getSpin() == 0.0f)
+        if (hole && hole->getSwings() > 2.0f && hole->getSpin() == 0.0f)
+        {
             hole->release();
+            MessageQueue::discardStatic();
+            MessageQueue::addStatic(MessageQueue::MT_GENERIC,
+                _("Whoever falls in seems to freeze at the horizon,\n"
+                  "and gets out when the black hole evaporates."));
+        }
     }
+
+#ifndef SERVER_ONLY
+    // The player sees later that the other kart is free again
+    if (m_demo == PowerupManager::POWERUP_BLACK_HOLE && other)
+    {
+        const double now = stk_config->ticks2Time(getTicksSinceStart());
+        if (other->isSwallowed())
+        {
+            m_demo_fall     = other->getXYZ();
+            m_demo_fall_end = now;
+        }
+        const double SHOWN_AFTER = 0.4;
+        if (m_demo_fall_end >= 0.0 && time < MAX_DEMO_FALL_TIME &&
+            !SP::isEventSeen(m_demo_fall, m_demo_fall_end + SHOWN_AFTER, player))
+            return;
+    }
+#endif
 
     if ((time < demo->m_duration && !(is_photon && ahead > DEMO_PHOTON_AHEAD)) ||
         player->getKartAnimation() ||

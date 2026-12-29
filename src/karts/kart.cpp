@@ -1848,7 +1848,8 @@ void Kart::update(int ticks)
 
     if(!m_controls.getFire()) m_fire_clicked = 0;
 
-    BlackHole* held_hole = m_controls.getFire() && !m_fire_clicked ?
+    BlackHole* held_hole = m_controls.getFire() && !m_fire_clicked &&
+        (!m_kart_animation || isInCannonAnimation()) ?
         BlackHole::getHeld(this) : NULL;
     if (held_hole)
     {
@@ -1963,7 +1964,9 @@ void Kart::update(int ticks)
     }   // if there is material
     PROFILER_POP_CPU_MARKER();
 
-    Track::getCurrentTrack()->getItemManager()->checkItemHit(this);
+    // Its body is still where it fell into the black hole
+    if (!isSwallowed())
+        Track::getCurrentTrack()->getItemManager()->checkItemHit(this);
 
     const bool emergency = has_animation_before;
 
@@ -2671,6 +2674,10 @@ void Kart::updateNitro(int ticks)
         if (m_controls.getNitro() && m_min_nitro_ticks <= 0)
             m_min_nitro_ticks = 1;
     }
+
+    // It has no effect in a black hole
+    if (isSwallowed())
+        m_min_nitro_ticks = 0;
 
     bool rewinding = RewindManager::get()->isRewinding();
     bool increase_speed = (m_min_nitro_ticks > 0 && isOnGround());

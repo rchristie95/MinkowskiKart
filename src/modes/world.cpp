@@ -116,6 +116,9 @@ public:
     {
         AI::update(ticks);
         static const bool look_back = getenv("MK_TEST_LOOK_BACK") != NULL;
+        // Also uses power-ups backwards
+        if (look_back)
+            this->m_controls->setLookBack(true);
         for (unsigned i = 0; look_back && i < Camera::getNumCameras(); i++)
         {
             Camera *camera = Camera::getCamera(i);

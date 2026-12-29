@@ -600,11 +600,13 @@ void RaceGUI::drawGlobalTimer()
         elapsed_time = dynamic_cast<TutorialWorld*>(World::getWorld())
                      ->getLessonRoadTime();
     }
-    if (Camera::getNumCameras() == 1)
-    {
-        elapsed_time = (float)SwallowedAnimation::getOutsideTime(
-            Camera::getCamera(0)->getKart(), elapsed_time);
-    }
+    // How much older the track seems to be for a driver in a black hole. Only the
+    // time that is shown changes.
+    const float older = Camera::getNumCameras() != 1 ? 0.0f :
+        (float)SwallowedAnimation::getOutsideTime(
+            Camera::getCamera(0)->getKart(), 0.0);
+    bool counts_down =
+        World::getWorld()->getClockMode() == WorldStatus::CLOCK_COUNTDOWN;
     // In linear mode with a time target, the internal time
     // still counts up but needs to be displayed down.
     if (RaceManager::get()->hasTimeTarget() &&
@@ -612,10 +614,18 @@ void RaceGUI::drawGlobalTimer()
     {
         float time_target = RaceManager::get()->getTimeTarget();
         elapsed_time = time_target - elapsed_time;
+        counts_down = true;
     }
 
+    float shown_time = elapsed_time;
+    if (older > 0.0f)
+    {
+        shown_time = counts_down ? std::max(0.0f, elapsed_time - older) :
+                                   elapsed_time + older;
+    }
     elapsed_time *= (float)Relativity::getRaceTimeScale();
-    sw = core::stringw (StringUtils::timeToString(elapsed_time).c_str() );
+    shown_time   *= (float)Relativity::getRaceTimeScale();
+    sw = core::stringw (StringUtils::timeToString(shown_time).c_str() );
 
     // Use colors to draw player attention to countdowns in challenges and FTL
     if (RaceManager::get()->hasTimeTarget())

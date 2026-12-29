@@ -64,8 +64,11 @@ float m_black_hole_lasers[16];
 // How far the front of the gravitational wave is behind an undisturbed one, for
 // 64 directions with 10 distances each
 float m_grav_wave_delay[GRAV_WAVE_DELAYS];
-// Of each black hole: [spin from -1 (left) to 1, phase of its disk, 0, 0]
+// Of each black hole: [spin from -1 (left) to 1, phase of its disk, upwards if
+// there are karts at its horizon (see SP::getBlackHoleSpins)]
 float m_black_hole_spins[16];
+// If the camera is in a black hole, see SP::getBlackHoleFall
+float m_fall[8];
 
 GEVulkanCameraUBO()
 {
@@ -87,6 +90,7 @@ GEVulkanCameraUBO()
     memset(m_black_hole_lasers, 0, sizeof(m_black_hole_lasers));
     memset(m_grav_wave_delay, 0, sizeof(m_grav_wave_delay));
     memset(m_black_hole_spins, 0, sizeof(m_black_hole_spins));
+    memset(m_fall, 0, sizeof(m_fall));
     // Sane style defaults for cameras that are never fed per frame
     // (RTT previews, menus)
     m_beauty_params[0] = 2.2f;
@@ -157,9 +161,13 @@ public:
     void setBlackHoleLasers(const float* data)
                       { memcpy(m_ubo_data.m_black_hole_lasers, data, 64); }
     // ------------------------------------------------------------------------
-    // 4x [spin, phase of the disk, 0, 0], for the same slots
+    // 4x [spin, phase of the disk, upwards], for the same slots
     void setBlackHoleSpins(const float* data)
                       { memcpy(m_ubo_data.m_black_hole_spins, data, 64); }
+    // ------------------------------------------------------------------------
+    // The view from the inside of a black hole, or 0
+    void setBlackHoleFall(const float* data)
+                                  { memcpy(m_ubo_data.m_fall, data, 32); }
     // ------------------------------------------------------------------------
     void setGravWaveDelay(const float* data)
     {

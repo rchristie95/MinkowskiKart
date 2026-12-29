@@ -833,8 +833,8 @@ bool Flyable::updateAndDelete(int ticks)
     //Vec3 xyz=getBody()->getWorldTransform().getOrigin();
     const Vec3 &xyz=getXYZ();
     // Check if the flyable is outside of the track. If so, explode it.
-    const Vec3 *min, *max;
-    Track::getCurrentTrack()->getAABB(&min, &max);
+    Vec3 min, max;
+    Track::getCurrentTrack()->getProjectileAABB(&min, &max);
 
     // I have seen that the bullet AABB can be slightly different from the
     // one computed here - I assume due to minor floating point errors
@@ -848,8 +848,8 @@ bool Flyable::updateAndDelete(int ticks)
     assert(!std::isnan(xyz.getX()));
     assert(!std::isnan(xyz.getY()));
     assert(!std::isnan(xyz.getZ()));
-    if(xyz[0]<(*min)[0]+eps || xyz[2]<(*min)[2]+eps || xyz[1]<(*min)[1]+eps ||
-       xyz[0]>(*max)[0]-eps || xyz[2]>(*max)[2]-eps || xyz[1]>(*max)[1]-eps   )
+    if(xyz[0]<min[0]+eps || xyz[2]<min[2]+eps || xyz[1]<min[1]+eps ||
+       xyz[0]>max[0]-eps || xyz[2]>max[2]-eps || xyz[1]>max[1]-eps   )
     {
         hit(NULL);    // flyable out of track boundary
         return true;
@@ -1014,6 +1014,12 @@ bool Flyable::isOwnerImmunity(const AbstractKart* kart_hit) const
         kart_hit == m_owner            &&
         (int)m_ticks_since_thrown < stk_config->time2Ticks(2.0f);
 }   // isOwnerImmunity
+
+// ----------------------------------------------------------------------------
+Vec3 Flyable::getTerrainUp() const
+{
+    return Vec3(MiniGLM::decompressVector3(m_compressed_gravity_vector)) * -1.0f;
+}   // getTerrainUp
 
 // ----------------------------------------------------------------------------
 /** Callback from the physics in case that a kart or physical object is hit.

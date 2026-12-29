@@ -63,6 +63,7 @@ private:
     btVector3       m_rc_forward;       // forward direction of the kart
     btVector3       m_rc_up;            // upward direction of the kart/road normal
     bool            m_rc_initialized;   // false until first update seeds the state
+    bool            m_in_black_hole;    // if the last update was in a black hole
     float           m_rescue_camera_blend;
 
     /** How far the player has turned the view, to the right and up (radians). */
@@ -73,12 +74,19 @@ private:
     btVector3       m_unturned_target;
     bool            m_has_unturned_target;
 
+    /** Where the camera waits for the end of an explosion. */
+    btVector3       m_waiting_position;
+    bool            m_is_waiting;
+
     /** How much the camera shakes, from 0 to 1, and the time for that. */
     float           m_shake;
     float           m_shake_time;
 
     void updateRelativityCamera(float dt);
+    void updateShake();
+    btVector3 getShake() const;
     void addRescueView();
+    bool updateInBlackHole();
     void addLook();
     void moveCamera(float dt, bool smooth, float above_kart,
                     float cam_angle, float distance);

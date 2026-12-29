@@ -105,8 +105,11 @@ inline float3 getKartDopplerTint(constant CameraBuffer& u_camera,
 {
     float doppler = getObjectDoppler(relativity_flag);
     if (doppler < 0.01 || !relativityVisualsEnabled(u_camera) ||
-        u_relativity_params.y < 2.5)
+        (u_relativity_params.y > 1.0005 && u_relativity_params.y < 2.5))
         return float3(1.0);
+    if (u_relativity_params.y < 1.0005)
+        return mix(float3(1.0), float3(2.6, 0.5, 0.1),
+                   clamp(-log2(doppler), 0.0, 1.0));
     float shift = clamp(log2(doppler), -1.3, 1.3);
     return exp2(shift * float3(0.05, 0.5, 1.05));
 }

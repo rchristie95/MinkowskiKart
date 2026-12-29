@@ -117,6 +117,9 @@ private:
      *  which this part of the demo started. */
     bool        m_demo_used;
     double      m_demo_time;
+    /** Where the other kart was in a black hole, and until when (world time). */
+    Vec3        m_demo_fall;
+    double      m_demo_fall_end;
 
     /** Real time at which the player last had a power-up to try. */
     double      m_try_empty;

@@ -57,6 +57,7 @@
 #include "karts/abstract_kart.hpp"
 #include "karts/kart.hpp"
 #include "karts/kart_model.hpp"
+#include "karts/swallowed_animation.hpp"
 #include "modes/world.hpp"
 #include "relativity/observer_snapshot.hpp"
 #include "relativity/relativistic_state.hpp"
@@ -100,9 +101,10 @@ namespace
 {
 const size_t SP_MATRIX_UBO_BASE_FLOATS = 16 * 9 + 2;
 // Previous projection view matrix, kart position and time, parameters,
-// 6 warp bubbles, 4 lasers, delay of the gravitational wave, 4 spins
+// 6 warp bubbles, 4 lasers, delay of the gravitational wave, 4 spins, view from the
+// inside of a black hole
 const size_t SP_EFFECT_UBO_FLOAT_COUNT = 16 + 4 + 4 + 24 + 16 + 640 +
-                                        16;
+                                        16 + 8;
 const size_t SP_MATRIX_UBO_FLOATS = 220 + SP_EFFECT_UBO_FLOAT_COUNT;
 const size_t SP_RELATIVITY_UBO_FLOAT_OFFSET = 146;
 const size_t SP_RELATIVITY_UBO_FLOAT_COUNT = 74; // +16 black_holes[4], +4 wormhole, +36 grav_wave
@@ -169,6 +171,8 @@ struct KartSample
     bool         m_shielded;
     // If it came through a wormhole just before
     bool         m_jumped = false;
+    // If it got out of a black hole just before
+    bool         m_freed = false;
     // Only for the result of findSeenSamples: the speed of light there at that
     // time, and if the light arrives now
     float        m_c_light = 0.0f;
@@ -595,15 +599,58 @@ std::unordered_map<scene::ISceneNode*, Projectile> g_projectiles;
 // so several can be active at once.
 struct BlackHoleLens
 {
+    // World time
+    double          m_time;
     // Relative to the projectile
     core::vector3df m_offset;
     float           m_radius;
     float           m_spin;
     float           m_disk_phase;
+    // Upwards, if there are karts at its horizon. Otherwise 0.
+    btVector3       m_catch_up;
 };   // struct BlackHoleLens
-std::map<const scene::ISceneNode*, BlackHoleLens> g_black_hole_lenses;
+// Its past, because its size is also seen later
+std::map<const scene::ISceneNode*, std::deque<BlackHoleLens> > g_black_hole_lenses;
+// When the light of projectiles that the current camera sees was emitted
+std::map<const scene::ISceneNode*, double> g_projectile_seen_times;
+
+// How a black hole was at some time
+BlackHoleLens getLensAt(const std::deque<BlackHoleLens>& lenses, double time)
+{
+    if (time >= lenses.back().m_time)
+        return lenses.back();
+    auto after = std::lower_bound(lenses.begin(), lenses.end(), time,
+        [](const BlackHoleLens& lens, double t) { return lens.m_time < t; });
+    if (after == lenses.begin())
+        return lenses.front();
+    const BlackHoleLens& before = *(after - 1);
+    const float part = (float)((time - before.m_time) /
+        std::max(1.0e-6, after->m_time - before.m_time));
+    BlackHoleLens lens = before;
+    lens.m_radius     += (after->m_radius - before.m_radius) * part;
+    lens.m_disk_phase += (after->m_disk_phase - before.m_disk_phase) * part;
+    return lens;
+}   // getLensAt
+
+// How a black hole was when the light was emitted that the current camera sees
+BlackHoleLens getSeenLens(const scene::ISceneNode* node,
+                          const std::deque<BlackHoleLens>& lenses)
+{
+    auto it = g_projectile_seen_times.find(node);
+    return it == g_projectile_seen_times.end() ? lenses.back() :
+                                                 getLensAt(lenses, it->second);
+}   // getSeenLens
 // The black holes that the shader knows, in the order of the last camera
 std::array<const scene::ISceneNode*, 4> g_black_hole_slots = {{ }};
+
+// What the current camera sees in a black hole, see getBlackHoleFall
+std::array<float, 8> g_black_hole_fall = {{ }};
+// Until when the kart of each camera was in a black hole that evaporated
+std::array<double, MAX_PLAYER_COUNT> g_black_hole_fall_end = {{ }};
+/** Karts that fell into a black hole, by their scene node. This is kept until its
+ *  light has arrived, also if the kart is free again. */
+std::map<const scene::ISceneNode*,
+         std::vector<SwallowedAnimation::FrozenKart> > g_frozen_karts;
 
 // The beam from a kart to its black hole
 struct BlackHoleLaser
@@ -801,10 +848,13 @@ bool isWayThroughThroat(const btVector3& from, const btVector3& to,
     return false;
 }   // isWayThroughThroat
 
-// Remembers where a kart is drawn in the world frame
-void addKartSample(std::deque<KartSample>& history, const KartSample& new_sample)
+// Remembers where a kart is drawn in the world frame. The light from before a jump
+// is forgotten, unless keep_all is set.
+void addKartSample(std::deque<KartSample>& history, const KartSample& new_sample,
+                   bool keep_all = false)
 {
     KartSample sample = new_sample;
+    sample.m_freed = keep_all;
     if (!history.empty())
     {
         const KartSample& last = history.back();
@@ -815,6 +865,7 @@ void addKartSample(std::deque<KartSample>& history, const KartSample& new_sample
         if (dt >= 0.0 && dt < 1.0e-5)
         {
             sample.m_jumped = last.m_jumped;
+            sample.m_freed  = last.m_freed || sample.m_freed;
             history.pop_back();
         }
         // A new race, or the kart was moved (e.g. a rescue)
@@ -824,7 +875,7 @@ void addKartSample(std::deque<KartSample>& history, const KartSample& new_sample
             // Light from before a wormhole is still on its way
             sample.m_jumped = dt > 0.0 && isWayThroughThroat(last.m_position,
                 sample.m_position, speed * (float)dt);
-            if (!sample.m_jumped)
+            if (!sample.m_jumped && !(keep_all && dt > 0.0))
                 history.clear();
         }
     }
@@ -1177,12 +1228,12 @@ bool getOwnSeenSample(const std::deque<KartSample>& history,
                       const btVector3& eye, double now, KartSample* seen)
 {
     // The space in a bubble moves together with the kart, the camera and the
-    // light between them. A wormhole moves all of them, too. So only what
-    // happened since then matters.
+    // light between them. A wormhole moves all of them, too, and so does the way
+    // out of a black hole. So only what happened since then matters.
     size_t first = history.size() - 1;
     if (history.size() < 2 || history[first].m_shielded)
         return false;
-    while (first > 0 && !history[first].m_jumped &&
+    while (first > 0 && !history[first].m_jumped && !history[first].m_freed &&
            !history[first - 1].m_shielded)
         first--;
     const LightPath& light = getLightPath();
@@ -1252,7 +1303,8 @@ float getImageLength(float approach, float drawn_approach)
 // with the old one. The shader only knows the new one, so it gets a velocity
 // that is the same part of it, and a position for the time it assumes.
 KartImage updateKartImage(const KartSample& now, const KartSample& seen,
-                          const btVector3& eye, float c_light)
+                          const btVector3& eye, float c_light,
+                          float size = 1.0f)
 {
     KartImage image;
     image.m_doppler = 0.0f;
@@ -1287,6 +1339,7 @@ KartImage updateKartImage(const KartSample& now, const KartSample& seen,
         if (!seen.m_shielded)
             length /= std::max(1.0f, seen.m_gamma);
     }
+    scale *= size;
     const btMatrix3x3 shape(length < 0.0f ? -scale : scale, 0.0f, 0.0f,
                             0.0f, scale, 0.0f,
                             0.0f, 0.0f, length * scale);
@@ -1445,6 +1498,23 @@ bool isAtOwnKart(Camera* camera, const btVector3& position)
         3.0f;
 }   // isAtOwnKart
 
+// If the driver of a camera got out of the black hole at this position.
+bool wasInHole(Camera* camera, const btVector3& position, double now)
+{
+    if (!camera || !camera->getKart() ||
+        camera->getType() == Camera::CM_TYPE_END)
+        return false;
+    auto it = g_frozen_karts.find(camera->getKart()->getNode());
+    if (it == g_frozen_karts.end())
+        return false;
+    for (const SwallowedAnimation::FrozenKart& fall : it->second)
+    {
+        if (now >= fall.m_end_time && fall.m_centre.distance2(position) < 1.0f)
+            return true;
+    }
+    return false;
+}   // wasInHole
+
 // Finds out where the current camera sees a projectile, see the same for karts
 // in updateRelativityKartVelocities.
 void updateProjectileImage(scene::ISceneNode* node, Projectile* projectile,
@@ -1491,19 +1561,31 @@ void updateProjectileImage(scene::ISceneNode* node, Projectile* projectile,
     if (!has_ended || !all_passed || is_seen)
         projectile->m_gone = false;
     bool is_old = false;
-    if (has_ended && isAtOwnKart(camera, history.back().m_position))
+    if (has_ended && (isAtOwnKart(camera, history.back().m_position) ||
+        wasInHole(camera, history.back().m_position, now)))
         is_seen = false;
     // A long life is not remembered completely
     if (!has_ended && !is_seen && now - projectile->m_launch_time >
         MAX_KART_HISTORY && is_older)
         is_seen = is_old = true;
 
+    if (!seen_samples.empty())
+        g_projectile_seen_times[node] = seen_samples[0].m_time;
     for (size_t i = 0; i < seen_samples.size(); i++)
     {
         KartSample at_camera = sample;
         at_camera.m_time = seen_now;
+        // Without advanced lighting it is a sphere, which had another size then
+        float size = 1.0f;
+        auto lenses = g_black_hole_lenses.find(node);
+        if (lenses != g_black_hole_lenses.end() &&
+            lenses->second.back().m_radius > 0.0f)
+        {
+            size = getLensAt(lenses->second, seen_samples[i].m_time).m_radius /
+                lenses->second.back().m_radius;
+        }
         KartImage image = updateKartImage(at_camera, seen_samples[i], eye,
-                                          c_light);
+                                          c_light, size);
         image.m_doppler = getKartDoppler(seen_samples[i], state, eye, c_light);
         if (!is_seen || !(seen_samples[i].m_is_seen || is_old))
             image.m_hidden_bubble = node;
@@ -1558,6 +1640,7 @@ void removeProjectile(scene::ISceneNode* node, bool remove_node)
     g_kart_root_velocities.erase(node);
     g_seen_karts.erase(node);
     g_black_hole_lenses.erase(node);
+    g_projectile_seen_times.erase(node);
     if (remove_node)
         node->remove();
 }   // removeProjectile
@@ -1771,6 +1854,17 @@ bool hasDopplerPass()
     return CVS->isDeferredEnabled();
 }   // hasDopplerPass
 
+// The animation of the kart of a camera if this camera is with it in a black hole
+const SwallowedAnimation* getInsideView(Camera* camera)
+{
+    if (!camera || camera->getType() == Camera::CM_TYPE_END ||
+        !hasBlackHoleInside() || PhotoFinish::isPlaying())
+        return NULL;
+    const SwallowedAnimation* fall =
+        SwallowedAnimation::get(camera->getKart());
+    return fall && fall->hasView() ? fall : NULL;
+}   // getInsideView
+
 std::array<float, SP_RELATIVITY_UBO_FLOAT_COUNT> buildRelativityUBOTail(
     unsigned player_index)
 {
@@ -1824,6 +1918,12 @@ std::array<float, SP_RELATIVITY_UBO_FLOAT_COUNT> buildRelativityUBOTail(
     {
         if (bh_slot >= 4)
             break;
+        const BlackHoleLens lens = getSeenLens(p.first, p.second);
+        // It is all around a camera that is in it
+        const SwallowedAnimation* fall = getInsideView(camera);
+        if (fall && fall->isInHoleAt(
+            Vec3(p.first->getPosition() + lens.m_offset)))
+            continue;
         // The shader applies only the aberration
         core::vector3df hole = p.first->getPosition();
         auto image = g_kart_images.find(p.first);
@@ -1837,11 +1937,11 @@ std::array<float, SP_RELATIVITY_UBO_FLOAT_COUNT> buildRelativityUBOTail(
                 observer_position;
             hole = Vec3(seen).toIrrVector();
         }
-        hole += p.second.m_offset;
+        hole += lens.m_offset;
         tail[18 + bh_slot * 4 + 0] = hole.X;
         tail[18 + bh_slot * 4 + 1] = hole.Y;
         tail[18 + bh_slot * 4 + 2] = hole.Z;
-        tail[18 + bh_slot * 4 + 3] = p.second.m_radius;
+        tail[18 + bh_slot * 4 + 3] = lens.m_radius;
         g_black_hole_slots[bh_slot] = p.first;
         bh_slot++;
     }
@@ -1885,17 +1985,26 @@ std::array<float, 74> getRelativityUBOTail(unsigned player_index)
  *  \param offset Position of the lens relative to the projectile.
  *  \param spin From -1 (to the left, i.e. counterclockwise from above) to 1.
  *  \param disk_phase By how much the disk was turned: the spin times the time.
+ *  \param catch_up Upwards, if karts are frozen at its horizon.
  *  \return False if the renderer can't draw it. */
 bool setBlackHoleLens(const scene::ISceneNode* node,
                       const irr::core::vector3df& offset, float radius,
-                      float spin, float disk_phase)
+                      float spin, float disk_phase, const btVector3* catch_up)
 {
     BlackHoleLens lens;
     lens.m_offset = offset;
     lens.m_radius = radius;
     lens.m_spin = spin;
     lens.m_disk_phase = disk_phase;
-    g_black_hole_lenses[node] = lens;
+    lens.m_catch_up = catch_up ? *catch_up : btVector3(0.0f, 0.0f, 0.0f);
+    lens.m_time = getDrawnWorldTime();
+    std::deque<BlackHoleLens>& lenses = g_black_hole_lenses[node];
+    // Also after a rewind
+    while (!lenses.empty() && lenses.back().m_time >= lens.m_time)
+        lenses.pop_back();
+    lenses.push_back(lens);
+    while (lens.m_time - lenses.front().m_time > MAX_KART_HISTORY)
+        lenses.pop_front();
     return hasDopplerPass();
 }   // setBlackHoleLens
 
@@ -1946,8 +2055,10 @@ void getBlackHoleLasers(float* out)
 }   // getBlackHoleLasers
 
 // ----------------------------------------------------------------------------
-/** Writes [spin, phase of the disk, 0, 0] of the 4 black holes of
- *  getRelativityUBOTail, which has to be called before. */
+/** Writes [spin, phase of the disk, up, up] of the 4 black holes of
+ *  getRelativityUBOTail, which has to be called before. If there are karts at the
+ *  horizon, the last two are the upwards direction as an octahedral vector, and the
+ *  first of them is increased by 2. Otherwise they are 0. */
 void getBlackHoleSpins(float* out)
 {
     std::fill(out, out + 16, 0.0f);
@@ -1956,10 +2067,40 @@ void getBlackHoleSpins(float* out)
         auto it = g_black_hole_lenses.find(g_black_hole_slots[i]);
         if (it == g_black_hole_lenses.end())
             continue;
-        out[i * 4 + 0] = it->second.m_spin;
-        out[i * 4 + 1] = it->second.m_disk_phase;
+        const BlackHoleLens lens = getSeenLens(it->first, it->second);
+        out[i * 4 + 0] = lens.m_spin;
+        out[i * 4 + 1] = lens.m_disk_phase;
+        const btVector3& up = lens.m_catch_up;
+        if (up.length2() < 0.5f)
+            continue;
+        const btVector3 n = up /
+            (std::fabs(up.x()) + std::fabs(up.y()) + std::fabs(up.z()));
+        float x = n.x(), y = n.z();
+        if (n.y() < 0.0f)
+        {
+            x = (1.0f - std::fabs(n.z())) * (n.x() < 0.0f ? -1.0f : 1.0f);
+            y = (1.0f - std::fabs(n.x())) * (n.z() < 0.0f ? -1.0f : 1.0f);
+        }
+        out[i * 4 + 2] = x + 2.0f;
+        out[i * 4 + 3] = y;
     }
 }   // getBlackHoleSpins
+
+// ----------------------------------------------------------------------------
+/** If the renderer can draw what is seen from the inside of a black hole. */
+bool hasBlackHoleInside()
+{
+    return Relativity::isEnabled() && hasDopplerPass();
+}   // hasBlackHoleInside
+
+// ----------------------------------------------------------------------------
+/** Writes what the current camera sees if its kart is in a black hole, see
+ *  SwallowedAnimation::FallView: [direction to the centre of the shadow, its
+ *  angle], [strength, swirl, flash, inner distance]. Everything is 0 otherwise. */
+void getBlackHoleFall(float* out)
+{
+    std::copy(g_black_hole_fall.begin(), g_black_hole_fall.end(), out);
+}   // getBlackHoleFall
 
 // ----------------------------------------------------------------------------
 /** Adds the gravitational wave of time dilation, which is drawn by
@@ -2140,8 +2281,11 @@ void clearProjectiles()
                          g_projectiles.begin()->second.m_owns_node);
     }
     g_black_hole_lenses.clear();
+    g_projectile_seen_times.clear();
     // Otherwise they appear again when a restarted race reaches their time
     clearGravWaves();
+    g_black_hole_fall_end.fill(0.0);
+    g_frozen_karts.clear();
 }   // clearProjectiles
 
 // ----------------------------------------------------------------------------
@@ -2360,6 +2504,243 @@ const std::vector<FastKart>& getFastKarts()
 }   // getFastKarts
 
 // ----------------------------------------------------------------------------
+/** If a kart got out of a black hole between two times. */
+static bool isFreedBetween(const scene::ISceneNode* root, double first,
+                           double last)
+{
+    const double TICK = 0.01;
+    auto it = g_frozen_karts.find(root);
+    if (it == g_frozen_karts.end())
+        return false;
+    for (const SwallowedAnimation::FrozenKart& frozen : it->second)
+    {
+        if (frozen.m_end_time >= first - TICK && frozen.m_end_time <= last + TICK)
+            return true;
+    }
+    return false;
+}   // isFreedBetween
+
+// ----------------------------------------------------------------------------
+/** Where a kart was after it got out of a black hole.
+ *  \param first When it got out.
+ *  \param motion Its velocity then is copied to this. */
+static core::matrix4 getFreedPose(const scene::ISceneNode* root, double first,
+                                  double time, KartSample* motion)
+{
+    core::matrix4 m = root->getRelativeTransformation();
+    const std::deque<KartSample>& history = g_kart_histories[root];
+    const KartSample* after = NULL;
+    const KartSample* before = NULL;
+    for (auto it = history.rbegin(); it != history.rend(); it++)
+    {
+        if (it->m_time < first)
+            break;
+        before = &*it;
+        if (it->m_time <= time)
+            break;
+        after = before;
+    }
+    if (!before)
+        return m;
+    motion->m_velocity = before->m_velocity;
+    motion->m_gamma    = before->m_gamma;
+    btVector3 position = before->m_position;
+    btQuaternion rotation = before->m_rotation;
+    if (after && after != before)
+    {
+        const float part = (float)((time - before->m_time) /
+            std::max(1.0e-6, after->m_time - before->m_time));
+        position = position.lerp(after->m_position, part);
+        rotation = rotation.slerp(after->m_rotation, part);
+    }
+    const core::vector3df scale = m.getScale();
+    const btMatrix3x3 axes(rotation);
+    for (int i = 0; i < 3; i++)
+    {
+        m[i]      = axes[i][0] * scale.X;
+        m[4 + i]  = axes[i][1] * scale.Y;
+        m[8 + i]  = axes[i][2] * scale.Z;
+        m[12 + i] = position[i];
+    }
+    return m;
+}   // getFreedPose
+
+// ----------------------------------------------------------------------------
+/** Moves the images of all karts that are in a black hole. Everybody outside sees
+ *  them at its horizon, and who is in it sees them falling, too. */
+static void updateSwallowedKartImages(Camera* camera,
+                                      const btVector3& eye, double now)
+{
+    if (PhotoFinish::isPlaying())
+        return;
+    // Light that was emitted longer ago isn't shown any more
+    const double MAX_AGE = 10.0;
+    // Until a freed kart is seen like all others again
+    const double FREED_TIME = 0.5;
+    const World* world = World::getWorld();
+    const SwallowedAnimation* observer = getInsideView(camera);
+    typedef SwallowedAnimation::FrozenKart FrozenKart;
+    for (unsigned i = 0; i < world->getNumKarts(); i++)
+    {
+        const AbstractKart* kart = world->getKart(i);
+        const SwallowedAnimation* swallowed = SwallowedAnimation::get(kart);
+        const scene::ISceneNode* root = kart->getNode();
+        if (!root)
+            continue;
+        std::vector<FrozenKart>& falls = g_frozen_karts[root];
+        // Some can also be from a time that was undone by a rewind
+        falls.erase(std::remove_if(falls.begin(), falls.end(),
+            [now, MAX_AGE](const FrozenKart& fall)
+            {
+                return now > fall.m_end_time + MAX_AGE ||
+                       now < fall.m_end_time - 0.1;
+            }), falls.end());
+        if (!swallowed)
+            continue;
+        const FrozenKart fall = swallowed->getFrozenKart();
+        // Once per camera and picture
+        if (!falls.empty() && falls.back().m_start_time == fall.m_start_time)
+            falls.pop_back();
+        falls.push_back(fall);
+    }
+
+    // The last fall of the driver
+    const AbstractKart* own_kart =
+        camera && camera->getType() != Camera::CM_TYPE_END ? camera->getKart() :
+                                                             NULL;
+    const FrozenKart* own_fall = NULL;
+    if (own_kart && !g_frozen_karts[own_kart->getNode()].empty())
+        own_fall = &g_frozen_karts[own_kart->getNode()].back();
+
+    for (unsigned i = 0; i < world->getNumKarts(); i++)
+    {
+        const AbstractKart* kart = world->getKart(i);
+        const SwallowedAnimation* swallowed = SwallowedAnimation::get(kart);
+        const scene::ISceneNode* root = kart->getNode();
+        auto it = g_kart_images.find(root);
+        if (!root || it == g_kart_images.end())
+            continue;
+        core::matrix4 seen;
+        float colour = 1.0f;
+        double delay = 0.0;
+        // It doesn't move at the horizon
+        KartSample motion;
+        motion.m_velocity = btVector3(0.0f, 0.0f, 0.0f);
+        motion.m_gamma    = 1.0f;
+        bool is_outside = false;
+        if (observer && swallowed && observer->isTogetherWith(swallowed))
+            swallowed->getInsideImage(observer, &seen, &colour);
+        else
+        {
+            bool is_found = false;
+            for (const FrozenKart& fall : g_frozen_karts[root])
+            {
+                // Whatever happens to the kart of the camera is seen at once
+                delay = kart == own_kart ? 0.0 :
+                    getLightDelay(fall.m_centre, eye, now);
+                const double arrived = now - delay;
+                double earlier = 0.0;
+                // A driver who was in the same black hole has seen them there
+                // until now
+                if (own_fall && kart != own_kart && now >= fall.m_end_time &&
+                    std::fabs(own_fall->m_end_time - fall.m_end_time) < 0.02 &&
+                    own_fall->m_centre.distance2(fall.m_centre) < 1.0f)
+                    earlier = delay;
+                // Like the black hole, see updateProjectileImage. At the start this
+                // changes smoothly from the usual image of the kart.
+                else if (kart != own_kart && arrived > fall.m_start_time)
+                {
+                    earlier = getOwnDelay(camera, fall.m_owner, eye) *
+                        std::min(1.0, (arrived - fall.m_start_time) / 0.15);
+                }
+                if (fall.getImage(eye, arrived + earlier, &seen, &colour))
+                {
+                    delay -= earlier;
+                    is_found = true;
+                }
+                else if (kart != own_kart && !swallowed &&
+                    arrived + earlier >= fall.m_end_time &&
+                    arrived < fall.m_end_time + FREED_TIME)
+                {
+                    // And back to its usual image after the release
+                    const double since = arrived + earlier - fall.m_end_time;
+                    earlier *= 1.0 - std::min(1.0,
+                                              since / (earlier + FREED_TIME));
+                    delay -= earlier;
+                    seen = getFreedPose(root, fall.m_end_time, std::max(
+                        (double)fall.m_end_time, now - delay), &motion);
+                    is_found = true;
+                }
+                if (is_found)
+                    break;
+            }
+            if (!is_found)
+                continue;
+            is_outside = kart != own_kart;
+        }
+        core::matrix4 inverse;
+        if (!root->getRelativeTransformation().getInverse(inverse))
+            continue;
+        KartImage image;
+        image.m_change = seen * inverse;
+        image.m_centre = Vec3(seen.getTranslation());
+        image.m_velocity = btVector3(0.0f, 0.0f, 0.0f);
+        // Also if the colors of light are turned off, see getKartDopplerTint
+        image.m_doppler = colour;
+        // The observer moves, too. This is 0 if they are turned off.
+        motion.m_position = image.m_centre;
+        const float doppler = is_outside ? getKartDoppler(motion,
+            g_doppler_observer, eye, g_kart_contraction_c_light) : 0.0f;
+        if (doppler > 0.0f)
+            image.m_doppler *= doppler;
+        image.m_delay = delay;
+        image.m_hidden_bubble = NULL;
+        it->second = image;
+        g_extra_kart_images.erase(root);
+        g_kart_root_velocities[root] = core::vector3df(0.0f, 0.0f, 0.0f);
+        SeenKart& seen_kart = g_seen_karts[root];
+        seen_kart.m_position = seen.getTranslation();
+        seen_kart.m_delay = delay;
+    }
+}   // updateSwallowedKartImages
+
+// ----------------------------------------------------------------------------
+/** Finds out what getBlackHoleFall returns for a camera. */
+static void updateBlackHoleFall(unsigned player_index, Camera* camera,
+                                double now)
+{
+    // The flash of the evaporation fades after the karts are free
+    const double FADE_TIME = 0.5 / SwallowedAnimation::getTimeScale();
+    g_black_hole_fall.fill(0.0f);
+    if (player_index >= g_black_hole_fall_end.size())
+        return;
+    double& end = g_black_hole_fall_end[player_index];
+    const float brightness = UserConfigParams::m_reduce_flashing ? 0.4f : 1.0f;
+    const SwallowedAnimation* fall = getInsideView(camera);
+    if (!fall)
+    {
+        const double age = now - end;
+        if (end > 0.0 && age >= 0.0 && age < FADE_TIME &&
+            !PhotoFinish::isPlaying())
+        {
+            const float left = (float)(1.0 - age / FADE_TIME);
+            g_black_hole_fall[6] = brightness * left * left;
+        }
+        return;
+    }
+    const SwallowedAnimation::FallView view = fall->getFallView();
+    g_black_hole_fall[0] = view.m_direction.x();
+    g_black_hole_fall[1] = view.m_direction.y();
+    g_black_hole_fall[2] = view.m_direction.z();
+    g_black_hole_fall[3] = view.m_angle;
+    g_black_hole_fall[4] = view.m_strength;
+    g_black_hole_fall[5] = view.m_swirl;
+    g_black_hole_fall[6] = brightness * view.m_flash;
+    g_black_hole_fall[7] = view.m_inner_distance;
+    end = view.m_flash > 0.0f ? now : 0.0;
+}   // updateBlackHoleFall
+
+// ----------------------------------------------------------------------------
 /** Refreshes the per-camera kart root -> visual velocity cache. Called from
  *  prepareDrawCalls() for the SP pipeline and from FixedPipelineRenderer for
  *  the GE Vulkan pipeline (which does not run prepareDrawCalls). */
@@ -2370,6 +2751,7 @@ void updateRelativityKartVelocities(unsigned player_index)
     g_kart_wheels.clear();
     g_extra_kart_images.clear();
     g_warp_bubble_lenses.clear();
+    g_black_hole_fall.fill(0.0f);
     if (player_index == 0)
     {
         g_seen_karts.clear();
@@ -2469,7 +2851,11 @@ void updateRelativityKartVelocities(unsigned player_index)
                             m[2] / s.X, m[6] / s.Y, m[10] / s.Z)
                     .getRotation(sample.m_rotation);
                 std::deque<KartSample>& history = g_kart_histories[root];
-                addKartSample(history, sample);
+                // The image at the horizon of a black hole hides the jump back to
+                // the road
+                const bool is_freed = !history.empty() &&
+                    isFreedBetween(root, history.back().m_time, now);
+                addKartSample(history, sample, is_freed);
                 // The chase camera moves with its kart, so it sees the kart at
                 // rest. Its light is only a moment old, and using the current
                 // position avoids that the kart moves relative to the camera.
@@ -2568,6 +2954,8 @@ void updateRelativityKartVelocities(unsigned player_index)
     {
         for (auto& p : g_projectiles)
             updateProjectileImage(p.first, &p.second, camera, state, eye, now);
+        updateSwallowedKartImages(camera, eye, now);
+        updateBlackHoleFall(player_index, camera, now);
     }
 }   // updateRelativityKartVelocities
 
@@ -4000,6 +4388,7 @@ static std::array<float, SP_EFFECT_UBO_FLOAT_COUNT> buildEffectUBOTail(
                   "Wrong number of delays");
     getGravWaveDelay(&tail[64]);
     getBlackHoleSpins(&tail[704]);
+    getBlackHoleFall(&tail[720]);
     return tail;
 }   // buildEffectUBOTail
 

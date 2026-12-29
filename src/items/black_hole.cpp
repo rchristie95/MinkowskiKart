@@ -258,6 +258,8 @@ BlackHole::BlackHole(AbstractKart *kart)
     m_spin = 0;
     m_release_ticks = 0;
     m_catch_ticks = -1;
+    m_catch_up = btVector3(0.0f, 1.0f, 0.0f);
+    m_catch_forward = btVector3(0.0f, 0.0f, 1.0f);
     m_ring_time = 0.0f;
     m_disk_phase = 0.0f;
     m_is_rolling = false;
@@ -487,9 +489,19 @@ bool BlackHole::isAimed() const
 /** How long it exists after the throw. */
 float BlackHole::getLifeTime() const
 {
-    return m_catch_ticks < 0 ? LIFE_TIME : CATCH_TIME +
+    // The drivers in it have to wait, so these are the seconds that they see
+    return m_catch_ticks < 0 ? LIFE_TIME :
+        CATCH_TIME / SwallowedAnimation::getTimeScale() +
         stk_config->ticks2Time(m_catch_ticks - m_release_ticks);
 }   // getLifeTime
+
+// ----------------------------------------------------------------------------
+/** How long before its end it starts to shrink. */
+float BlackHole::getEvaporationTime() const
+{
+    return m_catch_ticks < 0 ? EVAPORATION_TIME :
+        EVAPORATION_TIME / SwallowedAnimation::getTimeScale();
+}   // getEvaporationTime
 
 // ----------------------------------------------------------------------------
 /** Sets when it has to be removed. */
@@ -502,7 +514,7 @@ void BlackHole::setLifespan()
 /** 1 until it starts to evaporate, 0 at its end. */
 float BlackHole::getRemainder() const
 {
-    return smoothStep((getLifeTime() - getAge()) / EVAPORATION_TIME);
+    return smoothStep((getLifeTime() - getAge()) / getEvaporationTime());
 }   // getRemainder
 
 // ----------------------------------------------------------------------------
@@ -1069,9 +1081,7 @@ void BlackHole::attractKarts(float dt)
     const float normal_c = Relativity::getConfiguredNormalCLight();
     const float rs = 2.0f * mass / (normal_c * normal_c);
     const float spin = getSpin();
-    btVector3 up = -m_body->getGravity();
-    if (up.length2() > 0.0f)
-        up.normalize();
+    const btVector3 up = getUp();
     for (unsigned int i = 0; i < world->getNumKarts(); i++)
     {
         AbstractKart* kart = world->getKart(i);
@@ -1149,7 +1159,7 @@ void BlackHole::updateGraphics(float dt)
     // It is as large as it is for collisions
     const bool has_lens = SP::setBlackHoleLens(getNode(),
         core::vector3df(0.0f, 0.0f, 0.0f), getRadius(), getSpin(),
-        m_disk_phase);
+        m_disk_phase, m_catch_ticks >= 0 ? &m_catch_up : NULL);
     // Without advanced lighting there is only a black sphere
     getNode()->setVisible(!has_lens);
     const float scale = getRadius() / (0.5f * m_extend.getY());
@@ -1196,6 +1206,10 @@ bool BlackHole::hit(AbstractKart* kart, PhysicalObject* obj)
         return true;
     }
 
+    // It has to stay until its karts are free
+    if (m_catch_ticks >= 0)
+        return false;
+
     // Physical objects are blown away
     const bool was_real_hit = Flyable::hit(kart, obj);
     if (was_real_hit)
@@ -1204,13 +1218,12 @@ bool BlackHole::hit(AbstractKart* kart, PhysicalObject* obj)
 }   // hit
 
 // ----------------------------------------------------------------------------
+/** Upwards for the road below it, which can be upside down. */
 btVector3 BlackHole::getUp() const
 {
-    const btVector3 up = Vec3(m_owner->getNormal());
-    // The terrain below it, which can be upside down. Its own gravity is 0 while
-    // it is at rest.
-    const btVector3 gravity = m_body->getGravity();
-    return gravity.length2() > 0.01f ? -gravity.normalized() : up;
+    // Its own gravity is tilted if it is fast, and 0 while it is at rest
+    const btVector3 up = m_catch_ticks < 0 ? btVector3(getTerrainUp()) : m_catch_up;
+    return up.length2() > 0.01f ? up.normalized() : btVector3(0.0f, 1.0f, 0.0f);
 }   // getUp
 
 // ----------------------------------------------------------------------------
@@ -1220,9 +1233,9 @@ btVector3 BlackHole::getUp() const
 bool BlackHole::swallow(AbstractKart* kart)
 {
     World* world = World::getWorld();
-    // At the end it is too small
-    if (kart->isInvulnerable() || kart->isEliminated() || kart->isGhostKart() ||
-        world->isGoalPhase() || getAge() > getLifeTime() - EVAPORATION_TIME)
+    // At the end it is too small, and it can already have hit something else
+    if (hasHit() || kart->isInvulnerable() || kart->isEliminated() || kart->isGhostKart() ||
+        world->isGoalPhase() || getAge() > getLifeTime() - getEvaporationTime())
         return false;
     if (FollowTheLeaderRace* race = dynamic_cast<FollowTheLeaderRace*>(world))
     {
@@ -1232,12 +1245,16 @@ bool BlackHole::swallow(AbstractKart* kart)
     if (m_catch_ticks < 0)
     {
         m_catch_up = getUp();
+        m_catch_forward =
+            SwallowedAnimation::findReleaseDirection(kart, m_catch_up);
         m_catch_ticks = m_ticks_since_thrown;
         setLifespan();
         updatePhase();
     }
-    new SwallowedAnimation(kart, getXYZ(), m_catch_up, getRadius(), getSpin(),
-        world->getTicksSinceStart() + m_max_lifespan - m_ticks_since_thrown);
+    new SwallowedAnimation(kart, getXYZ(), m_catch_up, m_catch_forward,
+        getRadius(), getSpin(),
+        world->getTicksSinceStart() + m_max_lifespan - m_ticks_since_thrown,
+        m_owner);
 
     world->kartHit(kart->getWorldKartId(), m_owner->getWorldKartId());
     if (m_owner->getController()->canGetAchievements())
@@ -1260,8 +1277,9 @@ bool BlackHole::swallow(AbstractKart* kart)
     if (log_catch)
     {
         Log::info("BlackHole", "Kart %d fell into the black hole of kart %d at "
-            "%.2f s, which will evaporate in %.2f s.", kart->getWorldKartId(),
-            m_owner->getWorldKartId(), getNow(), getLifeTime() - getAge());
+            "%.2f s, which will evaporate in %.2f shown seconds.",
+            kart->getWorldKartId(), m_owner->getWorldKartId(), getNow(),
+            (getLifeTime() - getAge()) * SwallowedAnimation::getTimeScale());
     }
     return true;
 }   // swallow
@@ -1279,7 +1297,8 @@ BareNetworkString* BlackHole::saveState(std::vector<std::string>* ru)
             buffer->addUInt8((uint8_t)m_spin)
                    .addUInt16((uint16_t)m_release_ticks).addFloat(m_speed);
             if (m_catch_ticks >= 0)
-                buffer->addUInt16((uint16_t)m_catch_ticks);
+                buffer->addUInt16((uint16_t)m_catch_ticks)
+                    .add(Vec3(m_catch_up)).add(Vec3(m_catch_forward));
         }
         else
             buffer->addFloat(m_ring_time);
@@ -1301,7 +1320,11 @@ void BlackHole::restoreState(BareNetworkString* buffer, int count)
         m_release_ticks = buffer->getUInt16();
         m_speed = buffer->getFloat();
         if (flags & 4)
+        {
             m_catch_ticks = buffer->getUInt16();
+            m_catch_up = buffer->getVec3();
+            m_catch_forward = buffer->getVec3();
+        }
         // If it was thrown in a state that never happened here
         m_ring_time = std::max(m_ring_time, CHARGE_TIME);
         setLifespan();

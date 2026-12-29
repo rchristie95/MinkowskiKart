@@ -157,10 +157,13 @@ void SoccerAI::findClosestKart(bool consider_difficulty, bool find_sta)
             ->getWorldKartId()))
             continue; // Skip the kart with the same team
 
-        Vec3 d = kart->getXYZ() - m_kart->getXYZ();
-        if (d.length_2d() <= distance)
+        const Vec3 d = kart->getXYZ() - m_kart->getXYZ();
+        // Not into the black hole, too, if there is anybody else
+        const float kart_distance =
+            d.length_2d() + (kart->isSwallowed() ? 10000.0f : 0.0f);
+        if (kart_distance <= distance)
         {
-            distance = d.length_2d();
+            distance = kart_distance;
             closest_kart_num = i;
         }
     }

@@ -75,12 +75,17 @@ float getMarkedAlpha(float alpha, float relativity_flag)
 // Without advanced lighting there is no final pass that shifts the colors. Then
 // only moving objects are tinted. This is not the real spectrum, and it is
 // limited, so that karts can still be recognised.
+// If the colors of light are turned off, only karts that are frozen at the horizon
+// of a black hole have a frequency. Their last light glows red.
 vec3 getKartDopplerTint(float relativity_flag)
 {
     float doppler = getObjectDoppler(relativity_flag);
     if (doppler < 0.01 || !relativityVisualsEnabled() ||
-        u_relativity_params.y < 2.5)
+        (u_relativity_params.y > 1.0005 && u_relativity_params.y < 2.5))
         return vec3(1.0);
+    if (u_relativity_params.y < 1.0005)
+        return mix(vec3(1.0), vec3(2.6, 0.5, 0.1),
+                   clamp(-log2(doppler), 0.0, 1.0));
     float shift = clamp(log2(doppler), -1.3, 1.3);
     return exp2(shift * vec3(0.05, 0.5, 1.05));
 }

@@ -35,7 +35,7 @@ namespace
     /** How long it takes to open and to close. */
     const double OPEN_TIME = 0.3, CLOSE_TIME = 0.4;
     /** The light of one that is further away than this isn't waited for. */
-    const double MAX_DELAY = 6.0;
+    const double MAX_DELAY = 12.0;
 
     double getNow()
     {

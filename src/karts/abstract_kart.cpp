@@ -255,7 +255,8 @@ bool AbstractKart::isInExplosionAnimation() const
 // ----------------------------------------------------------------------------
 bool AbstractKart::isSwallowed() const
 {
-    return m_kart_animation &&
+    // The animation of an eliminated kart isn't updated any more
+    return m_kart_animation && !isEliminated() &&
         m_kart_animation->getAnimationType() == KAT_SWALLOWED;
 }   // isSwallowed
 

@@ -68,7 +68,7 @@
                     <icon align="center" width="8%" height="100%" icon="gui/icons/black-hole-icon.png"/>
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="1" height="100%"
-                            text="Black Hole: Fire once, and two lasers in a ring squeeze light into a tiny black hole. Fire again to throw it: the swinging bar chooses its spin. It curves to the left or right, or goes straight from the middle. Look back to throw it behind you. Mama Mia!"/>
+                            text="Black Hole: Fire once, and two lasers in a ring squeeze light into a tiny black hole. Fire again to throw it: the swinging bar chooses its spin. It curves to the left or right, or goes straight from the middle. Whoever falls in is stuck until it evaporates. Look back to throw it behind you. Mama Mia!"/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_black-hole" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>
@@ -92,7 +92,7 @@
                 <div width="100%" proportion="1" layout="horizontal-row">
                      <icon align="center" width="8%" height="100%" icon="gui/icons/asteroid-icon.png"/>
                      <spacer width="3%" height="100%"/>
-                     <bubble proportion="1" height="100%" text="Asteroid: A mini wormhole opens in the sky, and a big rock falls out of it right in front of the next racer. Look back to aim behind you."/>
+                     <bubble proportion="1" height="100%" text="Asteroid: A mini wormhole opens in the sky, and a big rock falls out of it right in front of the next racer. If you are in first place or look back, it aims behind you."/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_asteroid" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>

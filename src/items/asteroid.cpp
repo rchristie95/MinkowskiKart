@@ -90,6 +90,8 @@ static const float MEET_BETA = 0.45f;
  *  most, when it lands. */
 static const float MIN_RANDOM_DISTANCE = 30.0f;
 static const float MAX_RANDOM_DISTANCE = 45.0f;
+/** It never lands closer than this to where its owner will be, if possible. */
+static const float MIN_SEEN_DISTANCE = 8.0f;
 /** The asteroid is drawn larger than it is for the physics. */
 static const float DRAWN_SCALE = 1.8f;
 /** The shot goes through the wormhole itself, whose other end already follows the
@@ -169,7 +171,6 @@ private:
         core::vector3df    vel;        // velocity (m/s)
         core::vector3df    rot;        // current euler rotation (deg)
         core::vector3df    ang_vel;    // tumble rate (deg/s)
-        float              ground_y;   // remove once it falls back to here
         float              age;        // safety cap if it never lands
     };
 
@@ -177,6 +178,8 @@ private:
     GlowMesh                     m_glow;
     std::vector<GlowMesh::Point> m_ribbon;
     const Vec3                   m_coord, m_up;
+    /** Two directions along the road. */
+    core::vector3df              m_right, m_forward;
     float                        m_glow_time;
 
     std::vector<ParticleEmitter*> m_emitters;
@@ -185,6 +188,24 @@ private:
     int m_total_ticks;       // overall lifetime (covers the slow cap fade-out)
     int m_emission_frames;
 
+    /** Finds two directions along the road, which can also be upside down. */
+    void findDirections()
+    {
+        const core::vector3df up = m_up.toIrrVector();
+        m_right = up.crossProduct(core::vector3df(0.0f, 0.0f, 1.0f));
+        if (m_right.getLengthSQ() < 0.01f)
+            m_right = up.crossProduct(core::vector3df(1.0f, 0.0f, 0.0f));
+        m_right.normalize();
+        m_forward = m_right.crossProduct(up);
+    }
+
+    /** Converts a vector to the world.
+     *  \param y Upwards from the road. */
+    core::vector3df toWorld(float x, float y, float z) const
+    {
+        return m_right * x + m_up.toIrrVector() * y + m_forward * z;
+    }
+
     void add(const char* file, const Vec3& at)
     {
         ParticleKind* pk = ParticleKindManager::get()->getParticles(file);
@@ -192,6 +213,17 @@ private:
             return;
         ParticleEmitter* e = new ParticleEmitter(pk, at, NULL);
         e->getNode()->setPreGenerating(false);
+        // The smoke rises from the road, which can be upside down
+        const core::vector3df up = m_up.toIrrVector();
+        if (up.Y < 0.999f)
+        {
+            core::quaternion q;
+            q.rotationFromTo(core::vector3df(0.0f, 1.0f, 0.0f), up);
+            core::vector3df rotation;
+            q.toEuler(rotation);
+            e->setRotation(Vec3(rotation * core::RADTODEG));
+            e->getNode()->updateAbsolutePosition();
+        }
         m_emitters.push_back(e);
     }
 
@@ -213,17 +245,15 @@ private:
 
             FlyingProp p;
             p.node     = node;
-            p.ground_y = coord.getY();
-            p.pos      = coord.toIrrVector() + core::vector3df(0.0f, 1.2f, 0.0f);
+            p.pos      = coord.toIrrVector() + toWorld(0.0f, 1.2f, 0.0f);
             // Launch up and outward in opposite-ish headings so the two
             // raptors arc out of the smoke column to either side, tumbling,
             // before falling back to the ground.
             float side  = (i % 2 == 0) ? 1.0f : -1.0f;
             float yaw   = side * (1.1f + (frand() * 0.6f - 0.3f));   // radians
             float horiz = 7.0f + frand() * 2.5f;                     // m/s out
-            p.vel = core::vector3df(sinf(yaw) * horiz,
-                                    11.5f + frand() * 2.5f,
-                                    cosf(yaw) * horiz);
+            p.vel = toWorld(sinf(yaw) * horiz, 11.5f + frand() * 2.5f,
+                            cosf(yaw) * horiz);
             p.rot = core::vector3df(frand() * 360.0f, frand() * 360.0f,
                                     frand() * 360.0f);
             p.ang_vel = core::vector3df((frand() * 2.0f - 1.0f) * 520.0f,
@@ -258,12 +288,11 @@ private:
             node->setScale(core::vector3df(scale, scale, scale));
             FlyingProp p;
             p.node     = node;
-            p.ground_y = coord.getY();
-            p.pos      = coord.toIrrVector() + core::vector3df(0.0f, 0.8f, 0.0f);
+            p.pos      = coord.toIrrVector() + toWorld(0.0f, 0.8f, 0.0f);
             const float yaw   = 2.0f * core::PI * (i + frand()) / ROCK_COUNT;
             const float horiz = 6.0f + 9.0f * frand();
-            p.vel = core::vector3df(sinf(yaw) * horiz, 7.0f + 8.0f * frand(),
-                                    cosf(yaw) * horiz);
+            p.vel = toWorld(sinf(yaw) * horiz, 7.0f + 8.0f * frand(),
+                            cosf(yaw) * horiz);
             p.rot = core::vector3df(frand() * 360.0f, frand() * 360.0f, 0.0f);
             p.ang_vel = core::vector3df((frand() - 0.5f) * 1200.0f,
                                         (frand() - 0.5f) * 1200.0f, 0.0f);
@@ -288,12 +317,6 @@ private:
         }
         m_glow.begin();
         const core::vector3df up = m_up.toIrrVector();
-        core::vector3df right =
-            up.crossProduct(core::vector3df(0.0f, 0.0f, 1.0f));
-        if (right.getLengthSQ() < 0.01f)
-            right = up.crossProduct(core::vector3df(1.0f, 0.0f, 0.0f));
-        right.normalize();
-        const core::vector3df forward = right.crossProduct(up);
         const core::vector3df centre = m_coord.toIrrVector() + up * 0.5f;
         const float radius = 1.0f + SHOCK_RADIUS * (1.0f - (1.0f - f) * (1.0f - f));
         const video::SColorf WHITE(1.0f, 0.95f, 0.85f), HOT(1.0f, 0.45f, 0.12f);
@@ -305,8 +328,8 @@ private:
             {
                 const float angle = 2.0f * core::PI * j / (POINTS - 1);
                 GlowMesh::Point p;
-                p.m_position = centre + (right * cosf(angle) +
-                    forward * sinf(angle)) * radius;
+                p.m_position = centre + (m_right * cosf(angle) +
+                    m_forward * sinf(angle)) * radius;
                 p.m_half_width = (i == 0 ? 1.8f : 0.35f) * (1.0f - 0.5f * f);
                 p.m_color      = i == 0 ? HOT : WHITE;
                 m_ribbon.push_back(p);
@@ -324,14 +347,16 @@ private:
     void updateProps(float dt)
     {
         const float GRAVITY = 12.0f;   // m/s^2 (visible, ~2 s hang time)
+        const core::vector3df up = m_up.toIrrVector();
         for (size_t i = 0; i < m_props.size(); )
         {
             FlyingProp& p = m_props[i];
             p.age += dt;
-            p.vel.Y -= GRAVITY * dt;
+            p.vel   -= up * (GRAVITY * dt);
             p.pos   += p.vel * dt;
             p.rot   += p.ang_vel * dt;
-            if (p.pos.Y <= p.ground_y || p.age > 4.0f)
+            if ((p.pos - m_coord.toIrrVector()).dotProduct(up) <= 0.0f ||
+                p.age > 4.0f)
             {
                 SP::clearNodeRelativityVelocity(p.node);
                 irr_driver->removeNode(p.node);
@@ -354,6 +379,7 @@ public:
         : HitSFX(coord, "asteriod_impact"), m_glow(1024), m_coord(coord),
           m_up(up), m_glow_time(0.0f)
     {
+        findDirections();
         CameraNormal::shakeAll(coord, SHAKE_DISTANCE);
         if (RelativisticVFXManager::get())
             RelativisticVFXManager::get()->triggerLightEcho(coord);
@@ -367,7 +393,7 @@ public:
             add("explosion_asteroid.xml",     coord);
             add("asteroid_mushroom_stem.xml", coord);
             // Cap forms a few metres up so it sits atop the rising stem.
-            add("asteroid_mushroom_cap.xml",  coord + Vec3(0.0f, 3.2f, 0.0f));
+            add("asteroid_mushroom_cap.xml",  coord + up * 3.2f);
         }
 
         // Two raptors blasted out of the explosion, tumbling through the air.
@@ -466,6 +492,8 @@ void Asteroid::updateGraphics(float dt)
             (float)(m_mouth - btVector3(landing)).dot(up);
         ProjectileManager::get()->addHitEffect(new MiniWormhole(m_mouth, m_owner,
             opened, opened + WAIT_TIME + CLOSE_TIME,
+            // Without a target it is there to be seen from far away
+            (m_target ? 1.0f : 1.4f) *
             std::max(1.0f, std::min(4.0f, 0.45f * height)), landing, up,
             opened + WAIT_TIME + time));
         m_has_wormhole_effect = true;
@@ -520,7 +548,8 @@ void Asteroid::init(const XMLNode &node, scene::IMesh *asteroid_model)
  */
 bool Asteroid::hit(AbstractKart* kart, PhysicalObject* obj)
 {
-    if (!m_is_out)
+    // It can also wait for its target until its owner is there
+    if (!m_is_out || (kart && kart == m_owner))
         return false;
     bool was_real_hit = Flyable::hit(kart, obj);
     if(was_real_hit)
@@ -548,6 +577,14 @@ bool Asteroid::hit(AbstractKart* kart, PhysicalObject* obj)
                 "%.1f ahead of it, %.1f above and %.1f to the right.",
                 local.length(), target->getWorldKartId(), (int)(kart == target),
                 local.getZ(), local.getY(), local.getX());
+        }
+        else if (log)
+        {
+            const Vec3 local = m_owner->getTrans().inverse()(getXYZ());
+            Log::info("Asteroid", "RANDOM LANDING for kart %d: %.1f ahead, "
+                "%.1f above and %.1f to the right.",
+                m_owner->getWorldKartId(), local.getZ(), local.getY(),
+                local.getX());
         }
         applyBigBlast(kart);
     }
@@ -592,7 +629,7 @@ HitEffect* Asteroid::getHitEffect() const
 {
     if (GUIEngine::isNoGraphics())
         return NULL;
-    if (m_deleted_once)
+    if (m_deleted_once || !m_is_out)
         return NULL;
 #ifndef SERVER_ONLY
     // Procedural flash + fireball + rising mushroom cloud on landing. Use the
@@ -712,6 +749,20 @@ static btVector3 findRoadAhead(const AbstractKart* target, float distance)
 }   // findRoadAhead
 
 // ----------------------------------------------------------------------------
+/** If a projectile can be there without being removed. */
+static bool isInTrackBox(const btVector3& position)
+{
+    Vec3 min, max;
+    Track::getCurrentTrack()->getProjectileAABB(&min, &max);
+    for (int i = 0; i < 3; i++)
+    {
+        if (position[i] < min[i] + 1.0f || position[i] > max[i] - 1.0f)
+            return false;
+    }
+    return true;
+}   // isInTrackBox
+
+// ----------------------------------------------------------------------------
 /** Finds a place for the exit above the road well ahead of the target, and the
  *  velocity with which the asteroid flies towards the target and down, so that they
  *  meet on the road.
@@ -726,32 +777,31 @@ void Asteroid::findExit(const AbstractKart* target)
     const float closing_speed =
         target_speed + fall_speed * MEET_BETA / FALL_BETA;
     // Below bridges and in tunnels it is lower, and then also closer
-    const float radius = 2.0f;
+    const float radius = 2.0f, MIN_HEIGHT = 3.0f;
     float height = EXIT_HEIGHT;
-    btVector3 below;
-    for (int i = 0; i < 2; i++)
+    btVector3 landing;
+    while (true)
     {
-        below = findRoadAhead(target, target_speed * WAIT_TIME +
+        const btVector3 below = findRoadAhead(target, target_speed * WAIT_TIME +
             closing_speed * height / fall_speed);
+        landing = findRoadAhead(target,
+            target_speed * (WAIT_TIME + height / fall_speed));
         Vec3 point;
-        if (!findTrack(below + up, below + up * (EXIT_HEIGHT + radius), &point))
+        float free_height = height;
+        if (findTrack(below + up, below + up * (height + radius), &point))
+        {
+            free_height = std::max(MIN_HEIGHT,
+                (float)(btVector3(point) - below).dot(up) - radius);
+        }
+        m_mouth = below + up * std::min(height, free_height);
+        // The way down has to be free, too
+        const bool is_free = free_height > height - 0.1f &&
+            isInTrackBox(m_mouth) && !findTrack(m_mouth, landing + up, &point);
+        if (is_free || height <= MIN_HEIGHT)
             break;
-        height = std::max(3.0f,
-            (float)(btVector3(point) - below).dot(up) - radius);
+        height = std::max(MIN_HEIGHT, std::min(free_height, height - 1.5f));
     }
-    // Nothing can be outside of the track
-    const Vec3 *min, *max;
-    Track::getCurrentTrack()->getAABB(&min, &max);
-    if (up.y() > 0.7f)
-    {
-        height = std::max(1.0f,
-            std::min(height, max->getY() - 1.0f - (float)below.y()));
-    }
-
-    const float fall_time = height / fall_speed;
-    m_mouth = below + up * height;
-    setExit(findRoadAhead(target, target_speed * (WAIT_TIME + fall_time)), up,
-            fall_time);
+    setExit(landing, up, height / fall_speed);
 }   // findExit
 
 // ----------------------------------------------------------------------------
@@ -808,29 +858,20 @@ void Asteroid::findRandomExit(bool backwards)
     const float drive = std::max(0.0f, m_owner->getSpeed()) *
         (MAX_OPEN_TIME + WAIT_TIME + EXIT_HEIGHT / fall_speed);
     const btVector3 owner_up = getFallUp(m_owner);
-    const btVector3 eye = findRoadAhead(m_owner, drive) + owner_up * 1.2f;
+    const float approach = Relativity::isEnabled() ?
+        std::max(0.0f, std::min(0.95f, m_owner->getSpeed() / c_light)) : 0.0f;
     const unsigned int number = 7919 * World::getWorld()->getTicksSinceStart() +
         104729 * m_owner->getWorldKartId();
     const float random = (float)(number % 1000) / 1000.0f;
     float distance = MIN_RANDOM_DISTANCE +
         random * (MAX_RANDOM_DISTANCE - MIN_RANDOM_DISTANCE);
-    // Its owner drives away from a place behind
+    // Light from behind hardly gets to a fast owner, so there it lands as close as
+    // possible
     if (backwards)
-        distance *= 0.4f;
-    for (; true; distance -= 4.0f)
+        distance = ASTEROID_BLAST_RADIUS + 1.0f + 4.0f * random;
+    // Returns if the owner sees everything there. The last place is always used.
+    auto use = [&](const btVector3& eye, const btVector3& place, bool is_last)
     {
-        const bool is_last = distance < 10.0f;
-        btVector3 place;
-        if (backwards)
-        {
-            place = btVector3(m_owner->getXYZ()) - getWay(m_owner) * distance;
-            Vec3 point;
-            if (findTrack(place + owner_up * 3.0f, place - owner_up * 20.0f,
-                          &point))
-                place = point;
-        }
-        else
-            place = findRoadAhead(m_owner, drive + distance);
         // The road can be twisted
         btVector3 up = owner_up;
         {
@@ -857,14 +898,66 @@ void Asteroid::findRandomExit(bool backwards)
         away = away.length2() > 0.01f ? btVector3(away.normalized())
                                       : btVector3(0.0f, 0.0f, 0.0f);
         m_mouth = place + up * height + away * (height * MEET_BETA / FALL_BETA);
-        const bool is_visible = !findTrack(eye, place + up, &point) &&
+        // At the last place it falls straight down
+        if (is_last && !isInTrackBox(m_mouth))
+            m_mouth = place + up * height;
+        // A place that a wall limits can be right at the owner
+        const bool is_visible = (place - eye).length() > MIN_SEEN_DISTANCE &&
+                                isInTrackBox(m_mouth) &&
+                                !findTrack(eye, place + up, &point) &&
                                 !findTrack(eye, m_mouth, &point);
-        if (is_visible || is_last)
+        if (!is_visible && !is_last)
+            return false;
+        setExit(place, up, height / fall_speed);
+        return true;
+    };
+
+    for (; distance >= 10.0f; distance -= 4.0f)
+    {
+        // Where the owner is when it lands, or when its light arrives. That light
+        // comes from further away if the owner drives towards it.
+        const btVector3 eye = findRoadAhead(m_owner,
+            drive + (backwards ? 0.0f : distance * approach)) + owner_up * 1.2f;
+        btVector3 place;
+        if (backwards && drive > distance)
+            place = findRoadAhead(m_owner, drive - distance);
+        else if (backwards)
         {
-            setExit(place, up, height / fall_speed);
+            place = btVector3(m_owner->getXYZ()) -
+                getWay(m_owner) * (distance - drive);
+            Vec3 point;
+            if (findTrack(place + owner_up * 3.0f, place - owner_up * 20.0f,
+                          &point))
+                place = point;
+        }
+        else
+            place = findRoadAhead(m_owner, drive + distance * (1.0f + approach));
+        if (use(eye, place, false))
             return;
+    }
+
+    // E.g. an arena with a wall ahead: the owner has to turn there, so this tries
+    // the other directions, too
+    const btVector3 last = findRoadAhead(m_owner, drive);
+    const btVector3 eye = last + owner_up * 1.2f;
+    const float ANGLES[] = { 0.0f, 45.0f, -45.0f, 90.0f, -90.0f, 135.0f, -135.0f,
+                             180.0f };
+    const int COUNT = 8;
+    for (int i = 0; i < COUNT; i++)
+    {
+        const float angle = ANGLES[backwards ? COUNT - 1 - i : i];
+        const btVector3 way = getWay(m_owner).rotate(owner_up,
+                                                     angle * DEGREE_TO_RAD);
+        for (float d = MIN_RANDOM_DISTANCE; d > MIN_SEEN_DISTANCE; d -= 6.0f)
+        {
+            Vec3 point;
+            const btVector3 place = last + way * d;
+            if (findTrack(place + owner_up * 3.0f, place - owner_up * 20.0f,
+                          &point) && use(eye, point, false))
+                return;
         }
     }
+    use(eye, last, true);
 }   // findRandomExit
 
 // ----------------------------------------------------------------------------
@@ -895,8 +988,18 @@ void Asteroid::open()
 {
     m_open_ticks = m_ticks_since_thrown;
     static const bool log = getenv("MK_GIVE_POWERUP") != NULL;
-    if (!log || !m_target)
+    if (!log)
         return;
+    if (!m_target)
+    {
+        const Vec3 local =
+            m_owner->getTrans().inverse()(Vec3(m_mouth));
+        Log::info("Asteroid", "RANDOM MOUTH of kart %d with speed %.1f: %.1f "
+            "ahead, %.1f above and %.1f to the right.",
+            m_owner->getWorldKartId(), m_owner->getSpeed(), local.getZ(),
+            local.getY(), local.getX());
+        return;
+    }
     const AbstractKart* target = (const AbstractKart*)m_target;
     const Vec3 ahead(m_mouth - target->getXYZ());
     const bool is_behind = Vec3(target->getXYZ() - m_owner->getXYZ()).dot(
@@ -927,13 +1030,21 @@ void Asteroid::waitInWormhole()
 }   // waitInWormhole
 
 // ----------------------------------------------------------------------------
-/** Until it is out it can't push anything away. */
+/** Until it is out it can't push anything away. Asteroids for the same kart come out
+ *  of wormholes at the same place, so they never hit each other. */
 void Asteroid::updateContact()
 {
     const int flags = m_body->getCollisionFlags();
     m_body->setCollisionFlags(m_is_out ?
         flags & ~btCollisionObject::CF_NO_CONTACT_RESPONSE :
         flags | btCollisionObject::CF_NO_CONTACT_RESPONSE);
+    // Not used by anything else, see btBroadphaseProxy::CollisionFilterGroups
+    const short ASTEROID_GROUP = 256;
+    if (btBroadphaseProxy* proxy = m_body->getBroadphaseHandle())
+    {
+        proxy->m_collisionFilterGroup = ASTEROID_GROUP;
+        proxy->m_collisionFilterMask  = ~ASTEROID_GROUP;
+    }
 }   // updateContact
 
 // ----------------------------------------------------------------------------
@@ -1102,7 +1213,6 @@ void Asteroid::onFireFlyable()
                   true /* rotation */, backwards, &trans);
     m_start = m_owner->getXYZ();
     m_open_ticks = -1;
-    m_has_wormhole_effect = false;
     if (!target)
         findRandomExit(backwards);
     else

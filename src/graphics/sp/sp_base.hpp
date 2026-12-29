@@ -135,7 +135,8 @@ std::array<float, 74> getRelativityUBOTail(unsigned player_index);
 // ----------------------------------------------------------------------------
 bool setBlackHoleLens(const irr::scene::ISceneNode* node,
                       const irr::core::vector3df& offset, float radius,
-                      float spin, float disk_phase);
+                      float spin, float disk_phase,
+                      const btVector3* catch_up = NULL);
 // ----------------------------------------------------------------------------
 bool setBlackHoleLaser(irr::scene::ISceneNode* source,
                        const irr::scene::ISceneNode* hole, float brightness);
@@ -143,6 +144,10 @@ bool setBlackHoleLaser(irr::scene::ISceneNode* source,
 void getBlackHoleLasers(float* out);
 // ----------------------------------------------------------------------------
 void getBlackHoleSpins(float* out);
+// ----------------------------------------------------------------------------
+bool hasBlackHoleInside();
+// ----------------------------------------------------------------------------
+void getBlackHoleFall(float* out);
 // ----------------------------------------------------------------------------
 void addGravWave(const AbstractKart* owner, const btVector3& origin,
                  const std::array<float, 12>& calm_zone);
