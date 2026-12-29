@@ -16,6 +16,11 @@
 //  along with this program; if not, write to the Free Software
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
+#include "config/stk_config.hpp"
+#ifndef SERVER_ONLY
+#include "graphics/sp/sp_base.hpp"
+#endif
+#include "modes/world.hpp"
 #include "graphics/stars.hpp"
 
 #include "graphics/irr_driver.hpp"
@@ -36,6 +41,9 @@ const float STAR_SIZE = 0.4f;
 Stars::Stars(AbstractKart *kart)
 {
     m_parent_kart_node = kart->getNode();
+    m_kart = kart;
+    m_start_time = 0.0;
+    m_is_seen = false;
     m_enabled = false;
     m_center = core::vector3df(0.0f,
                                kart->getKartModel()->getModel()
@@ -75,11 +83,15 @@ void Stars::showFor(float time)
     m_enabled        = true;
     m_remaining_time = time;
     m_period         = time;
+    m_start_position = m_kart->getXYZ();
+    m_start_time     = stk_config->ticks2Time(
+        World::getWorld()->getTicksSinceStart());
+    m_is_seen        = false;
 
     const int node_amount = (int)m_nodes.size();
     for (int n=0; n<node_amount; n++)
     {
-        m_nodes[n]->setVisible(true);
+        m_nodes[n]->setVisible(false);
         ((scene::IBillboardSceneNode*)m_nodes[n])
                ->setSize( core::dimension2df(0.01f, 0.01f) );
     }
@@ -102,7 +114,7 @@ void Stars::reset()
 void Stars::setVisible(bool visible)
 {
     for (scene::ISceneNode* node : m_nodes)
-        node->setVisible(visible && m_enabled);
+        node->setVisible(visible && m_enabled && m_is_seen);
 }   // setVisible
 
 // ----------------------------------------------------------------------------
@@ -110,6 +122,17 @@ void Stars::setVisible(bool visible)
 void Stars::update(float delta_t)
 {
     if (!m_enabled) return;
+
+    if (!m_is_seen && m_remaining_time >= 0.0f)
+    {
+#ifndef SERVER_ONLY
+        if (!SP::isEventSeen(m_start_position, m_start_time, NULL))
+            return;
+#endif
+        m_is_seen = true;
+        for (scene::ISceneNode* node : m_nodes)
+            node->setVisible(true);
+    }
 
     m_remaining_time -= delta_t;
     if (m_remaining_time < 0)

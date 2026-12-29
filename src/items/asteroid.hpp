@@ -57,7 +57,10 @@ private:
     void search();
     void open();
     void findExit(const AbstractKart* target);
-    void findExitAhead(bool backwards);
+    void findRandomExit(bool backwards);
+    void setExit(const btVector3& landing, const btVector3& up,
+                 float fall_time);
+    void followTarget();
     btVector3 limitFall(const btVector3& velocity, float max_speed) const;
     void waitInWormhole();
     void updateContact();

@@ -63,8 +63,15 @@ friend class KartRewinder;
 
     bool m_direct_hit;
 
+    /** If an impact from ahead throws the kart back along the road, and where it
+     *  lands then. */
+    bool m_thrown_back;
+    Vec3 m_landing;
+
     // ------------------------------------------------------------------------
     void restoreData(BareNetworkString* b);
+    // ------------------------------------------------------------------------
+    void findLanding();
     // ------------------------------------------------------------------------
     void init(bool direct_hit, const Vec3& normal,
               const btTransform& reset_trans);
@@ -93,6 +100,8 @@ public:
     virtual void restoreState(BareNetworkString* buffer);
     // ------------------------------------------------------------------------
     bool hasResetAlready() const;
+    // ------------------------------------------------------------------------
+    void throwBack();
 
 };   // ExplosionAnimation
 #endif

@@ -25,6 +25,8 @@
 
 #include <vector>
 
+#include "utils/vec3.hpp"
+
 class AbstractKart;
 
 namespace irr
@@ -55,6 +57,13 @@ private:
 
     float m_period;
     float m_remaining_time;
+
+    AbstractKart* m_kart;
+    /** Where and when (world time in seconds) the kart was hit. The stars wait
+     *  until the light of that arrives at a camera, like the explosion. */
+    Vec3   m_start_position;
+    double m_start_time;
+    bool   m_is_seen;
 
  public:
            Stars  (AbstractKart *kart);

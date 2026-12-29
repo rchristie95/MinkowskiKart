@@ -31,10 +31,9 @@ namespace
 {
     const int    RING_POINTS = 33, ARMS = 7, ARM_POINTS = 9;
     const int    MAX_VERTICES = 2 * 4 * (RING_POINTS + 1) +
-                                ARMS * 4 * (ARM_POINTS + 1) + 16;
-    const float  RADIUS = 1.8f;
+                                ARMS * 4 * (ARM_POINTS + 1) + 512;
     /** How long it takes to open and to close. */
-    const double OPEN_TIME = 0.12, CLOSE_TIME = 0.2;
+    const double OPEN_TIME = 0.3, CLOSE_TIME = 0.4;
     /** The light of one that is further away than this isn't waited for. */
     const double MAX_DELAY = 6.0;
 
@@ -50,9 +49,13 @@ const MiniWormhole* MiniWormhole::m_lens = NULL;
 // ----------------------------------------------------------------------------
 /** \param opened, closed World times in seconds. */
 MiniWormhole::MiniWormhole(const Vec3& position, const AbstractKart* owner,
-                           double opened, double closed)
+                           double opened, double closed, float radius,
+                           const Vec3& landing, const Vec3& landing_up,
+                           double landing_time)
             : m_position(position), m_owner(owner), m_opened(opened),
-              m_closed(closed), m_time(0.0f), m_mesh(MAX_VERTICES)
+              m_closed(closed), m_radius(radius), m_landing(landing),
+              m_landing_up(landing_up), m_landing_time(landing_time),
+              m_time(0.0f), m_mesh(MAX_VERTICES)
 {
 }   // MiniWormhole
 
@@ -63,32 +66,78 @@ MiniWormhole::~MiniWormhole()
 }   // ~MiniWormhole
 
 // ----------------------------------------------------------------------------
-float MiniWormhole::getRadius()
+/** Returns when the light left a place that arrives now, between two times. Before
+ *  the first one it is -1, and after the last one it is the last one. */
+double MiniWormhole::getSeenTime(const Vec3& position, double first, double last,
+                                 const AbstractKart* owner)
 {
-    return RADIUS;
-}   // getRadius
+    if (!SP::isEventSeen(position, first, owner))
+        return -1.0;
+    if (SP::isEventSeen(position, last, owner))
+        return last;
+    // Light arrives in the same order as it was sent
+    for (int i = 0; i < 7; i++)
+    {
+        const double middle = 0.5 * (first + last);
+        (SP::isEventSeen(position, middle, owner) ? first : last) = middle;
+    }
+    return first;
+}   // getSeenTime
 
 // ----------------------------------------------------------------------------
 /** Its radius when the light left it that arrives now. */
 float MiniWormhole::getSize() const
 {
-    if (!SP::isEventSeen(m_position, m_opened, m_owner))
+    const double seen = getSeenTime(m_position, m_opened, m_closed, m_owner);
+    if (seen < 0.0)
         return 0.0f;
-    // Light arrives in the same order as it was sent
-    double first = m_opened, last = m_closed;
-    if (SP::isEventSeen(m_position, last, m_owner))
-        return 0.0f;
-    for (int i = 0; i < 7; i++)
-    {
-        const double middle = 0.5 * (first + last);
-        (SP::isEventSeen(m_position, middle, m_owner) ? first : last) =
-            middle;
-    }
     const float f = (float)std::max(0.0, std::min(1.0,
-        std::min((first - m_opened) / OPEN_TIME,
-                 (m_closed - first) / CLOSE_TIME)));
-    return RADIUS * f * f * (3.0f - 2.0f * f);
+        std::min((seen - m_opened) / OPEN_TIME,
+                 (m_closed - seen) / CLOSE_TIME)));
+    return m_radius * f * f * (3.0f - 2.0f * f);
 }   // getSize
+
+// ----------------------------------------------------------------------------
+/** A ring of light on the road around the place where the asteroid lands. It gets
+ *  narrower and hotter until then. */
+void MiniWormhole::addRoadGlow()
+{
+    const double seen =
+        getSeenTime(m_landing, m_opened, m_landing_time, m_owner);
+    if (seen < 0.0 || seen >= m_landing_time)
+        return;
+    const float f = (float)((seen - m_opened) /
+                            std::max(0.01, m_landing_time - m_opened));
+    const core::vector3df up = m_landing_up.toIrrVector();
+    core::vector3df right = up.crossProduct(core::vector3df(0.0f, 0.0f, 1.0f));
+    if (right.getLengthSQ() < 0.01f)
+        right = up.crossProduct(core::vector3df(1.0f, 0.0f, 0.0f));
+    right.normalize();
+    const core::vector3df forward = right.crossProduct(up);
+    const core::vector3df centre = m_landing.toIrrVector() + up * 0.3f;
+    const video::SColorf BLUE(0.25f, 0.45f, 1.0f);
+    const video::SColorf HOT(1.0f, 0.5f, 0.15f);
+    const float radius = 6.0f - 4.0f * f;
+    const float blink = 0.75f + 0.25f * std::sin(m_time * (12.0f + 20.0f * f));
+    for (int i = 0; i < 2; i++)
+    {
+        m_ribbon.clear();
+        for (int j = 0; j < RING_POINTS; j++)
+        {
+            const float angle = 2.0f * core::PI * j / (RING_POINTS - 1);
+            GlowMesh::Point p;
+            p.m_position = centre + (right * std::cos(angle) +
+                forward * std::sin(angle)) * radius;
+            p.m_half_width = i == 0 ? 1.4f : 0.25f;
+            p.m_color      = GlowMesh::mix(BLUE, HOT, f);
+            m_ribbon.push_back(p);
+        }
+        m_mesh.addRibbon(m_ribbon, (i == 0 ? 0.25f : 0.8f) *
+                                   std::min(1.0f, 5.0f * f) * blink);
+    }
+    m_mesh.addFlare(centre, 3.0f + 3.0f * f, GlowMesh::mix(BLUE, HOT, f),
+                    0.6f * f, 0.0f);
+}   // addRoadGlow
 
 // ----------------------------------------------------------------------------
 /** A bright ring that faces the camera, and light that spirals into it. */
@@ -183,12 +232,15 @@ bool MiniWormhole::updateAndDelete(int ticks)
 {
     m_time += stk_config->ticks2Time(ticks);
     const double now = getNow();
-    if (now > m_closed + MAX_DELAY || now < m_opened - 1.0 ||
-        (now > m_closed && SP::isEventSeen(m_position, m_closed, m_owner)))
+    const double end = std::max(m_closed, m_landing_time);
+    if (now > end + MAX_DELAY || now < m_opened - 1.0 ||
+        (now > end && SP::isEventSeen(m_position, m_closed, m_owner) &&
+         SP::isEventSeen(m_landing, m_landing_time, m_owner)))
         return true;
     m_mesh.begin();
     const float size = getSize();
     addMouth(m_position, size);
+    addRoadGlow();
     m_mesh.end();
     updateLens(size);
     return false;

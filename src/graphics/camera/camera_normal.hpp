@@ -73,6 +73,10 @@ private:
     btVector3       m_unturned_target;
     bool            m_has_unturned_target;
 
+    /** How much the camera shakes, from 0 to 1, and the time for that. */
+    float           m_shake;
+    float           m_shake_time;
+
     void updateRelativityCamera(float dt);
     void addRescueView();
     void addLook();
@@ -110,6 +114,7 @@ private:
 public:
 
     void restart();
+    static void shakeAll(const Vec3& position, float max_distance);
     // ------------------------------------------------------------------------
     bool canLookAround();
     void turnLook(float yaw, float pitch);

@@ -79,6 +79,9 @@ const float RESCUE_DROPOFF_HEIGHT_BOOST   = 2.25f;
 const float RESCUE_DROPOFF_PITCH_BOOST    = 14.0f * DEGREE_TO_RAD;
 const float RESCUE_DROPOFF_FOV_BOOST      = 0.32f;
 const float RESCUE_BASE_CAMERA_BLEND      = 0.38f;
+// After a big impact: largest angle in radians, and how fast it stops (1/s)
+const float SHAKE_ANGLE                   = 0.035f;
+const float SHAKE_DECAY                   = 4.5f;
 // How far the player can turn the view up or down, in radians
 const float LOOK_MAX_PITCH                = 1.2f;
 // Close enough to stay in the undistorted region around the kart
@@ -515,6 +518,17 @@ void CameraNormal::updateRelativityCamera(float dt)
         }
     }
 
+    if (m_shake > 0.01f)
+    {
+        const float frame_time = Relativity::getFrameTime();
+        m_shake_time += frame_time;
+        m_shake *= expf(-SHAKE_DECAY * frame_time);
+        const float size = (m_rc_target - m_rc_pos).length() * SHAKE_ANGLE *
+            m_shake;
+        m_rc_target += (support_up * sinf(m_shake_time * 61.0f) +
+            support_right * sinf(m_shake_time * 47.0f + 1.0f)) * size;
+    }
+
     m_camera->setPosition(core::vector3df(
         m_rc_pos.getX(), m_rc_pos.getY(), m_rc_pos.getZ()));
     m_camera->setTarget(core::vector3df(
@@ -556,6 +570,25 @@ void CameraNormal::addRescueView()
     m_camera->setPosition(Vec3(position).toIrrVector());
     m_camera->setTarget(Vec3(target).toIrrVector());
 }   // addRescueView
+
+// ----------------------------------------------------------------------------
+/** Shakes the cameras after a big impact, the more the closer it is. */
+void CameraNormal::shakeAll(const Vec3& position, float max_distance)
+{
+    for (unsigned int i = 0; i < getNumCameras(); i++)
+    {
+        CameraNormal* camera = dynamic_cast<CameraNormal*>(getCamera(i));
+        if (!camera)
+            continue;
+        const Vec3 eye(camera->getCameraSceneNode()->getPosition());
+        const float strength = 1.0f - eye.distance(position) / max_distance;
+        if (strength > camera->m_shake)
+        {
+            camera->m_shake      = strength;
+            camera->m_shake_time = 0.0f;
+        }
+    }
+}   // shakeAll
 
 // ----------------------------------------------------------------------------
 /** Returns if the player can look around with this camera. */
@@ -658,6 +691,8 @@ CameraNormal::CameraNormal(Camera::CameraType type,  int camera_index,
     m_rc_forward     = btVector3(0, 0, 1);
     m_rc_up          = btVector3(0, 1, 0);
     m_rc_initialized = false;
+    m_shake          = 0.0f;
+    m_shake_time     = 0.0f;
     m_rescue_camera_blend = 0.0f;
     m_unturned_target = btVector3(0, 0, 0);
     m_has_unturned_target = false;

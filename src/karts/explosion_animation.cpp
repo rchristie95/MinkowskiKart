@@ -16,6 +16,8 @@
 //  along with this program; if not, write to the Free Software
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
+#include "graphics/material.hpp"
+#include "physics/triangle_mesh.hpp"
 #include "karts/explosion_animation.hpp"
 
 #include "audio/sfx_manager.hpp"
@@ -135,7 +137,8 @@ ExplosionAnimation::ExplosionAnimation(AbstractKart* kart, BareNetworkString* b)
 //-----------------------------------------------------------------------------
 void ExplosionAnimation::restoreData(BareNetworkString* b)
 {
-    bool direct_hit = b->getUInt8() == 1;
+    const uint8_t flags = b->getUInt8();
+    const bool direct_hit = (flags & 1) != 0;
     Vec3 normal = m_created_transform.getBasis().getColumn(1).normalized();
     btTransform reset_transform =
         btTransform(btQuaternion(0.0f, 0.0f, 0.0f, 1.0f));
@@ -151,7 +154,49 @@ void ExplosionAnimation::restoreData(BareNetworkString* b)
             MiniGLM::decompressbtTransform(m_reset_trans_compressed);
     }
     init(direct_hit, normal, reset_transform);
+    if ((flags & 2) != 0)
+        throwBack();
 }   // restoreData
+
+// ----------------------------------------------------------------------------
+/** An impact from ahead throws the kart back along the road while it is in the
+ *  air. */
+void ExplosionAnimation::throwBack()
+{
+    // It is already on its way to the base
+    if (m_reset_ticks != -1)
+        return;
+    m_thrown_back = true;
+    findLanding();
+}   // throwBack
+
+// ----------------------------------------------------------------------------
+/** Finds a place behind the kart where it can land. This only depends on the
+ *  track and on where the kart was, so all computers find the same. */
+void ExplosionAnimation::findLanding()
+{
+    const Vec3 start = m_created_transform.getOrigin();
+    const Vec3 back = Vec3(m_created_transform.getBasis().getColumn(2)) * -1.0f;
+    const Vec3 from = start + m_normal;
+    const TriangleMesh& mesh = Track::getCurrentTrack()->getTriangleMesh();
+    m_landing = start;
+    for (float distance = 2.0f; distance <= 8.0f; distance += 2.0f)
+    {
+        const Vec3 above = from + back * distance;
+        btVector3 hit, normal;
+        const Material* material = NULL;
+        // Not through a wall
+        mesh.castRay(from, above, &hit, &material);
+        if (material)
+            break;
+        mesh.castRay(above, above - m_normal * 2.5f, &hit, &material, &normal);
+        // Not off the road, onto a steep slope or into water
+        if (!material || normal.dot(m_normal) < 0.8f ||
+            material->isDriveReset())
+            break;
+        m_landing = Vec3(hit) + m_normal * 0.05f;
+    }
+}   // findLanding
 
 //-----------------------------------------------------------------------------
 ExplosionAnimation::~ExplosionAnimation()
@@ -183,6 +228,7 @@ void ExplosionAnimation::init(bool direct_hit, const Vec3& normal,
                               const btTransform& reset_trans)
 {
     m_direct_hit = direct_hit;
+    m_thrown_back = false;
     m_reset_ticks = -1;
     float timer = m_kart->getKartProperties()->getExplosionDuration();
     m_normal = normal;
@@ -251,13 +297,22 @@ void ExplosionAnimation::update(int ticks)
 
     float velocity = m_velocity -
         dur * 0.5f * Track::getCurrentTrack()->getGravity();
-    Vec3 xyz = m_created_transform.getOrigin() + dur * velocity * m_normal;
+    Vec3 start = m_created_transform.getOrigin();
+    if (m_thrown_back)
+    {
+        const float duration = stk_config->ticks2Time(
+            m_end_ticks == std::numeric_limits<int>::max() ? 1 :
+            std::max(1, m_end_ticks - m_created_ticks));
+        const float f = std::min(1.0f, dur / duration);
+        start += (m_landing - start) * f;
+    }
+    Vec3 xyz = start + dur * velocity * m_normal;
     btQuaternion q = m_created_transform.getRotation();
 
     // Make sure the kart does not end up under the track
-    if ((xyz - m_created_transform.getOrigin()).dot(m_normal) < 0.0f)
+    if ((xyz - start).dot(m_normal) < 0.0f)
     {
-        xyz = m_created_transform.getOrigin();
+        xyz = start;
         m_end_ticks = World::getWorld()->getTicksSinceStart();
     }
     else if (getAnimationTimer() != 0.0f)
@@ -312,7 +367,7 @@ bool ExplosionAnimation::hasResetAlready() const
 void ExplosionAnimation::saveState(BareNetworkString* buffer)
 {
     AbstractKartAnimation::saveState(buffer);
-    buffer->addUInt8(m_direct_hit ? 1 : 0);
+    buffer->addUInt8((m_direct_hit ? 1 : 0) | (m_thrown_back ? 2 : 0));
     if (RaceManager::get()->getMinorMode() ==
         RaceManager::MINOR_MODE_CAPTURE_THE_FLAG && m_direct_hit)
     {

@@ -19,12 +19,12 @@
                max="360"           />
 
     <!-- Short life: plasma cools/fades fast, leaving a tapering tail. -->
-    <lifetime  min="220"
-               max="480"           />
+    <lifetime  min="350"
+               max="750"           />
 
     <!-- Expands a little as it cools. -->
-    <size      min="0.45"
-               max="0.80"
+    <size      min="0.80"
+               max="1.50"
                x-increase-factor="1.4"
                y-increase-factor="1.4" />
 

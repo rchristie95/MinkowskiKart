@@ -28,8 +28,9 @@
 
 class AbstractKart;
 
-/** The mouth of a small wormhole, out of which an asteroid falls. It opens and
- *  closes when its light arrives at the camera. This is only a visual effect.
+/** The mouth of a small wormhole, out of which an asteroid falls, and its glow on
+ *  the road below. It opens and closes when its light arrives at the camera. This
+ *  is only a visual effect.
  *  \ingroup graphics
  */
 class MiniWormhole : public HitEffect
@@ -39,22 +40,31 @@ private:
     const AbstractKart* m_owner;
     /** World time in seconds. */
     const double        m_opened, m_closed;
+    /** Radius of the open mouth. */
+    const float         m_radius;
+    /** The place on the road that it lights up, where the asteroid will land, the
+     *  direction upwards there, and when that will be. */
+    const Vec3          m_landing, m_landing_up;
+    const double        m_landing_time;
     float               m_time;
     GlowMesh            m_mesh;
     std::vector<GlowMesh::Point> m_ribbon;
     /** The only one that bends the light behind it. */
     static const MiniWormhole* m_lens;
 
+    static double getSeenTime(const Vec3& position, double first, double last,
+                              const AbstractKart* owner);
     float getSize() const;
+    void  addRoadGlow();
     void  addMouth(const Vec3& position, float size);
     void  updateLens(float size);
 public:
                  MiniWormhole(const Vec3& position,
                               const AbstractKart* owner, double opened,
-                              double closed);
+                              double closed, float radius, const Vec3& landing,
+                              const Vec3& landing_up, double landing_time);
     virtual     ~MiniWormhole();
     virtual bool updateAndDelete(int ticks) OVERRIDE;
-    static float getRadius();
 };   // MiniWormhole
 
 #endif
