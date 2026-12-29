@@ -4,9 +4,16 @@ State of 29 December 2026. Three sessions worked on the game at the same time an
 This file lists what they were doing, for a session that carries on from a clone of this repository.
 Delete it when the work is finished.
 
-**The code of tasks 2 and 3 is not in this commit.** It is written, but uncommitted on the original
-computer. Before writing any of it again, ask the user whether it can be sent over: the descriptions
-below give the design, but not every number of the finished black hole ring.
+**The unfinished code is on this branch, `wip/asteroid-black-hole`, not on `main`.** One commit each, oldest first:
+
+1. Asteroid (2a, 2b, 2c). Its texts and its range in `data/powerup.xml` are in the next commit.
+2. Black hole ring (3a), finished and tested.
+3. This file.
+4. Swallowed karts (3b): **never compiled, and does not compile yet**. To build or play the rest,
+   check out the commit before it.
+
+Below, "not committed" and "on the original computer" were written before this branch was made;
+"patch A" / `ring.patch` is commit 2, "patch B" / `swallow.patch` is commit 4, `asteroid.patch` is commit 1.
 
 ## Overview
 
@@ -14,15 +21,15 @@ below give the design, but not every number of the finished black hole ring.
 |---|---|---|
 | 1a | Cockpit, standard and drone cameras (key C) | Done, commit `635532cd` |
 | 1b | One Einstein starts the race, his lights, rescues on Möbius Trip | Done, commit `deca9b24`; some checks left |
-| 2a | Asteroid: aim | Written and tested, not committed; measure again, because its numbers changed since |
+| 2a | Asteroid: aim | Written and tested, on this branch; measure again, because its numbers changed since |
 | 2b | Asteroid: bigger entrance and impact, stars wait for the light | Written, compiles, not verified |
 | 2c | Asteroid: random visible spot if nobody is in range | Written, **looks broken** |
-| 3a | Black hole: thrown, chosen spin, ring held by a magnet | Done and tested, not committed |
+| 3a | Black hole: thrown, chosen spin, ring held by a magnet | Done and tested, on this branch |
 | 3b | Black hole: swallowed karts freeze outside, fall in inside, freed after 4 s | Started, never compiled |
 
 ## To do, in this order
 
-1. Get the uncommitted code of 3a and 2, or write it again. First 3a, then 2.
+1. Check out this branch, build the commit before the last one, and check that it runs.
 2. Asteroid: fix the random spot (2c), look at the pictures (2b), measure the hit rate (2a), and check that a
    target is never thrown through a wall or off the road. Details: "Asteroid", sections 3 and 6.
 3. Black hole: finish 3b. Details: "Black hole", "B: what is left, in order".
