@@ -88,14 +88,14 @@
   </object>
   <checks>
     <check-lap kind="lap" active="true" same-group="0" other-ids="1"/>
-    <check-line kind="activate" same-group="1" other-ids="2" p1="-41.430 -4.886 67.575" p2="-44.290 4.886 72.239"/>
-    <check-line kind="activate" same-group="2" other-ids="3" p1="-71.203 -5.390 -43.655" p2="-68.611 5.390 -42.066"/>
-    <check-line kind="activate" same-group="3" other-ids="4" p1="45.414 -2.736 -74.073" p2="40.306 2.736 -65.741"/>
-    <check-line kind="activate" same-group="4" other-ids="5" p1="74.502 1.521 45.677" p2="65.312 -1.521 40.043"/>
-    <check-line kind="activate" same-group="5" other-ids="6" p1="-44.290 4.886 72.239" p2="-41.430 -4.886 67.575"/>
-    <check-line kind="activate" same-group="6" other-ids="7" p1="-68.611 5.390 -42.066" p2="-71.203 -5.390 -43.655"/>
-    <check-line kind="activate" same-group="7" other-ids="8" p1="40.306 2.736 -65.741" p2="45.414 -2.736 -74.073"/>
-    <check-line kind="lap" active="false" same-group="8" other-ids="1" p1="65.312 -1.521 40.043" p2="74.502 1.521 45.677"/>
+    <check-line kind="activate" same-group="1" other-ids="2" p1="-40.690 -7.417 66.367" p2="-45.031 7.417 73.447"/>
+    <check-line kind="activate" same-group="2" other-ids="3" p1="-71.875 -8.181 -44.067" p2="-67.939 8.181 -41.654"/>
+    <check-line kind="activate" same-group="3" other-ids="4" p1="46.737 -4.152 -76.230" p2="38.984 4.152 -63.584"/>
+    <check-line kind="activate" same-group="4" other-ids="5" p1="76.881 2.308 47.136" p2="62.933 -2.308 38.584"/>
+    <check-line kind="activate" same-group="5" other-ids="6" p1="-45.031 7.417 73.447" p2="-40.690 -7.417 66.367"/>
+    <check-line kind="activate" same-group="6" other-ids="7" p1="-67.939 8.181 -41.654" p2="-71.875 -8.181 -44.067"/>
+    <check-line kind="activate" same-group="7" other-ids="8" p1="38.984 4.152 -63.584" p2="46.737 -4.152 -76.230"/>
+    <check-line kind="lap" active="false" same-group="8" other-ids="1" p1="62.933 -2.308 38.584" p2="76.881 2.308 47.136"/>
   </checks>
   <start position="0" x="70.189" y="-0.424" z="33.061" h="-25.21"/>
   <start position="1" x="74.081" y="0.537" z="34.876" h="-25.21"/>

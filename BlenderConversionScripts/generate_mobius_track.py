@@ -29,6 +29,8 @@ except ImportError as exc:  # pragma: no cover - this generator is Blender-first
 RADIUS = 82.0
 ROAD_HALF_WIDTH = 8.0
 GRAPH_HALF_WIDTH = 5.6
+# Karts must not miss a check line at the edge of the road
+CHECK_LINE_HALF_WIDTH = ROAD_HALF_WIDTH + 0.5
 VISUAL_U_SEGMENTS = 768
 VISUAL_V_SEGMENTS = 10
 COLLISION_U_SEGMENTS = VISUAL_U_SEGMENTS
@@ -2106,7 +2108,7 @@ def write_graph_xml(track_dir):
     )
 
 
-def check_line_at(u, half_width=GRAPH_HALF_WIDTH):
+def check_line_at(u, half_width=CHECK_LINE_HALF_WIDTH):
     return mobius_point(u, -half_width), mobius_point(u, half_width)
 
 

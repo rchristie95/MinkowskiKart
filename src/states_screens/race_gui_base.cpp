@@ -52,7 +52,11 @@
 #include "network/network_config.hpp"
 #include "relativity/relativity_math.hpp"
 #include "states_screens/race_gui_multitouch.hpp"
+#include "physics/triangle_mesh.hpp"
+#include "tracks/drive_graph.hpp"
+#include "tracks/drive_node.hpp"
 #include "tracks/track.hpp"
+#include "tracks/track_sector.hpp"
 #include "utils/constants.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
@@ -163,7 +167,97 @@ void RaceGUIBase::init()
     m_referee = new Referee();
     m_referee_pos.resize(RaceManager::get()->getNumberOfKarts());
     m_referee_rotation.resize(RaceManager::get()->getNumberOfKarts());
+    m_referee_up.resize(RaceManager::get()->getNumberOfKarts());
 }   // init
+
+//-----------------------------------------------------------------------------
+/** In a race there is one referee for all karts. He floats above the middle of
+ *  the road ahead of the first row, and is larger so that the last row can see
+ *  him, too.
+ *  \return False if the karts don't start on a common road, e.g. in arenas.
+ */
+bool RaceGUIBase::placeRefereeAheadOfGrid()
+{
+    const float HEIGHT = 2.4f;
+
+    const World* world = World::getWorld();
+    const DriveGraph* graph = DriveGraph::get();
+    if (!dynamic_cast<const LinearWorld*>(world) || !graph ||
+        world->getNumKarts() == 0)
+        return false;
+
+    // Find the first row
+    const btTransform& start = world->getKart(0)->getTrans();
+    const btVector3 direction = start.getBasis().getColumn(2);
+    const AbstractKart* first = world->getKart(0);
+    float first_distance = 0.0f;
+    float last_distance  = 0.0f;
+    for (unsigned int i = 1; i < world->getNumKarts(); i++)
+    {
+        const AbstractKart* kart = world->getKart(i);
+        const float distance = (float)direction.dot(
+            kart->getTrans().getOrigin() - start.getOrigin());
+        if (distance > first_distance)
+        {
+            first_distance = distance;
+            first = kart;
+        }
+        last_distance = std::min(last_distance, distance);
+    }
+    const float grid_length = first_distance - last_distance;
+    // The last row must be able to see the lights
+    const float scale = std::min(2.0f + 0.09f * grid_length, 4.0f);
+    // The first row must be able to see him as a whole
+    const float ahead = 6.0f + 1.5f * scale;
+
+    // Follow the road from there
+    TrackSector sector;
+    sector.update(first->getXYZ());
+    int index = sector.getCurrentGraphNode();
+    float distance = 0.0f;
+    for (unsigned int i = 0; i < graph->getNumNodes(); i++)
+    {
+        distance += graph->getDistanceToNext(index, 0);
+        index = graph->getNode(index)->getSuccessor(0);
+        if (distance >= ahead)
+            break;
+    }
+
+    const DriveNode* node = graph->getNode(index);
+    const btVector3 up = node->getNormal().normalized();
+    btVector3 forward = node->getUpperCenter() - node->getLowerCenter();
+    forward -= up * forward.dot(up);
+    if (forward.length2() < 0.0001f)
+        return false;
+    forward.normalize();
+    const btVector3 right = up.cross(forward);
+    const btMatrix3x3 basis(right.x(), up.x(), forward.x(),
+                            right.y(), up.y(), forward.y(),
+                            right.z(), up.z(), forward.z());
+
+    // The driveline can be a bit above or below the road
+    btVector3 position = node->getCenter();
+    btVector3 hit;
+    const Material* material = NULL;
+    if (Track::getCurrentTrack()->getTriangleMesh().castRay(
+        position + up * 2.0f, position - up * 5.0f, &hit, &material))
+        position = hit;
+    position += up * HEIGHT;
+
+    btQuaternion rotation;
+    basis.getRotation(rotation);
+    Vec3 hpr;
+    hpr.setHPR(btQuaternion(up,
+        Referee::getGridRotation().getY() * DEGREE_TO_RAD) * rotation);
+    for (unsigned int i = 0; i < m_referee_pos.size(); i++)
+    {
+        m_referee_pos[i]      = position;
+        m_referee_rotation[i] = hpr.toIrrHPR();
+        m_referee_up[i]       = up;
+    }
+    m_referee->setStartScale(scale);
+    return true;
+}   // placeRefereeAheadOfGrid
 
 //-----------------------------------------------------------------------------
 /** This is called when restarting a race. In the race gui base it resets
@@ -185,7 +279,10 @@ void RaceGUIBase::reset()
             kart->getTrans().getRotation();
         hpr.setHPR(q);
         m_referee_rotation[i] = hpr.toIrrHPR();
+        m_referee_up[i] = kart->getTrans().getBasis().getColumn(1);
     }
+    m_referee->setStartScale(1.0f);
+    placeRefereeAheadOfGrid();
 
     m_referee_height = 10.0f;
     m_referee->attachToSceneNode();
@@ -686,7 +783,7 @@ void RaceGUIBase::preRenderCallback(const Camera *camera)
     {
         unsigned int world_id = camera->getKart()->getWorldKartId();
         Vec3 xyz = m_referee_pos[world_id] +
-            camera->getKart()->getNormal() * m_referee_height;
+            m_referee_up[world_id] * m_referee_height;
         m_referee->setPosition(xyz);
         m_referee->setRotation(m_referee_rotation[world_id]);
     }

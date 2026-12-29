@@ -29,6 +29,7 @@
 #include "modes/world.hpp"
 #include "network/network_string.hpp"
 #include "race/race_manager.hpp"
+#include "tracks/drive_graph.hpp"
 #include "tracks/graph.hpp"
 #include "tracks/quad.hpp"
 
@@ -77,6 +78,16 @@ CheckLine::CheckLine(const XMLNode &node,  unsigned int index)
         int sector = -1;
         if (Graph::get())
             Graph::get()->findRoadSector(center, &sector);
+        // If both faces of the road are driven there is a line for each of
+        // them at the same place. The left point tells which face it is.
+        const DriveGraph* dg = DriveGraph::get();
+        const int opposite = dg ? dg->getOppositeNode(sector) : -1;
+        if (opposite != Graph::UNKNOWN_SECTOR)
+        {
+            const Quad& q = *dg->getQuad(sector);
+            if ((q[1] - q[0]).dot(m_right_point - m_left_point) < 0.0f)
+                sector = opposite;
+        }
         if (sector != -1)
             normal = Graph::get()->getQuad(sector)->getNormal();
     }

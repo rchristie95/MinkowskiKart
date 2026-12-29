@@ -279,6 +279,8 @@ void AIBaseController::crashed(const Material *m)
         // inconsistencies and potentially a crash during the physics
         // processing. So only set a flag, which is tested during update.
         m_stuck = true;
+        // Otherwise a single bump after the rescue would cause the next one
+        m_collision_ticks.clear();
     }
 
 }   // crashed(Material)

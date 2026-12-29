@@ -46,6 +46,7 @@ int                   Referee::m_st_last_rescue_frame  = 1;
 int                   Referee::m_st_traffic_buffer     = -1;
 Vec3                  Referee::m_st_start_offset       = Vec3(-2, 2, 2);
 Vec3                  Referee::m_st_start_rotation     = Vec3(0, 180, 0);
+Vec3                  Referee::m_st_grid_rotation      = Vec3(0, 180, 0);
 Vec3                  Referee::m_st_start_scale        = Vec3(1, 1, 1);
 Vec3                  Referee::m_st_start_light_offset = Vec3(0, 1.1f, -0.42f);
 Vec3                  Referee::m_st_start_light_rotation = Vec3(0, 0, 0);
@@ -189,6 +190,7 @@ void Referee::init()
     node->get("rescue-rotor-rotation", &m_st_rescue_rotor_rotation);
     node->get("rescue-rotor-scale", &m_st_rescue_rotor_scale);
 
+    m_st_grid_rotation = m_st_start_rotation;
     float angle_to_kart = atan2(m_st_start_offset.getX(),
                                 m_st_start_offset.getZ())
                         * RAD_TO_DEGREE;
@@ -358,16 +360,20 @@ void Referee::selectReadySetGo(int rsg)
     if (!traffic_node)
         return;
 
+    // The light board shows the lowest third of the texture (green) without an
+    // offset, but the older model shows the highest one (red).
+    const float offset =
+        (float)(m_start_light_node ? (rsg + 1) % 3 : rsg) * 0.333f;
     SP::SPMeshNode* spmn = dynamic_cast<SP::SPMeshNode*>(traffic_node);
     if (spmn)
     {
-        spmn->setTextureMatrix(m_st_traffic_buffer, {{ 0.0f, rsg * 0.333f }});
+        spmn->setTextureMatrix(m_st_traffic_buffer, {{ 0.0f, offset }});
     }
     else
     {
         video::SMaterial &m = traffic_node->getMaterial(m_st_traffic_buffer);
         core::matrix4* matrix = &m.getTextureMatrix(0);
-        matrix->setTextureTranslate(0.0f, rsg*0.333f);
+        matrix->setTextureTranslate(0.0f, offset);
         // disable lighting, we need to see the traffic light even if facing away
         // from the sun
         m.AmbientColor  = video::SColor(255, 255, 255, 255);
@@ -460,6 +466,14 @@ void Referee::setRotation(const Vec3 &hpr)
 {
     m_scene_node->setRotation(hpr.toIrrVector());
 }   // setRotation
+
+// ----------------------------------------------------------------------------
+/** Makes the start referee (and his lights) larger than usual.
+ *  \param factor 1 for the usual size. */
+void Referee::setStartScale(float factor)
+{
+    m_scene_node->setScale(m_st_start_scale.toIrrVector() * factor);
+}   // setStartScale
 
 // ----------------------------------------------------------------------------
 /** Returns true if this referee is attached to the scene graph. */

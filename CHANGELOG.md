@@ -9,6 +9,10 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - The standard camera is fixed to the kart like on a stick, 2 m behind and 1 m above it. It turns with the kart at once. Before, it followed the steering with a delay of about a tenth of a second.
 - The drone chase and custom cameras use their own distance and angle. Before, all cameras looked the same while driving.
 - The driver of the player always moves, also if animated characters are switched off.
+- Einstein starts the race for everyone. There is one of him, floating above the road ahead of the first row, and he is larger on a long grid so that the last row sees him too. Before, each player had a small one next to their own kart. In arenas he is still next to the kart.
+- The lights of Einstein are red, amber and green. Before, they were green, red and amber.
+- On Möbius Trip, Hawking brings karts back to the place and the face of the road where they were. Before, a rescue early in the race went back to the start, and a kart that lay on its roof or drove backwards could be put on the other face, half a lap away. Checkpoints now also count at the edges of the road.
+- Computer drivers that were stuck are no longer rescued again and again at the same place.
 
 ## 2.3 — 2026-12-28
 

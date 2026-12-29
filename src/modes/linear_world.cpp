@@ -865,48 +865,36 @@ unsigned int LinearWorld::getRescuePositionIndex(AbstractKart *kart)
         index = Graph::get()->findOutOfRoadSector(pos);
     }
 
-    // On tracks where both faces of the road are driveable (Möbius strip)
-    // the two tours of the driveline occupy the same space, so the sector
-    // found by distance can belong to the opposite face. If the chosen
-    // quad's normal points against the kart's up vector, rescue to the
-    // corresponding node on the other tour instead, so Hawking drops the
-    // kart back on the face it was driving on.
-    const int node_count = (int)DriveGraph::get()->getNumNodes();
-    if (index >= 0 && index < node_count && node_count > 1)
-    {
-        const Vec3 up = kart->getTrans().getBasis().getColumn(1);
-        const Vec3& normal = DriveGraph::get()->getNode(index)->getNormal();
-        if (normal.dot(up) < 0.0f)
-        {
-            const int opposite = (index + node_count / 2) % node_count;
-            const Vec3& opp_normal =
-                DriveGraph::get()->getNode(opposite)->getNormal();
-            // On other tracks that node is at a different place
-            const Vec3 offset =
-                DriveGraph::get()->getNode(opposite)->getCenter() -
-                DriveGraph::get()->getNode(index)->getCenter();
-            if (opp_normal.dot(up) > 0.0f && offset.length2() < 1.0f)
-                index = opposite;
-        }
-    }
-
     return index;
 }   // getRescuePositionIndex
 
 // ------------------------------------------------------------------------
 btTransform LinearWorld::getRescueTransform(unsigned int index) const
 {
-    const Vec3 &xyz = DriveGraph::get()->getNode(index)->getCenter();
-    const Vec3 &normal = DriveGraph::get()->getNode(index)->getNormal();
+    const DriveNode* node = DriveGraph::get()->getNode(index);
+    const btVector3 up = node->getNormal().normalized();
     btTransform pos;
-    pos.setOrigin(xyz);
+    pos.setOrigin(node->getCenter());
 
-    // First rotate into the quad's plane (q1), then rotate so that the kart points in the
-    // right direction (q2).
-    btQuaternion q1 = shortestArcQuat(Vec3(0, 1, 0), normal);
-    // First apply the heading change, than the 'parallelisation' to the plane
-    btQuaternion q2(btVector3(0,1,0), Track::getCurrentTrack()->getAngle(index));
-    pos.setRotation(q1*q2);
+    // The kart stands on the quad and looks along the road. The axes are used
+    // directly, since the shortest rotation from the vertical to the normal
+    // isn't defined where the road is upside down.
+    btVector3 forward = node->getUpperCenter() - node->getLowerCenter();
+    if (node->getNumberOfSuccessors() > 0)
+    {
+        const btVector3 to_next = DriveGraph::get()->getNode(
+            node->getSuccessor(0))->getCenter() - node->getCenter();
+        if (to_next.length2() > 0.0001f)
+            forward = to_next;
+    }
+    forward -= up * forward.dot(up);
+    if (forward.length2() < 0.0001f)
+        forward = up.cross(btVector3(1.0f, 0.0f, 0.0f));
+    forward.normalize();
+    const btVector3 right = up.cross(forward);
+    pos.setBasis(btMatrix3x3(right.x(), up.x(), forward.x(),
+                             right.y(), up.y(), forward.y(),
+                             right.z(), up.z(), forward.z()));
     return pos;
 }   // getRescueTransform
 

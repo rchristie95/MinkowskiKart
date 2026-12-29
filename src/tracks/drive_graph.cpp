@@ -301,9 +301,24 @@ void DriveGraph::computeChecklineRequirements(DriveNode* node,
         if (succ_id == 0) break;
 
         DriveNode* succ = getNode(succ_id);
-        int new_latest_checkline =
-            Track::getCurrentTrack()->getCheckManager()->getChecklineTriggering(node->getCenter(),
-                                                        succ->getCenter() );
+        const CheckManager* cm = Track::getCurrentTrack()->getCheckManager();
+        Vec3 from = node->getCenter();
+        Vec3 to   = succ->getCenter();
+        const bool two_faces = getOppositeNode(succ_id) != UNKNOWN_SECTOR;
+        if (two_faces)
+        {
+            // The checklines of both faces are at the same place. Only those
+            // of this face are high enough.
+            from += node->getNormal() * 2.0f;
+            to   += succ->getNormal() * 2.0f;
+        }
+        int new_latest_checkline = cm->getChecklineTriggering(from, to);
+        // The lap line isn't at the first node there, but the lap structure
+        // has already been triggered at the start of the race.
+        if (two_faces && new_latest_checkline != -1 &&
+            cm->getCheckStructure(new_latest_checkline)->getType() ==
+            CheckStructure::CT_NEW_LAP)
+            new_latest_checkline = cm->getLapLineIndex();
         if(new_latest_checkline==-1)
             new_latest_checkline = latest_checkline;
 
@@ -754,6 +769,35 @@ DriveNode* DriveGraph::getNode(unsigned int j) const
     assert(n != NULL);
     return n;
 }   // getNode
+
+// -----------------------------------------------------------------------------
+/** On a road where both faces are driven (Moebius strip) the driveline goes
+ *  round twice, and both tours occupy the same space.
+ *  \param n Index of a node.
+ *  \return The node at the same place on the other face of the road, or
+ *          Graph::UNKNOWN_SECTOR if there is none (i.e. on all other tracks).
+ */
+int DriveGraph::getOppositeNode(int n) const
+{
+    const int count = (int)getNumNodes();
+    if (n < 0 || n >= count || count < 2 || count % 2 != 0)
+        return UNKNOWN_SECTOR;
+    const int opposite = (n + count / 2) % count;
+    const Quad* a = getQuad(n);
+    const Quad* b = getQuad(opposite);
+    if ((a->getCenter() - b->getCenter()).length2() > 1.0f ||
+        a->getNormal().dot(b->getNormal()) > -0.9f)
+        return UNKNOWN_SECTOR;
+    return opposite;
+}   // getOppositeNode
+
+// -----------------------------------------------------------------------------
+/** Number of nodes between two nodes of a closed loop, the shorter way. */
+int DriveGraph::getNodesBetween(int a, int b) const
+{
+    const int distance = std::abs(a - b);
+    return std::min(distance, (int)getNumNodes() - distance);
+}   // getNodesBetween
 
 // -----------------------------------------------------------------------------
 bool DriveGraph::hasLapLine() const

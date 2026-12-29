@@ -112,6 +112,10 @@ public:
     /** Returns the quad that belongs to a graph node. */
     DriveNode* getNode(unsigned int j) const;
     // ------------------------------------------------------------------------
+    int getOppositeNode(int n) const;
+    // ------------------------------------------------------------------------
+    int getNodesBetween(int a, int b) const;
+    // ------------------------------------------------------------------------
     /** Returns the distance from the start to the beginning of a quad. */
     float getDistanceFromStart(int j) const;
     // ------------------------------------------------------------------------

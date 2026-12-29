@@ -27,6 +27,9 @@
 #include "tracks/arena_node.hpp"
 #include "tracks/drive_graph.hpp"
 #include "tracks/drive_node.hpp"
+#include "tracks/mobius_surface.hpp"
+
+#include <cmath>
 
 // ----------------------------------------------------------------------------
 /** Initialises the object, and sets the current graph node to be undefined.
@@ -45,6 +48,57 @@ void TrackSector::reset()
     m_on_road                    = false;
     m_last_triggered_checkline   = -1;
 }   // reset
+
+// ----------------------------------------------------------------------------
+/** On a road where both faces are driven (Moebius strip) two nodes are at the
+ *  same place, and a search can find either. This selects the one of the face
+ *  on which the object is.
+ *  \param xyz The position of the object.
+ *  \param prev_sector The node at which the object was before.
+ */
+void TrackSector::selectFace(const Vec3 &xyz, int prev_sector)
+{
+    const DriveGraph* dg = DriveGraph::get();
+    const int opposite = dg ? dg->getOppositeNode(m_current_graph_node)
+                            : Graph::UNKNOWN_SECTOR;
+    if (opposite == Graph::UNKNOWN_SECTOR)
+        return;
+
+    const Quad* quad = dg->getQuad(m_current_graph_node);
+    const Vec3 offset = xyz - quad->getCenter();
+    const float height = offset.dot(quad->getNormal());
+    // The road is wider than the driveline
+    if (!m_on_road && MobiusSurface::isActive())
+    {
+        const Vec3 side = ((*quad)[1] - (*quad)[0]).normalized();
+        m_on_road = fabsf(offset.dot(side)) < MobiusSurface::ROAD_HALF_WIDTH &&
+                    fabsf(height) < 5.0f;
+    }
+    // Next to the road, or in the road, the height doesn't tell the face
+    const float MIN_HEIGHT = 0.1f;
+    if (prev_sector == Graph::UNKNOWN_SECTOR ||
+        (m_on_road && fabsf(height) > MIN_HEIGHT))
+    {
+        if (height < 0.0f)
+            m_current_graph_node = opposite;
+    }
+    else if (dg->getNodesBetween(opposite, prev_sector) <
+             dg->getNodesBetween(m_current_graph_node, prev_sector))
+        m_current_graph_node = opposite;
+}   // selectFace
+
+// ----------------------------------------------------------------------------
+/** Returns true if a node can only be reached from the last valid node by
+ *  changing to the other face of the road, e.g. by falling over its edge.
+ */
+bool TrackSector::isOnOtherFace(int node) const
+{
+    const DriveGraph* dg = DriveGraph::get();
+    return m_last_valid_graph_node != Graph::UNKNOWN_SECTOR &&
+        dg->getOppositeNode(node) != Graph::UNKNOWN_SECTOR &&
+        dg->getNodesBetween(node, m_last_valid_graph_node) >
+        (int)dg->getNumNodes() / 4;
+}   // isOnOtherFace
 
 // ----------------------------------------------------------------------------
 /** Updates the current graph node index, and the track coordinates for
@@ -76,6 +130,8 @@ void TrackSector::update(const Vec3 &xyz, bool ignore_vertical)
             prev_sector, test_nodes, ignore_vertical);
     }
 
+    selectFace(xyz, prev_sector);
+
     // Keep the last valid graph node for arena mode
     if (ag)
     {
@@ -91,7 +147,12 @@ void TrackSector::update(const Vec3 &xyz, bool ignore_vertical)
     const DriveNode* dn = DriveGraph::get()->getNode(m_current_graph_node);
     const std::vector<int>& checkline_requirements = dn->getChecklineRequirements();
 
-    if (checkline_requirements.size() == 0)
+    if (isOnOtherFace(m_current_graph_node))
+    {
+        // This would skip half of the lap, or lose it. A rescue brings the
+        // kart back to the face where it was.
+    }
+    else if (checkline_requirements.size() == 0)
     {
         m_estimated_valid_graph_node = m_current_graph_node;
         if (m_on_road)

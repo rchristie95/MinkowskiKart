@@ -88,6 +88,9 @@ private:
     /** A rotation to be applied to the referee before displaying it. */
     static Vec3 m_st_start_rotation;
 
+    /** The same, but without the turn towards the kart next to the referee. */
+    static Vec3 m_st_grid_rotation;
+
     static float m_height;
 
     /** The root scene node for an instance of the referee. */
@@ -119,6 +122,8 @@ public:
     // ------------------------------------------------------------------------
     void        setRotation(const Vec3 &hpr);
     // ------------------------------------------------------------------------
+    void        setStartScale(float factor);
+    // ------------------------------------------------------------------------
     bool        isAttached() const;
     // ------------------------------------------------------------------------
     void        setAnimationFrameWithCreatedTicks(int created_ticks);
@@ -132,6 +137,10 @@ public:
     /** Returns the rotation of the mesh so that it faces the kart (when
      *  applied to a kart with heading 0). */
     static const Vec3& getStartRotation() {return m_st_start_rotation; }
+    // ------------------------------------------------------------------------
+    /** Returns the rotation of the mesh so that it looks back along the road
+     *  (when applied to the direction of the road). */
+    static const Vec3& getGridRotation() { return m_st_grid_rotation; }
     // ------------------------------------------------------------------------
     /** Returns the height of the referee. */
     static const float getHeight() {return m_height; }

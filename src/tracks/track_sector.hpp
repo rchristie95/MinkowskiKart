@@ -61,6 +61,9 @@ private:
 
     int m_last_triggered_checkline;
 
+    void selectFace(const Vec3 &xyz, int prev_sector);
+    bool isOnOtherFace(int node) const;
+
 public:
           TrackSector();
     void  reset();
