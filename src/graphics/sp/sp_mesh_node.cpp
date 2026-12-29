@@ -171,6 +171,38 @@ IMesh* SPMeshNode::getMeshForCurrentFrame()
     }
     m_mesh->getSkinningMatrices(getFrameNr(), m_skinning_matrices,
         m_saved_transition_frame, TransitingBlend);
+
+    // Joints can be scaled with setScale() to hide a part of the model, as in
+    // GEVulkanAnimatedMeshSceneNode::applyJointRotations
+    unsigned offset = 0;
+    for (GE::Armature& arm : m_mesh->getArmatures())
+    {
+        for (unsigned i = 0; i < arm.m_joint_used; i++)
+        {
+            const core::vector3df& s =
+                m_joint_nodes.at(arm.m_joint_names[i])->getScale();
+            if (s.X == 1.0f && s.Y == 1.0f && s.Z == 1.0f)
+                continue;
+            core::matrix4 scale, inverse;
+            scale.setScale(s);
+            const core::matrix4 joint = arm.m_world_matrices[i].first;
+            if (!joint.getInverse(inverse))
+                continue;
+            scale = joint * scale * inverse;
+            for (unsigned j = i; j < arm.m_joint_used; j++)
+            {
+                int parent = j;
+                while (parent > (int)i)
+                    parent = arm.m_parent_infos[parent];
+                if (parent == (int)i)
+                {
+                    m_skinning_matrices[offset + j] =
+                        scale * m_skinning_matrices[offset + j];
+                }
+            }
+        }
+        offset += arm.m_joint_used;
+    }
     recursiveUpdateAbsolutePosition();
 
     for (GE::Armature& arm : m_mesh->getArmatures())

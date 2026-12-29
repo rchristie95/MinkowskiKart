@@ -58,10 +58,10 @@ private:
     btVector3       m_rc_pos;           // world-space camera position
     btVector3       m_rc_kart_pos;      // where the kart was in the last frame
     btVector3       m_rc_motion;        // smoothed direction of travel, or 0
-    btVector3       m_rc_target;        // smoothed world-space look-at target
+    btVector3       m_rc_target;        // world-space look-at target
     float           m_rc_heading;       // smoothed heading to prevent turn-snap
-    btVector3       m_rc_forward;       // smoothed support-frame forward
-    btVector3       m_rc_up;            // smoothed support-frame up/road normal
+    btVector3       m_rc_forward;       // forward direction of the kart
+    btVector3       m_rc_up;            // upward direction of the kart/road normal
     bool            m_rc_initialized;   // false until first update seeds the state
     float           m_rescue_camera_blend;
 

@@ -171,6 +171,10 @@ private:
     /** Shift of center of gravity. */
     Vec3  m_gravity_center_shift;
 
+    /** Where the eyes of the driver are in the kart model, for the view from the
+     *  cockpit. */
+    Vec3  m_cockpit_eye;
+
 public:
     /** MK can add an impulse to push karts away from the track in case
      *  of a kart-track collision. This can be done in two ways: either
@@ -329,6 +333,10 @@ public:
     /** Returns a shift of the center of mass (lowering the center of mass
      *  makes the karts more stable. */
     const Vec3&getGravityCenterShift() const {return m_gravity_center_shift;  }
+
+    // ------------------------------------------------------------------------
+    /** Returns where the eyes of the driver are in the kart model. */
+    const Vec3& getCockpitEye() const                 { return m_cockpit_eye; }
 
     // ------------------------------------------------------------------------
     /** Returns an artificial impulse to push karts away from the terrain

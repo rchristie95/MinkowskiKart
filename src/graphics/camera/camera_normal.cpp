@@ -30,12 +30,15 @@
 #include "karts/abstract_kart.hpp"
 #include "karts/explosion_animation.hpp"
 #include "karts/kart.hpp"
+#include "karts/kart_model.hpp"
+#include "karts/kart_properties.hpp"
 #include "karts/rescue_animation.hpp"
 #include "karts/skidding.hpp"
 #include "modes/soccer_world.hpp"
 #include "modes/tutorial_world.hpp"
 #include "physics/btKart.hpp"
 #include "physics/triangle_mesh.hpp"
+#include "race/race_manager.hpp"
 #include "graphics/relativistic_vfx.hpp"
 #include "relativity/relativity_math.hpp"
 #include "tracks/track.hpp"
@@ -57,20 +60,18 @@ const float RELATIVITY_CLOSE_CHASE_DEFAULT_NEAR_PLANE       = 0.05f;
 const float RELATIVITY_CLOSE_CHASE_MIN_NEAR_PLANE           = 0.02f;
 const float RELATIVITY_CLOSE_CHASE_NEAR_PLANE_PROBE_DISTANCE = 0.75f;
 
-// Relativity close-chase camera geometry. Keep a fixed chase offset behind
-// the kart so relativistic speed does not push the camera into a first-person
-// or variable-distance view.
-const float RC_FORWARD_OFFSET = -2.65f;  // 2.65m behind kart centre
-const float RC_HEIGHT         = 1.25f;   // 1.25m above kart centre
+// Relativity close-chase camera geometry. The camera is fixed to the kart like on
+// a rigid stick: it always turns with the kart, and at once.
+const float RC_FORWARD_OFFSET = -2.0f;   // 2 m behind kart centre
+const float RC_HEIGHT         = 1.0f;    // 1 m above kart centre
+const float RC_TARGET_FORWARD = 5.0f;    // look-at point ahead of the kart (m)
+const float RC_TARGET_HEIGHT  = 0.5f;    // and its height (m)
+// The other views: a drone above the kart, and the eyes of the driver
+const float RC_DRONE_BASE     = 0.75f;   // height without its angle (m)
+const float RC_COCKPIT_PITCH  = 0.20f;   // the driver looks down a bit (rad)
 const float RC_CLEARANCE      = 0.34f;   // minimum distance from apparent road
-const float RC_TARGET_FORWARD = 4.25f;   // 4.25m ahead of kart for look-at point
-const float RC_FORWARD_TC     = 0.10f;   // support-frame forward smooth tc (s)
-const float RC_UP_TC          = 0.08f;   // support-frame up smooth tc (s)
-const float RC_BANKED_UP_TC   = 0.16f;   // extra smoothing on banked surfaces
 const float RC_STEEP_EXTRA    = 0.36f;   // extra clearance on steep normals (m)
-const float RC_MOTION_SHARE   = 0.1f;    // direction of travel, the rest is the kart's
 const float RC_TELEPORT       = 10.0f;   // no smoothing if the kart moves this far (m)
-const float RC_MIN_FORWARD_OFFSET = -2.65f;
 const float RC_MIN_UP_OFFSET      = 0.95f;
 
 const float RESCUE_DROPOFF_DISTANCE_BOOST = 3.25f;
@@ -235,117 +236,14 @@ float getSmoothAlpha(float dt, float time_constant)
     return clamp01(1.0f - expf(-dt / time_constant));
 }   // getSmoothAlpha
 
-btVector3 getKartSupportUp(const Kart* kart)
+/** Returns the transform of a scene node as it is drawn, but without its scale. */
+core::matrix4 getUnscaledTransform(const scene::ISceneNode* node)
 {
-    if (!kart)
-        return btVector3(0.0f, 1.0f, 0.0f);
-
-    btVector3 chassis_up =
-        normalizedOrDefault(kart->getSmoothedTrans().getBasis().getColumn(1),
-                            btVector3(0.0f, 1.0f, 0.0f));
-
-    btKart* vehicle = kart->getVehicle();
-    if (vehicle)
-    {
-        btVector3 support_up = normalizedOrDefault(
-            vehicle->getStableSupportNormal(), chassis_up);
-        if (support_up.dot(chassis_up) < btScalar(0.0f))
-            support_up = -support_up;
-        return support_up;
-    }
-
-    return chassis_up;
-}   // getKartSupportUp
-
-float getSupportUpTimeConstant(const Kart* kart, const btVector3& support_up)
-{
-    const float bank_amount = 1.0f - fabsf((float)support_up.getY());
-    const float speed = kart ? fabsf(kart->getSpeed()) : 0.0f;
-    const float speed_reference = Relativity::isEnabled()
-        ? std::max(1.0f, Relativity::getCurrentCLight(kart) *
-                         Relativity::getConfiguredMaxBeta())
-        : std::max(1.0f, kart ? kart->getCurrentMaxSpeed() : 1.0f);
-    const float speed_fraction = clamp01(speed / speed_reference);
-
-    return RC_UP_TC +
-        (RC_BANKED_UP_TC - RC_UP_TC) * clamp01(bank_amount) *
-        (0.35f + 0.65f * speed_fraction);
-}   // getSupportUpTimeConstant
-
-void buildKartSupportBasis(const Kart* kart,
-                           const btVector3& previous_forward,
-                           const btVector3& previous_up,
-                           float dt,
-                           btVector3* support_forward,
-                           btVector3* support_right,
-                           btVector3* support_up)
-{
-    const btVector3 default_up(0.0f, 1.0f, 0.0f);
-    btVector3 desired_up = getKartSupportUp(kart);
-    if (kart)
-    {
-        const btVector3 kart_up = normalizedOrDefault(
-            kart->getSmoothedTrans().getBasis().getColumn(1), desired_up);
-        desired_up = normalizedOrDefault(
-            kart_up.lerp(desired_up, RC_MOTION_SHARE), desired_up);
-    }
-    btVector3 smoothed_up = desired_up;
-    if (previous_up.length2() > btScalar(1.0e-6f))
-    {
-        const float up_tc = getSupportUpTimeConstant(kart, desired_up);
-        smoothed_up = previous_up.lerp(desired_up, getSmoothAlpha(dt, up_tc));
-        smoothed_up = normalizedOrDefault(smoothed_up, desired_up);
-    }
-
-    btVector3 raw_forward(0.0f, 0.0f, 1.0f);
-    if (kart)
-    {
-        // Mostly where the kart points to, so that the view doesn't turn around
-        // when it drives backwards.
-        raw_forward = kart->getSmoothedTrans().getBasis().getColumn(2);
-        btRigidBody* body = kart->getVehicle() ? kart->getVehicle()->getRigidBody() : NULL;
-        if (body && body->isInWorld() &&
-            body->getLinearVelocity().length2() > btScalar(1.0f))
-        {
-            const btVector3 motion = quatRotate(kart->getTurnSinceStep(true),
-                body->getLinearVelocity().normalized());
-            raw_forward = raw_forward.lerp(motion, RC_MOTION_SHARE);
-        }
-
-        if (raw_forward.length2() <= btScalar(1.0e-6f))
-        {
-            const float heading = kart->getHeading();
-            raw_forward = btVector3(sinf(heading), 0.0f, cosf(heading));
-        }
-    }
-
-    btVector3 desired_forward = raw_forward - smoothed_up * raw_forward.dot(smoothed_up);
-    desired_forward = normalizedOrDefault(
-        desired_forward,
-        previous_forward.length2() > btScalar(1.0e-6f) ? previous_forward
-                                                        : btVector3(0.0f, 0.0f, 1.0f));
-
-    btVector3 smoothed_forward = desired_forward;
-    if (previous_forward.length2() > btScalar(1.0e-6f))
-    {
-        smoothed_forward = previous_forward.lerp(
-            desired_forward, getSmoothAlpha(dt, RC_FORWARD_TC));
-        smoothed_forward = normalizedOrDefault(smoothed_forward, desired_forward);
-    }
-
-    btVector3 right = smoothed_up.cross(smoothed_forward);
-    right = normalizedOrDefault(right, btVector3(1.0f, 0.0f, 0.0f));
-    smoothed_forward = normalizedOrDefault(right.cross(smoothed_up),
-                                           desired_forward);
-    smoothed_up = normalizedOrDefault(smoothed_up, default_up);
-
-    if (support_forward)
-        *support_forward = smoothed_forward;
-    if (support_right)
-        *support_right = right;
-    if (support_up)
-        *support_up = smoothed_up;
-}   // buildKartSupportBasis
+    core::matrix4 transform;
+    transform.setRotationDegrees(node->getRotation());
+    transform.setTranslation(node->getPosition());
+    return transform;
+}   // getUnscaledTransform
 
 void enforceRelativityCameraClearance(const Kart* observer_kart,
                                       const btVector3& kart_anchor,
@@ -480,33 +378,57 @@ void CameraNormal::updateRelativityCamera(float dt)
     if ((kart_pos - m_rc_kart_pos).length2() > RC_TELEPORT * RC_TELEPORT)
         m_rc_initialized = false;
     m_rc_kart_pos = kart_pos;
-    const btVector3 previous_forward =
-        m_rc_initialized ? m_rc_forward
-                         : kart->getSmoothedTrans().getBasis().getColumn(2);
-    const btVector3 previous_up =
-        m_rc_initialized ? m_rc_up
-                         : kart->getSmoothedTrans().getBasis().getColumn(1);
-
-    btVector3 support_forward;
-    btVector3 support_right;
-    btVector3 support_up;
-    // The player sees the smoothing, so it needs the real time and not the one
-    // of the race.
-    buildKartSupportBasis(kart, previous_forward, previous_up,
-                          Relativity::getFrameTime(), &support_forward,
-                          &support_right, &support_up);
+    btMatrix3x3 basis = kart->getSmoothedTrans().getBasis();
+    const int preset = UserConfigParams::m_camera_present;
+    const bool in_cockpit = preset == Camera::CP_COCKPIT && kart->getNode();
+    // Other players of a split screen race would see a driver without a head
+    if (in_cockpit && m_rescue_camera_blend == 0.0f &&
+        RaceManager::get()->getNumLocalPlayers() <= 1)
+        kart->getKartModel()->hideHead();
+    if (in_cockpit)
+    {
+        // The driver leans and skids with what is drawn of the kart
+        const core::matrix4 model = getUnscaledTransform(kart->getNode());
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+                basis[i][j] = model[j * 4 + i];
+        }
+    }
+    const btVector3 support_right = basis.getColumn(0);
+    const btVector3 support_up = basis.getColumn(1);
+    const btVector3 support_forward = basis.getColumn(2);
     if (!m_rc_initialized)
         m_rc_motion = btVector3(0.0f, 0.0f, 0.0f);
     m_rc_initialized = true;
     m_rc_forward = support_forward;
     m_rc_up = support_up;
 
-    btVector3 desired = kart_pos
-        + support_forward * RC_FORWARD_OFFSET
-        + support_up * RC_HEIGHT;
-    btVector3 desired_tgt = kart_pos
-        + support_forward * RC_TARGET_FORWARD
-        + support_up * RC_HEIGHT;
+    // The stick, and where the camera looks to as the player sees it
+    btVector3 stick, view;
+    if (in_cockpit)
+    {
+        const btVector3 eye = kart->getKartProperties()->getCockpitEye();
+        stick = toBt(kart->getNode()->getPosition()) + basis * eye - kart_pos;
+        view = support_forward * cosf(RC_COCKPIT_PITCH) -
+            support_up * sinf(RC_COCKPIT_PITCH);
+    }
+    else if (preset == Camera::CP_STANDARD || preset == Camera::CP_COCKPIT)
+    {
+        stick = support_forward * RC_FORWARD_OFFSET + support_up * RC_HEIGHT;
+        view = support_forward * (RC_TARGET_FORWARD - RC_FORWARD_OFFSET) +
+            support_up * (RC_TARGET_HEIGHT - RC_HEIGHT);
+    }
+    else
+    {
+        const float angle =
+            UserConfigParams::m_camera_forward_up_angle * DEGREE_TO_RAD;
+        stick = support_up * (RC_DRONE_BASE + m_distance * tanf(angle)) -
+            support_forward * m_distance;
+        view = (support_forward * cosf(angle) - support_up * sinf(angle)) * 7.0f;
+    }
+    const float back = (float)stick.dot(support_forward);
+    btVector3 desired = kart_pos + stick;
 
     // "Camera on a stick": a rigid boom comoving with the kart Lorentz-
     // contracts in the world frame, so the chase offset's component parallel
@@ -539,7 +461,6 @@ void CameraNormal::updateRelativityCamera(float dt)
                 return (offset - parallel) + parallel * inv_gamma;
             };
             desired = kart_pos + contractOffset(desired - kart_pos);
-            desired_tgt = kart_pos + contractOffset(desired_tgt - kart_pos);
         }
         else
         {
@@ -551,22 +472,28 @@ void CameraNormal::updateRelativityCamera(float dt)
         kart_pos + support_up * 0.28f + support_forward * 0.08f;
 
     btVector3 next_pos = desired;
-    enforceRelativityCameraClearance(kart, kart_anchor, support_forward,
-                                     support_right, support_up, &next_pos);
+    // Nothing gets between the driver and the kart
+    if (!in_cockpit)
+    {
+        enforceRelativityCameraClearance(kart, kart_anchor, support_forward,
+                                         support_right, support_up, &next_pos);
 
-    const float forward_offset = (next_pos - kart_pos).dot(support_forward);
-    if (forward_offset < RC_MIN_FORWARD_OFFSET)
-        next_pos += support_forward * (RC_MIN_FORWARD_OFFSET - forward_offset);
+        const float forward_offset = (next_pos - kart_pos).dot(support_forward);
+        if (forward_offset < back)
+            next_pos += support_forward * (back - forward_offset);
 
-    const float up_offset = (next_pos - kart_pos).dot(support_up);
-    if (up_offset < RC_MIN_UP_OFFSET)
-        next_pos += support_up * (RC_MIN_UP_OFFSET - up_offset);
+        const float up_offset = (next_pos - kart_pos).dot(support_up);
+        if (up_offset < RC_MIN_UP_OFFSET)
+            next_pos += support_up * (RC_MIN_UP_OFFSET - up_offset);
 
-    enforceRelativityCameraClearance(kart, kart_anchor, support_forward,
-                                     support_right, support_up, &next_pos);
+        enforceRelativityCameraClearance(kart, kart_anchor, support_forward,
+                                         support_right, support_up, &next_pos);
+    }
 
     m_rc_pos = next_pos;
-    m_rc_target = desired_tgt;
+    // A camera that had to go up looks down a bit more
+    view -= support_up * (next_pos - desired).dot(support_up);
+    m_rc_target = next_pos + view;
 
     // Compactification tilt: smoothly lock the camera to the horizon when
     // the Calabi-Yau strip-stretch VFX is active.  The shader stretches a

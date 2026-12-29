@@ -1133,7 +1133,7 @@ namespace UserConfigParams
     // ---- The present camera (default: Standard)
     PARAM_PREFIX IntUserConfigParam       m_camera_present
             PARAM_DEFAULT(  IntUserConfigParam(1, "camera-present",
-                            "The current used camera. 0=Custom; 1=Standard; 2=Drone chase") );
+                            "The current used camera. 0=Custom; 1=Standard; 2=Drone chase; 3=Cockpit") );
 
     // ---- Standard camera settings
     PARAM_PREFIX GroupUserConfigParam        m_standard_camera_settings

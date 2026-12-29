@@ -169,6 +169,7 @@ void OptionsScreenDevice::init()
     addListItem(actions, PA_RESCUE);
     addListItem(actions, PA_HEADLIGHTS);
     addListItem(actions, PA_TRUE_DOPPLER);
+    addListItem(actions, PA_CHANGE_VIEW);
     addListItem(actions, PA_PAUSE_RACE);
 
 
@@ -278,6 +279,9 @@ void OptionsScreenDevice::updateInputButtons()
 
     //I18N: Key binding name: switches the true redshift and blueshift on or off
     renameRow(actions, i++, _("True Redshift"), PA_TRUE_DOPPLER);
+
+    //I18N: Key binding name: switches between cockpit, standard and drone camera
+    renameRow(actions, i++, _("Change Camera"), PA_CHANGE_VIEW);
 
     //I18N: Key binding name
     renameRow(actions, i++, _("Pause Game"), PA_PAUSE_RACE);

@@ -208,7 +208,10 @@ void Kart::init(RaceManager::KartType type)
 {
     m_type = type;
 
-    loadData(type, UserConfigParams::m_animated_characters);
+    // The kart of the player is always animated. Its driver is seen from close up,
+    // and the view from the cockpit has to hide the head.
+    loadData(type, UserConfigParams::m_animated_characters ||
+        type == RaceManager::KT_PLAYER);
     // m_skid_sound is loaded in loadData
     initSound();
     reset();
@@ -243,7 +246,8 @@ void Kart::changeKart(const std::string& new_ident,
     m_kart_model->setKart(this);
 
     scene::ISceneNode* old_node = m_node;
-    loadData(m_type, UserConfigParams::m_animated_characters);
+    loadData(m_type, UserConfigParams::m_animated_characters ||
+        m_type == RaceManager::KT_PLAYER);
     initSound();
     m_wheel_box = NULL;
 

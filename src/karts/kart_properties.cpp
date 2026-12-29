@@ -94,6 +94,7 @@ KartProperties::KartProperties(const std::string &filename)
 
     m_terrain_impulse_type       = IMPULSE_NONE;
     m_gravity_center_shift       = Vec3(UNDEFINED);
+    m_cockpit_eye                = Vec3(UNDEFINED);
     m_bevel_factor               = Vec3(UNDEFINED);
     m_version                    = 0;
     m_color                      = video::SColor(255, 0, 0, 0);
@@ -376,6 +377,13 @@ void KartProperties::load(const std::string &filename, const std::string &node)
         m_gravity_center_shift.setZ(0);
     }
 
+    if (m_cockpit_eye.getX() == UNDEFINED)
+    {
+        // Many add-ons don't say where the driver sits
+        m_cockpit_eye = Vec3(0.0f, 0.9f * m_kart_model->getHeight(),
+                             0.1f * m_kart_model->getLength());
+    }
+
     setWheelBase(m_kart_model->getLength());
     m_shadow_material = material_manager->getMaterialSPM(m_shadow_file, "",
         "alphablend");
@@ -495,6 +503,9 @@ void KartProperties::getAllData(const XMLNode * root, bool called_from_stk_confi
 
     root->get("groups",            &m_groups           );
     root->get("type",              &m_kart_type        );
+
+    if (const XMLNode* cockpit_node = root->getNode("cockpit"))
+        cockpit_node->get("eye", &m_cockpit_eye);
 
     if(const XMLNode *dimensions_node = root->getNode("center"))
         dimensions_node->get("gravity-shift", &m_gravity_center_shift);

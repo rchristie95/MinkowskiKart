@@ -164,6 +164,63 @@ void Camera::resetAllCameras()
 }   // resetAllCameras
 
 // ----------------------------------------------------------------------------
+/** Chooses one of the views, also during a race.
+ *  \param preset One of the values of Camera::Preset. */
+void Camera::setPreset(int preset)
+{
+    if (preset < 0 || preset >= CP_COUNT)
+        preset = CP_STANDARD;
+    UserConfigParams::m_camera_present = preset;
+    if (preset == CP_DRONE)
+    {
+        UserConfigParams::m_camera_fov = UserConfigParams::m_drone_camera_fov;
+        UserConfigParams::m_camera_distance = UserConfigParams::m_drone_camera_distance;
+        UserConfigParams::m_camera_forward_up_angle = UserConfigParams::m_drone_camera_forward_up_angle;
+        UserConfigParams::m_camera_forward_smooth_position = UserConfigParams::m_drone_camera_forward_smooth_position;
+        UserConfigParams::m_camera_forward_smooth_rotation = UserConfigParams::m_drone_camera_forward_smooth_rotation;
+        UserConfigParams::m_camera_backward_distance = UserConfigParams::m_drone_camera_backward_distance;
+        UserConfigParams::m_camera_backward_up_angle = UserConfigParams::m_drone_camera_backward_up_angle;
+        UserConfigParams::m_reverse_look_use_soccer_cam =
+            UserConfigParams::m_drone_reverse_look_use_soccer_cam;
+    }
+    else if (preset == CP_CUSTOM)
+    {
+        UserConfigParams::m_camera_fov = UserConfigParams::m_saved_camera_fov;
+        UserConfigParams::m_camera_distance = UserConfigParams::m_saved_camera_distance;
+        UserConfigParams::m_camera_forward_up_angle = UserConfigParams::m_saved_camera_forward_up_angle;
+        UserConfigParams::m_camera_forward_smooth_position = UserConfigParams::m_saved_camera_forward_smooth_position;
+        UserConfigParams::m_camera_forward_smooth_rotation = UserConfigParams::m_saved_camera_forward_smooth_rotation;
+        UserConfigParams::m_camera_backward_distance = UserConfigParams::m_saved_camera_backward_distance;
+        UserConfigParams::m_camera_backward_up_angle = UserConfigParams::m_saved_camera_backward_up_angle;
+        UserConfigParams::m_reverse_look_use_soccer_cam =
+            UserConfigParams::m_saved_reverse_look_use_soccer_cam;
+    }
+    else
+    {
+        // The cockpit only differs while the driver looks ahead
+        UserConfigParams::m_camera_fov = UserConfigParams::m_standard_camera_fov;
+        UserConfigParams::m_camera_distance = UserConfigParams::m_standard_camera_distance;
+        UserConfigParams::m_camera_forward_up_angle = UserConfigParams::m_standard_camera_forward_up_angle;
+        UserConfigParams::m_camera_forward_smooth_position = UserConfigParams::m_standard_camera_forward_smooth_position;
+        UserConfigParams::m_camera_forward_smooth_rotation = UserConfigParams::m_standard_camera_forward_smooth_rotation;
+        UserConfigParams::m_camera_backward_distance = UserConfigParams::m_standard_camera_backward_distance;
+        UserConfigParams::m_camera_backward_up_angle = UserConfigParams::m_standard_camera_backward_up_angle;
+        UserConfigParams::m_reverse_look_use_soccer_cam =
+            UserConfigParams::m_standard_reverse_look_use_soccer_cam;
+    }
+
+    for (unsigned int i = 0; i < getNumCameras(); i++)
+    {
+        Camera* camera = getCamera(i);
+        // The size of split screen views has its own settings
+        if (RaceManager::get()->getNumLocalPlayers() <= 1)
+            camera->setBaseFov(DEGREE_TO_RAD * UserConfigParams::m_camera_fov);
+        if (CameraNormal* normal = dynamic_cast<CameraNormal*>(camera))
+            normal->setDistanceToKart(UserConfigParams::m_camera_distance);
+    }
+}   // setPreset
+
+// ----------------------------------------------------------------------------
 Camera::Camera(CameraType type, int camera_index, AbstractKart* kart)
       : m_kart(NULL)
 {

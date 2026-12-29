@@ -74,6 +74,7 @@ LocalPlayerController::LocalPlayerController(AbstractKart *kart,
     m_has_started = false;
     m_headlights_pressed = false;
     m_true_doppler_pressed = false;
+    m_change_view_pressed = false;
     m_handicap = h;
     m_player = StateManager::get()->getActivePlayer(local_player_id);
     if(m_player)
@@ -144,6 +145,7 @@ void LocalPlayerController::reset()
     m_has_started = false;
     m_headlights_pressed = false;
     m_true_doppler_pressed = false;
+    m_change_view_pressed = false;
 }   // reset
 
 // ----------------------------------------------------------------------------
@@ -157,6 +159,7 @@ void LocalPlayerController::resetInputState()
     m_sound_schedule = false;
     m_headlights_pressed = false;
     m_true_doppler_pressed = false;
+    m_change_view_pressed = false;
 }   // resetInputState
 
 /** This function interprets a kart action and value, and set the corresponding
@@ -220,10 +223,36 @@ bool LocalPlayerController::action(PlayerAction action, int value,
         return true;
     }
 
+    // This only changes what this computer shows, too
     if (action == PA_CHANGE_VIEW)
     {
+        const bool pressed = value > Input::MAX_VALUE / 2;
         if (dry_run)
-            return false;
+            return pressed != m_change_view_pressed;
+#ifndef SERVER_ONLY
+        if (pressed && !m_change_view_pressed)
+        {
+            core::stringw name;
+            switch (UserConfigParams::m_camera_present)
+            {
+            case Camera::CP_COCKPIT:
+                Camera::setPreset(Camera::CP_STANDARD);
+                name = _("Camera: Standard");
+                break;
+            case Camera::CP_STANDARD:
+                Camera::setPreset(Camera::CP_DRONE);
+                name = _("Camera: Drone chase");
+                break;
+            default:
+                Camera::setPreset(Camera::CP_COCKPIT);
+                name = _("Camera: Cockpit");
+                break;
+            }
+            user_config->saveConfig();
+            MessageQueue::addLatest(MessageQueue::MT_GENERIC, name);
+        }
+#endif
+        m_change_view_pressed = pressed;
         return true;
     }
 

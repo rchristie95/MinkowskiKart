@@ -2,6 +2,14 @@
 
 This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart history remains available in Git.
 
+## Unreleased
+
+- New key **C** (Options > Controls: "Change Camera") that switches between three cameras while driving: cockpit, standard and drone chase. The camera is remembered, and can also be chosen in Options > Display.
+- New view from the cockpit, through the eyes of the driver. It leans and skids with the kart.
+- The standard camera is fixed to the kart like on a stick, 2 m behind and 1 m above it. It turns with the kart at once. Before, it followed the steering with a delay of about a tenth of a second.
+- The drone chase and custom cameras use their own distance and angle. Before, all cameras looked the same while driving.
+- The driver of the player always moves, also if animated characters are switched off.
+
 ## 2.3 — 2026-12-28
 
 - Zipper pads on the ground are moving belts, like a travelator. The boost is the same as before in their direction. Karts that drive against a belt are braked and carried back.

@@ -48,6 +48,14 @@ class AbstractKart;
 class Camera : public NoCopy
 {
 public:
+    /** The views that the player can choose, as saved in the settings. */
+    enum Preset {
+        CP_CUSTOM = 0,
+        CP_STANDARD,
+        CP_DRONE,
+        CP_COCKPIT,        //!< Seen by the driver
+        CP_COUNT
+    };
     /** The different camera types that can be used. */
     enum CameraType
     {
@@ -146,6 +154,7 @@ public:
     // Static functions
     static Camera* createCamera(AbstractKart* kart, const int index);
     static void resetAllCameras();
+    static void setPreset(int preset);
     static void changeCamera(unsigned int camera_index, CameraType type);
 
     // ------------------------------------------------------------------------
@@ -206,6 +215,9 @@ public:
     /** Returns if the camera stands still next to the road instead of moving
      *  with its kart. Then relativity has to be shown as seen at rest. */
     virtual bool isStanding() const { return false; }
+    // ------------------------------------------------------------------------
+    /** Sets the normal field of view (in radians). */
+    void setBaseFov(float fov) { m_fov = fov; m_camera->setFOV(fov); }
     // ------------------------------------------------------------------------
     /** Sets the field of view for the irrlicht camera. */
     void setFoV() { m_camera->setFOV(m_fov); }

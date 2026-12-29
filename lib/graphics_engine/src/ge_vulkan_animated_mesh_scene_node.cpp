@@ -60,7 +60,8 @@ void GEVulkanAnimatedMeshSceneNode::setMesh(irr::scene::IAnimatedMesh* mesh)
 
 // ----------------------------------------------------------------------------
 /** Turns joints, and everything attached to them, by the rotation that was set
- *  in their bone nodes with setRotation(), on top of the current frame. Parents
+ *  in their bone nodes with setRotation(), on top of the current frame. They can
+ *  also be scaled with setScale(), e.g. to hide a part of the model. Parents
  *  have to be stored before their children in the armature. */
 void GEVulkanAnimatedMeshSceneNode::applyJointRotations()
 {
@@ -69,12 +70,20 @@ void GEVulkanAnimatedMeshSceneNode::applyJointRotations()
     {
         for (unsigned i = 0; i < arm.m_joint_used; i++)
         {
-            const core::vector3df& r =
-                m_joint_nodes.at(arm.m_joint_names[i])->getRotation();
-            if (r.X == 0.0f && r.Y == 0.0f && r.Z == 0.0f)
+            const IBoneSceneNode* node = m_joint_nodes.at(arm.m_joint_names[i]);
+            const core::vector3df& r = node->getRotation();
+            const core::vector3df& s = node->getScale();
+            const bool scaled = s.X != 1.0f || s.Y != 1.0f || s.Z != 1.0f;
+            if (r.X == 0.0f && r.Y == 0.0f && r.Z == 0.0f && !scaled)
                 continue;
             core::matrix4 turn, inverse;
             turn.setRotationDegrees(r);
+            if (scaled)
+            {
+                core::matrix4 scale;
+                scale.setScale(s);
+                turn = turn * scale;
+            }
             const core::matrix4 joint = arm.m_world_matrices[i].first;
             if (!joint.getInverse(inverse))
                 continue;

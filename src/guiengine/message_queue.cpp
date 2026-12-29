@@ -76,6 +76,9 @@ private:
     bool m_inited;
 
 public:
+    /** If this is set to true, a newer message has replaced this one. */
+    std::shared_ptr<bool> m_replaced;
+    // ------------------------------------------------------------------------
     Message(float timer, const core::stringw& msg) :
     m_display_timer(timer), m_message(msg), m_inited(false) {}
     // ------------------------------------------------------------------------
@@ -94,6 +97,8 @@ public:
         }
         m_display_timer -= dt;
     }
+    // ------------------------------------------------------------------------
+    bool isReplaced() const            { return m_replaced && *m_replaced; }
     // ------------------------------------------------------------------------
     bool canBeRemoved() const                { return m_display_timer < 0.0f; }
 
@@ -427,6 +432,27 @@ void add(MessageType mt, const irr::core::stringw &message)
 }   // add
 
 // ----------------------------------------------------------------------------
+/** Adds a text message that replaces the last one of this function, e.g. for a
+ *  setting that a key changes several times in a row. Only for the main thread.
+ *  \param mt The MessageType of the message.
+ *  \param message The actual message.
+ */
+void addLatest(MessageType mt, const irr::core::stringw &message)
+{
+#ifndef SERVER_ONLY
+    if (GUIEngine::isNoGraphics())
+        return;
+    static std::shared_ptr<bool> last_replaced;
+    if (last_replaced)
+        *last_replaced = true;
+    last_replaced = std::make_shared<bool>(false);
+    Message *m = new TextMessage(mt, message);
+    m->m_replaced = last_replaced;
+    privateAdd(m);
+#endif
+}   // addLatest
+
+// ----------------------------------------------------------------------------
 /** Adds a Text message which has to be discarded or overridden manually.
  *  It is only possible to show one static Message at a time!
  *  \param mt The MessageType of the message.
@@ -458,6 +484,9 @@ void update(float dt)
         g_static_message->draw(dt);
 
     g_all_messages.lock();
+    while (!g_all_messages.getData().empty() &&
+        g_all_messages.getData().top()->isReplaced())
+        g_all_messages.getData().pop();
     if (!g_all_messages.getData().empty())
     {
         auto& current = g_all_messages.getData().top();

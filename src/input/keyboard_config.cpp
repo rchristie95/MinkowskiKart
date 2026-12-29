@@ -65,6 +65,7 @@ void KeyboardConfig::setDefaultBinds()
     setBinding(PA_PAUSE_RACE,  Input::IT_KEYBOARD, IRR_KEY_ESCAPE);
     setBinding(PA_HEADLIGHTS,  Input::IT_KEYBOARD, IRR_KEY_H);
     setBinding(PA_TRUE_DOPPLER, Input::IT_KEYBOARD, IRR_KEY_R);
+    setBinding(PA_CHANGE_VIEW, Input::IT_KEYBOARD, IRR_KEY_C);
 
     setBinding(PA_MENU_UP,     Input::IT_KEYBOARD, IRR_KEY_UP);
     setBinding(PA_MENU_DOWN,   Input::IT_KEYBOARD, IRR_KEY_DOWN);

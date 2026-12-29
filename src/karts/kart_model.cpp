@@ -1506,6 +1506,8 @@ void KartModel::updateReactions(float dt, float steer, float speed)
     scene::IBoneSceneNode* head = m_animated_node->getJointNode("Head");
     scene::IBoneSceneNode* neck = m_animated_node->getJointNode("neck");
     if (!head || !neck) return;
+    // Only hidden while a camera asks for it in each frame
+    head->setScale(core::vector3df(1.0f, 1.0f, 1.0f));
     scene::IBoneSceneNode* hair = m_animated_node->getJointNode("Hair");
 
     DriverReactions& r = m_reactions;
@@ -1581,6 +1583,17 @@ void KartModel::updateReactions(float dt, float steer, float speed)
         0.3f * (r.m_hair_yaw - r.m_yaw),
         r.m_wind * 3.0f * sinf(r.m_time * 6.1f)));
 }   // updateReactions
+
+// ----------------------------------------------------------------------------
+/** Hides the head of the driver until the next update, for the view from the
+ *  cockpit. Without it, glasses or a beard would be in front of the camera. */
+void KartModel::hideHead()
+{
+    scene::IBoneSceneNode* head =
+        m_animated_node ? m_animated_node->getJointNode("Head") : NULL;
+    if (head)
+        head->setScale(core::vector3df(0.001f, 0.001f, 0.001f));
+}   // hideHead
 
 // ----------------------------------------------------------------------------
 /** Selects the frame for a driver who stands on a board: pushes with one foot

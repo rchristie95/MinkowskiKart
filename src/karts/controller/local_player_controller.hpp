@@ -52,6 +52,9 @@ private:
 
     /** The same for the key for the true redshift. */
     bool           m_true_doppler_pressed;
+
+    /** If the key to change the camera is held down. */
+    bool           m_change_view_pressed;
     bool           m_is_above_nitro_target;
 
 #ifndef SERVER_ONLY

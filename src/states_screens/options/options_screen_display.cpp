@@ -74,8 +74,10 @@ void OptionsScreenDisplay::loadedFromFile()
     camera_preset->addLabel( core::stringw(_("Standard")));
     //I18N: In the UI options, Camera setting: Drone chase
     camera_preset->addLabel( core::stringw(_("Drone chase")));
+    //I18N: In the UI options, Camera setting: seen by the driver
+    camera_preset->addLabel( core::stringw(_("Cockpit")));
     camera_preset->m_properties[GUIEngine::PROP_MIN_VALUE] = "0";
-    camera_preset->m_properties[GUIEngine::PROP_MAX_VALUE] = "2";
+    camera_preset->m_properties[GUIEngine::PROP_MAX_VALUE] = "3";
     updateCamera();
 }   // loadedFromFile
 
@@ -327,14 +329,10 @@ void OptionsScreenDisplay::updateCamera()
 {
     bool in_game = StateManager::get()->getGameState() == GUIEngine::INGAME_MENU;
     if (in_game)
-    {
-        (Camera::getActiveCamera()->getCameraSceneNode())->setFOV(DEGREE_TO_RAD * UserConfigParams::m_camera_fov);
-        CameraNormal *camera = dynamic_cast<CameraNormal*>(Camera::getActiveCamera());
-        if (camera)
-        {
-            camera->setDistanceToKart(UserConfigParams::m_camera_distance);
-        }
-    }
+        Camera::setPreset(UserConfigParams::m_camera_present);
+    // There is nothing to adjust in the cockpit
+    getWidget("custom_camera")->setActive(
+        UserConfigParams::m_camera_present != Camera::CP_COCKPIT);
 } // updateCamera
 
 // --------------------------------------------------------------------------------------------
@@ -445,40 +443,7 @@ void OptionsScreenDisplay::eventCallback(Widget* widget, const std::string& name
         GUIEngine::SpinnerWidget* camera_preset = getWidget<GUIEngine::SpinnerWidget>("camera_preset");
         assert( camera_preset != NULL );
         unsigned int i = camera_preset->getValue();
-        UserConfigParams::m_camera_present = i;
-        if (i == 1) // Standard
-        {
-            UserConfigParams::m_camera_fov = UserConfigParams::m_standard_camera_fov;
-            UserConfigParams::m_camera_distance = UserConfigParams::m_standard_camera_distance;
-            UserConfigParams::m_camera_forward_up_angle = UserConfigParams::m_standard_camera_forward_up_angle;
-            UserConfigParams::m_camera_forward_smooth_position = UserConfigParams::m_standard_camera_forward_smooth_position;
-            UserConfigParams::m_camera_forward_smooth_rotation = UserConfigParams::m_standard_camera_forward_smooth_rotation;
-            UserConfigParams::m_camera_backward_distance = UserConfigParams::m_standard_camera_backward_distance;
-            UserConfigParams::m_camera_backward_up_angle = UserConfigParams::m_standard_camera_backward_up_angle;
-            UserConfigParams::m_reverse_look_use_soccer_cam = UserConfigParams::m_standard_reverse_look_use_soccer_cam;
-        }
-        else if (i == 2) // Drone chase
-        {
-            UserConfigParams::m_camera_fov = UserConfigParams::m_drone_camera_fov;
-            UserConfigParams::m_camera_distance = UserConfigParams::m_drone_camera_distance;
-            UserConfigParams::m_camera_forward_up_angle = UserConfigParams::m_drone_camera_forward_up_angle;
-            UserConfigParams::m_camera_forward_smooth_position = UserConfigParams::m_drone_camera_forward_smooth_position;
-            UserConfigParams::m_camera_forward_smooth_rotation = UserConfigParams::m_drone_camera_forward_smooth_rotation;
-            UserConfigParams::m_camera_backward_distance = UserConfigParams::m_drone_camera_backward_distance;
-            UserConfigParams::m_camera_backward_up_angle = UserConfigParams::m_drone_camera_backward_up_angle;
-            UserConfigParams::m_reverse_look_use_soccer_cam = UserConfigParams::m_drone_reverse_look_use_soccer_cam;
-        }
-        else // Custom
-        {
-            UserConfigParams::m_camera_fov = UserConfigParams::m_saved_camera_fov;
-            UserConfigParams::m_camera_distance = UserConfigParams::m_saved_camera_distance;
-            UserConfigParams::m_camera_forward_up_angle = UserConfigParams::m_saved_camera_forward_up_angle;
-            UserConfigParams::m_camera_forward_smooth_position = UserConfigParams::m_saved_camera_forward_smooth_position;
-            UserConfigParams::m_camera_forward_smooth_rotation = UserConfigParams::m_saved_camera_forward_smooth_rotation;
-            UserConfigParams::m_camera_backward_distance = UserConfigParams::m_saved_camera_backward_distance;
-            UserConfigParams::m_camera_backward_up_angle = UserConfigParams::m_saved_camera_backward_up_angle;
-            UserConfigParams::m_reverse_look_use_soccer_cam = UserConfigParams::m_saved_reverse_look_use_soccer_cam;
-        }
+        Camera::setPreset(i);
         updateCamera();
     }
     else if(name == "custom_camera")

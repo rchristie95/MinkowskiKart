@@ -10,6 +10,7 @@
       length="1.227"
       groups="minkowski">
   <center gravity-shift="0 0.3681 0" />
+  <cockpit eye="0.033 1.105 0.071" />
   <animations left="0" straight="10" right="20" start-winning="175"
               start-winning-loop="185" end-winning="209" end-winning-straight="219" start-losing="229"
               start-losing-loop="241" end-losing="281" end-losing-straight="291" start-jump="301"

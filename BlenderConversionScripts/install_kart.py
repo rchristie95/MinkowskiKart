@@ -76,7 +76,7 @@ def scale_xml(xml, s):
     def numbers(match):
         return match[1] + " ".join(
             f"{float(n) * s:.4f}" for n in match[2].split()) + '"'
-    return re.sub(r'(\b(?:position|gravity-shift|min-suspension|'
+    return re.sub(r'(\b(?:position|eye|gravity-shift|min-suspension|'
                   r'max-suspension|width|height|length)=")([^"]*)"',
                   numbers, xml)
 
