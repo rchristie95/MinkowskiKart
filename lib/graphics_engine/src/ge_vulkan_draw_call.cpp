@@ -38,6 +38,8 @@
 #include "../source/Irrlicht/os.h"
 #include "quaternion.h"
 #define SKINNING_PIPELINE "_skinning"
+// displace_color with u_spacetime_effects = false
+#define DISPLACE_COLOR_PLAIN "displace_color_plain"
 
 namespace GE
 {
@@ -282,6 +284,9 @@ GEVulkanDrawCall::GEVulkanDrawCall()
     m_shadow_render_pass = VK_NULL_HANDLE;
     m_shadow_framebuffer = VK_NULL_HANDLE;
     m_shadow_cascade = 0;
+    m_shadow_visible = false;
+    m_depth_prepass = false;
+    m_displace_color_frames = 0;
     GEVulkanDriver* vk = static_cast<GEVulkanDriver*>(getDriver());
     m_texture_descriptor = vk->getMeshTextureDescriptor();
     m_hiz_depth = NULL;
@@ -1023,6 +1028,9 @@ void GEVulkanDrawCall::prepare(GEVulkanCameraSceneNode* cam)
 // ----------------------------------------------------------------------------
 void GEVulkanDrawCall::createAllPipelines(GEVulkanDriver* vk)
 {
+    // The pipelines depend on it, so it must not change afterwards
+    m_depth_prepass = useDepthPrepass();
+    m_displace_color_frames = 0;
     PipelineSettings settings;
     GEMaterial def_mat = *GEMaterialManager::getMaterial("solid");
     settings.m_vertex_description = getDefaultVertexDescription();
@@ -1060,7 +1068,7 @@ void GEVulkanDrawCall::createAllPipelines(GEVulkanDriver* vk)
     settings.m_shader_name = "ghost";
     settings.m_drawing_priority = (char)drawing_order;
     settings.m_pipeline_type = GVPT_GHOST_DEPTH;
-    if (doDepthOnlyRenderingFirst() && m_deferred_layouts.empty())
+    if (m_depth_prepass && m_deferred_layouts.empty())
     {
         m_graphics_pipelines["ghost"] = {};
         m_graphics_pipelines["ghost"].m_settings = settings;
@@ -1178,6 +1186,13 @@ void GEVulkanDrawCall::createAllPipelines(GEVulkanDriver* vk)
         settings.m_pipeline_type = GVPT_DISPLACE_COLOR;
         settings.m_custom_pl = m_deferred_layouts[GVDFP_DISPLACE_COLOR];
         createPipeline(vk, settings, dp_cache);
+#if !defined(TILED_GPU)
+        // The same shader without the effects of hasSpacetimeEffects. Not on
+        // phones and Apple, where the other one would then be compiled in the
+        // middle of the race, when it is used first.
+        settings.m_shader_name = DISPLACE_COLOR_PLAIN;
+        createPipeline(vk, settings, dp_cache);
+#endif
     }
 
     if (m_shadow_render_pass != VK_NULL_HANDLE)
@@ -1671,8 +1686,15 @@ size_t GEVulkanDrawCall::getShadowCameraOffset(unsigned cascade) const
 // the 2x1 atlas) and the player camera's shadow sampling parameters.
 void GEVulkanDrawCall::updateSunShadowCamera(GEVulkanCameraSceneNode* cam)
 {
-    const bool enabled = m_shadow_map != NULL &&
+    // getSunShadowFactor fades the shadows out until this speed, because the
+    // aberration moves the road away from them
+    const float* camera_beta = cam->getUBOData()->m_relativity_beta;
+    const bool too_fast = cam->getUBOData()->m_relativity_params[0] > 0.5f &&
+        camera_beta[0] * camera_beta[0] + camera_beta[1] * camera_beta[1] +
+        camera_beta[2] * camera_beta[2] >= 0.5f * 0.5f;
+    const bool enabled = m_shadow_map != NULL && !too_fast &&
         getGEConfig()->m_shadow_map_size > 0 && m_light_handler != NULL;
+    m_shadow_visible = enabled;
     float params[2][4] = {};
     irr::core::matrix4 sample_matrix[2];
     if (!enabled)
@@ -1859,6 +1881,7 @@ void GEVulkanDrawCall::renderShadowMap(GEVulkanDriver* vk, VkCommandBuffer cmd)
 {
     if (m_data_layout == VK_NULL_HANDLE || m_cmds.empty() ||
         m_shadow_map == NULL || m_shadow_render_pass == VK_NULL_HANDLE ||
+        !m_shadow_visible ||
         getGEConfig()->m_shadow_map_size <= 0)
         return;
 
@@ -2124,6 +2147,7 @@ void GEVulkanDrawCall::createPipeline(GEVulkanDriver* vk,
         VkBool32 m_skybox;
         VkBool32 m_ssr;
         uint32_t m_hiz_iterations;
+        VkBool32 m_spacetime_effects;
     };
     Constants constants = {};
     constants.m_ibl = getGEConfig()->m_pbr && getGEConfig()->m_ibl &&
@@ -2150,7 +2174,9 @@ void GEVulkanDrawCall::createPipeline(GEVulkanDriver* vk,
             break;
         }
     }
-    std::array<VkSpecializationMapEntry, 6> specialization_entries = {};
+    constants.m_spacetime_effects =
+        settings.m_shader_name != DISPLACE_COLOR_PLAIN;
+    std::array<VkSpecializationMapEntry, 7> specialization_entries = {};
     specialization_entries[0].constantID = 0;
     specialization_entries[0].offset = offsetof(Constants, m_ibl);
     specialization_entries[0].size = sizeof(VkBool32);
@@ -2170,6 +2196,10 @@ void GEVulkanDrawCall::createPipeline(GEVulkanDriver* vk,
     specialization_entries[5].constantID = 5;
     specialization_entries[5].offset = offsetof(Constants, m_hiz_iterations);
     specialization_entries[5].size = sizeof(uint32_t);
+    specialization_entries[6].constantID = 6;
+    specialization_entries[6].offset = offsetof(Constants,
+        m_spacetime_effects);
+    specialization_entries[6].size = sizeof(VkBool32);
     VkSpecializationInfo specialization_info = {};
     specialization_info.mapEntryCount = specialization_entries.size();
     specialization_info.pMapEntries = specialization_entries.data();
@@ -2188,7 +2218,7 @@ void GEVulkanDrawCall::createPipeline(GEVulkanDriver* vk,
 
     bool depth_only = false;
     std::string depth_only_fs = settings.m_material->m_depth_only_fragment_shader;
-    if (!doDepthOnlyRenderingFirst())
+    if (!m_depth_prepass)
         depth_only_fs = "";
     if (!depth_only_fs.empty())
     {
@@ -3326,13 +3356,44 @@ void GEVulkanDrawCall::renderDeferredConvertColor(GEVulkanDriver* vk,
 }   // renderDeferredConvertColor
 
 // ----------------------------------------------------------------------------
+/** If displace_color.frag needs the code for black holes, wormholes, warp
+ *  bubbles and gravitational waves for this camera. */
+bool GEVulkanDrawCall::hasSpacetimeEffects(const GEVulkanCameraUBO& ubo)
+{
+    for (unsigned i = 0; i < 4; i++)
+    {
+        // The radius, see u_black_holes in camera.glsl
+        if (ubo.m_black_holes[i * 4 + 3] > 0.0f)
+            return true;
+    }
+    for (float fall : ubo.m_fall)
+    {
+        if (fall != 0.0f)
+            return true;
+    }
+    // Radius of the wormhole, speed of the wave and radius of the first bubble
+    return ubo.m_wormhole[3] > 0.0f || ubo.m_grav_wave[3] > 0.0f ||
+        ubo.m_warp_bubbles[2] > 0.0f;
+}   // hasSpacetimeEffects
+
+// ----------------------------------------------------------------------------
 void GEVulkanDrawCall::renderDisplaceColor(GEVulkanDriver* vk,
                                            VkCommandBuffer cmd,
-                                           VkBool32 has_displace)
+                                           GEVulkanCameraSceneNode* cam,
+                                           uint32_t flags)
 {
     if (m_deferred_layouts.empty())
         return;
-    auto& pl = m_graphics_pipelines.at("displace_color").m_pipelines;
+    // Some drivers finish a pipeline when it is used first. This must not happen
+    // when the first black hole appears.
+    const unsigned WARM_UP_FRAMES = 10;
+    auto plain = m_graphics_pipelines.end();
+    if (m_displace_color_frames < WARM_UP_FRAMES)
+        m_displace_color_frames++;
+    else if (!hasSpacetimeEffects(*cam->getUBOData()))
+        plain = m_graphics_pipelines.find(DISPLACE_COLOR_PLAIN);
+    auto& pl = plain != m_graphics_pipelines.end() ? plain->second.m_pipelines :
+        m_graphics_pipelines.at("displace_color").m_pipelines;
     vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,
         *pl[GVPT_DISPLACE_COLOR]);
     vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,
@@ -3345,7 +3406,7 @@ void GEVulkanDrawCall::renderDisplaceColor(GEVulkanDriver* vk,
         1, 1, &m_data_descriptor_sets[current_buffer_idx],
         dynamic_offsets.size(), dynamic_offsets.data());
     vkCmdPushConstants(cmd, m_deferred_layouts[GVDFP_DISPLACE_COLOR],
-        VK_SHADER_STAGE_ALL_GRAPHICS, 0, sizeof(VkBool32), &has_displace);
+        VK_SHADER_STAGE_ALL_GRAPHICS, 0, sizeof(uint32_t), &flags);
     vkCmdDraw(cmd, 3, 1, 0, 0);
 }   // renderDisplaceColor
 
@@ -3369,7 +3430,8 @@ void GEVulkanDrawCall::bindSingleMaterial(VkCommandBuffer cmd,
 }   // bindSingleMaterial
 
 // ----------------------------------------------------------------------------
-bool GEVulkanDrawCall::doDepthOnlyRenderingFirst()
+/** If all solid objects are drawn twice, first only their depth. */
+bool GEVulkanDrawCall::useDepthPrepass() const
 {
     enum Status
     {
@@ -3377,9 +3439,11 @@ bool GEVulkanDrawCall::doDepthOnlyRenderingFirst()
         ENABLED,
         DISABLED_NOT_PBR,
         DISABLED_TILED_GPU,
+        DISABLED_BY_CONFIG,
     };
     static Status status = UNDEFINED;
-    auto ret = []()
+    const bool deferred = !m_deferred_layouts.empty();
+    auto ret = [deferred]()
     {
         if (!getGEConfig()->m_pbr)
             return DISABLED_NOT_PBR;
@@ -3387,6 +3451,9 @@ bool GEVulkanDrawCall::doDepthOnlyRenderingFirst()
 #if defined(TILED_GPU)
         return DISABLED_TILED_GPU;
 #else
+        // The lighting is calculated once per pixel anyway in a deferred FBO
+        if (deferred && !getGEConfig()->m_depth_prepass)
+            return DISABLED_BY_CONFIG;
         return ENABLED;
 #endif
     };
@@ -3407,12 +3474,15 @@ bool GEVulkanDrawCall::doDepthOnlyRenderingFirst()
             printf("Disabled depth prepass because it isn't necessary for"
                 " tile-based GPU.\n");
             break;
+        case DISABLED_BY_CONFIG:
+            printf("Disabled depth prepass by configuration.\n");
+            break;
         default:
             break;
         }
     }
     return status == ENABLED;
-}   // doDepthOnlyRenderingFirst
+}   // useDepthPrepass
 
 // ----------------------------------------------------------------------------
 VertexDescription GEVulkanDrawCall::getDefaultVertexDescription() const

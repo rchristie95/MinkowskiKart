@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<stkgui>
+    <icon-button id="back" x="1%" y="0" height="9%" icon="gui/icons/back.png"/>
+    <div x="1%" y="1%" width="98%" height="98%" layout="vertical-row" >
+        <header width="80%" height="8%" align="center" I18N="Title of a section in the settings menu" text="Accessibility" text_align="center"/>
+        <spacer width="100%" height="1%"/>
+
+        <div width="100%" height="91%" layout="horizontal-row" >
+
+            <vertical-tabs id="options_choice" height="100%" width="20%">
+                <icon-button id="tab_general" width="128" height="128" icon="gui/icons/options_general.png"
+                        I18N="Section in the settings menu" text="General"/>
+                <icon-button id="tab_display" width="128" height="128" icon="gui/icons/options_display.png"
+                        I18N="Section in the settings menu" text="Display"/>
+                <icon-button id="tab_video" width="128" height="128" icon="gui/icons/options_video.png"
+                        I18N="Section in the settings menu" text="Graphics"/>
+                <icon-button id="tab_audio" width="128" height="128" icon="gui/icons/options_audio.png"
+                        I18N="Section in the settings menu" text="Audio"/>
+                <icon-button id="tab_ui" width="128" height="128" icon="gui/icons/options_ui.png"
+                        I18N="Section in the settings menu" text="Interface"/>
+                <icon-button id="tab_accessibility" width="128" height="128" icon="gui/icons/options_accessibility.png"
+                        I18N="Section in the settings menu" text="Comfort"/>
+                <icon-button id="tab_players" width="128" height="128" icon="gui/icons/options_players.png"
+                        I18N="Section in the settings menu" text="Players"/>
+                <icon-button id="tab_controls" width="128" height="128" icon="gui/icons/options_input.png"
+                        I18N="Section in the settings menu" text="Controls"/>
+                <icon-button id="tab_language" width="128" height="128" icon="gui/icons/options_language.png"
+                        I18N="Section in the settings menu" text="Language"/>
+                <icon-button id="tab_relativity" width="128" height="128" icon="gui/icons/black-hole-icon.png"
+                        I18N="Section in the settings menu" text="Relativity"/>
+            </vertical-tabs>
+
+            <spacer width="2%" height="100%"/>
+
+            <box width="78%" height="100%" layout="vertical-row">
+
+                <spacer width="5" height="1%"/>
+
+                <div layout="horizontal-row" width="100%" height="fit">
+                    <checkbox id="reduce_flashing"/>
+                    <spacer width="1%" height="100%" />
+                    <label height="100%" I18N="In the accessibility settings" text="Reduce flashing effects" word_wrap="true"/>
+                </div>
+
+                <spacer width="5" height="2%"/>
+
+                <div width="100%" height="fit" layout="horizontal-row">
+                    <gauge id="camera_shake" min_value="0" max_value="10" width="10f" align="center" />
+                    <spacer width="1%" height="100%" />
+                    <label height="100%" I18N="In the accessibility settings" text="Camera shake"/>
+                </div>
+
+                <spacer width="5" height="2%"/>
+
+                <div width="100%" height="fit" layout="horizontal-row">
+                    <gauge id="lens_strength" min_value="0" max_value="10" width="10f" align="center" />
+                    <spacer width="1%" height="100%" />
+                    <label height="100%" I18N="In the accessibility settings" text="Distortion by black holes and waves"/>
+                </div>
+
+                <spacer width="5" height="2%"/>
+
+                <div layout="horizontal-row" width="100%" height="fit">
+                    <checkbox id="steady_camera"/>
+                    <spacer width="1%" height="100%" />
+                    <label height="100%" I18N="In the accessibility settings" text="Steady camera" word_wrap="true"/>
+                </div>
+
+                <spacer width="5" height="2%"/>
+
+                <div layout="horizontal-row" width="100%" height="fit">
+                    <checkbox id="black_hole_inside"/>
+                    <spacer width="1%" height="100%" />
+                    <label height="100%" I18N="In the accessibility settings" text="Follow your kart into black holes" word_wrap="true"/>
+                </div>
+
+                <spacer width="5" height="2%"/>
+
+                <div layout="horizontal-row" width="100%" height="fit">
+                    <checkbox id="motionblur"/>
+                    <spacer width="1%" height="100%" />
+                    <label height="100%" I18N="In the accessibility settings" text="Motion blur" word_wrap="true"/>
+                </div>
+
+                <spacer width="5" height="2%"/>
+
+                <div width="100%" height="fit" layout="horizontal-row">
+                    <gauge id="rumble_strength" min_value="0" max_value="10" width="10f" align="center" />
+                    <spacer width="1%" height="100%" />
+                    <label height="100%" I18N="In the accessibility settings" text="Gamepad vibration"/>
+                </div>
+
+                <spacer width="5" height="2%"/>
+
+                <label width="100%" height="10%" word_wrap="true" I18N="In the accessibility settings. Gentle is the name of a preset"
+                       text="If the road bends too much, choose Gentle in the Relativity options."/>
+            </box>
+        </div>
+    </div>
+</stkgui>

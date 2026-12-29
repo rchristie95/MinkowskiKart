@@ -1,0 +1,18 @@
+"AppBuild"
+{
+	// upload.ps1 fills in the @...@ and writes the result to steam\app_build.vdf
+	"AppID" "@APPID@"
+	"Desc" "@DESC@"
+	// 1: only check and list the files, 0: upload
+	"Preview" "@PREVIEW@"
+	// Branch that gets the build. Empty: none, choose it on the website.
+	// Steam does not let a script set the branch "default".
+	"SetLive" "@BRANCH@"
+	// Both folders are relative to steam\app_build.vdf
+	"ContentRoot" "content"
+	"BuildOutput" "output"
+	"Depots"
+	{
+		"@DEPOTID@" "depot_build_windows.vdf"
+	}
+}

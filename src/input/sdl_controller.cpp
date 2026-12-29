@@ -18,17 +18,21 @@
 #ifndef SERVER_ONLY
 
 #include "input/sdl_controller.hpp"
+#include "config/user_config.hpp"
 #include "guiengine/message_queue.hpp"
 #include "input/device_config.hpp"
 #include "input/device_manager.hpp"
 #include "input/gamepad_device.hpp"
 #include "input/input_manager.hpp"
+#include "utils/constants.hpp"
 #include "utils/log.hpp"
 #include "utils/time.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
 
 #include <SDL_version.h>
+#include <algorithm>
+#include <cmath>
 #include <stdexcept>
 #include <string>
 
@@ -44,7 +48,11 @@ SDLController::SDLController(int device_id)
     m_game_controller = NULL;
     m_joystick = NULL;
     m_haptic = NULL;
+    m_haptic_rumble = false;
+    m_auto_center = 0;
     m_id = -1;
+    m_look_yaw = 0.0f;
+    m_look_pitch = 0.0f;
 
     if (SDL_IsGameController(device_id))
     {
@@ -174,7 +182,20 @@ SDLController::SDLController(int device_id)
             SDL_free(mapping);
         }
     }
-    cfg->initSDLController(mapping_string, m_buttons, m_axes, m_hats);
+    bool is_playstation = false;
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+    if (m_game_controller)
+    {
+        // Steam Input shows every gamepad as one for the Xbox
+        const SDL_GameControllerType type =
+            SDL_GameControllerGetType(m_game_controller);
+        is_playstation = type == SDL_CONTROLLER_TYPE_PS3 ||
+                         type == SDL_CONTROLLER_TYPE_PS4 ||
+                         type == SDL_CONTROLLER_TYPE_PS5;
+    }
+#endif
+    cfg->initSDLController(mapping_string, m_buttons, m_axes, m_hats,
+                           is_playstation);
     if (created)
         cfg->initSDLMapping();
     cfg->setPlugged();
@@ -203,7 +224,7 @@ finish:
     m_haptic = SDL_HapticOpenFromJoystick(m_joystick);
     if (m_haptic)
     {
-        SDL_HapticRumbleInit(m_haptic);
+        m_haptic_rumble = SDL_HapticRumbleInit(m_haptic) == 0;
         updateAutoCenter(getGamePadDevice()->getAutoCenterStrength());
     }
 }   // SDLController
@@ -229,7 +250,7 @@ SDLController::~SDLController()
 void SDLController::handleAxisInputSense(const SDL_Event& event)
 {
     int axis_idx = event.jaxis.axis;
-    if (axis_idx > m_axes)
+    if (axis_idx >= m_axes)
         return;
     if (event.jaxis.value == m_prev_axes[axis_idx])
         return;
@@ -259,22 +280,84 @@ void SDLController::checkPowerLevel()
 #endif
 }   // checkPowerLevel
 
+// ----------------------------------------------------------------------------
+/** Lets the gamepad vibrate, as strong as the player wants it.
+ *  \param strength_low, strength_high Strength of the slow and of the fast motor.
+ *         Values outside of 0 to 1 are clamped.
+ */
 void SDLController::doRumble(float strength_low, float strength_high, uint32_t duration_ms)
 {
-    if (m_haptic)
+    const float strength =
+        std::max(0, std::min((int)UserConfigParams::m_rumble_strength, 100)) /
+        100.0f;
+    strength_low  = std::max(0.0f, std::min(strength_low,  1.0f)) * strength;
+    strength_high = std::max(0.0f, std::min(strength_high, 1.0f)) * strength;
+    if (strength_low <= 0.0f && strength_high <= 0.0f)
+        return;
+
+    if (m_haptic && m_haptic_rumble)
     {
         SDL_HapticRumblePlay(m_haptic, (strength_low + strength_high) / 2, duration_ms);
     }
     else
     {
 #if SDL_VERSION_ATLEAST(2,0,9)
-        uint16_t scaled_low = strength_low * pow(2, 16);
-        uint16_t scaled_high = strength_high * pow(2, 16);
-        SDL_GameControllerRumble(m_game_controller, scaled_low, scaled_high, duration_ms);
+        // Not every joystick is a game controller for SDL
+        SDL_JoystickRumble(m_joystick, (uint16_t)(strength_low * 65535.0f),
+                           (uint16_t)(strength_high * 65535.0f), duration_ms);
 #endif
     }
-}
+}   // doRumble
 
+// ----------------------------------------------------------------------------
+/** The right stick turns the view while it is held, unless the player uses it for
+ *  something else. Called once per frame.
+ *  \param[out] yaw, pitch How far the view is turned to the right and up
+ *              (radians), both 0 once when the player looks ahead again.
+ *  \return False if the stick is not used. The view may then be turned with the
+ *          mouse and must stay like it is.
+ */
+bool SDLController::updateLook(float dt, float* yaw, float* pitch)
+{
+    const float DEADZONE  = 0.2f;
+    const float MAX_YAW   = 110.0f * DEGREE_TO_RAD;
+    const float MAX_PITCH = 40.0f * DEGREE_TO_RAD;
+    // How fast the view follows the stick (1/s)
+    const float SPEED     = 15.0f;
+
+    float target_yaw = 0.0f, target_pitch = 0.0f;
+    const GamepadConfig* config =
+        static_cast<GamepadConfig*>(m_gamepad->getConfiguration());
+    if (m_game_controller && config->isEnabled() && config->isRightStickFree())
+    {
+        const float x = SDL_GameControllerGetAxis(m_game_controller,
+            SDL_CONTROLLER_AXIS_RIGHTX) / 32767.0f;
+        const float y = SDL_GameControllerGetAxis(m_game_controller,
+            SDL_CONTROLLER_AXIS_RIGHTY) / 32767.0f;
+        const float length = sqrtf(x * x + y * y);
+        if (length > DEADZONE)
+        {
+            const float scale = (std::min(length, 1.0f) - DEADZONE) /
+                                ((1.0f - DEADZONE) * length);
+            target_yaw   =  x * scale * MAX_YAW;
+            target_pitch = -y * scale * MAX_PITCH;
+        }
+    }
+    const bool is_released = target_yaw == 0.0f && target_pitch == 0.0f;
+    if (is_released && m_look_yaw == 0.0f && m_look_pitch == 0.0f)
+        return false;
+
+    const float f = 1.0f - expf(-SPEED * std::max(dt, 0.0f));
+    m_look_yaw   += (target_yaw   - m_look_yaw)   * f;
+    m_look_pitch += (target_pitch - m_look_pitch) * f;
+    if (is_released && fabsf(m_look_yaw) + fabsf(m_look_pitch) < 0.005f)
+        m_look_yaw = m_look_pitch = 0.0f;
+    *yaw   = m_look_yaw;
+    *pitch = m_look_pitch;
+    return true;
+}   // updateLook
+
+// ----------------------------------------------------------------------------
 void SDLController::updateAutoCenter(int state)
 {
     m_auto_center = state;

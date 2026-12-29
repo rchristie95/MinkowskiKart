@@ -116,7 +116,11 @@ void EditTrackScreen::beforeAddingWidget()
     {
         tabs->addTextChild(_("All"), ALL_TRACKS_GROUP_ID);
         for (unsigned int i = 0; i < groups.size(); i++)
-            tabs->addTextChild(_(groups[i].c_str()), groups[i]);
+        {
+            tabs->addTextChild(groups[i] == "minkowski" ? _("Featured") :
+                groups[i] == "standard" ? _("Classic") : _(groups[i].c_str()),
+                groups[i]);
+        }
     }
 }
 

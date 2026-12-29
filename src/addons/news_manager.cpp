@@ -22,6 +22,7 @@
 #include "config/user_config.hpp"
 #include "config/stk_config.hpp"
 #include "io/file_manager.hpp"
+#include "online/hosted_service.hpp"
 #include "online/http_request.hpp"
 #include "online/request_manager.hpp"
 #include "states_screens/addons_screen.hpp"
@@ -82,6 +83,10 @@ NewsManager::~NewsManager()
  */
 void NewsManager::init(bool force_refresh)
 {
+    // The thread below also gets the list of add-ons. Both need a server.
+    if (!HOSTED_SERVICE_AVAILABLE)
+        return;
+
     if (m_download_thread.joinable())
         return;
 
@@ -350,7 +355,7 @@ void NewsManager::updateNews(const XMLNode *xml, const std::string &filename)
         // a new read on the next start, instead of waiting
         // for some time).
         file_manager->removeFile(filename);
-        NewsMessage n(_("Failed to connect to the MinkowskiKart add-ons server."), -1);
+        NewsMessage n(_("Failed to connect to the Minkowski Kart add-ons server."), -1);
 
         for (int type = 0; type < NTYPE_COUNT; type++)
         {

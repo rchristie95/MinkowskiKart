@@ -2,7 +2,7 @@
 <stkgui>
     <icon-button id="back" x="1%" y="0" height="9%" icon="gui/icons/back.png"/>
     <div x="1%" y="1%" width="98%" height="98%" layout="vertical-row" >
-        <header width="80%" height="8%" align="center" text="MinkowskiKart Information" text_align="center"/>
+        <header width="80%" height="8%" align="center" text="Minkowski Kart Information" text_align="center"/>
         <spacer height="1%" width="100%"/>
 
         <div width="100%" height="91%" layout="horizontal-row" >
@@ -34,7 +34,7 @@
                 <div width="100%" proportion="1" layout="horizontal-row">
                     <icon align="center" width="8%" height="100%" icon="gui/icons/warp-bubble-icon.png"/>
                     <spacer width="3%" height="100%"/>
-                    <bubble proportion="1" height="100%" text="Warp Bubble: Wrap your kart in a local spacetime bubble allowing faster than light travel along the track. Also blocks one incoming hit, clears attached hazards, and ignores sticky track traps."/>
+                    <bubble proportion="1" height="100%" text="Warp Bubble: Drive faster than light in a bubble of bent spacetime. It also absorbs one hit, and removes whatever is attached to your kart."/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_warp-bubble" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>
@@ -42,7 +42,7 @@
                 <div width="100%" proportion="1" layout="horizontal-row">
                      <icon align="center" width="8%" height="100%" icon="gui/icons/space_shuttle_128x128.png"/>
                      <spacer width="3%" height="100%"/>
-                     <bubble proportion="1" height="100%" text="Rocket Booster - will give you a strong speed boost. But beware of not losing control of your kart!"/>
+                     <bubble proportion="1" height="100%" text="Rocket Booster: Get a strong boost. Be careful not to lose control of your kart!"/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_zipper" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>
@@ -51,7 +51,7 @@
                     <icon align="center" width="8%" height="100%" icon="gui/icons/wormhole-icon.png"/>
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="1" height="100%"
-                            text="Wormhole: Spawn two linked portals. One opens ahead of you and the other opens farther up the track so any kart can cut through spacetime in either direction."/>
+                            text="Wormhole: Open a shortcut through spacetime. One end is ahead of you and the other one further along the road. Every kart can use it, in both directions."/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_wormhole" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>
@@ -59,7 +59,7 @@
                 <div width="100%" proportion="1" layout="horizontal-row">
                     <icon align="center" width="8%" height="100%" icon="gui/icons/photon-icon.png"/>
                     <spacer width="3%" height="100%"/>
-                    <bubble proportion="1" height="100%" text="Photon: Fire an attractive virtual particle. Hook walls or other racers, blinding them with the relativistic Doppler effect."/>
+                    <bubble proportion="1" height="100%" text="Photon: Fire a particle of light. It pulls you towards the kart that it hits, and dazzles its driver with colors shifted by the Doppler effect."/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_photon" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>
@@ -68,7 +68,7 @@
                     <icon align="center" width="8%" height="100%" icon="gui/icons/black-hole-icon.png"/>
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="1" height="100%"
-                            text="Black Hole: Fire once, and two lasers in a ring squeeze light into a tiny black hole. Fire again to throw it: the swinging bar chooses its spin. It curves to the left or right, or goes straight from the middle. Whoever falls in is stuck until it evaporates. Look back to throw it behind you. Mama Mia!"/>
+                            text="Black Hole: Fire once, and two lasers in a ring squeeze light into a tiny black hole. Fire again to throw it: the swinging bar chooses its spin. It curves to the left or right, or goes straight from the middle. Whoever falls in is stuck until it evaporates. Look back to throw it behind you."/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_black-hole" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>
@@ -76,7 +76,7 @@
                 <div width="100%" proportion="1" layout="horizontal-row">
                     <icon align="center" width="8%" height="100%" icon="gui/icons/time-dilation-icon.png"/>
                     <spacer width="3%" height="100%"/>
-        <bubble proportion="1" height="100%" text="Variable Speed of Light: Send out a wave that slows down light and time behind it for three seconds. The road ahead of you is left out, so keep driving. Laugh while the world smears around the others."/>
+        <bubble proportion="1" height="100%" text="Variable Speed of Light: Send out a wave that slows down light and time behind it for three seconds. The road ahead of you is left out, so keep driving."/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_time-dilation" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>
@@ -84,7 +84,7 @@
                 <div width="100%" proportion="1" layout="horizontal-row">
                     <icon align="center" width="8%" height="100%" icon="gui/icons/cat_box_superposition_128_transparent.png"/>
                     <spacer width="3%" height="100%"/>
-                    <bubble proportion="1" height="100%" text="Superposition: Both an angry cat and a powerup until you look inside and find out."/>
+                    <bubble proportion="1" height="100%" text="Superposition: Turn all gift boxes and Calabi-Yau manifolds into both at once for five seconds: a powerup and an angry cat, until you drive into one and find out."/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_super_position" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>
@@ -100,7 +100,7 @@
                 <div width="100%" proportion="1" layout="horizontal-row">
                      <icon align="center" width="8%" height="100%" icon="gui/icons/anti-karticle-icon.png"/>
                      <spacer width="3%" height="100%"/>
-                     <bubble proportion="1" height="100%" text="Anti-Karticle: Fire a photon and an anti-you that mirrors your motion backward and knocks racers aside."/>
+                     <bubble proportion="1" height="100%" text="Anti-Karticle: Create your antiparticle. It mirrors how you drive, but backwards, and knocks aside the karts behind you."/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_anti-karticle" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>
@@ -108,7 +108,7 @@
                 <div width="100%" proportion="1" layout="horizontal-row">
                      <icon align="center" width="8%" height="100%" icon="gui/icons/maxwell-boltzmann-powerup-icon.png"/>
                      <spacer width="3%" height="100%"/>
-                     <bubble proportion="1" height="100%" text="Maxwell-Boltzmann: Heat up the kart in first place, so that it gets pushed around at random."/>
+                     <bubble proportion="1" height="100%" text="Maxwell-Boltzmann: Heat up the kart in first place (or the next one if you lead), so that it gets pushed around at random."/>
                     <spacer width="1%" height="100%"/>
                     <button id="demo_maxwell-boltzmann" align="center" width="12%" I18N="In the help menu, shows what a powerup does" text="Watch"/>
                 </div>

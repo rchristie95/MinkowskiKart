@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
 <music title    = "Highway Gravel"
-       composer = "Unknown"
+       composer = "Made with Suno"
+       gain     = "1.27"
        file     = "highway_gravel.ogg" />

@@ -106,6 +106,8 @@ void GEVulkanShaderManager::loadAllShaders(const std::string& match_filename)
         oss << "#define GE_SAMPLE_TEX_INDEX int\n";
     if (GEVulkanFeatures::supportsShaderStorageImageExtendedFormats())
         oss << "#define SHADER_STORAGE_IMAGE_EXTENDED_FORMATS\n";
+    oss << "#define GE_QUALITY " <<
+        std::min(std::max(getGEConfig()->m_shader_quality, 0), 2) << "\n";
 
 #if defined(TILED_GPU)
     oss << "#define TILED_GPU\n";

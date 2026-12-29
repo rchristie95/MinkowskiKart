@@ -7,3 +7,13 @@ License: CC-BY-SA 3.0
 Files: water_distord.spm
 Copyright: Copyright 2018 Benau
 License: CC-BY-SA 4.0
+
+Files: *
+Copyright: Copyright 2008-2010 Ivar ten Cate, with modifications by Marianne Gagnon and Jean-Manuel Clémençon
+License: CC-BY-SA 3.0
+Comment: From License.txt: "Track and textures"
+
+Files: lightHaloG.png
+Copyright: Jean-Manuel Clémençon
+License: CC-BY-SA 3.0
+Comment: Saved again as PNG for Minkowski Kart in May 2026, picture unchanged.

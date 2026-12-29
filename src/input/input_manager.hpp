@@ -35,6 +35,7 @@
 #endif
 
 class DeviceManager;
+class GamePadDevice;
 class SDLController;
 
 /**
@@ -81,7 +82,13 @@ private:
     unsigned int m_drag_camera;
     int m_drag_x, m_drag_y;
 
+    /** If an axis for the acceleration is pressed while watching a race over
+     *  the network. */
+    bool   m_spectator_accel;
+
     bool   dragView(const irr::SEvent& event);
+    void   updateLook(float dt);
+    void   handleGamepadLost(GamePadDevice* gamepad);
     void   handleStaticAction(int id0, int value);
     void   inputSensing(Input::InputType type, int deviceID, int btnID,
                         Input::AxisDirection axisDirection,  int value);

@@ -4,22 +4,22 @@
     <div x="0%" y="1%" width="99%" height="fit" layout="vertical-row">
         <!-- The text will be set in code to simplify potential updates of the URL
              and avoid generating a spurious string for translators. -->
-        <button id="stk-website" height="fit" align="right" />
+        <button id="website" height="fit" align="right" />
     </div>
 
-    <!-- MK link buttons: top-level absolutely-positioned (same pattern as back/stk-website)
+    <!-- MK link buttons: top-level absolutely-positioned (same pattern as back/website)
          so they are guaranteed to receive click events independently of the animated_area box. -->
-    <button id="github-mk"      x="1%"  y="92%" width="23%" height="6%" text="MinkowskiKart on GitHub"/>
-    <button id="scholar"        x="26%" y="92%" width="23%" height="6%" text="scholar.google.com/citations"/>
-    <button id="email"          x="51%" y="92%" width="23%" height="6%" text="robson.christie1995@gmail.com"/>
+    <button id="github-mk"      x="1%"  y="92%" width="23%" height="6%" text="Minkowski Kart on GitHub"/>
+    <button id="scholar"        x="26%" y="92%" width="23%" height="6%" text="Google Scholar"/>
+    <button id="report-bug"     x="51%" y="92%" width="23%" height="6%" text="Report a Problem"/>
     <button id="openrelativity" x="76%" y="92%" width="23%" height="6%" text="OpenRelativity on GitHub"/>
 
     <div x="2%" y="9%" width="96%" height="83%" layout="vertical-row">
         <div x="0" y="0" width="100%" proportion="1" layout="horizontal-row">
-            <button proportion="2" id="tab-mk"  width="fit" align="center" text="MinkowskiKart"/>
+            <button proportion="2" id="tab-mk"  width="fit" align="center" text="Minkowski Kart"/>
             <button proportion="2" id="tab-stk" width="fit" align="center" text="SuperTuxKart"/>
             <spacer proportion="4"/>
-            <button proportion="2" id="donate"  width="fit" align="center" text="Donate to STK"/>
+            <button proportion="2" id="donate"  width="fit" align="center" text="Support SuperTuxKart"/>
         </div>
 
         <box id="animated_area" width="100%" proportion="9" padding="0"/>

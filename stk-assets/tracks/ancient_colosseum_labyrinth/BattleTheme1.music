@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
 <music title    = "Battle Theme 1"
-       composer = "Alexandr Zhelanov <https://soundcloud.com/alexandr-zhelanov>"
+       composer = "Alexandr Zhelanov"
+       gain     = "0.98"
        file     = "Battle_Theme_1.ogg"/>

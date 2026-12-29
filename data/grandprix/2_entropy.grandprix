@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<supertuxkart_grand_prix name="Entropy Cup">
+
+    <track id="cocoa_temple"                laps="1" reverse="false" />
+    <track id="abyss"                       laps="1" reverse="false" />
+    <track id="fortmagma"                   laps="2" reverse="false" />
+
+</supertuxkart_grand_prix>

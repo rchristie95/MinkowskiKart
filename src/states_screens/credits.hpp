@@ -74,6 +74,7 @@ class CreditsScreen : public GUIEngine::Screen,
     bool m_show_mk_panel;
     void updateAreaSize();
     void drawMKPanel();
+    void showPanel(bool mk_panel);
 public:
 
 

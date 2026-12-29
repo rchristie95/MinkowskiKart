@@ -126,10 +126,22 @@ void RichPresence::terminate()
 #endif // DISABLE_RPC
 }
 
+#ifndef DISABLE_RPC
+/** Returns if there is a Discord application that belongs to this game. Old
+ *  config files still contain the id that came with the code of SuperTuxKart,
+ *  friends of the player would then see the wrong game.
+ */
+static bool hasClientId()
+{
+    const std::string id = UserConfigParams::m_discord_client_id;
+    return !id.empty() && id != "-1" && id != "817760324983324753";
+}   // hasClientId
+#endif
+
 bool RichPresence::doConnect()
 {
 #ifndef DISABLE_RPC
-    if (std::string(UserConfigParams::m_discord_client_id) == "-1")
+    if (!hasClientId())
         return false;
 #ifndef DISABLE_RPC
     // Just in case we're retrying or something:
@@ -443,7 +455,7 @@ void RichPresence::update(bool force)
         if (PlayerManager::getCurrentOnlineState() == PlayerProfile::OS_GUEST ||
             PlayerManager::getCurrentOnlineState() == PlayerProfile::OS_SIGNED_IN)
         {
-            playerName = StringUtils::wideToUtf8(player->getLastOnlineName()) + "@stk";
+            playerName = StringUtils::wideToUtf8(player->getLastOnlineName());
         }
         else
         {
@@ -579,7 +591,7 @@ void RichPresence::update(bool force)
     }
     else
     {
-        assets.add("large_text", "MinkowskiKart");
+        assets.add("large_text", "Minkowski Kart");
         assets.add("large_image", "logo");
         assets.add("small_text", playerName);
         // std::string filename = std::string(basename(player->getIconFilename().c_str()));

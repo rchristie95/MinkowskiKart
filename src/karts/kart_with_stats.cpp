@@ -21,6 +21,7 @@
 #include "karts/explosion_animation.hpp"
 #include "karts/rescue_animation.hpp"
 #include "items/item.hpp"
+#include "items/powerup.hpp"
 #include "modes/linear_world.hpp"
 
 KartWithStats::KartWithStats(const std::string& ident,
@@ -78,6 +79,15 @@ void KartWithStats::setKartAnimation(AbstractKartAnimation *ka)
 {
     bool is_new = !getKartAnimation() && !isInvulnerable() && !isShielded();
     Kart::setKartAnimation(ka);
+    // Shows where a track is difficult for the computer, see
+    // tools/measure-tracks.py
+    if (ka && Powerup::isBalanceLogged() && ka->getName() == "RescueAnimation")
+    {
+        const Vec3 xyz = getXYZ();
+        Log::info("Balance", "rescue kart %d time %.2f at %.1f %.1f %.1f",
+                  getWorldKartId(), World::getWorld()->getTime(), xyz.getX(),
+                  xyz.getY(), xyz.getZ());
+    }
     // Nothing to count if it's not a new animation
     if(!is_new) return;
 

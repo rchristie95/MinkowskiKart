@@ -1,0 +1,27 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Kart "Albert Einstein" for Minkowski Kart
+Upstream-Contact: Robson Christie
+Source: https://github.com/rchristie95/MinkowskiKart
+
+Files:
+ *.spm
+ einstein.png
+Copyright: Robson Christie; created with Meshy (https://www.meshy.ai)
+License: CC-BY 4.0, unless the Meshy plan of the owner gives him the rights (plan to be stated by the owner)
+Comment:
+ Made in December 2026. Kart and driver were generated with Meshy AI, then put together, rigged and coloured with the scripts in BlenderConversionScripts/.
+ Change to the texture: Name of a car maker on the front and back plates replaced by 'E = mc2' and 'A. Einstein'.
+
+Files: einstein_icon.png
+Copyright: Robson Christie, with an OpenAI picture generator
+License: to be stated by the owner
+Comment:
+ Reduced copy of the picture that the kart follows, kart-sources/einstein/reference.png. It was made by AI (OpenAI gpt-image), as the data in that file say.
+ Change: Name of a car maker on the plate replaced by 'E = mc2'.
+
+Files: kart.xml
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment: Settings of the kart
+
+# Historical persons are shown in cartoon style, without any endorsement by them, their families or their estates.

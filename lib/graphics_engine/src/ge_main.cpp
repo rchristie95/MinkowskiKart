@@ -3,6 +3,7 @@
 #include "ge_spm.hpp"
 #include "ge_spm_buffer.hpp"
 #include "ge_vulkan_driver.hpp"
+#include "ge_vulkan_gpu_timer.hpp"
 #ifdef _IRR_COMPILE_WITH_METAL_
 #include "ge_metal_driver.hpp"
 #endif
@@ -39,6 +40,10 @@ GEConfig g_config =
     0,
     false,
     false,
+    false,
+    true,
+    2,
+    "",
     false
 };
 std::string g_shader_folder = "";
@@ -166,6 +171,12 @@ uint64_t getMonoTimeMs()
     auto value =
         std::chrono::duration_cast<std::chrono::milliseconds>(duration);
     return value.count();
+}
+
+float getLastGPUTime(GEGPUPass pass)
+{
+    GEVulkanDriver* vk = getVKDriver();
+    return vk && vk->getGPUTimer() ? vk->getGPUTimer()->getTime(pass) : -1.0f;
 }
 
 void mathPlaneNormf(float *p)

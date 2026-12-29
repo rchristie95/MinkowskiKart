@@ -44,6 +44,7 @@
 #include "relativity/relativity_math.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_object_manager.hpp"
+#include "utils/test_env.hpp"
 #include <array>
 #include <limits>
 #include <string>
@@ -74,6 +75,12 @@ const float RC_CLEARANCE      = 0.34f;   // minimum distance from apparent road
 const float RC_STEEP_EXTRA    = 0.36f;   // extra clearance on steep normals (m)
 const float RC_TELEPORT       = 10.0f;   // no smoothing if the kart moves this far (m)
 const float RC_MIN_UP_OFFSET      = 0.95f;
+// With the option for a steady camera: how long the view needs to follow a bump (s)
+const float RC_STEADY_TIME        = 0.15f;
+// If the player doesn't want to fall into black holes, the camera keeps this distance
+// from their centre (m), and needs this time to get there (s)
+const float BLACK_HOLE_DISTANCE   = 6.0f;
+const float BLACK_HOLE_TIME       = 0.3f;
 
 const float RESCUE_DROPOFF_DISTANCE_BOOST = 3.25f;
 const float RESCUE_DROPOFF_HEIGHT_BOOST   = 2.25f;
@@ -240,6 +247,15 @@ float getSmoothAlpha(float dt, float time_constant)
     return clamp01(1.0f - expf(-dt / time_constant));
 }   // getSmoothAlpha
 
+/** During a rescue more of the track is seen, but not if the player wants a steady
+ *  camera, since a changing field of view can make people sick.
+ *  \return Factor for the field of view. */
+float getRescueFov(float blend)
+{
+    return UserConfigParams::m_steady_camera ? 1.0f :
+        1.0f + RESCUE_DROPOFF_FOV_BOOST * blend;
+}   // getRescueFov
+
 /** Returns the transform of a scene node as it is drawn, but without its scale. */
 core::matrix4 getUnscaledTransform(const scene::ISceneNode* node)
 {
@@ -399,9 +415,29 @@ void CameraNormal::updateRelativityCamera(float dt)
                 basis[i][j] = model[j * 4 + i];
         }
     }
-    const btVector3 support_right = basis.getColumn(0);
-    const btVector3 support_up = basis.getColumn(1);
-    const btVector3 support_forward = basis.getColumn(2);
+    btVector3 support_right = basis.getColumn(0);
+    btVector3 support_up = basis.getColumn(1);
+    btVector3 support_forward = basis.getColumn(2);
+    if (UserConfigParams::m_steady_camera)
+    {
+        // An option for people who get motion sick: the view follows bumps and rolls
+        // slowly, and in the cockpit it doesn't lean with the driver. It still
+        // turns at once, since a delay there would make steering harder. The
+        // horizon isn't fixed to the world, because some roads turn over.
+        const btMatrix3x3& kart_basis = kart->getSmoothedTrans().getBasis();
+        support_up = kart_basis.getColumn(1);
+        // Not if the kart turns over, there would be no direction to look to
+        if (m_rc_initialized && m_rc_up.dot(support_up) > btScalar(0.3f))
+        {
+            support_up = normalizedOrDefault(m_rc_up.lerp(support_up,
+                getSmoothAlpha(Relativity::getFrameTime(), RC_STEADY_TIME)),
+                support_up);
+        }
+        support_forward = kart_basis.getColumn(2);
+        support_forward = normalizedOrDefault(support_forward -
+            support_up * support_forward.dot(support_up), support_forward);
+        support_right = support_up.cross(support_forward);
+    }
     if (!m_rc_initialized)
         m_rc_motion = btVector3(0.0f, 0.0f, 0.0f);
     m_rc_initialized = true;
@@ -583,7 +619,8 @@ btVector3 CameraNormal::getShake() const
 {
     return (m_rc_up * sinf(m_shake_time * 61.0f) +
         m_rc_up.cross(m_rc_forward) * sinf(m_shake_time * 47.0f + 1.0f)) *
-        (SHAKE_ANGLE * m_shake);
+        (SHAKE_ANGLE * m_shake *
+         clamp01((float)UserConfigParams::m_camera_shake / 100.0f));
 }   // getShake
 
 // ----------------------------------------------------------------------------
@@ -968,8 +1005,8 @@ void CameraNormal::getCameraSettings(Mode mode,
 
 //-----------------------------------------------------------------------------
 /** A kart that fell into a black hole takes its camera with it, until the black hole
- *  evaporates. If the view from the inside can't be drawn, the camera stands still
- *  and looks at the black hole.
+ *  evaporates. If the view from the inside can't be drawn, or if the player doesn't
+ *  want it, the camera stands still and looks at the black hole.
  *  \return False if the kart is not in a black hole. */
 bool CameraNormal::updateInBlackHole()
 {
@@ -1005,6 +1042,35 @@ bool CameraNormal::updateInBlackHole()
         return true;
     }
 #endif
+    if (!UserConfigParams::m_black_hole_inside_view)
+    {
+        // It is close to the camera, or around it if it came from behind
+        const btVector3 centre = fall->getCentre();
+        const btVector3 up = m_kart->getSmoothedTrans().getBasis().getColumn(1);
+        const btVector3 position = toBt(m_camera->getPosition());
+        const btVector3 away = position - centre;
+        if (away.length() < BLACK_HOLE_DISTANCE)
+        {
+            const btVector3 level = normalizedOrDefault(away - up * away.dot(up),
+                -m_kart->getSmoothedTrans().getBasis().getColumn(2));
+            const btVector3 from = centre + up * 0.5f;
+            btVector3 way = (level * 0.9f + up * 0.45f) * BLACK_HOLE_DISTANCE;
+            btVector3 hit_point;
+            // Not into a wall
+            if (castDriveableSurfaceRay(from, from + way * 1.1f, &hit_point, NULL))
+            {
+                way *= std::min(1.0f, 0.8f * (float)(hit_point - from).length() /
+                    (float)way.length());
+            }
+            const btVector3 goal = from + way;
+            if ((goal - centre).length2() > away.length2())
+            {
+                m_camera->setPosition(Vec3(position.lerp(goal, getSmoothAlpha(
+                    Relativity::getFrameTime(), BLACK_HOLE_TIME))).toIrrVector());
+            }
+        }
+        m_camera->setUpVector(Vec3(up).toIrrVector());
+    }
     m_camera->setTarget(fall->getCentre().toIrrVector());
     return true;
 }   // updateInBlackHole
@@ -1084,7 +1150,7 @@ void CameraNormal::update(float dt)
             addLook();
         }
         // Debug: measures how close the camera is to the road
-        static const bool test_rescue = getenv("MK_TEST_RESCUE") != NULL;
+        static const bool test_rescue = testEnv("MK_TEST_RESCUE") != NULL;
         if (test_rescue && m_rescue_camera_blend > 0.0f)
             logRescueCamera(m_kart, toBt(m_camera->getPosition()),
                             m_rescue_camera_blend);
@@ -1092,7 +1158,7 @@ void CameraNormal::update(float dt)
             dynamic_cast<Kart*>(m_kart), toBt(m_camera->getPosition()),
             toBt(m_camera->getTarget() - m_camera->getPosition())));
         m_camera->setFOV(getBaseFov() *
-            (1.0f + RESCUE_DROPOFF_FOV_BOOST * m_rescue_camera_blend));
+            getRescueFov(m_rescue_camera_blend));
         return;
     }
     // Start from the direction of the kart, e.g. after looking back
@@ -1171,7 +1237,7 @@ void CameraNormal::update(float dt)
     addLook();
     m_camera->setNearValue(1.0f);
     m_camera->setFOV(getBaseFov() *
-        (1.0f + RESCUE_DROPOFF_FOV_BOOST * m_rescue_camera_blend));
+        getRescueFov(m_rescue_camera_blend));
 }   // update
 
 // ----------------------------------------------------------------------------

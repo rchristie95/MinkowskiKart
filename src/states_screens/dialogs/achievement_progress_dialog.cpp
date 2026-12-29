@@ -249,9 +249,9 @@ core::stringw AchievementProgressDialog::niceGoalName(std::string internal_name)
     // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
     if(internal_name=="hit-same-kart-1race") { nice_name = _("Hits against the same kart"); nice_name += _(" (1 race)"); }
     // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
-    if(internal_name=="compactification" || internal_name=="banana") nice_name = _("Compactifications");
+    if(internal_name=="compactification" || internal_name=="banana") nice_name = _("Calabi-Yau manifolds");
     // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
-    if(internal_name=="compactification-1race") { nice_name = _("Compactifications"); nice_name += _(" (1 race)"); }
+    if(internal_name=="compactification-1race") { nice_name = _("Calabi-Yau manifolds"); nice_name += _(" (1 race)"); }
     // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
     if(internal_name=="skidding") nice_name = _("Skidding");
     if (internal_name=="skidding-1race")
@@ -312,6 +312,27 @@ core::stringw AchievementProgressDialog::niceGoalName(std::string internal_name)
         nice_name =_("Egg Hunts finished");
         // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
         nice_name += _(" (official tracks matching the goal)");
+    }
+    // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
+    if(internal_name=="asteroid-hit") nice_name = _("Asteroid hits");
+    // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
+    if(internal_name=="photon-hit") nice_name = _("Photon hits");
+    // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
+    if(internal_name=="wormhole-traversal") nice_name = _("Trips through wormholes");
+    // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
+    if(internal_name=="max-spin-hit") nice_name = _("Hits with fast spinning black holes");
+    // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
+    if(internal_name=="near-light-speed") nice_name = _("Races close to the speed of light");
+    // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
+    if(internal_name=="time-dilation-hit") nice_name = _("Karts slowed by time dilation");
+    // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
+    if(internal_name=="shield-absorbed") nice_name = _("Hits absorbed by a warp bubble");
+    if(internal_name=="mobius-finished")
+    {
+        // The name isn't in the text, since update_pot.sh only accepts ASCII in C++
+        // I18N: A goal for achievements. If this text is in (), it's a precision added to multiple different goals.
+        nice_name = _("Races finished on %s",
+                      StringUtils::utf8ToWide("M\xC3\xB6" "bius Trip"));
     }
 
     return nice_name;

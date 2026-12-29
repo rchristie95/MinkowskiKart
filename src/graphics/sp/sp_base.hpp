@@ -236,7 +236,7 @@ void getHeadlightBeam(const irr::scene::ISceneNode* node, float* cone_scale,
 // ----------------------------------------------------------------------------
 // Register/refresh a node's true world-space velocity so the relativistic warp
 // uses it instead of the graphics-delta estimator (call each frame); clear on
-// teardown. Used for flyables (rigid-body velocity) and the raptor props.
+// teardown. Used for flyables (rigid-body velocity) and the rocks of asteroids.
 void setNodeRelativityVelocity(const irr::scene::ISceneNode* node,
                                const irr::core::vector3df& velocity);
 void clearNodeRelativityVelocity(const irr::scene::ISceneNode* node);

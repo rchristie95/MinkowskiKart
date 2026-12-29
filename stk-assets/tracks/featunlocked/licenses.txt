@@ -1,0 +1,16 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Scene "Feature unlocked" for SuperTuxKart
+Upstream-Contact: SuperTuxKart team
+Source: https://supertuxkart.net
+
+Files: *
+Copyright: unknown; first committed to the SuperTuxKart SVN by auria (Marianne Gagnon), r15376
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+
+Files:
+ Chest.spm
+ ChestKey.spm
+ chestLid.spm
+ chest.png
+Copyright: MiniBjorn, after data/CREDITS ("Feature Unlocked" chest)
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets

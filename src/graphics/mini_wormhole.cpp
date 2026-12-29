@@ -17,6 +17,7 @@
 #ifndef SERVER_ONLY
 #include "graphics/mini_wormhole.hpp"
 
+#include "config/user_config.hpp"
 #include "config/stk_config.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "items/projectile_manager.hpp"
@@ -118,7 +119,8 @@ void MiniWormhole::addRoadGlow()
     const video::SColorf BLUE(0.25f, 0.45f, 1.0f);
     const video::SColorf HOT(1.0f, 0.5f, 0.15f);
     const float radius = 6.0f - 4.0f * f;
-    const float blink = 0.75f + 0.25f * std::sin(m_time * (12.0f + 20.0f * f));
+    const float blink = UserConfigParams::m_reduce_flashing ? 0.85f :
+        0.75f + 0.25f * std::sin(m_time * (12.0f + 20.0f * f));
     for (int i = 0; i < 2; i++)
     {
         m_ribbon.clear();

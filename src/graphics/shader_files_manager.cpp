@@ -29,6 +29,7 @@
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"
 
+#include <algorithm>
 #include <fstream>
 #include <sstream>
 
@@ -224,6 +225,8 @@ ShaderFilesManager::SharedShader ShaderFilesManager::loadShader
     }
 #endif
     code << "#define MAX_BONES " << stk_config->m_max_skinning_bones << "\n";
+    code << "#define GE_QUALITY " << std::max(0, std::min(2,
+        (int)UserConfigParams::m_shader_quality)) << "\n";
 
     code << getHeader();
 

@@ -4,7 +4,7 @@
 
 ## What makes it different
 
-Minkowski Kart links relativity-inspired equations and visual techniques directly to what the player sees and does. Retarded-position rendering represents light-travel delay, aberration changes apparent viewing directions, and selected gameplay states trigger a Doppler-inspired colour effect. The item system includes a radius-limited time-dilation field, a homing black-hole projectile with lensing, and linked wormholes that teleport racers between endpoints.
+Minkowski Kart links relativity-inspired equations and visual techniques directly to what the player sees and does. Retarded-position rendering represents light-travel delay, aberration changes apparent viewing directions, and selected gameplay states trigger a Doppler-inspired colour effect. The item system includes a radius-limited time-dilation field, a black hole with lensing that is thrown with a chosen spin, and linked wormholes that teleport racers between endpoints.
 
 The game supports keyboard and gamepad input, local split-screen, and LAN play, with multiplayer focused on player-hosted local networks.
 

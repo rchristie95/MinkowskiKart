@@ -74,7 +74,9 @@ namespace Scripting
         std::string getKeyBinding(int Enum_value)
         {
             InputDevice* device = input_manager->getDeviceManager()->getLatestUsedDevice();
-            DeviceConfig* config = device->getConfiguration();
+            DeviceConfig* config = device ? device->getConfiguration() : NULL;
+            if (!config)
+                return "?";
             PlayerAction ScriptAction = (PlayerAction)Enum_value;
             irr::core::stringw control = config->getBindingAsString(ScriptAction);
             std::string key = StringUtils::wideToUtf8(control);

@@ -68,6 +68,9 @@ protected:
     void loadBoundingBoxNodes();
 
 private:
+    /** See getLowestHeight, 99999 if it isn't known yet. */
+    mutable float m_lowest_height = 99999.0f;
+
     /** The 2d bounding box, used for hashing. */
     Vec3 m_bb_min;
     Vec3 m_bb_max;
@@ -174,6 +177,8 @@ public:
                             bool ignore_vertical = false) const;
     // ------------------------------------------------------------------------
     const Vec3& getBBMin() const                           { return m_bb_min; }
+    // ------------------------------------------------------------------------
+    float getLowestHeight() const;
     // ------------------------------------------------------------------------
     const Vec3& getBBMax() const                           { return m_bb_max; }
     // ------------------------------------------------------------------------

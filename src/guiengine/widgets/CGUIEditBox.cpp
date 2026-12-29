@@ -1160,7 +1160,8 @@ bool CGUIEditBox::processMouse(const SEvent& event)
                 return false;
             }
             
-            if (GUIEngine::ScreenKeyboard::shouldUseScreenKeyboard())
+            if (GUIEngine::ScreenKeyboard::shouldUseScreenKeyboard(
+                    /*by_pointer*/true))
             {
 #ifdef ANDROID
                 if (GUIEngine::ScreenKeyboard::hasSystemScreenKeyboard())

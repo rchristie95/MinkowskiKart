@@ -31,12 +31,11 @@
   />
 
   <!-- Addon and news related settings
-            url : The server used for addon.
-            allow-news-redirects : If true we allow all the server urls to be redirected by the addons news.xml file.
-            The STK catalog is compatible content, but its news response must
-            not redirect this fork's separate multiplayer API. -->
+            url : The server used for addon. Empty, since this game has no
+                  such server (see src/online/hosted_service.hpp).
+            allow-news-redirects : If true we allow all the server urls to be redirected by the addons news.xml file. -->
   <AddonServer
-    url="https://online.supertuxkart.net/dl/xml"
+    url=""
     allow-news-redirects="false"
   />
 
@@ -191,16 +190,17 @@
   <replay max-frames="12000" delta-t="0.100"  delta-speed="0.6"
           delta-steering="0.26" />
 
-  <!-- Special urls -->
+  <!-- Special urls. The website and the donation page are those of
+       SuperTuxKart, the credits screen names them like that. -->
   <urls stk-website="https://supertuxkart.net/Main_Page"
 		donate="https://supertuxkart.net/Donate"
         password-reset="https://online.robsonchristie.com/account-help"
         assets-download="https://github.com/supertuxkart/stk-assets-mobile/releases/download/"/>
 
   <!-- STK will use dns query of the SRV records with these domains to get the list of
-       stun servers to use for IPv4 and IPv6. -->
-  <stun ipv4="_stunv4._udp.supertuxkart.net"
-        ipv6="_stunv6._udp.supertuxkart.net"/>
+       stun servers to use for IPv4 and IPv6. Empty, since only games in the
+       internet need them. -->
+  <stun ipv4="" ipv6=""/>
 
   <!-- Skidmark data: maximum number of skid marks, and
        time for skidmarks to fade out. Maximum number will over
@@ -235,7 +235,7 @@
                       one currently owned, increase the number, otherwise
                       no more/new item s are given to the kart.
        no-explosive-items-timeout determines if world time is less than this value
-               then no asteroid or wormhole is given by bonus boxes. -->
+               then no asteroid is given by bonus boxes, but a photon. -->
   <powerup collect-mode="new" no-explosive-items-timeout="15.0"/>
   <!-- time: How long a switch is being effective.
        items for each item list the index of the item it is switched with.
@@ -417,7 +417,7 @@
                 false-start-probability="0.0"
                 min-start-delay="0.15" max-start-delay="0.2"
                 nitro-usage="3"
-                item-skill="4"
+                item-skill="5"
                 collect-avoid-items="true"
                 handle-bomb="true"
                 first-speed-cap="0:1.0"

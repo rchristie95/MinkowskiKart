@@ -140,3 +140,33 @@ Files:
  *.spm
 Copyright: Copyright ???? Auria
 License: CC-BY-SA 3.0
+
+Files: stone.jpg
+Copyright: 2011 Mac_DMH, 2013 Rubberduck
+License: CC-BY-SA 3.0
+Comment: Modified version of stone.jpg from Minigolf
+
+Files: lightHaloG.png
+Copyright: Copyright ???? ????
+License: CC-BY-SA 3.0
+Comment: Texture from the track mines. Saved again as PNG for Minkowski Kart in May 2026, picture unchanged.
+
+Files:
+ bild.png
+ blueZipper.png
+ earthHalo.png
+ glassWindows.png
+ ibl_skybox.png
+ lightLenFlareR.png
+ moon.jpg
+ moonHalo.png
+ planet_earth1.jpg
+ planet_shadow.png
+ reset.png
+ sky.jpg
+ star-back.png
+ terminal_graphic.png
+ terminal_text.png
+ vert_vending_panel.png
+Copyright: unknown; first committed to the SuperTuxKart SVN by samuncle (Jean-Manuel Clémençon), r14365
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets

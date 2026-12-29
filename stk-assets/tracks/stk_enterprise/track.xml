@@ -1,13 +1,14 @@
 <?xml version="1.0"?>
 <!-- Generated with script from SVN rev 17016 -->
-<track  name           = "STK Enterprise"
+<track  name           = "Generation Ship"
         version        = "7"
-        groups         = "standard"
+        groups         = "standard minkowski"
         designer       = "rubberduck &amp; Jean-Manuel Cl&#233;men&#231;on"
         music          = "xeon.music"
         screenshot     = "bild.png"
         smooth-normals = "false"
-        default-number-of-laps = "3"
+        default-number-of-laps = "3"
+        jump-speed     = "31"
         reverse        = "Y"
         clouds         = "N"
         is-during-day  = "N"

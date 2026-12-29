@@ -12,3 +12,26 @@ Files: InvisibleWalls.spm
 Copyright: STK team
 License: CC-BY-SA 3.0
 
+Files: *
+Copyright: Marianne Gagnon and other SuperTuxKart contributors (see License.txt)
+License: GPL and CC-BY-SA (versions not stated)
+Comment: From License.txt: "Selfmade parts". Files of others are named there.
+
+Files:
+ SKY0002.png
+ SKY0003.png
+ SKY0004.png
+ SKY0005.png
+ SKY0006.png
+ canyon-red.jpg
+ columngreen.png
+ columnred.png
+ curious.png
+ halo.png
+ love.png
+ mars_spider.jpg
+ marsrobot6.jpg
+ smoke_acid.png
+ window.png
+Copyright: unknown; first committed to the SuperTuxKart SVN by samuncle (Jean-Manuel Clémençon) or auria (Marianne Gagnon)
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets

@@ -23,6 +23,9 @@
 #include "addons/news_manager.hpp"
 #include "config/player_manager.hpp"
 #include "config/user_config.hpp"
+#include "graphics/graphical_presets.hpp"
+#include "modes/world.hpp"
+#include "online/hosted_service.hpp"
 #include "online/request_manager.hpp"
 #include "relativity/relativity_math.hpp"
 #include "states_screens/dialogs/download_assets.hpp"
@@ -30,6 +33,7 @@
 #include "states_screens/main_menu_screen.hpp"
 #include "utils/extract_mobile_assets.hpp"
 
+#include <ge_main.hpp>
 #include <IrrlichtDevice.h>
 
 using namespace GUIEngine;
@@ -47,6 +51,15 @@ OptionsScreenGeneral::OptionsScreenGeneral() : Screen("options/options_general.s
 void OptionsScreenGeneral::loadedFromFile()
 {
     m_inited = false;
+
+#ifndef MOBILE_STK
+    // The mobile version also needs this setting to download its assets
+    if (!HOSTED_SERVICE_AVAILABLE)
+    {
+        getWidget("network_box")->deleteChild("internet_row");
+        calculateLayout();
+    }
+#endif
 }   // loadedFromFile
 
 // -----------------------------------------------------------------------------
@@ -66,12 +79,14 @@ void OptionsScreenGeneral::init()
 
 void OptionsScreenGeneral::refreshWidgetsFromConfig()
 {
+    const bool internet_allowed = UserConfigParams::m_internet_status ==
+                                  RequestManager::IPERM_ALLOWED;
+    // This checkbox does not always exist, see loadedFromFile
     CheckBoxWidget* internet_enabled = getWidget<CheckBoxWidget>("enable-internet");
-    assert( internet_enabled != NULL );
-    internet_enabled->setState( UserConfigParams::m_internet_status
-                                     ==RequestManager::IPERM_ALLOWED );
+    if (internet_enabled != NULL)
+        internet_enabled->setState(internet_allowed);
 
-    setInternetCheckboxes(internet_enabled->getState());
+    setInternetCheckboxes(internet_allowed);
 
     CheckBoxWidget* handicap = getWidget<CheckBoxWidget>("enable-handicap");
     assert( handicap != NULL );
@@ -205,6 +220,17 @@ void OptionsScreenGeneral::eventCallback(Widget* widget, const std::string& name
                 const float max_beta =
                     UserConfigParams::m_relativity_max_beta;
                 user_config->resetToDefaults();
+                // The defaults are the highest quality, so choose again
+                UserConfigParams::m_gfx_auto_version =
+                    GraphicalPresets::AUTO_PENDING;
+                // Otherwise it waits for the next start. OpenGL can't change it
+                // during a race.
+                if (GE::getVKDriver() || !World::getWorld())
+                {
+                    GraphicalPresets::applyRecommendation(
+                        GraphicalPresets::getRecommendation());
+                    GraphicalPresets::applyToRenderer();
+                }
                 Relativity::handleConfigReset(c_light, max_beta);
                 OptionsScreenGeneral* parent =
                     OptionsScreenGeneral::getInstance();
@@ -249,23 +275,25 @@ void OptionsScreenGeneral::setInternetCheckboxes(bool activate)
     CheckBoxWidget* chat = getWidget<CheckBoxWidget>("enable-lobby-chat");
     CheckBoxWidget* race_chat = getWidget<CheckBoxWidget>("enable-race-chat");
 
+    // Without a service the chat is only used in the local network, which has
+    // nothing to do with the internet.
+    const bool can_chat = activate || !HOSTED_SERVICE_AVAILABLE;
+    chat->setState(UserConfigParams::m_lobby_chat);
+    chat->setActive(can_chat);
+    race_chat->setState(UserConfigParams::m_race_chat);
+    race_chat->setActive(can_chat && UserConfigParams::m_lobby_chat);
+
     if (activate)
     {
         //stats->setActive(true);
         //stats->setState(UserConfigParams::m_hw_report_enable);
-        chat->setActive(true);
-        chat->setState(UserConfigParams::m_lobby_chat);
-        race_chat->setActive(UserConfigParams::m_lobby_chat);
-        race_chat->setState(UserConfigParams::m_race_chat);
 #ifdef MOBILE_STK
         getWidget("assets_settings")->setActive(true);
 #endif
-        }
+    }
     else
     {
-        chat->setActive(false);
         //stats->setActive(false);
-        race_chat->setActive(false);
 #ifdef MOBILE_STK
         getWidget("assets_settings")->setActive(false);
 #endif

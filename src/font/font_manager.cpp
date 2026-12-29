@@ -26,6 +26,7 @@
 #include "guiengine/engine.hpp"
 #include "guiengine/skin.hpp"
 #include "states_screens/state_manager.hpp"
+#include "utils/file_utils.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
 
@@ -83,6 +84,28 @@ FontManager::~FontManager()
 
 #ifndef SERVER_ONLY
 // ----------------------------------------------------------------------------
+/** Opens a font file. On Windows, FreeType can't open files in folders with e.g.
+ *  umlauts or Korean letters by itself, so it gets the contents of the file.
+ */
+FT_Error FontManager::openFace(const std::string& path, FT_Face* face)
+{
+    std::vector<unsigned char>& data = m_font_files[path];
+    if (data.empty())
+    {
+        FILE* file = FileUtils::fopenU8Path(path, "rb");
+        if (!file)
+            return FT_Err_Cannot_Open_Resource;
+        unsigned char buffer[65536];
+        size_t length;
+        while ((length = fread(buffer, 1, sizeof(buffer), file)) > 0)
+            data.insert(data.end(), buffer, buffer + length);
+        fclose(file);
+    }
+    return FT_New_Memory_Face(m_ft_library, data.data(), (FT_Long)data.size(),
+        0, face);
+}   // openFace
+
+// ----------------------------------------------------------------------------
 /** Load all TTFs from a list to m_faces.
  *  \param ttf_list List of TTFs to be loaded.
  */
@@ -96,8 +119,7 @@ std::vector<FT_Face>
     for (const std::string& font : ttf_list)
     {
         FT_Face face = NULL;
-        font_manager->checkFTError(FT_New_Face(
-            m_ft_library, font.c_str(), 0, &face), font + " is loaded");
+        font_manager->checkFTError(openFace(font, &face), font + " is loaded");
         ret.push_back(face);
     }
     return ret;
@@ -742,8 +764,7 @@ FT_Face FontManager::loadColorEmoji()
     if (GUIEngine::getSkin()->getColorEmojiTTF().empty())
         return NULL;
     FT_Face face = NULL;
-    FT_Error err = FT_New_Face(m_ft_library,
-        GUIEngine::getSkin()->getColorEmojiTTF().c_str(), 0, &face);
+    FT_Error err = openFace(GUIEngine::getSkin()->getColorEmojiTTF(), &face);
     if (err > 0)
     {
         Log::error("FontManager", "Something wrong when loading color emoji! "

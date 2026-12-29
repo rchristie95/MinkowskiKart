@@ -34,7 +34,7 @@ Minkowski Kart is licensed under GPLv3-or-later, inherited from its SuperTuxKart
 
 Hello! I’m sharing Minkowski Kart, an experimental GPLv3-or-later project built from SuperTuxKart.
 
-The fork keeps arcade kart racing at its centre while adding a relativity-focused layer: an adjustable effective speed of light; beta, gamma, and proper-time telemetry; retarded-position and aberration rendering; a conditional Doppler colour effect; and spacetime-themed items. The time-dilation item acts within a limited radius, black holes combine a homing projectile with lensing, and paired wormholes teleport karts and add a lensing effect. Split-screen and LAN racing are present, alongside keyboard and gamepad controls.
+The fork keeps arcade kart racing at its centre while adding a relativity-focused layer: an adjustable effective speed of light; beta, gamma, and proper-time telemetry; retarded-position and aberration rendering; a conditional Doppler colour effect; and spacetime-themed items. The time-dilation item acts within a limited radius, black holes are thrown with a chosen spin and bend the light around them, and paired wormholes teleport karts and add a lensing effect. Split-screen and LAN racing are present, alongside keyboard and gamepad controls.
 
 The project explores relativity through experimental game design. Speed-capped arcade physics keeps the karts responsive, while portal and gravitational visuals are tuned for play.
 
@@ -56,7 +56,7 @@ Feedback from people familiar with SuperTuxKart would be especially useful: do t
 
 ### I’m making an experimental kart racer where the speed of light is a game setting
 
-Minkowski Kart is an open-source 3D kart racer that brings relativity-inspired rules and visuals into arcade racing. Players can change the effective speed of light, see beta/gamma and proper-time telemetry, and encounter time-dilation fields, homing black holes, and paired wormholes during a race. Retarded-position, aberration, lensing, and conditional Doppler colour effects alter how the action looks.
+Minkowski Kart is an open-source 3D kart racer that brings relativity-inspired rules and visuals into arcade racing. Players can change the effective speed of light, see beta/gamma and proper-time telemetry, and encounter time-dilation fields, black holes thrown with a chosen spin, and paired wormholes during a race. Retarded-position, aberration, lensing, and conditional Doppler colour effects alter how the action looks.
 
 It is deliberately an experimental game with speed-capped arcade physics, local split-screen, and player-hosted LAN play. The owner confirms that supported Windows, macOS, Linux and Android builds all run. The exact Windows release passed integrity, content and a 44.64-second headless race-init smoke; it remains unsigned, lacks root `COPYING` and was not graphically retested. CI coverage differs elsewhere, and the Linux archive still has a possible missing-`stk-assets` concern.
 
@@ -76,7 +76,7 @@ I’d particularly value feedback on whether the telemetry and visual effects ar
 
 Minkowski Kart is an experimental, open-source relativistic kart-racing game built on SuperTuxKart. Its aim is to make reference-frame ideas visible and playable without presenting the result as a complete physics simulation.
 
-The player can adjust the effective speed of light and inspect beta, gamma, and proper-time telemetry. Rendering code applies retarded-position and aberration effects and can apply a Doppler colour effect under supported conditions. Relativity also becomes game logic: a time-dilation item affects other karts inside a limited radius, black holes act as homing projectiles with lensing, and linked wormholes teleport karts with a lensing effect.
+The player can adjust the effective speed of light and inspect beta, gamma, and proper-time telemetry. Rendering code applies retarded-position and aberration effects and can apply a Doppler colour effect under supported conditions. Relativity also becomes game logic: a time-dilation item affects other karts inside a limited radius, black holes are thrown with a chosen spin and bend the light around them, and linked wormholes teleport karts with a lensing effect.
 
 Vehicle motion uses Bullet-based, speed-capped arcade dynamics. Selected equations drive the telemetry and renderer, while black holes, wormholes, and Doppler colour become readable game mechanics and visual effects.
 
@@ -93,7 +93,7 @@ The project is GPLv3-or-later and credits OpenRelativity’s MIT-licensed colour
 
 ## Mastodon
 
-Minkowski Kart is an experimental open-source relativistic kart-racing game for Windows, macOS, Linux and Android. Adjust the speed of light, watch beta/gamma and proper time, and race with time-dilation fields, homing black holes and linked wormholes.
+Minkowski Kart is an experimental open-source relativistic kart-racing game for Windows, macOS, Linux and Android. Adjust the speed of light, watch beta/gamma and proper time, and race with time-dilation fields, spinning black holes and linked wormholes.
 
 Arcade physics and visual approximations—not full SR/GR simulation.
 
@@ -126,7 +126,7 @@ Windows’s exact ZIP passed SHA/CRC/content checks + a 44.64s headless race-ini
 
 I’m Robson Christie, the creator of Minkowski Kart. I’ve been working on an experimental, open-source kart racer built on SuperTuxKart, and I’d appreciate thoughtful feedback from people interested in either racing games or physics visualisation.
 
-The game lets you adjust the effective speed of light and displays beta, gamma, and proper-time telemetry. It uses retarded positions, aberration, a conditional Doppler colour effect, and lensing effects. There are also arcade interpretations of the theme: a local time-dilation field, homing black holes, and linked wormholes that teleport karts. You can play with keyboard or gamepad, in split-screen or over LAN.
+The game lets you adjust the effective speed of light and displays beta, gamma, and proper-time telemetry. It uses retarded positions, aberration, a conditional Doppler colour effect, and lensing effects. There are also arcade interpretations of the theme: a local time-dilation field, spinning black holes, and linked wormholes that teleport karts. You can play with keyboard or gamepad, in split-screen or over LAN.
 
 The vehicle model uses speed-capped arcade physics, with selected relativity calculations powering the telemetry, renderer, and item effects. Working experimental builds are supported for Windows, macOS, Linux and Android, and I have confirmed all four run. The exact Windows archive passed integrity/content checks and a 44.64-second headless race-init smoke; it is unsigned, lacks root `COPYING` and was not graphically retested. macOS has headless CI, Android structural CI, and Linux a possible `stk-assets` packaging concern. Multiplayer focuses on local split-screen and player-hosted LAN sessions.
 
@@ -150,7 +150,7 @@ Before posting, read and follow the target community’s self-promotion rules, p
 
 I built Minkowski Kart, an open-source experiment that turns selected ideas from relativity into kart-racing visuals, telemetry, and items. It is based on SuperTuxKart and licensed under GPLv3-or-later.
 
-The game has an adjustable effective speed of light, beta/gamma and proper-time telemetry, retarded-position and aberration effects, and a conditional Doppler colour effect. Its item system includes a radius-limited time-dilation field, homing black holes with lensing, and linked wormholes that teleport karts.
+The game has an adjustable effective speed of light, beta/gamma and proper-time telemetry, retarded-position and aberration effects, and a conditional Doppler colour effect. Its item system includes a radius-limited time-dilation field, spinning black holes with lensing, and linked wormholes that teleport karts.
 
 Working experimental builds are supported for Windows, macOS, Linux and Android. I have run all four. Windows CI covers race entry, and the exact release ZIP passed integrity/content plus a 44.64-second headless race-init smoke; it is unsigned, lacks root `COPYING` and was not graphically retested. macOS CI is headless, Android CI is structural, Linux has an archive asset concern, and iOS remains developer/ad-hoc.
 

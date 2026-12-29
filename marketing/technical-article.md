@@ -44,10 +44,10 @@ Minkowski Kart's Doppler-inspired colour-shift path activates during particular 
 Telemetry helps explain the model, but racing also needs decisions. Several items turn spacetime ideas into bounded mechanics:
 
 - **Time dilation** sends out a limited-radius effect that changes nearby rivals, keeping the power-up tactical and local to the action.
-- **Black hole** is a homing projectile accompanied by a lensing effect.
+- **Black hole** is thrown with a spin that the driver chooses, accompanied by a lensing effect.
 - **Wormhole** creates linked endpoints. A kart entering one is teleported to the other, with lensing used to communicate the connection.
 
-These are deliberately legible game systems. The black hole combines homing behaviour with analytic lensing, while the wormhole uses linked teleporters and distortion to signal its destination. Their names and visuals connect the item design to physics while keeping the action readable at racing speed.
+These are deliberately legible game systems. The black hole combines a path that its spin bends with analytic lensing, while the wormhole uses linked teleporters and distortion to signal its destination. Their names and visuals connect the item design to physics while keeping the action readable at racing speed.
 
 The game supports keyboard and gamepad input, local split-screen, and LAN play. A hosted public multiplayer service is not currently deployed.
 

@@ -253,8 +253,10 @@ void GPInfoScreen::init()
                 // Set index value of "Standard" category
                 index_standard = i + 1;
                 // Fix capitalization (#4622)
-                m_group_spinner->addLabel( _("Standard") );
+                m_group_spinner->addLabel( _("Classic") );
             }
+            else if (m_group_names[i] == "minkowski")
+                m_group_spinner->addLabel( _("Featured") );
             else
             {
                 m_group_spinner->addLabel(_(m_group_names[i].c_str()));

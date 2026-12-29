@@ -92,11 +92,12 @@ void ArenasScreen::beforeAddingWidget()
     //I18N: track group name
     FOR_GETTEXT_ONLY( _("Add-Ons") )
 
-    // Add Minkowski Kart group first
+    // Add the featured group first
     for (int n=0; n<group_amount; n++)
     {
         if (groups[n] == "minkowski") {
-            tabs->addTextChild( _("Minkowski Kart") , groups[n]);
+            //I18N: name of the tab with the best tracks or karts of the game
+            tabs->addTextChild( _("Featured") , groups[n]);
             break;
         }
     }
@@ -105,8 +106,9 @@ void ArenasScreen::beforeAddingWidget()
     for (int n=0; n<group_amount; n++)
     {
         if (groups[n] == "minkowski") continue;
-        if (groups[n] == "standard") // Fix capitalization (#4622)
-            tabs->addTextChild( _("STK") , groups[n]);
+        if (groups[n] == "standard")
+            //I18N: name of the tab with tracks or karts from SuperTuxKart
+            tabs->addTextChild( _("Classic") , groups[n]);
         else // Try to translate group names
             tabs->addTextChild( _(groups[n].c_str()) , groups[n]);
     } // for n<group_amount

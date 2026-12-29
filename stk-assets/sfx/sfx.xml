@@ -17,6 +17,11 @@
    <sfx filename="appear.ogg"            volume="1.0" positional="false" />
    <sfx filename="anvil.ogg"            volume="1.0" positional="true" rolloff="0.5"  />
    <sfx filename="ball_bounce.ogg"      volume="0.5" positional="true" />
+   <sfx filename="asteroid_portal.ogg"  volume="1.0" positional="true" rolloff="0.05"  />
+   <sfx filename="black_hole_charge.ogg" volume="1.0" positional="true" rolloff="0.05" />
+   <sfx filename="black_hole_loop.ogg"  volume="1.0" positional="true" rolloff="0.05"  />
+   <sfx filename="black_hole_catch.ogg" volume="1.0" positional="true" rolloff="0.05"  />
+   <sfx filename="black_hole_release.ogg" volume="1.0" positional="true" rolloff="0.05" />
    <sfx filename="boing.ogg"            volume="1.0" positional="true" rolloff="0.5" />
    <sfx filename="bowling_roll.ogg"     volume="1.0" positional="true" rolloff="0.05"  />
    <sfx filename="bowling_shoot.ogg"     volume="1.0" positional="true" rolloff="0.05"  />
@@ -32,6 +37,16 @@
    <sfx filename="energy_bar_unfull.ogg" volume="1.0" positional="false" />
    <sfx filename="engine_small.ogg"     volume="0.4" positional="true" rolloff="0.2"  />
    <sfx filename="engine_large.ogg"     volume="0.5" positional="true" rolloff="0.2"  />
+   <!-- The engine of each kart, named in its kart.xml -->
+   <sfx filename="engine_curie.ogg" volume="0.46" positional="true" rolloff="0.2" />
+   <sfx filename="engine_einstein.ogg" volume="0.46" positional="true" rolloff="0.2" />
+   <sfx filename="engine_feynman.ogg" volume="0.46" positional="true" rolloff="0.2" />
+   <sfx filename="engine_maxwell.ogg" volume="0.46" positional="true" rolloff="0.2" />
+   <sfx filename="engine_minkowski.ogg" volume="0.46" positional="true" rolloff="0.2" />
+   <sfx filename="engine_newton.ogg" volume="0.46" positional="true" rolloff="0.2" />
+   <sfx filename="engine_noether.ogg" volume="0.46" positional="true" rolloff="0.2" />
+   <sfx filename="engine_oppenheimer.ogg" volume="0.46" positional="true" rolloff="0.2" />
+   <sfx filename="engine_planck.ogg" volume="0.46" positional="true" rolloff="0.2" />
    <sfx filename="explosion.ogg"        volume="1.0" positional="true" rolloff="0.05" />
    <sfx filename="forcefield.ogg"       volume="1.0" positional="false" />
    <sfx filename="goal_scored.ogg"      volume="1.0" positional="false" />
@@ -49,6 +64,7 @@
    <sfx filename="last_lap_fanfare.ogg" volume="1.0" positional="false" />
    <sfx filename="locked.ogg"           volume="1.0" positional="false" />
    <sfx filename="machine_sound.ogg"    volume="1.0" positional="true" />
+   <sfx filename="maxwell_kick.ogg"     volume="1.0" positional="true" rolloff="0.3"  />
    <sfx filename="metal_clang.ogg"      volume="0.8" positional="true" rolloff="0.5" />
    <sfx filename="nitro.ogg"            volume="1.0" positional="true" rolloff="0.15"  />
    <sfx filename="parachute.ogg"        volume="1.0" positional="true" rolloff="0.5"  />
@@ -76,7 +92,6 @@
    <sfx filename="track_intro.ogg"      volume="1.0" positional="false" />
    <sfx filename="ugh.ogg"              volume="1.0" positional="false" />
    <sfx filename="wee.ogg"              volume="1.0" positional="false" />
-   <sfx filename="WilhelmScream.ogg"    volume="1.0" positional="true" rolloff="0.10" />
    <sfx filename="wooden_bridge.ogg"    volume="0.4" positional="true" rolloff="0.2"  />
 </sfx-config>
 

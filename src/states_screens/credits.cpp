@@ -221,18 +221,31 @@ void CreditsScreen::init()
 {
     Screen::init();
 
-    GUIEngine::ButtonWidget *link = getWidget<GUIEngine::ButtonWidget>("stk-website");
-    link->setText("online.robsonchristie.com");
+    showPanel(/*mk_panel*/true);
+}   // init
+
+// ----------------------------------------------------------------------------
+/** Shows one of the two tabs together with its links, so that the pages of
+ *  SuperTuxKart are never offered as those of this game.
+ *  \param mk_panel True for Minkowski Kart, false for SuperTuxKart.
+ */
+void CreditsScreen::showPanel(bool mk_panel)
+{
+    m_show_mk_panel = mk_panel;
+    getWidget<GUIEngine::ButtonWidget>("website")
+        ->setText(mk_panel ? "rchristie95.github.io/MinkowskiKart"
+                           : "supertuxkart.net");
     onResize(); // Ensure the icon-button is properly sized
 
-    // Default to the MinkowskiKart panel — MK buttons start visible (same
-    // pattern as the always-visible donate button) so link clicks work reliably.
-    m_show_mk_panel = true;
-    getWidget<GUIEngine::ButtonWidget>("donate")->setVisible(false);
+    getWidget("donate")->setVisible(!mk_panel);
+    getWidget("github-mk")->setVisible(mk_panel);
+    getWidget("report-bug")->setVisible(mk_panel);
+    getWidget("scholar")->setVisible(mk_panel);
+    getWidget("openrelativity")->setVisible(mk_panel);
 
     reset();
     updateAreaSize();
-}   // init
+}   // showPanel
 
 // ----------------------------------------------------------------------------
 
@@ -273,18 +286,26 @@ void CreditsScreen::reset()
 void CreditsScreen::drawMKPanel()
 {
     video::SColor color = GUIEngine::getSkin()->getColor("credits_text::neutral");
-    const int lh = GUIEngine::getFontHeight();
+    // 11 lines with 5 gaps, which also fit with a large font
+    auto* font = GUIEngine::getFont();
+    int lh = GUIEngine::getFontHeight();
+    if (16 * lh > m_h)
+    {
+        font = GUIEngine::getSmallFont();
+        lh = GUIEngine::getSmallFontHeight();
+    }
+    lh = std::min(lh, m_h / 16);
 
-    int y = m_y + m_h / 8;
+    int y = m_y + std::min(m_h / 8, m_h - 16 * lh);
     auto drawLine = [&](const wchar_t* text)
     {
-        GUIEngine::getFont()->draw(text,
+        font->draw(text,
             core::recti(m_x, y, m_x + m_w, y + lh),
             color, true /* center h */, true /* center v */, NULL, true);
         y += lh + lh / 4;
     };
 
-    drawLine(L"MinkowskiKart, by Robson Christie, is built on top of SuperTuxKart.");
+    drawLine(L"Minkowski Kart, by Robson Christie, is built on top of SuperTuxKart.");
     y += lh / 2;
     drawLine(L"The SuperTuxKart team have made an incredible open-source");
     drawLine(L"game that made this possible!");
@@ -292,8 +313,12 @@ void CreditsScreen::drawMKPanel()
     drawLine(L"The relativistic effects were heavily inspired by MIT Game Lab's");
     drawLine(L"OpenRelativity — an awesome toolkit for visualising special relativity.");
     y += lh / 2;
-    drawLine(L"Check out my more technical work on google scholar, find OpenRelativity on github,");
-    drawLine(L"or reach out via the gmail address below you find any bugs:");
+    drawLine(L"Free software under the GNU GPL version 3 or later, without any");
+    drawLine(L"warranty. The licence texts are in the folder \"licenses\".");
+    y += lh / 2;
+    drawLine(L"Historical persons are shown in a fictional, humorous way.");
+    y += lh / 2;
+    drawLine(L"If you find a bug, please report it with the button below.");
 }   // drawMKPanel
 
 // ----------------------------------------------------------------------------
@@ -453,28 +478,19 @@ void CreditsScreen::eventCallback(GUIEngine::Widget* widget,
     {
         Online::LinkHelper::openURL(stk_config->m_donate_url);
     }
-    else if (name == "stk-website")
+    else if (name == "website")
     {
-        Online::LinkHelper::openURL(stk_config->m_stk_website_url);
+        Online::LinkHelper::openURL(m_show_mk_panel ?
+            "https://rchristie95.github.io/MinkowskiKart/" :
+            stk_config->m_stk_website_url);
     }
     else if (name == "tab-mk")
     {
-        m_show_mk_panel = true;
-        getWidget<GUIEngine::ButtonWidget>("donate")->setVisible(false);
-        getWidget<GUIEngine::ButtonWidget>("github-mk")->setVisible(true);
-        getWidget<GUIEngine::ButtonWidget>("scholar")->setVisible(true);
-        getWidget<GUIEngine::ButtonWidget>("email")->setVisible(true);
-        getWidget<GUIEngine::ButtonWidget>("openrelativity")->setVisible(true);
+        showPanel(/*mk_panel*/true);
     }
     else if (name == "tab-stk")
     {
-        m_show_mk_panel = false;
-        getWidget<GUIEngine::ButtonWidget>("donate")->setVisible(true);
-        getWidget<GUIEngine::ButtonWidget>("github-mk")->setVisible(false);
-        getWidget<GUIEngine::ButtonWidget>("scholar")->setVisible(false);
-        getWidget<GUIEngine::ButtonWidget>("email")->setVisible(false);
-        getWidget<GUIEngine::ButtonWidget>("openrelativity")->setVisible(false);
-        reset();
+        showPanel(/*mk_panel*/false);
     }
     else if (name == "github-mk")
     {
@@ -485,14 +501,15 @@ void CreditsScreen::eventCallback(GUIEngine::Widget* widget,
         Online::LinkHelper::openURL(
             "https://scholar.google.com/citations?user=a5gRu_gAAAAJ&hl=en");
     }
-    else if (name == "email")
+    else if (name == "report-bug")
     {
-        Online::LinkHelper::openURL("mailto:robson.christie1995@gmail.com");
+        Online::LinkHelper::openURL(
+            "https://github.com/rchristie95/MinkowskiKart/issues");
     }
     else if (name == "openrelativity")
     {
         Online::LinkHelper::openURL(
-            "https://github.com/MIT-Game-Lab/OpenRelativity");
+            "https://github.com/MITGameLab/OpenRelativity");
     }
 }
 

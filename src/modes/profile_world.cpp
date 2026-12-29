@@ -19,8 +19,10 @@
 #include "modes/profile_world.hpp"
 
 #include "main_loop.hpp"
+#include "config/stk_config.hpp"
 #include "graphics/camera/camera.hpp"
 #include "graphics/irr_driver.hpp"
+#include "items/powerup.hpp"
 #include "karts/kart_with_stats.hpp"
 #include "karts/controller/controller.hpp"
 #include "tracks/track.hpp"
@@ -155,6 +157,32 @@ bool ProfileWorld::isRaceOver()
 void ProfileWorld::update(int ticks)
 {
     StandardRace::update(ticks);
+
+    // Once a second, for tools/measure-balance.py
+    if (Powerup::isBalanceLogged() && isRacePhase() &&
+        getTicksSinceStart() % stk_config->time2Ticks(1.0f) == 0)
+    {
+        std::ostringstream ranks;
+        ranks.setf(std::ios::fixed, std::ios::floatfield);
+        ranks.precision(1);
+        for (unsigned int i = 0; i < m_karts.size(); i++)
+        {
+            ranks << " " << m_karts[i]->getPosition() << ":"
+                  << m_karts[i]->getSpeed();
+        }
+        Log::info("Balance", "ranks time %.2f%s", getTime(),
+                  ranks.str().c_str());
+        // Finds karts that never get to the finish
+        for (unsigned int i = 0; i < m_karts.size(); i++)
+        {
+            if (m_karts[i]->hasFinishedRace())
+                continue;
+            const Vec3& xyz = m_karts[i]->getXYZ();
+            Log::info("Balance", "place kart %d time %.2f lap %d at %.1f %.1f "
+                "%.1f", i, getTime(), getFinishedLapsOfKart(i), xyz.getX(),
+                xyz.getY(), xyz.getZ());
+        }
+    }
 
     m_frame_count++;
     video::IVideoDriver *driver = irr_driver->getVideoDriver();

@@ -31,6 +31,7 @@ namespace GE
     class GEVulkanDrawCall;
     class GEVulkanDynamicSPMBuffer;
     class GEVulkanFBOTexture;
+    class GEVulkanGPUTimer;
     class GEVulkanMeshCache;
     class GEVulkanSkyBoxRenderer;
     class GEVulkanTextureDescriptor;
@@ -411,6 +412,8 @@ namespace GE
                                        { m_dynamic_spm_buffers.insert(buffer); }
         void removeDynamicSPMBuffer(GEVulkanDynamicSPMBuffer* buffer)
                                         { m_dynamic_spm_buffers.erase(buffer); }
+        // NULL if the driver is not completely created
+        const GEVulkanGPUTimer* getGPUTimer() const     { return m_gpu_timer; }
         void renderDrawCalls(const std::vector<std::pair<GEVulkanDrawCall*, GEVulkanCameraSceneNode*> >& p,
                              VkCommandBuffer cmd);
     private:
@@ -595,6 +598,7 @@ namespace GE
         GEVulkanFBOTexture* m_rtt_texture;
         GEVulkanFBOTexture* m_prev_rtt_texture;
         GEVulkanFBOTexture* m_separate_rtt_texture;
+        GEVulkanGPUTimer* m_gpu_timer;
         unsigned m_swap_chain_generation = 0;
         u32 m_rtt_polycount;
 

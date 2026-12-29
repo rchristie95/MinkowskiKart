@@ -65,7 +65,7 @@ struct CameraBuffer
     float4   m_grav_wave_exit[4];      // [end of a wormhole relative to the origin, way to it (0 = none)], 3x calm zone
     // Screen-space post effect parameters
     float4x4 m_previous_pv_matrix;      // previous frame projection*view
-    float4   m_motion_blur;             // [boost_amount, exposure, blur_limit, 0]
+    float4   m_motion_blur;             // [boost_amount, exposure, blur_limit, 1 - lens strength]
     float4   m_compactification;        // [strength, apparent kart position]
     float4   m_godrays_pos;             // [x, y, z, opacity] (opacity=0 = inactive)
     float4   m_godrays_color;           // [r, g, b, world_radius]

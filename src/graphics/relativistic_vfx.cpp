@@ -22,6 +22,7 @@
 #endif
 
 #include "config/stk_config.hpp"
+#include "config/user_config.hpp"
 #include "graphics/camera/camera.hpp"
 #include "graphics/cherenkov_glow.hpp"
 #include "graphics/light_echo.hpp"
@@ -438,7 +439,10 @@ void RelativisticVFXManager::startPairProduction(PairProductionVFX &vfx)
 
     // Big blue flash: a short particle burst. Unlike the SP wave above this
     // uses the particle path (STKParticle), which renders on GL and Vulkan.
-    if (!GUIEngine::isNoGraphics() && ParticleKindManager::get())
+    // Fewer particles would still add up to white, so with reduced flashing there
+    // are none: the new kart can be seen anyway.
+    if (!GUIEngine::isNoGraphics() && ParticleKindManager::get() &&
+        !UserConfigParams::m_reduce_flashing)
     {
         ParticleKind *flash =
             ParticleKindManager::get()->getParticles(kPairFlashParticles);

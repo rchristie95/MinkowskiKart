@@ -71,8 +71,8 @@ already stated in the privacy policy.
 
 | Permission | Reason |
 |---|---|
-| INTERNET | Optional STK online multiplayer servers |
-| READ_EXTERNAL_STORAGE | User add-on content loading |
+| INTERNET | Races in the local network |
+| READ_EXTERNAL_STORAGE | Reading files of the game |
 | WRITE_EXTERNAL_STORAGE | Save game configuration and replays |
 | BLUETOOTH | Wireless gamepad pairing |
 | VIBRATE | Haptic feedback on collisions |

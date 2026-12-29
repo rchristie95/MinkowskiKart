@@ -85,6 +85,7 @@
 #include "relativity/spacetime_field.hpp"
 #include "tracks/terrain_info.hpp"
 #include "tracks/drive_graph.hpp"
+#include "tracks/graph.hpp"
 #include "tracks/drive_node.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_manager.hpp"
@@ -95,6 +96,7 @@
 #include "utils/log.hpp"
 #include "utils/profiler.hpp"
 #include "utils/string_utils.hpp"
+#include "utils/test_env.hpp"
 #include "utils/translation.hpp"
 #include "utils/vs.hpp"
 
@@ -147,6 +149,7 @@ Kart::Kart (const std::string& ident, unsigned int world_kart_id,
     m_type                 = RaceManager::KT_AI;
     m_flying               = false;
     m_beta_before_bubble   = -1.0f;
+    m_was_near_light       = false;
     m_lapse                = 1.0f;
     m_is_lapse_of_bubble   = false;
 
@@ -338,6 +341,7 @@ void Kart::reset()
 {
     m_body_motion.reset();
     m_beta_before_bubble = -1.0f;
+    m_was_near_light = false;
     if (m_flying && !isGhostKart())
     {
         m_flying = false;
@@ -1051,6 +1055,17 @@ void Kart::finishedRace(float time, bool from_server)
     m_finish_proper_time =
         (float)std::max(0.0, proper_time + remaining * rate);
 
+    // Not if the race was given up
+    LinearWorld* linear_world = dynamic_cast<LinearWorld*>(World::getWorld());
+    if (linear_world && !m_eliminated && m_controller->canGetAchievements() &&
+        RaceManager::get()->getTrackName() == "mobius_track" &&
+        linear_world->getFinishedLapsOfKart(getWorldKartId()) >=
+        RaceManager::get()->getNumLaps())
+    {
+        PlayerManager::increaseAchievement(
+            AchievementsStatus::MOBIUS_FINISHED, 1);
+    }
+
     m_controller->finishedRace(time);
     m_kart_model->finishedRace();
     RaceManager::get()->kartFinishedRace(this, time);
@@ -1466,6 +1481,15 @@ void Kart::decreaseShieldTime()
 {
     if (isShielded())
     {
+        // The same hit can call this more than once. The tutorial also uses it to
+        // take the bubble away, without any hit.
+        if (getAttachment()->getTicksLeft() > 0 &&
+            !RaceManager::get()->isTutorialMode() &&
+            m_controller->canGetAchievements())
+        {
+            PlayerManager::increaseAchievement(
+                AchievementsStatus::SHIELD_ABSORBED, 1);
+        }
         getAttachment()->setTicksLeft(0);
         // Without the bubble its speed of light is gone, too
         m_max_speed->endSpeedIncrease(MaxSpeed::MS_INCREASE_WARP_BUBBLE);
@@ -1554,7 +1578,7 @@ void Kart::update(int ticks)
     static const std::vector<PowerupManager::PowerupType> debug_powerups = []()
     {
         std::vector<PowerupManager::PowerupType> types;
-        const char* n = getenv("MK_GIVE_POWERUP");
+        const char* n = testEnv("MK_GIVE_POWERUP");
         for (const std::string& name : StringUtils::split(std::string(n ? n : ""), ','))
         {
             types.push_back(powerup_manager->getPowerupType(name));
@@ -1826,7 +1850,7 @@ void Kart::update(int ticks)
         // Where time is slow, a jump takes longer but has the same shape. On the
         // ground it would only change how far the suspension gives in.
         if (!isOnGround())
-            g *= m_lapse * m_lapse;
+            g *= m_lapse * m_lapse * getJumpFactor();
         Vec3 gravity(0.0f, -g, 0.0f);
         btRigidBody *body = getVehicle()->getRigidBody();
 
@@ -1911,7 +1935,16 @@ void Kart::update(int ticks)
 
     PROFILER_PUSH_CPU_MARKER("Kart::Update (material)", 0x60, 0x34, 0x7F);
     const Material *zipper_material = getTriggeredZipperMaterial();
-    if (!material && !zipper_material)   // kart falling off the track
+    // Some tracks have a plane far below the road, e.g. as a ground that is only
+    // seen from above. Nobody gets back from there.
+    const float LOST_DEPTH = 25.0f;
+    if (Graph::get() && !m_flying && !has_animation_before &&
+        Graph::get()->getLowestHeight() - getXYZ().getY() > LOST_DEPTH)
+    {
+        RescueAnimation::create(this);
+        m_last_factor_engine_sound = 0.0f;
+    }
+    else if (!material && !zipper_material)   // kart falling off the track
     {
         // let kart fall a bit before rescuing
         const Vec3 *min, *max;
@@ -1998,7 +2031,7 @@ void Kart::update(int ticks)
         {
             float v = getVelocity().getY();
             float force = Track::getCurrentTrack()->getGravity() *
-                          m_lapse * m_lapse;
+                          m_lapse * m_lapse * getJumpFactor();
             // Velocity / force is the time it takes to reach the peak
             // of the jump (i.e. when vertical speed becomes 0). Assuming
             // that jump start height and end height are the same, it will
@@ -2196,6 +2229,19 @@ void Kart::updateRelativisticState(int ticks)
 
     Relativity::updateState(&m_relativistic_state, getVelocity(), m_speed, dt,
                             c_light, m_lapse);
+
+    // Once for each race. A warp bubble moves the space, so it doesn't count, and
+    // the tutorial moves karts itself and changes the speed of light.
+    const double NEAR_LIGHT_BETA = 0.9;
+    if (dt > 0.0 && !m_was_near_light && m_beta_before_bubble < 0.0f &&
+        !RaceManager::get()->isTutorialMode() &&
+        m_relativistic_state.m_beta >= NEAR_LIGHT_BETA &&
+        m_controller->canGetAchievements())
+    {
+        m_was_near_light = true;
+        PlayerManager::increaseAchievement(
+            AchievementsStatus::NEAR_LIGHT_SPEED, 1);
+    }
 }   // updateRelativisticState
 
 // ----------------------------------------------------------------------------
@@ -2647,6 +2693,30 @@ void Kart::handleZipper(const Material *material, bool play_sound)
     }
 
 }   // handleZipper
+
+// -----------------------------------------------------------------------------
+/** Some ramps were built for karts that are faster than light can be here. The way
+ *  through the air only depends on speed^2 / gravity. The clock of a fast driver is
+ *  slow, and if a driver falls as usual by this clock, the way is the same as at the
+ *  speed measured with it (gamma * v), and it only takes longer. That speed is
+ *  limited to the one for which the track was built.
+ *  \return By how much gravity is weaker while the kart is in the air. */
+float Kart::getJumpFactor() const
+{
+    const float jump_speed = Track::getCurrentTrack()->getJumpSpeed();
+    if (jump_speed <= 0.0f || !Relativity::isEnabled())
+        return 1.0f;
+    // As measured where time is not slowed down by a wave or a black hole
+    const float speed = getVelocity().length() / std::max(m_lapse, 0.01f);
+    const float c_light = Relativity::getConfiguredNormalCLight();
+    // In a warp bubble it can be faster than light
+    const float own_speed = speed < 0.999f * c_light ? std::min(jump_speed,
+        speed * (float)Relativity::gammaForSpeed(speed, c_light)) : jump_speed;
+    if (own_speed <= speed)
+        return 1.0f;
+    const float factor = speed / own_speed;
+    return factor * factor;
+}   // getJumpFactor
 
 // -----------------------------------------------------------------------------
 /** Updates the current nitro status.

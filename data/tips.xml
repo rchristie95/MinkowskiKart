@@ -1,38 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tips>
     <tipset id="general">
-        <tip text="The UI skin can be changed in the UI options."/>
-        <tip text="You can see other karts' powerups by enabling it in the UI options."/>
-        <tip text="The font size can be changed in the UI options."/>
-        <tip text="The help menu has lots of useful information."/>
-        <tip text="Drag with the left mouse button to look around while driving. A double click looks ahead again."/>
-        <tip text="In single-player, you can watch and challenge recorded time-trials."/>
+        <tip text="The faster you drive, the shorter the road becomes for you. The dashboard shows both lengths and both clocks."/>
+        <tip text="Too much or too little relativity? You can change its strength in Options > Relativity."/>
+        <tip text="If the picture moves too much for you, look at Options > Comfort."/>
+        <tip text="You can watch every powerup in action, and then try it yourself: Information > Powerups."/>
+        <tip text="The tutorial takes you around Möbius Trip, and ends with a short lesson about slow light."/>
+        <tip text="On the keyboard, C switches between the cockpit, standard and drone cameras. All keys can be changed in Options > Controls."/>
+        <tip text="On the keyboard, R shows the true colors of a fast ride: the road is blue ahead of you and red behind you."/>
+        <tip text="On the keyboard, H switches your headlights on and off."/>
+        <tip text="Drag with the left mouse button to look around while driving. A double click looks ahead again. With a gamepad, use the right stick."/>
+        <tip text="You can see which powerups the other karts have, if you switch it on in Options > Interface."/>
+        <tip text="The font size and the look of the menus can be changed in Options > Interface."/>
+        <tip text="After a race you can see your finish again in slow motion. Any key skips it."/>
+        <tip text="Record a ghost in a time trial or an egg hunt, and then race against yourself."/>
         <tip type="website_info"/> <!-- This is-managed in-code to avoid embedding an URL in the translatable string -->
     </tipset>
     <tipset id="race-powerup">
-        <tip text="The anti-karticle mirrors your steering backward and can knock over racers behind you."/>
-        <tip text="Braking allows to get rid of parachutes quicker."/>
-        <tip text="Be careful when close to other karts, they may attack you!"/>
-        <tip text="Wormholes can be avoided, but asteroids can still be disrupted with precise shots from another asteroid or a photon."/>
+        <tip text="A warp bubble absorbs one hit. While it lasts, you can drive faster than light."/>
+        <tip text="A black hole needs two shots: the first one makes it, the second one throws it with the spin that the bar shows."/>
+        <tip text="Throw a black hole from the middle of the bar, and it flies straight ahead. Further out, its way curves to that side."/>
+        <tip text="Look back while you fire: black holes, asteroids and photons then go to the karts behind you."/>
+        <tip text="An asteroid only aims at karts that are close to you. Without a target, it falls onto a random place on the road."/>
+        <tip text="In first place, your asteroid aims at the next kart behind you."/>
+        <tip text="A photon pulls you towards the kart that it hits, and dazzles its driver. Fired backwards, it only dazzles."/>
+        <tip text="Variable Speed of Light slows down everything around you, but not the road ahead of you. So keep driving!"/>
+        <tip text="Maxwell-Boltzmann always shakes the kart in first place. If that is you, it shakes the next one."/>
+        <tip text="A wormhole is a shortcut to a place further along the road. Other karts can use it, too."/>
+        <tip text="An anti-karticle does the opposite of what you do. Use it when somebody is close behind you."/>
+        <tip text="Superposition turns gift boxes and manifolds into both at once for five seconds. A warp bubble protects you from the cat."/>
+        <tip text="Calabi-Yau manifolds slow you down and fold up your view. Drive around them."/>
     </tipset>
     <tipset id="time-trial">
-        <tip text="Short nitro boosts are more efficient."/>
-        <tip text="Only use zippers when it is safe. Long straight lines are ideal."/>
-        <tip text="Don't use multiple zippers quickly in row, instead, wait until the speed boost wears off."/>
-        <tip text="Skidding makes you much faster, do it whenever safe."/>
-        <tip text="You can't stop turning while skidding. Good kart orientation at the skid's start is paramount."/>
-        <tip text="You get a startup boost if you start accelerating during &quot;Set&quot;."/>
-        <tip text="First and foremost, focus on where your kart is going."/>
-        <tip text="The rescue key (button) is very useful."/>
-        <tip text="Try to avoid crashing into the backs of other karts as this will slow you down."/>
+        <tip text="Use nitro in short bursts: your top speed stays higher for a moment after you let go."/>
+        <tip text="Save rocket boosters for long straights, and don't brake when you fire them."/>
+        <tip text="Wait until one rocket booster has burnt out before you use the next. They don't add up."/>
+        <tip text="The engine alone can't take you to the top speed. Use nitro and a boost at the same time to get there."/>
+        <tip text="Skidding gives you a boost when you let go. The longer you skid, the stronger it is."/>
+        <tip text="You can't stop turning while you skid, so point your kart in the right direction before you start."/>
+        <tip text="Accelerate as soon as you see &quot;Set!&quot; to get a boost at the start."/>
+        <tip text="Follow another kart closely for a few seconds: its slipstream gives you a boost."/>
+        <tip text="Zipper pads are moving belts. They boost you in their direction, and brake you if you drive against them."/>
+        <tip text="Stuck, or off the road? The rescue key calls the helicopter."/>
+        <tip text="Don't crash into the back of other karts, this slows you down."/>
     </tipset>
     <tipset id="soccer">
-        <tip text="You can use bowling balls to push and block the ball."/>
-        <tip text="In soccer, always work as a team for good results."/>
-        <tip text="If you miss the ball and an opponent is approaching, try hitting them with a powerup or block their way."/>
-        <tip text="Good rotation of positions (attack and defense) is essential."/>
-        <tip text="Make sure to store at least 2 big cans worth of nitro."/>
-        <tip text="Never use the three bowling balls all at the same time."/>
-        <tip text="Don't get in the way of a teammate carrying the ball, though you can try to hit opponents attempting to stop them from scoring."/>
+        <tip text="A black hole that hits the ball blasts it away. Aim well, and it's a goal."/>
+        <tip text="An opponent in a black hole is out of the game until it evaporates."/>
+        <tip text="Work as a team: one attacks, another one defends."/>
+        <tip text="If an opponent is faster at the ball, hit them with a powerup or block their way."/>
+        <tip text="Keep some nitro to get back to your own goal in time."/>
+        <tip text="Don't get in the way of a teammate who has the ball. Stop the opponents who chase them instead."/>
     </tipset>
 </tips>

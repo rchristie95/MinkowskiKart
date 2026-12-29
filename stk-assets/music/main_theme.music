@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
-<music title    = "Custom Main Theme"
-       composer = "User supplied"
+<music title    = "Turbo Trophy Run"
+       composer = "Made with Suno"
+       gain     = "0.95"
        file     = "maintheme.ogg"/>

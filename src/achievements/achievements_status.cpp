@@ -144,6 +144,14 @@ void AchievementsStatus::setEnumToString()
     m_ach_enum_to_xml[(int)SKIDDING_1RACE_MAX] = "LOGM-skidding-1race";
     m_ach_enum_to_xml[(int)SKIDDING_1LAP] = "LOGC-skidding-1lap";
     m_ach_enum_to_xml[(int)SKIDDING_1LAP_MAX] = "LOGM-skidding-1lap";
+    m_ach_enum_to_xml[(int)ASTEROID_HIT] = "asteroid-hit";
+    m_ach_enum_to_xml[(int)PHOTON_HIT] = "photon-hit";
+    m_ach_enum_to_xml[(int)WORMHOLE_TRAVERSAL] = "wormhole-traversal";
+    m_ach_enum_to_xml[(int)MAX_SPIN_HIT] = "max-spin-hit";
+    m_ach_enum_to_xml[(int)NEAR_LIGHT_SPEED] = "near-light-speed";
+    m_ach_enum_to_xml[(int)TIME_DILATION_HIT] = "time-dilation-hit";
+    m_ach_enum_to_xml[(int)SHIELD_ABSORBED] = "shield-absorbed";
+    m_ach_enum_to_xml[(int)MOBIUS_FINISHED] = "mobius-finished";
 
     m_tr_enum_to_xml[(int)TR_STARTED] = "race-started";
     m_tr_enum_to_xml[(int)TR_FINISHED] = "race-finished";

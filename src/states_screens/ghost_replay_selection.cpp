@@ -196,7 +196,12 @@ void GhostReplaySelection::loadList()
     m_replay_list_widget->clear();
 
     if (ReplayPlay::get()->getNumReplayFile() == 0)
+    {
+        // Without a number as its name, nothing happens if it is selected
+        m_replay_list_widget->addItem("empty",
+            _("No ghosts yet. Press \"Record a ghost replay\" to make the first one."));
         return;
+    }
 
     if (m_best_times)
     {
@@ -406,6 +411,12 @@ void GhostReplaySelection::loadList()
             row.push_back(GUIEngine::ListWidget::ListCell
                 (rd.m_stk_version.empty() ? " " : rd.m_stk_version, -1, 3, true));
         m_replay_list_widget->addItem(StringUtils::toString(i), row);
+    }
+
+    if (m_replay_list_widget->getItemCount() == 0)
+    {
+        m_replay_list_widget->addItem("empty",
+            _("No ghosts match these settings."));
     }
 }   // loadList
 

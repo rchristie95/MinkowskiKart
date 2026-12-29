@@ -7,3 +7,9 @@ License: CC-BY-SA 4.0
 Files: *
 Copyright: Copyright 2016 Fabio Ponzi
 License: CC-BY-SA 4.0
+
+Files: stk.jpg welcome.jpg welcome_back.jpg
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment: Flag and signs drawn by BlenderConversionScripts/draw_banner.py.
+ They replace those of the original track, which had the logo of SuperTuxKart.

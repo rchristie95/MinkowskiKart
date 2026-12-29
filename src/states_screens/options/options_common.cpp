@@ -44,6 +44,8 @@ namespace OptionsCommon
             screen = OptionsScreenLanguage::getInstance();
         else if (selected_tab == "tab_relativity")
             screen = OptionsScreenRelativity::getInstance();
+        else if (selected_tab == "tab_accessibility")
+            screen = OptionsScreenAccessibility::getInstance();
         if(screen)
             StateManager::get()->replaceTopMostScreen(screen);
     }

@@ -29,10 +29,12 @@
 #include <IMeshSceneNode.h>
 
 #include "audio/sfx_base.hpp"
+#include "audio/sfx_manager.hpp"
 #include "achievements/achievements_status.hpp"
 #include "config/player_manager.hpp"
 #include "graphics/delayed_hit_effect.hpp"
 #include "graphics/explosion.hpp"
+#include "graphics/hit_sfx.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/material.hpp"
 #include "graphics/mesh_tools.hpp"
@@ -1103,6 +1105,32 @@ void Flyable::explode(AbstractKart *kart_hit, PhysicalObject *object,
     }
     Track::getCurrentTrack()->handleExplosion(getXYZ(), object,secondary_hits);
 }   // explode
+
+// ----------------------------------------------------------------------------
+/** Counts a hit for the achievements of whoever fired this.
+ *  \param data One of AchievementsStatus::AchievementData.
+ *  \param kart_hit Own hits don't count. */
+void Flyable::countForAchievements(unsigned int data,
+                                   const AbstractKart* kart_hit) const
+{
+    if (kart_hit != m_owner && m_owner->getController()->canGetAchievements())
+        PlayerManager::increaseAchievement(data, 1);
+}   // countForAchievements
+
+// ----------------------------------------------------------------------------
+/** Plays a sound once at the place of an event, when that is seen. Nothing
+ *  happens if there is no such sound, or while a rewind repeats the event.
+ *  \param name As in sfx.xml.
+ *  \param owner The kart that caused it, or NULL. */
+void Flyable::playDelayedSound(const char* name, const Vec3& position,
+                               const AbstractKart* owner)
+{
+    if (GUIEngine::isNoGraphics() || RewindManager::get()->isRewinding() ||
+        !SFXManager::get()->soundExist(name))
+        return;
+    ProjectileManager::get()->addHitEffect(new DelayedHitEffect(position, owner,
+        [position, name]() { return new HitSFX(position, name); }));
+}   // playDelayedSound
 
 // ----------------------------------------------------------------------------
 /** Returns the hit effect object to use when this objects hits something.

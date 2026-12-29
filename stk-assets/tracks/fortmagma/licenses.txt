@@ -9,3 +9,17 @@ Copyright: Copyright 2018 Benau
 License: CC-BY-SA 3.0
 Comment:
  Extract from track to make use of instancing
+
+Files: *.spm
+Copyright: Jean-Manuel Clémençon
+License: CC-BY-SA 3.0
+Comment: License.txt: "all other models"
+
+Files: *
+Copyright: SuperTuxKart contributors, see the history of stk-assets in the SuperTuxKart SVN
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment: Files that are not named above or in License.txt. The head of this file says CC-BY-SA 3.0 for the track.
+
+Files: Battle_for_Wesnoth.png
+Copyright: Totoplus62 and Jean-Manuel Clémençon (SuperTuxKart SVN r13067)
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets

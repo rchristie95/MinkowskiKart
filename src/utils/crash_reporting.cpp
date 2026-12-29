@@ -18,10 +18,14 @@
 
 #include "utils/crash_reporting.hpp"
 #include "utils/command_line.hpp"
+#include "utils/constants.hpp"
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"
 
+#include <algorithm>
+#include <stdio.h>
 #include <string.h>
+#include <vector>
 
 #if defined(WIN32) && !defined(DEBUG)
     // --------------------- Windows version -----------------
@@ -85,36 +89,181 @@
         _Out_opt_ PDWORD64 Displacement,
         _Inout_ PSYMBOL_INFO Symbol
         );
-
+    typedef BOOL (__stdcall *tMiniDumpWriteDump) (
+        _In_ HANDLE hProcess,
+        _In_ DWORD ProcessId,
+        _In_ HANDLE hFile,
+        _In_ MINIDUMP_TYPE DumpType,
+        _In_opt_ PMINIDUMP_EXCEPTION_INFORMATION ExceptionParam,
+        _In_opt_ PMINIDUMP_USER_STREAM_INFORMATION UserStreamParam,
+        _In_opt_ PMINIDUMP_CALLBACK_INFORMATION CallbackParam
+        );
 
     namespace CrashReporting
     {
         void getCallStackWithContext(std::string& callstack, PCONTEXT pContext);
 
+        /** Folder for the dumps and path of the log file. They are plain
+         *  arrays, so that they can still be used after a crash. */
+        static wchar_t m_dump_dir[MAX_PATH] = {};
+        static wchar_t m_log_file[MAX_PATH] = {};
+
+        /** Thread that is handling a crash, 0 if there was none. */
+        static volatile LONG m_crashed_thread = 0;
+
         // --------------------------------------------------------------------
-        void winCrashHandler(PCONTEXT pContext=NULL)
+        void setReportFiles(const std::string& dir,
+                            const std::string& log_file)
         {
+            std::wstring w_dir = StringUtils::utf8ToWide(dir).c_str();
+            std::wstring w_log = StringUtils::utf8ToWide(log_file).c_str();
+            wchar_t path[MAX_PATH];
+            // The crash window should show normal Windows paths
+            DWORD length = GetFullPathNameW(w_dir.c_str(), MAX_PATH, path, NULL);
+            if (length == 0 || length >= MAX_PATH)
+                return;
+            wcscpy(m_dump_dir, path);
+            length = GetFullPathNameW(w_log.c_str(), MAX_PATH, path, NULL);
+            if (length > 0 && length < MAX_PATH)
+                wcscpy(m_log_file, path);
+
+            // Keep the two newest dumps, so with the next one there are three.
+            // This is done here since a crashed game should do little.
+            std::vector<std::pair<ULONGLONG, std::wstring> > dumps;
+            WIN32_FIND_DATAW data;
+            HANDLE find = FindFirstFileW(
+                (std::wstring(m_dump_dir) + L"crash-*.dmp").c_str(), &data);
+            if (find == INVALID_HANDLE_VALUE)
+                return;
+            do
+            {
+                ULARGE_INTEGER time;
+                time.LowPart  = data.ftLastWriteTime.dwLowDateTime;
+                time.HighPart = data.ftLastWriteTime.dwHighDateTime;
+                dumps.push_back(std::make_pair(time.QuadPart,
+                    std::wstring(m_dump_dir) + data.cFileName));
+            } while (FindNextFileW(find, &data));
+            FindClose(find);
+            std::sort(dumps.begin(), dumps.end());
+            for (size_t i = 0; i + 2 < dumps.size(); i++)
+                DeleteFileW(dumps[i].second.c_str());
+        }   // setReportFiles
+
+        // --------------------------------------------------------------------
+        /** Writes a small memory dump, which shows developers with the symbols
+         *  of this version where the game crashed.
+         *  \param info Description of the exception, or NULL if there is none.
+         *  \param path Set to the path of the dump.
+         *  \return True if the dump was written.
+         */
+        static bool writeDump(struct _EXCEPTION_POINTERS *info,
+                              wchar_t (&path)[MAX_PATH + 80])
+        {
+            HMODULE dll = LoadLibraryW(L"DbgHelp.dll");
+            if (!dll || !m_dump_dir[0])
+                return false;
+            tMiniDumpWriteDump write =
+                (tMiniDumpWriteDump)GetProcAddress(dll, "MiniDumpWriteDump");
+            if (!write)
+                return false;
+
+            SYSTEMTIME t;
+            GetLocalTime(&t);
+            swprintf(path, MAX_PATH + 80,
+                     L"%lscrash-%hs-%04d%02d%02d-%02d%02d%02d.dmp", m_dump_dir,
+                     STK_VERSION, t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute,
+                     t.wSecond);
+            HANDLE file = CreateFileW(path, GENERIC_WRITE, 0, NULL,
+                                      CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL,
+                                      NULL);
+            if (file == INVALID_HANDLE_VALUE)
+                return false;
+            MINIDUMP_EXCEPTION_INFORMATION exception;
+            exception.ThreadId          = GetCurrentThreadId();
+            exception.ExceptionPointers = info;
+            exception.ClientPointers    = FALSE;
+            const MINIDUMP_TYPE type = (MINIDUMP_TYPE)
+                (MiniDumpWithIndirectlyReferencedMemory |
+                 MiniDumpWithUnloadedModules);
+            const BOOL ok = write(GetCurrentProcess(), GetCurrentProcessId(),
+                                  file, type,
+                                  info ? &exception : NULL, NULL, NULL);
+            CloseHandle(file);
+            if (!ok)
+                DeleteFileW(path);
+            return ok != FALSE;
+        }   // writeDump
+
+        // --------------------------------------------------------------------
+        /** The player may post the text in public, and the folder of the user
+         *  has the name of the account. The Explorer understands %APPDATA%. */
+        std::string getPublicPath(const wchar_t* path)
+        {
+            wchar_t folder[MAX_PATH] = {};
+            const DWORD length =
+                GetEnvironmentVariableW(L"APPDATA", folder, MAX_PATH);
+            if (length > 0 && length < MAX_PATH &&
+                _wcsnicmp(path, folder, length) == 0)
+                return "%APPDATA%" + StringUtils::wideToUtf8(path + length);
+            return StringUtils::wideToUtf8(path);
+        }   // getPublicPath
+
+        // --------------------------------------------------------------------
+        void winCrashHandler(struct _EXCEPTION_POINTERS *info=NULL)
+        {
+            // Threads can crash one after the other while the window is open,
+            // and the code below can crash as well.
+            const LONG thread = (LONG)GetCurrentThreadId();
+            const LONG crashed =
+                InterlockedCompareExchange(&m_crashed_thread, thread, 0);
+            if (crashed == thread)
+                return;
+            else if (crashed != 0)
+                Sleep(INFINITE);
+
+            // First the dump, because it needs nothing from the game.
+            wchar_t dump[MAX_PATH + 80] = {};
+            const bool has_dump = writeDump(info, dump);
+
             std::string callstack;
-            if(pContext)
-                getCallStackWithContext(callstack, pContext);
+            // Walking the stack changes the context
+            CONTEXT context;
+            if (info)
+            {
+                context = *info->ContextRecord;
+                getCallStackWithContext(callstack, &context);
+            }
             else
                 getCallStack(callstack);
 
-            std::string msg =   "MinkowskiKart crashed!\n"
-                                "If you continue to encounter this issue, please hit Ctrl+C to copy this error "
-                                "to the clipboard and report the problem to the developers on our bug tracker:\n"
-                                "https://github.com/supertuxkart/stk-code/issues\n"
-                                "\n"
-                                "Call stack:\n";
+            std::string msg = std::string("Minkowski Kart ") + STK_VERSION +
+                " has crashed. Sorry!\n\n"
+                "Please report this at\n"
+                "https://github.com/rchristie95/MinkowskiKart/issues\n"
+                "Ctrl+C copies this text.";
+            if (m_log_file[0] || has_dump)
+                msg += " Please also attach these files:\n";
+            if (m_log_file[0])
+                msg += getPublicPath(m_log_file) + "\n";
+            if (has_dump)
+                msg += getPublicPath(dump) + "\n";
+            // tools/parallel-test.py counts "crashed!" in the log
+            msg += "\nMinkowskiKart crashed! Call stack:";
             msg += callstack;
             Log::error("StackTrace", "%s", msg.c_str());
-            MessageBoxA(NULL, msg.c_str(), "MinkowskiKart crashed!", MB_ICONERROR | MB_OK);
+            Log::flushBuffers();
+            // The window of the game could cover everything in fullscreen mode
+            MessageBoxW(NULL, StringUtils::utf8ToWide(msg).c_str(),
+                        L"Minkowski Kart has crashed",
+                        MB_ICONERROR | MB_OK | MB_SETFOREGROUND | MB_TOPMOST);
+            // Some handlers return to the game, which can crash again
+            InterlockedExchange(&m_crashed_thread, 0);
         }   // winCrashHandler
 
         // --------------------------------------------------------------------
         LONG WINAPI sehHandler(_In_ struct _EXCEPTION_POINTERS *ExceptionInfo)
         {
-            winCrashHandler(ExceptionInfo->ContextRecord);
+            winCrashHandler(ExceptionInfo);
             return EXCEPTION_EXECUTE_HANDLER;
         }   // sehHandler
 
@@ -169,6 +318,28 @@
             // ----- Per-thread handlers -----
             // TODO
         }   // installHandlers
+
+        // --------------------------------------------------------------------
+        /** Returns the file name of the program or library that contains an
+         *  address, and the offset in it. With the symbols of this version
+         *  the function can be found from that later.
+         */
+        static std::string getModuleOffset(DWORD64 address)
+        {
+            HMODULE module = NULL;
+            char path[MAX_PATH] = {};
+            if (!GetModuleHandleExA(
+                GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                (LPCSTR)(uintptr_t)address, &module) ||
+                !GetModuleFileNameA(module, path, MAX_PATH))
+                return "<unknown>";
+            const char *name = strrchr(path, '\\');
+            char offset[32];
+            snprintf(offset, sizeof(offset), "+0x%llx",
+                     (unsigned long long)(address - (uintptr_t)module));
+            return std::string(name ? name + 1 : path) + offset;
+        }   // getModuleOffset
 
         // --------------------------------------------------------------------
         void getCallStackWithContext(std::string& callstack, PCONTEXT pContext)
@@ -284,10 +455,13 @@
                     if (!_SymFromAddr(hProcess, stackframe.AddrPC.Offset,
                         &sym_displacement, symbol))
                     {
-                        callstack += "\n <no symbol available>";
+                        callstack += "\n " +
+                            getModuleOffset(stackframe.AddrPC.Offset);
                         continue;
                     }
                     IMAGEHLP_LINE64 line64;
+                    memset(&line64, 0, sizeof(line64));
+                    line64.SizeOfStruct = sizeof(line64);
                     DWORD   dwDisplacement = (DWORD)sym_displacement;
                     if (_SymGetLineFromAddr64(hProcess,
                         stackframe.AddrPC.Offset,
@@ -541,6 +715,10 @@
                     callstack = callstack + "No symbol found" + "\n";
             }
         }
+
+        // The stack is only written to the log here
+        void setReportFiles(const std::string& dir,
+                            const std::string& log_file) {}
     }   // end namespace CrashReporting
 
 #else
@@ -548,6 +726,8 @@
     namespace CrashReporting
     {
         void installHandlers() {}
+        void setReportFiles(const std::string& dir,
+                            const std::string& log_file) {}
         void getCallStack(std::string& callstack) {}
     }   // end namespace CrashReporting
 

@@ -19,6 +19,7 @@
 #include "graphics/hawking_flash.hpp"
 
 #include "config/stk_config.hpp"
+#include "graphics/flash_scale.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -50,8 +51,10 @@ bool HawkingFlash::updateAndDelete(int ticks)
         return true;
     }
     const float f = m_time / DURATION;
-    // Very bright at once, then it fades
-    const float light = std::min(1.0f, m_time / 0.04f) * (1.0f - f) * (1.0f - f);
+    // Very bright at once, then it fades. With reduced flashing it gets bright slowly.
+    const float rise = UserConfigParams::m_reduce_flashing ? 0.25f : 0.04f;
+    const float light = getFlashScale() * std::min(1.0f, m_time / rise) *
+        (1.0f - f) * (1.0f - f);
     const float spread = 1.0f - (1.0f - f) * (1.0f - f) * (1.0f - f);
     const video::SColorf BLUE(0.08f, 0.25f, 1.0f);
     const video::SColorf CYAN(0.35f, 0.7f, 1.0f);

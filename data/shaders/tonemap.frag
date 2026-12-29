@@ -3,6 +3,7 @@ uniform sampler2D dtex;
 uniform sampler2D diffuse_color;
 uniform sampler2D ntex;
 uniform float vignette_weight;
+uniform float lens_reduction;
 
 out vec4 FragColor;
 
@@ -121,6 +122,8 @@ vec3 sampleScene(vec2 px)
 }
 
 #stk_include "utils/slow_light.frag"
+// The option for the strength of distortions
+#define LENS_REDUCTION lens_reduction
 #stk_include "utils/spacetime_effects.frag"
 
 void main()
@@ -234,19 +237,22 @@ void main()
                     // leaving the centre near-linear.
                     float rn        = r / R_S;              // 0..1
                     float rn_fisheye = sin(rn * 1.5707963) * 0.98;
-                    vec2  inside_pos = wh_screen + swirl_dir * (rn_fisheye * R_S);
+                    vec2  inside_pos = reduceLens(
+                        wh_screen + swirl_dir * (rn_fisheye * R_S), frag_px);
                     vec2  inside_uv  = clamp(inside_pos / u_screen,
                                              vec2(0.0), vec2(1.0));
 
                     // Chromatic aberration: sample R/G/B at slightly offset
                     // radii so the rim picks up a wavelength-dependent smear.
                     float ca = 0.012 * (rn * rn);
-                    vec2 uv_r = clamp((wh_screen + swirl_dir * (rn_fisheye * R_S * (1.0 + ca))) / u_screen, vec2(0.0), vec2(1.0));
-                    vec2 uv_b = clamp((wh_screen + swirl_dir * (rn_fisheye * R_S * (1.0 - ca))) / u_screen, vec2(0.0), vec2(1.0));
+                    vec2 uv_r = clamp(reduceLens(wh_screen + swirl_dir * (rn_fisheye * R_S * (1.0 + ca)), frag_px) / u_screen, vec2(0.0), vec2(1.0));
+                    vec2 uv_b = clamp(reduceLens(wh_screen + swirl_dir * (rn_fisheye * R_S * (1.0 - ca)), frag_px) / u_screen, vec2(0.0), vec2(1.0));
                     vec3 portal_col = vec3(
                         texture(tex, uv_r).r,
                         texture(tex, inside_uv).g,
                         texture(tex, uv_b).b);
+                    if (getLensShare() < 1.0)
+                        portal_col = mix(col.rgb, portal_col, getLensShare());
 
                     // Rim darkening — the further out, the more light has to
                     // climb out of the throat. Boosts the Einstein ring pop.
@@ -269,8 +275,10 @@ void main()
 
                     // Chromatic aberration increasing toward the rim.
                     float ring_dist = abs(r - R_S) / R_S;
-                    float ca_out    = 2.0 / max(ring_dist + 0.15, 0.15);
-                    vec2  base_pos  = wh_screen + swirl_dir * r_src;
+                    float ca_out    = 2.0 / max(ring_dist + 0.15, 0.15) *
+                                      LENS_STRENGTH;
+                    vec2  base_pos  = reduceLens(wh_screen + swirl_dir * r_src,
+                                                 frag_px);
                     vec2  lens_uv   = clamp(base_pos / u_screen,
                                             vec2(0.0), vec2(1.0));
                     vec2  uv_r      = clamp((base_pos + dir * ca_out) / u_screen,
@@ -284,7 +292,8 @@ void main()
 
                     // Fade back to the direct scene at the outer working
                     // radius so the effect has a graceful edge.
-                    float ring_blend = 1.0 - smoothstep(R_S * 1.0, R_LENS_OUTER, r);
+                    float ring_blend = getLensShare() *
+                        (1.0 - smoothstep(R_S * 1.0, R_LENS_OUTER, r));
                     col.rgb = mix(col.rgb, lens_col, ring_blend);
                 }
 

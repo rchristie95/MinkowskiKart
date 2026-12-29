@@ -600,6 +600,7 @@ void Track::loadTrackInfo()
     m_fog_height_start      = 0.0f;
     m_fog_height_end        = 100.0f;
     m_gravity               = 9.80665f;
+    m_jump_speed            = 0.0f;
     m_friction              = stk_config->m_default_track_friction;
     m_smooth_normals        = false;
     m_godrays               = false;
@@ -634,6 +635,7 @@ void Track::loadTrackInfo()
     root->get("music",                 &filenames);
     root->get("screenshot",            &m_screenshot);
     root->get("gravity",               &m_gravity);
+    root->get("jump-speed",            &m_jump_speed);
     root->get("friction",              &m_friction);
     root->get("soccer",                &m_is_soccer);
     root->get("arena",                 &m_is_arena);

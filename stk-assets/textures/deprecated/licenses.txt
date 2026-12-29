@@ -11,3 +11,59 @@ Files: materials.xml
 Copyright: SuperTuxKart dev team
 License: CC-BY-SA 3.0
 Comment: Material data
+
+Files:
+ bananawrap.png
+ brick.png
+ butterfly.png
+ chrome.png
+ chrome2.png
+ concrete.png
+ dirt.png
+ fence.png
+ flames.png
+ grass.jpg
+ lscales.png
+ pebbles.png
+ railing.png
+ redwhite.png
+ stonewall.png
+ trackborder.png
+Copyright: original (Super)TuxKart team
+License: GPL (version not stated)
+Comment: From ../License.txt
+
+Files: bush2.png
+Copyright: GLEST jungle set (http://www.titusgames.de)
+License: GPL (version not stated)
+Comment: From ../License.txt
+
+Files: egypt.png
+Copyright: unknown
+License: GPL (version not stated)
+Comment: From tracks/sandtrack/License.txt
+
+Files: grass4.png
+Copyright: Ivar ten Cate (Varivar) <varivar@gmail.com>
+License: CC-BY-SA (version not stated)
+Comment: From ../License.txt
+
+Files:
+ logs.png
+ purplenebula.jpg
+ purplenebula2.png
+Copyright: Marianne Gagnon (Auria)
+License: CC-BY-SA 3.0
+Comment: From ../License.txt
+
+Files:
+ oakbark.jpg
+ oakleaf_fall.png
+Copyright: Julius Krischan Makowka
+License: CC-BY-SA 3.0
+Comment: From ../License.txt
+
+Files: skyscraper*.png
+Copyright: Copyright 2008 Robert Howie
+License: CC-BY-SA 3.0
+Comment: From ../License.txt

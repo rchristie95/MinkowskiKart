@@ -685,13 +685,15 @@ PowerupManager::PowerupType PowerupManager::getRandomPowerup(unsigned int pos,
     else
         *n=1;
 
-    // Prevents early explosive items
+    // Prevents early explosive items: everybody is close together at the start, so
+    // a single asteroid would stop many karts. Another item for a single target
+    // replaces it, so that the other items don't get much more likely.
     if (World::getWorld() && !RaceManager::get()->isTutorialMode() &&
         stk_config->ticks2Time(World::getWorld()->getTicksSinceStart()) <
                                       stk_config->m_no_explosive_items_timeout)
     {
-        if (powerup == POWERUP_ASTEROID || powerup == POWERUP_WORMHOLE)
-            powerup = POWERUP_BLACK_HOLE;
+        if (powerup == POWERUP_ASTEROID)
+            powerup = POWERUP_PHOTON;
     }
     return (PowerupType)powerup;
 }   // getRandomPowerup

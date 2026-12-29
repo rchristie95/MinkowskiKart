@@ -12,8 +12,8 @@ CPP_FILE_LIST="`find ./src                 \
                      -name "*.h" | sort -n \
               `"
 XML_FILE_LIST="`find ./data                        \
-                     ../stk-assets/tracks          \
-                     ../stk-assets/karts           \
+                     ./stk-assets/tracks           \
+                     ./stk-assets/karts            \
                      ../supertuxkart-assets/tracks \
                      ../supertuxkart-assets/karts  \
                      ./android/res/values          \
@@ -29,7 +29,7 @@ XML_FILE_LIST="`find ./data                        \
                      -name '*.stkgui' | sort -n    \
               `"
 ANGELSCRIPT_FILE_LIST="`find ./data                        \
-                             ../stk-assets/tracks          \
+                             ./stk-assets/tracks           \
                              ../supertuxkart-assets/tracks \
                              -name '*.as' | sort -n        \
                       `"
@@ -63,12 +63,12 @@ xgettext  -d supertuxkart --keyword=_ --add-comments="I18N:" \
 xgettext  -j  -d supertuxkart --keyword=_ --keyword=N_ --keyword=_LTR \
                                --keyword=_C:1c,2 --keyword=_P:1,2 \
                                --keyword=_CP:1c,2,3 --add-comments="I18N:" \
-                               -p ./data/po -o supertuxkart.pot $CPP_FILE_LIST \
+                               --from-code=UTF-8 -p ./data/po -o supertuxkart.pot $CPP_FILE_LIST \
                                --package-name=supertuxkart
 
 # Angelscript files (xgettext doesn't support AS so pretend it's c++)
 xgettext  -j  -d supertuxkart --keyword="translate" --add-comments="I18N:" \
-                               -p ./data/po -o supertuxkart.pot $ANGELSCRIPT_FILE_LIST \
+                               --from-code=UTF-8 -p ./data/po -o supertuxkart.pot $ANGELSCRIPT_FILE_LIST \
                                --package-name=supertuxkart --language=c++
 
 # Desktop file and AppData

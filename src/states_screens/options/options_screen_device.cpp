@@ -82,9 +82,10 @@ void OptionsScreenDevice::init()
     getWidget("force_feedback_text")->setVisible(!m_config->isKeyboard());
     if (!m_config->isKeyboard())
     {
-        // Only allow to enable or disable a gamepad,
-        // as it is only in the list when connected
-        delete_button->setActive(false);
+        // A gamepad can't be deleted, as it is in the list when it is
+        // connected, but it can get its first bindings back. Those of a Wiimote
+        // are set by the WiimoteManager at each start.
+        delete_button->setActive(m_config->getName() != "Wiimote");
         disable_toggle->setActive(true);
 
         label = (m_config->isEnabled()
@@ -119,6 +120,13 @@ void OptionsScreenDevice::init()
     if (disable_toggle->m_w < needed) disable_toggle->m_w = needed;
 
     disable_toggle->setLabel(label);
+
+    // The same button has another meaning for a gamepad, see onConfirm
+    label = (m_config->isKeyboard()
+            ? _("Delete Configuration")
+            : //I18N: button to go back to the default bindings of a gamepad
+                _("Restore Defaults"));
+    delete_button->setLabel(label);
 
     // Make the three buttons the same length, not strictly needed but will
     // look nicer...
@@ -470,10 +478,15 @@ void OptionsScreenDevice::gotSensedInput(const Input& sensed_input)
         if (m_config->getName() == gamepad_name)
         {
             GamepadConfig* config =  (GamepadConfig*)m_config;
+            Input::AxisDirection direction =
+                (Input::AxisDirection)sensed_input.m_axis_direction;
+            Input::AxisRange range = (Input::AxisRange)sensed_input.m_axis_range;
+            // Where a trigger rests is not always known before it moves
+            if (sensed_input.m_type == Input::IT_STICKMOTION &&
+                config->isTriggerAxis(sensed_input.m_button_id, &direction))
+                range = Input::AR_FULL;
             config->setBinding(binding_to_set, sensed_input.m_type,
-                               sensed_input.m_button_id,
-                              (Input::AxisDirection)sensed_input.m_axis_direction,
-                              (Input::AxisRange)sensed_input.m_axis_range);
+                               sensed_input.m_button_id, direction, range);
 
             // refresh display
             updateInputButtons();
@@ -592,11 +605,14 @@ void OptionsScreenDevice::eventCallback(Widget* widget,
     }
     else if (name == "delete")
     {
-       // keyboard configs may be deleted
-       // They should be the only one to have the button enabled
-       //I18N: shown before deleting an input configuration
-        new MessageDialog( _("Are you sure you want to permanently delete "
-                             "this configuration?"),
+        // Only keyboard configs may be deleted
+        const core::stringw question = m_config->isKeyboard() ?
+            //I18N: shown before deleting an input configuration
+            _("Are you sure you want to permanently delete "
+              "this configuration?") :
+            //I18N: shown before the bindings of a gamepad are reset
+            _("Do you want to restore the default bindings of this gamepad?");
+        new MessageDialog(question,
             MessageDialog::MESSAGE_DIALOG_CONFIRM, this, false );
     }
     else if (name == "disable_toggle")
@@ -671,6 +687,17 @@ bool OptionsScreenDevice::onEscapePressed()
 
 void OptionsScreenDevice::onConfirm()
 {
+    if (m_config->isGamePad())
+    {
+        static_cast<GamepadConfig*>(m_config)->restoreDefaults();
+        input_manager->getDeviceManager()->save();
+        ModalDialog::dismiss();
+        // Also removes the marks of conflicts
+        StateManager::get()
+            ->replaceTopMostScreen(OptionsScreenDevice::getInstance());
+        return;
+    }
+
     const bool success =
         input_manager->getDeviceManager()->deleteConfig(m_config);
     assert(success);

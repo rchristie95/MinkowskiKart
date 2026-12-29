@@ -940,3 +940,20 @@ void Graph::loadBoundingBoxNodes()
     m_bb_nodes[3] = findOutOfRoadSector(Vec3(m_bb_max.x(), 0, m_bb_max.z()),
         -1/*curr_sector*/, NULL/*all_sectors*/, true/*ignore_vertical*/);
 }   // loadBoundingBoxNodes
+
+// -----------------------------------------------------------------------------
+/** Height of the lowest quad. Unlike the bounding box it also exists without
+ *  graphics, so it can be used for the simulation. */
+float Graph::getLowestHeight() const
+{
+    if (m_lowest_height > 99998.0f)
+    {
+        for (unsigned int i = 0; i < getNumNodes(); i++)
+        {
+            m_lowest_height = std::min(m_lowest_height,
+                                       getQuad(i)->getMinHeight());
+        }
+    }
+    // Without any quad nobody is below them
+    return m_lowest_height > 99998.0f ? -99999.0f : m_lowest_height;
+}   // getLowestHeight

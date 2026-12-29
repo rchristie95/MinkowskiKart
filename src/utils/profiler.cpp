@@ -27,6 +27,7 @@
 #include "graphics/irr_driver.hpp"
 #include "guiengine/scalable_font.hpp"
 #include "io/file_manager.hpp"
+#include "main_loop.hpp"
 #include "race/race_manager.hpp"
 #include "replay/replay_play.hpp"
 #include "tracks/track.hpp"
@@ -664,7 +665,11 @@ void Profiler::startBenchmark()
 {
     if (stk_config->m_benchmark_files.empty())
     {
-        Log::error("OptionsScreenVideo", "No benchmark replay available!");
+        Log::error("Profiler", "There is no recorded race for a performance test, "
+            "see <benchmark> in stk_config.xml. Use --profile-time=n instead.");
+        // With --benchmark there is nothing else to do
+        if (UserConfigParams::m_benchmark && main_loop)
+            main_loop->requestAbort();
         return;
     }
 

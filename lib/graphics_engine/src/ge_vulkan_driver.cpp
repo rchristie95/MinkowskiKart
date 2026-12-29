@@ -1,5 +1,6 @@
 #include "ge_vulkan_driver.hpp"
 
+#include <cctype>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -19,6 +20,7 @@
 #include "ge_vulkan_draw_call.hpp"
 #include "ge_vulkan_dynamic_spm_buffer.hpp"
 #include "ge_vulkan_features.hpp"
+#include "ge_vulkan_gpu_timer.hpp"
 #include "ge_vulkan_gtao_pass.hpp"
 #include "ge_vulkan_hiz_depth.hpp"
 #include "ge_vulkan_mesh_cache.hpp"
@@ -523,6 +525,7 @@ GEVulkanDriver::GEVulkanDriver(const SIrrlichtCreationParameters& params,
                 m_depth_texture(NULL), m_skybox_renderer(NULL),
                 m_mesh_texture_descriptor(NULL), m_rtt_texture(NULL),
                 m_prev_rtt_texture(NULL), m_separate_rtt_texture(NULL),
+                m_gpu_timer(NULL),
                 m_rtt_polycount(0), m_billboard_quad(NULL),
                 m_current_buffer_idx(0)
 {
@@ -649,6 +652,7 @@ GEVulkanDriver::GEVulkanDriver(const SIrrlichtCreationParameters& params,
     {
         GEVulkanCommandLoader::init(this);
         createCommandBuffers();
+        m_gpu_timer = new GEVulkanGPUTimer(this);
 
         GEVulkanShaderManager::init(this);
         // For GEVulkanDynamicBuffer
@@ -732,6 +736,9 @@ void GEVulkanDriver::destroyVulkan()
     GEVulkanShaderManager::destroy();
 
     GEVulkanCommandLoader::destroy();
+
+    delete m_gpu_timer;
+    m_gpu_timer = NULL;
 
     // Free any dynamic-buffer allocations still pending deferred deletion
     // while the device (and VMA allocator) are still alive. The scene manager
@@ -906,9 +913,55 @@ void GEVulkanDriver::findPhysicalDevice()
 
     std::vector<VkPhysicalDevice> devices(device_count);
     vkEnumeratePhysicalDevices(m_vk->instance, &device_count, &devices[0]);
+    devices.resize(device_count);
+
+    // The first device is not always the fastest one, e.g. in a laptop with an
+    // integrated and a discrete GPU
+    auto get_score = [](const VkPhysicalDeviceProperties& properties)->int
+    {
+        const std::string& wanted = getGEConfig()->m_vk_device_name;
+        const std::string name = properties.deviceName;
+        // The fastest one of those with this name, as a part of a name like
+        // "NVIDIA" can fit to several
+        const int chosen = !wanted.empty() &&
+            std::search(name.begin(), name.end(), wanted.begin(),
+            wanted.end(), [](char a, char b)
+            {
+                return tolower((unsigned char)a) == tolower((unsigned char)b);
+            }) != name.end() ? 100 : 0;
+        // Windows can also list the same GPUs through Direct3D 12 (Dozen), which
+        // is slower than their own drivers
+        const int native = name.find("Direct3D12") == std::string::npos ? 10 : 0;
+        switch (properties.deviceType)
+        {
+        case VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU:
+            return chosen + native + 4;
+        case VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU:
+            return chosen + native + 3;
+        case VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU:
+            return chosen + native + 2;
+        case VK_PHYSICAL_DEVICE_TYPE_CPU:
+            return chosen;
+        default:
+            return chosen + 1;
+        }
+    };
+    // checkDeviceExtensions adds the ones that this device needs
+    const std::vector<const char*> required_extensions = m_device_extensions;
+    std::vector<const char*> best_extensions;
+    int best_score = -1;
 
     for (VkPhysicalDevice& device : devices)
     {
+        VkPhysicalDeviceProperties properties = {};
+        vkGetPhysicalDeviceProperties(device, &properties);
+        const int score = get_score(properties);
+        os::Printer::log("Vulkan device found", properties.deviceName);
+        // The first of equal devices is used
+        if (score <= best_score)
+            continue;
+        m_device_extensions = required_extensions;
+
         uint32_t graphics_family = 0;
         uint32_t present_family = 0;
         unsigned graphics_queue_count = 0;
@@ -942,8 +995,10 @@ void GEVulkanDriver::findPhysicalDevice()
         m_surface_formats = surface_formats;
         m_present_modes = present_modes;
         m_physical_device = device;
-        break;
+        best_extensions = m_device_extensions;
+        best_score = score;
     }
+    m_device_extensions = best_extensions;
 
     if (m_physical_device == VK_NULL_HANDLE)
         throw std::runtime_error("findPhysicalDevice m_physical_device is VK_NULL_HANDLE");
@@ -994,13 +1049,13 @@ bool GEVulkanDriver::updateSurfaceInformation(VkPhysicalDevice device,
                                               std::vector<VkSurfaceFormatKHR>* surface_formats,
                                               std::vector<VkPresentModeKHR>* present_modes)
 {
-    uint32_t format_count;
+    uint32_t format_count = 0;
     vkGetPhysicalDeviceSurfaceFormatsKHR(device, m_vk->surface, &format_count, NULL);
 
     if (format_count < 1)
         return false;
 
-    uint32_t mode_count;
+    uint32_t mode_count = 0;
     vkGetPhysicalDeviceSurfacePresentModesKHR(device, m_vk->surface, &mode_count, NULL);
 
     if (mode_count < 1)
@@ -2133,6 +2188,7 @@ bool GEVulkanDriver::endScene()
     // The fence above guarantees this frame slot's previous GPU work is done,
     // so it is safe to retire any buffers orphaned long enough ago.
     handleDeferredBufferDeletions(false/*force*/);
+    m_gpu_timer->readFrame(m_current_frame);
 
     // Acquire before resetting the frame fence. VK_ERROR_OUT_OF_DATE_KHR does
     // not signal the acquire semaphore and no work will be submitted, so the
@@ -3012,6 +3068,8 @@ void GEVulkanDriver::buildCommandBuffers()
     if (result != VK_SUCCESS)
         return;
 
+    m_gpu_timer->beginFrame(getCurrentCommandBuffer(), m_current_frame);
+    m_gpu_timer->beginPass(getCurrentCommandBuffer(), GGP_SHADOW);
     GEVulkan2dRenderer::uploadTrisBuffers();
     for (auto& p : static_cast<GEVulkanSceneManager*>(
         m_irrlicht_device->getSceneManager())->getDrawCalls())
@@ -3042,6 +3100,7 @@ void GEVulkanDriver::buildCommandBuffers()
     if (m_rtt_texture && !m_rtt_texture->useSwapChainOutput())
     {
         vkCmdEndRenderPass(getCurrentCommandBuffer());
+        m_gpu_timer->beginPass(getCurrentCommandBuffer(), GGP_2D);
         // No depth buffer in main framebuffer if RTT is used
         render_pass_info.clearValueCount = 1;
         render_pass_info.renderPass = getRenderPass();
@@ -3055,6 +3114,7 @@ void GEVulkanDriver::buildCommandBuffers()
     GEVulkan2dRenderer::render();
 
     vkCmdEndRenderPass(getCurrentCommandBuffer());
+    m_gpu_timer->endFrame(getCurrentCommandBuffer());
     recordScreenShot(getCurrentCommandBuffer());
     vkEndCommandBuffer(getCurrentCommandBuffer());
 
@@ -3092,15 +3152,18 @@ void GEVulkanDriver::renderDrawCalls(
             q.first->prepareViewport(this, q.second, cmd);
             if (q.first->doDepthOnlyRenderingFirst())
             {
+                m_gpu_timer->beginPass(cmd, GGP_DEPTH);
                 q.first->renderPipeline(this, cmd, GVPT_DEPTH,
                     rebind_base_vertex);
             }
+            m_gpu_timer->beginPass(cmd, GGP_SOLID);
             q.first->renderPipeline(this, cmd, GVPT_SOLID, rebind_base_vertex);
             PrimitivesDrawn += q.first->getPolyCount();
         }
         vkCmdEndRenderPass(cmd);
         if (getGEConfig()->m_ssao)
         {
+            m_gpu_timer->beginPass(cmd, GGP_AO);
             for (auto& q : p)
             {
                 GEVulkanGTAOPass* ao = q.first->getGTAOPass();
@@ -3109,6 +3172,7 @@ void GEVulkanDriver::renderDrawCalls(
             }
         }
 
+        m_gpu_timer->beginPass(cmd, GGP_LIGHTING);
         render_pass_info.clearValueCount =
             m_rtt_texture->getZeroClearCountForPass(GVDFP_HDR);
         render_pass_info.renderPass =
@@ -3126,6 +3190,7 @@ void GEVulkanDriver::renderDrawCalls(
         }
         vkCmdEndRenderPass(cmd);
 
+        m_gpu_timer->beginPass(cmd, GGP_TRANSPARENT);
         render_pass_info.clearValueCount =
             m_rtt_texture->getZeroClearCountForPass(GVDFP_CONVERT_COLOR);
         render_pass_info.renderPass =
@@ -3170,14 +3235,18 @@ void GEVulkanDriver::renderDrawCalls(
                     break;
                 }
             }
-            // The glow attachment lives in the displace mask pass; when glow
-            // is enabled the pass runs every frame so the attachment is
-            // cleared even when no glowing node is visible.
-            const bool has_glow = getGEConfig()->m_glow &&
+            // The glow attachment lives in the displace mask pass. When the
+            // pass is skipped it has an old picture, displace_color.frag must
+            // not read it without GEDisplaceColorFlags::GDCF_GLOW.
+            const bool can_glow = getGEConfig()->m_glow &&
                 dfbo->getAttachment<GVDFT_GLOW>() != NULL;
+            bool has_glow = false;
+            for (auto& q : p)
+                has_glow = has_glow || (can_glow && q.first->hasGlowObjects());
             if (has_displace || has_glow)
             {
                 vkCmdEndRenderPass(cmd);
+                m_gpu_timer->beginPass(cmd, GGP_MASK);
                 if (has_displace)
                 {
                     for (auto& q : p)
@@ -3215,10 +3284,9 @@ void GEVulkanDriver::renderDrawCalls(
                     }
                 }
             }
-            else
-            {
-                vkCmdEndRenderPass(cmd);
-            }
+            // Ends the displace mask pass, or the one before if it was skipped
+            vkCmdEndRenderPass(cmd);
+            m_gpu_timer->beginPass(cmd, GGP_EFFECTS);
             render_pass_info.clearValueCount =
                 m_rtt_texture->getZeroClearCountForPass(GVDFP_DISPLACE_COLOR);
             render_pass_info.renderPass =
@@ -3240,7 +3308,11 @@ void GEVulkanDriver::renderDrawCalls(
             {
                 if (multiple_viewports)
                     q.first->prepareViewport(this, q.second, cmd);
-                q.first->renderDisplaceColor(this, cmd, has_displace);
+                uint32_t flags = has_displace ? GDCF_DISPLACE : 0;
+                // Of any camera, as the glow reaches into the next viewport
+                if (has_glow)
+                    flags |= GDCF_GLOW;
+                q.first->renderDisplaceColor(this, cmd, q.second, flags);
                 if (has_displace)
                 {
                     if (bind_mesh_textures)
@@ -3255,6 +3327,7 @@ void GEVulkanDriver::renderDrawCalls(
     }
     else
     {
+        m_gpu_timer->beginPass(cmd, GGP_SOLID);
         for (auto& q : p)
         {
             if (bind_mesh_textures)

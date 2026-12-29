@@ -46,6 +46,7 @@
 #include "tracks/track.hpp"
 #include "tracks/track_object_manager.hpp"
 #include "utils/stk_process.hpp"
+#include "utils/test_env.hpp"
 
 #include <ISceneManager.h>
 #include <ISceneNode.h>
@@ -113,6 +114,8 @@ const float EVAPORATION_TIME     = 0.8f;
 // How long it exists after the first kart fell into it. This is also measured by
 // the clock of the track, so that all karts in it are free at the same time.
 const float CATCH_TIME           = 4.0f;
+// Almost the highest spin, for an achievement
+const float MAX_SPIN_LIMIT       = 0.9f;
 // A shield protects its kart for this long, or it would be hit again at once
 const float SHIELD_TIME          = 1.2f;
 
@@ -264,7 +267,9 @@ BlackHole::BlackHole(AbstractKart *kart)
     m_disk_phase = 0.0f;
     m_is_rolling = false;
     getAll().push_back(this);
-    m_roll_sfx = SFXManager::get()->createSoundSource("bowling_roll");
+    m_roll_sfx = SFXManager::get()->createSoundSource(
+        SFXManager::get()->soundExist("black_hole_loop") ? "black_hole_loop"
+                                                         : "bowling_roll");
     fixSFXSplitscreen(m_roll_sfx);
     m_roll_sfx->setLoop(true);
 
@@ -466,7 +471,7 @@ bool BlackHole::isAimed() const
     if (!isReady())
         return false;
     // Debug: MK_TEST_SPIN=-0.9 is the spin that all computer drivers choose
-    static const char* test_spin = getenv("MK_TEST_SPIN");
+    static const char* test_spin = testEnv("MK_TEST_SPIN");
     if (test_spin)
         return std::fabs(getSpin() - (float)atof(test_spin)) < 0.04f;
     float wanted = 0.0f;
@@ -896,7 +901,7 @@ void BlackHole::release()
     launch();
 
     // Debug: see Powerup::use
-    static const bool log_throw = getenv("MK_GIVE_POWERUP") != NULL;
+    static const bool log_throw = testEnv("MK_GIVE_POWERUP") != NULL;
     if (log_throw)
     {
         Log::info("BlackHole", "Thrown by kart %d with the spin %.2f after "
@@ -1255,6 +1260,9 @@ bool BlackHole::swallow(AbstractKart* kart)
         getRadius(), getSpin(),
         world->getTicksSinceStart() + m_max_lifespan - m_ticks_since_thrown,
         m_owner);
+    playDelayedSound("black_hole_catch", getXYZ(), m_owner);
+    if (std::fabs(getSpin()) > MAX_SPIN_LIMIT)
+        countForAchievements(AchievementsStatus::MAX_SPIN_HIT, kart);
 
     world->kartHit(kart->getWorldKartId(), m_owner->getWorldKartId());
     if (m_owner->getController()->canGetAchievements())
@@ -1273,7 +1281,7 @@ bool BlackHole::swallow(AbstractKart* kart)
         controller->rumble(0, 0.8f, 500);
 
     // Debug: see Powerup::use
-    static const bool log_catch = getenv("MK_GIVE_POWERUP") != NULL;
+    static const bool log_catch = testEnv("MK_GIVE_POWERUP") != NULL;
     if (log_catch)
     {
         Log::info("BlackHole", "Kart %d fell into the black hole of kart %d at "

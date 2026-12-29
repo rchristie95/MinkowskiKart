@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<supertuxkart_grand_prix name="Geodesic Cup">
+
+    <track id="volcano_island"              laps="1" reverse="false" />
+    <track id="black_forest"                laps="1" reverse="false" />
+    <track id="nurburgring_gp"              laps="1" reverse="false" />
+
+</supertuxkart_grand_prix>

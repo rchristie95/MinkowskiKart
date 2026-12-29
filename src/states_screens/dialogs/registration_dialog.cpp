@@ -41,8 +41,8 @@ RegistrationDialog::RegistrationDialog() :
     LabelWidget* terms_widget = getWidget<LabelWidget>("terms");
 
     core::stringw terms = _("Please read the terms and conditions "
-        "for MinkowskiKart at '%s'. You must agree "
-        "to these terms in order to register an account for MK. "
+        "for Minkowski Kart at '%s'. You must agree "
+        "to these terms in order to register an account. "
         "If you have any questions or comments regarding these "
         "terms, one of the members of the development team would gladly "
         "assist you.",

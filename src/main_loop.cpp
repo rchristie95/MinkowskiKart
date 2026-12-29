@@ -27,6 +27,7 @@
 #include "config/player_manager.hpp"
 #include "config/user_config.hpp"
 #include "graphics/central_settings.hpp"
+#include "graphics/graphical_presets.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/material_manager.hpp"
 #include "graphics/sp/sp_texture_manager.hpp"
@@ -58,6 +59,7 @@
 #include "states_screens/state_manager.hpp"
 #include "utils/profiler.hpp"
 #include "utils/string_utils.hpp"
+#include "utils/test_env.hpp"
 #include "utils/time.hpp"
 #include "utils/translation.hpp"
 #include "io/rich_presence.hpp"
@@ -316,6 +318,10 @@ double MainLoop::getLimitedDt()
     }
 
     const World* const world = World::getWorld();
+    // MK_FILM=30: each frame of a race is 1/30 s and is saved, see doScreenShot
+    static const char* film = testEnv("MK_FILM");
+    if (film && world)
+        dt = 1000.0 / std::max(1, atoi(film));
     if (UserConfigParams::m_fps_debug && world)
     {
         const LinearWorld *lw = dynamic_cast<const LinearWorld*>(world);
@@ -443,7 +449,7 @@ void MainLoop::run()
 {
     // Exercise the top-level exception teardown with live race objects.
     // Restricted to explicit profiling runs; normal play is unaffected.
-    const char* test_throw = std::getenv("MK_TEST_THROW_AFTER_RACE_SECONDS");
+    const char* test_throw = testEnv("MK_TEST_THROW_AFTER_RACE_SECONDS");
     const int test_throw_seconds = test_throw ? std::atoi(test_throw) : 0;
     m_curr_time = std::chrono::steady_clock::now();
     // DT keeps track of the leftover time, since the race update
@@ -639,6 +645,7 @@ void MainLoop::run()
             }
             if (!GUIEngine::isNoGraphics())
             {
+                GraphicalPresets::updateAutomaticChoice();
                 PROFILER_PUSH_CPU_MARKER("Update race", 0, 255, 255);
                 if (World::getWorld())
                 {

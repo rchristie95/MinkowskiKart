@@ -13,6 +13,5 @@ License: CC-BY-SA 3.0
 
 Files:
  scripting.as
- Copyright 2017 Benau
+Copyright: Copyright 2017 Benau
 License: CC-BY-SA 3.0
-

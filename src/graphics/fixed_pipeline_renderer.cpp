@@ -30,6 +30,7 @@
 #include "replay/photo_finish.hpp"
 #include "tracks/track.hpp"
 #include "utils/profiler.hpp"
+#include "utils/test_env.hpp"
 
 #include <ISceneManager.h>
 #include <IVideoDriver.h>
@@ -131,11 +132,11 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
             // they can be tested without the corresponding gameplay items:
             // MK_TEST_FX (black hole + wormhole), MK_TEST_BLUR,
             // MK_TEST_COMPACT.
-            static const bool test_fx = getenv("MK_TEST_FX") != NULL;
-            static const bool test_blur = getenv("MK_TEST_BLUR") != NULL;
+            static const bool test_fx = testEnv("MK_TEST_FX") != NULL;
+            static const bool test_blur = testEnv("MK_TEST_BLUR") != NULL;
             static const bool test_compact =
-                getenv("MK_TEST_COMPACT") != NULL;
-            static const bool test_wave = getenv("MK_TEST_WAVE") != NULL;
+                testEnv("MK_TEST_COMPACT") != NULL;
+            static const bool test_wave = testEnv("MK_TEST_WAVE") != NULL;
 
             SP::sp_cur_player = i;
             SP::updateRelativityKartVelocities(i);
@@ -176,7 +177,7 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
             {
                 // (debug) measure camera movement before the previous-PV
                 // capture below collapses the two matrices.
-                static const bool test_zip_dbg = getenv("MK_TEST_ZIP") != NULL;
+                static const bool test_zip_dbg = testEnv("MK_TEST_ZIP") != NULL;
                 float pv_delta = 0.0f;
                 if (test_zip_dbg)
                 {
@@ -232,13 +233,15 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
                     motion_blur_enabled && m_frame_time > 0.0f ?
                         std::min(1.0f, PostProcessing::MOTION_BLUR_SHUTTER / m_frame_time) :
                         0.0f,
-                    PostProcessing::getMotionBlurLimit(camera->getKart()), 0.0f
+                    PostProcessing::getMotionBlurLimit(camera->getKart()),
+                    // Not for motion blur: the option for distortions
+                    PostProcessing::getLensReduction()
                 };
                 if (test_blur)
                     motion_blur[0] = 3.0f;
                 // MK_TEST_ZIP: simulate a zipper boost every 4 seconds to
                 // exercise the full giveBoost -> decay -> blur path.
-                static const bool test_zip = getenv("MK_TEST_ZIP") != NULL;
+                static const bool test_zip = testEnv("MK_TEST_ZIP") != NULL;
                 if (test_zip)
                 {
                     static float zip_timer = 0.0f;

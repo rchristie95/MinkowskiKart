@@ -949,8 +949,12 @@ void RaceGUIBase::drawGlobalMusicDescription()
     if (mi->getComposer()!="")
     {
         // I18N: string used to show the author of the music. (e.g. "Sunny Song" by "John Doe")
-        thetext_composer = _("by");
-        thetext_composer += " ";
+        // "Made with ..." isn't a person
+        if (mi->getComposer().find(L"Made with") != 0)
+        {
+            thetext_composer = _("by");
+            thetext_composer += " ";
+        }
         thetext_composer += mi->getComposer().c_str();
         textWidth2 = font->getDimension(thetext_composer.c_str()).Width;
     }

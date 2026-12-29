@@ -558,7 +558,7 @@ void RacePausedDialog::init()
     {
         IconButtonWidget* widget = getWidget<IconButtonWidget>("help");
         widget->setLabel(UserConfigParams::m_dynamic_lights ?
-            _("Disable advanced pipeline") : _("Enable advanced pipeline"));
+            _("Disable dynamic lights") : _("Enable dynamic lights"));
         widget->setImage(irr_driver->getTexture(FileManager::GUI_ICON,
             "options_video.png"));
         widget = getWidget<IconButtonWidget>("exit");

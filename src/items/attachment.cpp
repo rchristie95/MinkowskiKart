@@ -61,9 +61,11 @@
 
 namespace
 {
-    const float MAXWELL_BOLTZMANN_DURATION_SECONDS = 10.0f;
+    // It should cost the leader about as much as an asteroid. These values have to
+    // be the same for everybody in a network game.
+    const float MAXWELL_BOLTZMANN_DURATION_SECONDS = 6.0f;
     const float MAXWELL_BOLTZMANN_KICK_PERIOD      = 1.0f;
-    const float MAXWELL_BOLTZMANN_SIGMA            = 10.0f;
+    const float MAXWELL_BOLTZMANN_SIGMA            = 5.0f;
     const float BROWNIAN_SPHERE_START_DISTANCE     = 1.0f;
 
     uint64_t mixSeed(uint64_t value)
@@ -106,19 +108,23 @@ namespace
             m_direction.normalize();
             m_bounce_distance = std::max(0.20f, kart_width * 0.45f);
             m_out_distance = BROWNIAN_SPHERE_START_DISTANCE;
-            m_speed = core::clamp(magnitude * 0.45f, 4.0f, 12.0f);
+            // Compared to a typical kick
+            const float strength = magnitude / MAXWELL_BOLTZMANN_SIGMA;
+            m_speed = core::clamp(strength * 4.5f, 4.0f, 12.0f);
             const float travel = std::max(0.05f,
                 (m_out_distance - m_bounce_distance) * 2.0f);
             m_duration = std::max(0.25f, travel / m_speed);
-            if (magnitude >= 22.0f)
+            if (SFXManager::get()->soundExist("maxwell_kick"))
+                m_impact_sound = "maxwell_kick";
+            else if (strength >= 2.2f)
                 m_impact_sound = "metal_clang";
-            else if (magnitude >= 10.0f)
+            else if (strength >= 1.0f)
                 m_impact_sound = "boing";
 
 #ifndef SERVER_ONLY
             if (!GUIEngine::isNoGraphics() && irr_driver)
             {
-                const float t = core::clamp(magnitude / 30.0f, 0.0f, 1.0f);
+                const float t = core::clamp(strength / 3.0f, 0.0f, 1.0f);
                 const u32 red = (u32)(255.0f * t);
                 const u32 blue = (u32)(255.0f * (1.0f - t));
                 const u32 green = (u32)(80.0f * (1.0f - fabsf(0.5f - t) * 2.0f));
@@ -1150,6 +1156,9 @@ void Attachment::updateGraphics(float dt)
             {
                 ticks_per_flash = stk_config->time2Ticks(0.07f);
             }
+            // Slow enough not to flicker, but it still shows that it ends soon
+            if (UserConfigParams::m_reduce_flashing)
+                ticks_per_flash = stk_config->time2Ticks(0.35f);
 
             int division = (m_ticks_left / ticks_per_flash);
             m_node->setVisible((division & 0x1) == 0);

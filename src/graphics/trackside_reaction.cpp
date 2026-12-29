@@ -24,6 +24,7 @@
 #include "karts/abstract_kart.hpp"
 #include "modes/world.hpp"
 #include "tracks/track.hpp"
+#include "utils/test_env.hpp"
 
 #include <ge_material_manager.hpp>
 #include <ICameraSceneNode.h>
@@ -59,7 +60,7 @@ namespace
 void TracksideReaction::update(World* world)
 {
     // Debug: switches these effects off, to compare the look and frame rate
-    static const bool disabled = getenv("MK_TEST_NO_REACTION") != NULL;
+    static const bool disabled = testEnv("MK_TEST_NO_REACTION") != NULL;
     if (disabled)
         return;
 

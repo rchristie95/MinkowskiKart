@@ -33,7 +33,7 @@ Bring the in-game speed of light within reach, then watch beta, gamma and your k
 - Beta, gamma, speed and proper-time telemetry
 - Retarded-position and aberration visuals
 - Radius-limited time-dilation power-up
-- Homing black-hole projectile with lensing
+- Black holes with lensing, thrown with a spin that you choose
 - Linked wormholes with teleportation and lensing
 - Keyboard and gamepad controls
 - Local split-screen and LAN play

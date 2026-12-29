@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
 <music title    = "Rennfieber"
-       composer = "Unknown"
+       composer = "Made with Suno"
+       gain     = "1.17"
        file     = "rennfieber.ogg" />

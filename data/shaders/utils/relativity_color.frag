@@ -63,7 +63,10 @@ float dopplerScannerRing()
     return 1.0 - smoothstep(0.0, SCANNER_RING_WIDTH, d);
 }
 
-// OpenRelativity color shift constants
+// Constants and code of the color shift are from OpenRelativity,
+// https://github.com/MITGameLab/OpenRelativity
+// Copyright (c) 2013 Massachusetts Institute of Technology, MIT License,
+// see licenses/OpenRelativity-MIT.txt
 #define xla 0.39952807612909519
 #define xlb 444.63156780935032
 #define xlc 20.095464678736523

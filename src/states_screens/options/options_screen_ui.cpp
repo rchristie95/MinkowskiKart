@@ -85,7 +85,8 @@ void OptionsScreenUI::loadedFromFile()
     assert( font_size != NULL );
 
     font_size->clearLabels();
-    font_size->addLabel(L"Extremely small");
+    //I18N: In the UI options, Extremely small font size
+    font_size->addLabel(_C("Font size", "Extremely small"));
     //I18N: In the UI options, Very small font size
     font_size->addLabel(_C("Font size", "Very small"));
     //I18N: In the UI options, Small font size
@@ -96,7 +97,8 @@ void OptionsScreenUI::loadedFromFile()
     font_size->addLabel(_C("Font size", "Large"));
     //I18N: In the UI options, Very large font size
     font_size->addLabel(_C("Font size", "Very large"));
-    font_size->addLabel(L"Extremely large");
+    //I18N: In the UI options, Extremely large font size
+    font_size->addLabel(_C("Font size", "Extremely large"));
 
     if (UserConfigParams::m_artist_debug_mode)
     {
@@ -240,10 +242,6 @@ void OptionsScreenUI::init()
     CheckBoxWidget* karts_powerup_gui = getWidget<CheckBoxWidget>("karts_powerup_gui");
     assert(karts_powerup_gui != NULL);
     karts_powerup_gui->setState(UserConfigParams::m_karts_powerup_gui);
-
-    CheckBoxWidget* reduce_flashing = getWidget<CheckBoxWidget>("reduce_flashing");
-    assert(reduce_flashing != NULL);
-    reduce_flashing->setState(UserConfigParams::m_reduce_flashing);
 
     CheckBoxWidget* photo_finish = getWidget<CheckBoxWidget>("photo_finish");
     assert(photo_finish != NULL);
@@ -444,12 +442,6 @@ void OptionsScreenUI::eventCallback(Widget* widget, const std::string& name, con
         CheckBoxWidget* karts_powerup_gui = getWidget<CheckBoxWidget>("karts_powerup_gui");
         assert(karts_powerup_gui != NULL);
         UserConfigParams::m_karts_powerup_gui = karts_powerup_gui->getState();
-    }
-    else if (name == "reduce_flashing")
-    {
-        CheckBoxWidget* reduce_flashing = getWidget<CheckBoxWidget>("reduce_flashing");
-        assert(reduce_flashing != NULL);
-        UserConfigParams::m_reduce_flashing = reduce_flashing->getState();
     }
     else if (name == "photo_finish")
     {

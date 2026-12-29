@@ -371,9 +371,9 @@
                   power-increase="2.8 2.3 1.9 1.5 1.25 1.0" />
             <mass value="*0.6" />
             <startup boost="*1 *1" />
-            <explosion time="*1" radius="*1" />
+            <explosion duration="*1" radius="*1" />
             <nitro engine-force="*0.6" max-speed-increase="*0.9" duration="*1" />
-            <slipstream length="*0.9" collect-time="*0.9"
+            <slipstream length="*0.9" min-collect-time="*0.9"
                         duration-factor="*1" fade-out-time="*1" />
         </characteristic>
         <characteristic name="medium">
@@ -384,7 +384,7 @@
                   power-increase="2.4 2 1.7 1.4 1.2 1" />
             <mass value="*0.75" />
             <startup boost="*0.8 *0.8" />
-            <explosion time="*0.8" radius="*0.8" />
+            <explosion duration="*0.8" radius="*0.8" />
             <nitro engine-force="*0.75" consumption="*1.25" />
             <slipstream duration-factor="*0.8" fade-out-time="*1" />
         </characteristic>
@@ -396,9 +396,9 @@
                   power-increase="2 1.7 1.5 1.3 1.15 1" />
             <mass value="*1" />
             <startup boost="*0.6 *0.6" />
-            <explosion time="*0.6" radius="*0.6" />
+            <explosion duration="*0.6" radius="*0.6" />
             <nitro engine-force="*1" consumption="*1.67" max-speed-increase="*1.1" />
-            <slipstream length="*1.1" collect-time="*1.1"
+            <slipstream length="*1.1" min-collect-time="*1.1"
                    duration-factor="*0.6" fade-out-time="*1" />
         </characteristic>
     </kart-types>

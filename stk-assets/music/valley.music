@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
 <music title    = "Valley"
        composer = "DJ Helium"
+       gain     = "0.88"
        file     = "valley.ogg" />

@@ -1,6 +1,53 @@
+= Minkowski Kart =
+A changed version of SuperTuxKart
+- Version $STKVERSION$, created by Robson Christie, 2026
+- It stands on the work of the many people named on the next pages
+- Free software: GNU General Public License, version 3 or later
+- It comes without any warranty
+- Source code: github.com/rchristie95/MinkowskiKart
+- Licence texts: the file COPYING and the folder "licenses" of the game
+
+Colours of relativity
+- The colour shift is based on OpenRelativity by the MIT Game Lab
+- Copyright (c) 2013 Massachusetts Institute of Technology
+- MIT License, github.com/MITGameLab/OpenRelativity
+
+Map data for the track 'Lorentz Ring'
+- Shape of the circuit: © OpenStreetMap contributors
+- Open Database License (ODbL), openstreetmap.org/copyright
+- Heights: NASA/USGS SRTM, read through OpenTopoData
+
+3D models made with AI
+- Karts, drivers, planets, asteroid, cat, donkey, Goldstone boson,
+-   starter and rescue helicopter:
+- created with Meshy (https://www.meshy.ai), CC BY 4.0,
+-   unless the licence file next to a model says something else
+
+Pictures, music and sounds made with AI
+- Menu background, pictures of the karts and some others :
+-   OpenAI picture generator
+- 'Turbo Trophy Run', 'Grid Burn', 'Highway Gravel' and
+-   'Rennfieber' : made with Suno
+- New sounds : computed by a script that Claude (Anthropic) wrote
+
+Historical persons
+- The drivers are cartoon tributes to physicists of the past
+- Neither they nor their families or estates have endorsed this game
+
+Names and trademarks
+- Minkowski Kart is not a product of the SuperTuxKart team
+- It is not affiliated with or endorsed by MIT, NASA, OpenStreetMap
+-   or any other project or company named here
+- All names and trademarks belong to their owners
+
+Files of others
+- Many files of SuperTuxKart were changed for this game
+- Authors, licences and changes of all files are in the licence files
+-   in the folders data and stk-assets
+
 = SuperTuxKart =
 A Kart Racing Game Featuring Tux & Friends
-- Version $STKVERSION$
+- The game that Minkowski Kart is based on
 - Visit us at supertuxkart.net
 - SuperTuxKart is released under GPL 3.0
 - Assets are released under Creative Commons and other licenses
@@ -168,6 +215,42 @@ Photographs & Textures
 - The Celestia project, NASA, Moser Juan José
 - Gregory Schick, Julius Krischan Makowka
 
+Photographs & Textures
+- Alina Oleynik : racing flag, CC BY 3.0 (thenounproject.com)
+- Clark Thames, Yorik, Blender Foundation (Yo Frankie), Keith333,
+-   Oliver M-H, Lamoot, LFA, Christian 'Duion' Femmer : CC BY 3.0
+- Robert Howie, Roger McLassus, Ragesoss, DR04, Dezidor, Wagner51,
+-   Piotrus, Chris Huh, Clint Bellanger, gladius, Dims : CC BY-SA 3.0
+
+Photographs & Textures
+- Georges 'TRaK' Grondin : textures, MIT License and GPL
+- H-Hour, Extreme Tux Racer, Glest, GNOME : GPL
+- Yinan Chen, titiger, Jammyjamjamman, RaceAce, ctdabomb,
+-   Mac_DMH, Hero, tbw, Lauri Kasanen (cand) : CC BY-SA 3.0
+- Phillip Zinger, Louise Price, Smoth 007 : CC BY-SA 3.0
+
+Textures & Models in the public domain (CC0)
+- ambientCG, Ron Kapaun (3TD Studios), Greg Zaal, Jarod Guest
+- Luke.RUSTLTD, Yughues, CDmir, Tanya Hall, Colorado Stark
+- Sean Greene (Iconoclast), Alexin6035, KartOym, glitch, NetAlloy
+- Bitiquinho, GDJ, Juangonzalez64, Dragoljub Stanojev, Semphris
+- Connor, Wolfs, OpenClipart, Tango Desktop Project
+
+Models, tracks and textures
+- Dhanraj 'drex' Acharya, theTomasPat, Matthew Trescott, Anon
+- CrystalDaEevee, Néd J. Édoire, Lili Lith, kalado, dakal, rudy85
+- LCP and QwertyChouskie : cartoon skin
+- rastapax, tavariz91, Conso, Benjamin Arnaudet, killuagameplay
+
+Models, tracks and textures
+- Fraang, Thomas Oppl (horace), McRavenINDo : CC BY-SA 3.0
+- Vertt : changes to Hacienda. Tyson Tan : design of Kiki
+- Mike Switzerland, Rudy Phelippeau : pictures, CC BY-SA 3.0
+- Axel Rouvin : picture, Creative Commons Attribution
+- Johannes Sjolund : palm tree, GPL
+- Sebastian 'rubberduck' Platen : leaves, CC0
+- Amundis : OpenGL ES shaders of Irrlicht, zlib licence
+
 Other media sources
 - BurningWell : public domain photos
 - http://www.publicdomainpictures.net/
@@ -182,6 +265,43 @@ Music
 - 0zone0ne
 - Krobonil
 - Claude Werner (Bollen)
+
+Songs
+- Bay, Demon Hill, Egypt, Snow : 0zone0ne - CC BY-SA 3.0
+- Overworld, Gran Paradiso TuxKart 5a Remix : 0zone0ne - CC BY-SA 3.0
+- Golden Fields, Landing in Gran Paradiso, Ravenbridge Mansion,
+-   Scottish Bagpipes : 0zone0ne and Krobonil - CC BY-SA 3.0
+- West : Chris Leutwyler (Krobonil) - CC BY-SA 3.0
+- Klabauter Dance : Krobonil - GPL
+- Snowy : Chris Leutwyler - Creative Commons Share Alike
+
+Songs
+- Cocoa River : 0zone0ne (Max Freeman)
+- The Great Fair : Chris Leutwyler and Max Freeman
+- Hacienda, Subsea, Win Theme : Claude Werner - CC BY-SA 3.0
+- Secret Garden, Valley : DJ Helium - CC BY-SA 3.0
+- Kart Grand Prix, Lose Theme, Race Win Theme : Weirwood - CC BY-SA 3.0
+- Lava : Kalsan - CC BY-SA 3.0
+
+Songs
+- Boom boom boom : Keith Baylis aka Vim - CC BY-SA 4.0
+- Penguin Party : Magne Djupvik - CC BY-SA 3.0
+- Race Summary : Dundersylt - CC BY-SA 3.0
+- Las Dunas Champions : ALBatross - CC BY-SA 4.0
+- Alien Signal : Heuchi1, with material from NASA - CC BY-SA 4.0
+- Jumping To The Stars : GeekPenguinBR and Heuchi1 - CC BY-SA 3.0
+
+Songs
+- Sky Vibe - High Frequency : Speedsound,
+-   changed by Constantin Pelikan - CC BY-SA 3.0
+- xeon : commissioned by Bart Kelsey - CC BY-SA 3.0
+- Battle Theme 1 : Alexandr Zhelanov - CC BY 4.0
+- Beneath the Rabbit Hole : Jason Lavallée - GPL 2+ or CC BY-SA
+
+Songs
+- Gran Batalla : Mekathratos - CC BY-SA 3.0
+- Factory : CrystalDaEevee and Dernis (NobWow) - CC BY-SA 4.0
+- Simple Desert : Spring - licence: see the folder of the track Oasis
 
 Misc songs
 - DJ Helium : 'Secret Garden' and 'Greenvalley'
@@ -207,6 +327,34 @@ Sound effects
 - Iwan 'qubodup' Gabovitch
 - The Trigger-Rally project
 - pdsounds.org
+
+Sounds under CC BY 3.0
+- Mike Koenig, SpeedJunkie (SnapJunkie), Snottyboi, Tomlija
+- Stickinthemud, kerri, jordiroquer, neonaeon, metamorphmuses
+- nicStage, Percy Duke, jjhouse4, daveincamas, Swelk, dADDoiT
+- Tom 'audible-edge' Haigh, Iwan 'qubodup' Gabovitch
+- Christoph Egger, Marianne Gagnon, Magne Djupvik
+- Jean-Manuel Clémençon, Dawid Gan
+
+Sounds under CC BY-SA 3.0
+- Fritz Schlüter, Daniel Simion, BlastwaveFx, Mike Koenig, Stephan
+- Ulrich Metzner, Iwan 'qubodup' Gabovitch, juskiddink, Ch0cchi
+- Alexander 'Dundersylt' Björk, QwertyChouskie, Magne Djupvik
+- SpeedJunkie (SnapJunkie), Marianne Gagnon
+- Secretlondon, Buffbill84, Viktor Aurelius
+
+Sounds under CC BY-SA 4.0 and GPL
+- CC BY-SA 4.0 : The Audio Monkey, 2887679652, WilliamS,
+-   Jean-Manuel Clémençon, CrystalDaEevee
+- GPL : Steve Baker, wansti (SuperTux team), Lari Nieminen
+-   (Battle for Wesnoth), Wormux/Warmux
+
+Sounds in the public domain (CC0)
+- themusicalnomad, James 'swiftoid' Swift, mpfeiffer, Adam Newns
+- Leonard 'VKProduktion' Graf, aust_paul, sl130594, Alcappuccino
+- pacomav, ShaneF91, ZAQraven, martian, vrodge, Nic3_one
+- Joseph Sardin (BigSoundBank), Natalie, Stephan, legoluft
+- earthcalling, Dave Lawrence, Heigh-hoo, scarbelly25
 
 
 = Misc =
@@ -258,6 +406,35 @@ Software used
 - openssl
 - mcpp
 - MojoAL
+
+Software used
+- Mbed TLS
+- libpng, zlib, libjpeg-turbo
+- shaderc, glslang, SPIRV-Tools
+- astcenc, bc7e, libsquish
+- Vulkan Memory Allocator, glad
+
+Software used
+- AngelScript
+- libvpx, libopenglrecorder
+- SIMDe, tinygettext, utf8-cpp
+- LLVM and GCC runtime, mingw-w64
+- Simplex noise by Ashima Arts, mipmap code by Alexis Naveros
+- Shader parts from Google Filament
+
+Notices
+- This software is based in part on the work of
+-   the Independent JPEG Group
+- Portions of this software are copyright (c) 2022
+-   The FreeType Project (www.freetype.org). All rights reserved.
+- Uses Jimenez's MLAA. Copyright (C) 2010 by Jorge Jimenez, Belen Masia,
+-   Jose I. Echevarria, Fernando Navarro and Diego Gutierrez.
+
+Fonts and data
+- Cantarell, Sigmar One, Noto, Inter UI : SIL Open Font License 1.1
+- WenQuanYi Micro Hei : Apache License 2.0 or GPL 3 with exception
+- Root certificates : Mozilla, MPL 2.0
+- Thai dictionary : ICU, Unicode, Inc. and IBM
 
 
 = Previous contributors =

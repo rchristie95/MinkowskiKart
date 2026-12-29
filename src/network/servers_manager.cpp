@@ -256,12 +256,12 @@ std::shared_ptr<ServerList> ServersManager::getLANRefreshRequest() const
             uint64_t start_time = StkTime::getMonoTimeMs();
             const uint64_t DURATION = 1000;
             int cur_server_id = 0;
-            // Use a map with the server name as key to automatically remove
+            // Use a map with the server name and the sender as key to remove
             // duplicated answers from a server (since we potentially do
-            // multiple broadcasts). We can not use the sender ip address,
-            // because e.g. a local client would answer as 127.0.0.1 and
-            // 192.168.**.
-            std::map<irr::core::stringw, std::shared_ptr<Server> > servers_now;
+            // multiple broadcasts). The name is not enough, because two
+            // computers can have servers with the same name.
+            std::map<std::pair<irr::core::stringw, std::string>,
+                std::shared_ptr<Server> > servers_now;
             while (StkTime::getMonoTimeMs() - start_time < DURATION)
             {
                 SocketAddress sender;
@@ -305,15 +305,33 @@ std::shared_ptr<ServerList> ServersManager::getLANRefreshRequest() const
                         server->setIPV6Address(sender);
                         server->setIPV6Connection(true);
                     }
-                    servers_now.insert(std::make_pair(name, server));
-                    //all_servers.[name] = servers_now.back();
+                    servers_now.insert(std::make_pair(
+                        std::make_pair(name, sender.toString()), server));
                 }   // if received_data
             }    // while still waiting
             setIPv6Socket(0);
             delete broadcast;
             m_success = true;
             for (auto& i : servers_now)
-                server_list->m_servers.emplace_back(i.second);
+            {
+                // A server on this computer answers as 127.0.0.1 and as e.g.
+                // 192.168.**, and is shown once
+                const std::string& sender = i.first.second;
+                bool shown = false;
+                if (sender.compare(0, 4, "127.") == 0)
+                {
+                    const std::string port = sender.substr(sender.rfind(':'));
+                    for (auto& j : servers_now)
+                    {
+                        const std::string& other = j.first.second;
+                        shown = shown || (other != sender &&
+                            j.first.first == i.first.first &&
+                            other.substr(other.rfind(':')) == port);
+                    }
+                }
+                if (!shown)
+                    server_list->m_servers.emplace_back(i.second);
+            }
             server_list->m_list_updated = true;
         }   // operation
         // --------------------------------------------------------------------

@@ -16,7 +16,6 @@ min_os=$(vtool -show-build "$app/MinkowskiKart" | awk '$1 == "minos" || $1 == "v
 test -n "$min_os"
 
 mkdir -p "$app/data"
-unzip -q stk-assets-full.zip -d "$app/data"
 cp -R stk-assets/. "$app/data/"
 cp -R data/. "$app/data/"
 if [[ "$version" != git ]]; then

@@ -124,6 +124,11 @@ private:
                                const std::string& fname) const;
     io::path          createAbsoluteFilename(const std::string &f);
     void              checkAndCreateConfigDir();
+#ifdef WIN32
+    void              copyUserFilesFrom(const std::string &old_root);
+    void              copyDirectory(const std::string &source,
+                                    const std::string &target);
+#endif
     void              checkAndCreateAddonsDir();
     void              checkAndCreateScreenshotDir();
     void              checkAndCreateReplayDir();

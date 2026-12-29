@@ -85,6 +85,7 @@
 #include "states_screens/main_menu_screen.hpp"
 #include "states_screens/options/options_screen_video.hpp"
 #include "states_screens/state_manager.hpp"
+#include "states_screens/test_screens.hpp"
 #include "tracks/track_manager.hpp"
 #include "tracks/track.hpp"
 #include "utils/command_line.hpp"
@@ -93,6 +94,7 @@
 #include "utils/helpers.hpp"
 #include "utils/log.hpp"
 #include "utils/profiler.hpp"
+#include "utils/test_env.hpp"
 #include "utils/time.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
@@ -454,6 +456,13 @@ void IrrDriver::initDevice()
         {
             Log::warn("irr_driver", "Unknown desktop resolution.");
         }
+        else if (GraphicalPresets::startsInFullscreen())
+        {
+            // The first start: use the whole screen, like most games
+            UserConfigParams::m_fullscreen = true;
+            UserConfigParams::m_real_width = (int)ssize.Width;
+            UserConfigParams::m_real_height = (int)ssize.Height;
+        }
         else if (!UserConfigParams::m_fullscreen &&
             (UserConfigParams::m_real_width > (int)ssize.Width ||
             UserConfigParams::m_real_height > (int)ssize.Height))
@@ -627,6 +636,11 @@ begin:
             GE::getGEConfig()->m_ssao =
                 UserConfigParams::m_dynamic_lights &&
                 UserConfigParams::m_vk_debug_ao;
+            GE::getGEConfig()->m_vk_device_name =
+                std::string(UserConfigParams::m_vk_device_name);
+            // To compare the speed with MK_GPU_TIMES=1
+            GE::getGEConfig()->m_depth_prepass =
+                testEnv("MK_NO_DEPTH_PREPASS") == NULL;
 #endif
         }
         else
@@ -649,6 +663,8 @@ begin:
             UserConfigParams::m_swap_interval = 1;
 
 #ifndef SERVER_ONLY // No GUI files in server builds
+        GE::getGEConfig()->m_shader_quality =
+            UserConfigParams::m_shader_quality;
         OptionsScreenVideo::setSSR();
 #endif
         // Try 32 and, upon failure, 24 then 16 bit per pixels
@@ -847,6 +863,9 @@ begin:
     m_gui_env       = m_device->getGUIEnvironment();
     m_video_driver  = m_device->getVideoDriver();
 
+    // The graphics card is known now
+    GraphicalPresets::chooseAtStart();
+
     B3DMeshLoader* b3dl = new B3DMeshLoader(m_scene_manager);
     m_scene_manager->addExternalMeshLoader(b3dl);
     b3dl->drop();
@@ -957,7 +976,11 @@ begin:
         m_mrt.clear();
         m_mrt.reallocate(2);
     }
-    else
+    else if (m_video_driver->getDriverType() == video::EDT_VULKAN)
+    {
+        Log::info("irr_driver", "Vulkan renderer.");
+    }
+    else if (m_video_driver->getDriverType() != video::EDT_NULL)
     {
         Log::warn("irr_driver", "Using the fixed pipeline (old GPU, or "
                                 "shaders disabled in options)");
@@ -968,7 +991,7 @@ begin:
     if (!GUIEngine::isNoGraphics())
     {
         m_device->setWindowClass("MinkowskiKart");
-        m_device->setWindowCaption(L"MinkowskiKart");
+        m_device->setWindowCaption(L"Minkowski Kart");
         m_device->getVideoDriver()
             ->setTextureCreationFlag(video::ETCF_CREATE_MIP_MAPS, true);
         m_device->getVideoDriver()
@@ -1288,6 +1311,11 @@ void IrrDriver::commonInit()
 {
     GUIEngine::reserveLoadingIcons(3);
 
+#ifndef MOBILE_STK
+    // Smaller textures if they are chosen in the options, but not for the menus
+    // that are loaded already
+    setMaxTextureSize();
+#endif
     material_manager->loadMaterial();
     ParticleKindManager::get()->preloadExplosions();
 
@@ -2166,8 +2194,18 @@ void IrrDriver::doScreenShot()
     if (World::getWorld() == NULL) track_name = "menu";
     std::string path = file_manager->getScreenshotDir()+track_name+"-"
                      + time_buffer+".png";
+    if (testEnv("MK_FILM"))
+    {
+        static int frame = 0;
+        char number[16];
+        snprintf(number, 16, "%05i", frame++);
+        path = file_manager->getScreenshotDir() + "film-" + number + ".jpg";
+        irr_driver->getVideoDriver()->writeImageToFile(image, path.c_str(), 95);
+        image->drop();
+        return;
+    }
     // Several per second, and without stopping the game for long
-    if (getenv("MK_AUTO_SHOT"))
+    if (testEnv("MK_AUTO_SHOT"))
     {
         path = file_manager->getScreenshotDir() + track_name + "-" +
             StringUtils::toString((int)(StkTime::getRealTime() * 100.0)) + ".jpg";
@@ -2263,7 +2301,7 @@ void IrrDriver::update(float dt, bool is_loading)
     // MK_DRIVER_SWITCH_TEST=2 just screenshots a running race (baseline).
     static int g_switch_test_phase = []()
     {
-        const char* v = getenv("MK_DRIVER_SWITCH_TEST");
+        const char* v = testEnv("MK_DRIVER_SWITCH_TEST");
         if (!v) return -1;
         // 1: menu -> switch to GL -> race; 2: screenshot current race only;
         // 3: race under vulkan first (-N --track), exit, then like 1.
@@ -2397,12 +2435,15 @@ void IrrDriver::update(float dt, bool is_loading)
 #endif
     }
 
+    if (!is_loading)
+        updateTestScreens();
+
     // MK_AUTO_SHOT="<first_s>,<interval_s>": request screenshots
     // periodically once a world is loaded. Used for CLI-driven renderer
     // comparisons (works for OpenGL and the Vulkan swapchain readback).
-    static const char* auto_shot = getenv("MK_AUTO_SHOT");
+    static const char* auto_shot = testEnv("MK_AUTO_SHOT");
     if (auto_shot && !is_loading &&
-        (World::getWorld() || getenv("MK_AUTO_SHOT_MENU")))
+        (World::getWorld() || testEnv("MK_AUTO_SHOT_MENU")))
     {
         static double next_shot = -1.0;
         static double interval = 10.0;
@@ -2419,6 +2460,10 @@ void IrrDriver::update(float dt, bool is_loading)
             next_shot = now + interval;
         }
     }
+
+    static const bool film = testEnv("MK_FILM") != NULL;
+    if (film && !is_loading && World::getWorld())
+        m_request_screenshot = true;
 
     if (m_request_screenshot) doScreenShot();
 

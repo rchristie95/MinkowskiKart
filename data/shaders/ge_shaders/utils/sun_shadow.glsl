@@ -109,6 +109,21 @@ float sampleSunShadowCascade(vec3 world_pos, vec3 geo_normal, float slope,
         }
         return sum * (1.0 / 16.0);
     }
+#if defined(GE_QUALITY) && GE_QUALITY < 2
+    else
+    {
+        // ---- Four taps with hardware 2x2, about the size of the kernel below ----
+        float sum = 0.0;
+        for (int i = 0; i < 4; i++)
+        {
+            vec2 corner = vec2(float(i & 1), float(i >> 1)) * 2.0 - 1.0;
+            vec2 tc = coord.xy + corner * AXIS * texel;
+            tc.x = clamp(tc.x, u_min, u_max);
+            sum += texture(u_sun_shadow_pcf, vec3(tc, ref_z));
+        }
+        return sum * 0.25;
+    }
+#else
     else
     {
         // ---- Fixed kernel PCF (3x3 with hardware 2x2 per tap) ----
@@ -126,6 +141,7 @@ float sampleSunShadowCascade(vec3 world_pos, vec3 geo_normal, float slope,
         }
         return sum * (1.0 / 9.0);
     }
+#endif
 }
 
 // world_pos / shading normal from the G-buffer; geo_normal is the geometric

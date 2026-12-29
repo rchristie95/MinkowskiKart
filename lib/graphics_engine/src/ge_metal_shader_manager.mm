@@ -96,6 +96,7 @@ void init(GEMetalDriver* /*driver*/, void* mtl_device,
         g_mesh_texture_layer = 2;
     oss << "#define SAMPLER_SIZE " << g_sampler_size << "\n";
     oss << "#define TOTAL_MESH_TEXTURE_LAYER " << g_mesh_texture_layer << "\n";
+    oss << "#define GE_QUALITY " << cfg->m_shader_quality << "\n";
     // Native Metal is a tile-based GPU and inherits the same accommodations the
     // Vulkan path applies under TILED_GPU (16-sampler limit, no displace SSR).
     oss << "#define TILED_GPU 1\n";

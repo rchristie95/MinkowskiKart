@@ -672,13 +672,7 @@ Unity/Unreal import:
 - Use `manifest.json` in this folder for collision intent and gameplay roles.
 - The Goldstone hazard should be constrained to the valley radius; the donkey hazard should respawn at center, wait, roll outward, then play the bray cue on impact.
 """, encoding="utf-8")
-    (TRACK_DIR / "licenses.txt").write_text("""Spontaneous Breakdown
-
-Runtime meshes/textures generated locally for this project.
-Meshy AI source assets generated and retextured through Meshy AI MCP for this user request.
-Synthetic donkey_bray.ogg generated locally for the Buridan's Ass impact event.
-Project/game code remains under the repository's existing license.
-""", encoding="utf-8")
+    # licenses.txt is kept by hand
 
 
 def write_donkey_bray_wav():

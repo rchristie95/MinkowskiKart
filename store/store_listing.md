@@ -1,83 +1,61 @@
-# Minkowski Kart: Relativistic Racing — Store Listing
+# Minkowski Kart: Google Play listing
 
-## App Title (50 chars max)
-Minkowski Kart: Relativistic Racing
+For Steam, see [`steam/store_page.md`](../steam/store_page.md). Use only claims that the uploaded build fulfils.
 
-## Short Description (80 chars max)
-Race at the speed of light in this special-relativity kart game!
+## App title (30 characters at most)
 
-## Full Description (4000 chars max)
+Minkowski Kart
 
-Race at the speed of light!
+## Short description (80 characters at most)
 
-Minkowski Kart is a free, open-source arcade kart racer built on top of
-SuperTuxKart — completely reimagined through the lens of special and general
-relativity.
+Free kart racing where light is slow, the road bends and clocks disagree.
 
-Every weapon, powerup, and track hazard has been rethemed to match the physics
-of spacetime. Harness black holes, wormholes, photon beams, and time dilation
-to demolish your opponents across 20+ tracks.
+## Full description (4000 characters at most)
 
-──────────────────────────────────────────────
-🚀 POWERUPS FROM THE FUTURE
-──────────────────────────────────────────────
+Race where light is slow.
 
-• Warp Bubble — Deploy a relativistic shield or drop a trap on the track
-• Black Hole — Launch a slow, homing singularity at the kart ahead of you
-• Asteroid — Lob a dense, ballistic projectile that follows a gravity arc
-• Photon — Fire a tethering beam forward, or hit everyone behind you with a
-  Doppler flash
-• Super Position — Collapse all track pickups in a world-pulse of quantum chaos
-• Anti-Karticle — Release a mirror-clone of yourself that annihilates on contact
-• Wormhole — Spawn two linked portals; any kart that enters one exits the other
-• Time Dilation — Slow every other racer simultaneously
-• Maxwell-Boltzmann — Plague the race leader with chaotic Brownian velocity kicks
-• Zipper — Classic rocket boost, unchanged
+Minkowski Kart is a free, open-source arcade kart racer, based on SuperTuxKart. On these tracks, light is only a little faster than your kart. Step on the gas, and the road ahead bends and shrinks, others appear where they were a moment ago, and your clock no longer agrees with that of the track.
 
-──────────────────────────────────────────────
-⚡ FEATURES
-──────────────────────────────────────────────
+ITEMS
 
-• Free and open source (GPLv3)
-• No ads, no in-app purchases, no tracking
-• Full gamepad, keyboard, and touch support
-• Local split-screen multiplayer
-• AI opponents with multiple difficulty levels
-• 20+ tracks, including all classic SuperTuxKart courses
-• Custom relativistic screen effects: aberration, Doppler colour shift,
-  spacetime grid distortions
-• Works offline, no internet required to play
-• Android TV / Leanback launcher support
+- Warp Bubble: outrun your own light for a moment, and shake off one hit
+- Asteroid: a big rock falls out of the sky, right in front of the next kart
+- Black Hole: choose its spin and throw it. Whoever falls in is stuck until it evaporates
+- Photon: dazzle the kart ahead and let it pull you closer
+- Superposition: every box is a gift and an angry cat, until somebody opens it
+- Anti-Karticle: your own antiparticle, which mirrors how you drive, but backwards
+- Wormhole: open two linked mouths on the track, for everybody
+- Time Dilation: a wave behind which light and all clocks are slower
+- Maxwell-Boltzmann: heat up the leader until the kart jitters
+- Rocket boost
 
-──────────────────────────────────────────────
-📚 EDUCATIONAL VALUE
-──────────────────────────────────────────────
+FEATURES
 
-Each powerup is a playful, action-game interpretation of a real physics concept.
-Wormholes, time dilation, anti-matter, black holes, the Maxwell-Boltzmann
-distribution, and quantum superposition — experience them hands-on while racing.
+- 23 race tracks, nine karts, and four levels of difficulty
+- Races, cups, time trials, ghost races, follow the leader, battles and soccer
+- Touch, tilt, gamepad and keyboard
+- Races against other devices in the same local network
+- No account, no advertising, no purchases, no analytics
+- Works without internet
 
-──────────────────────────────────────────────
-🔓 OPEN SOURCE
-──────────────────────────────────────────────
+The view, the clocks and the colour shifts follow special relativity. Driving is arcade racing, and black holes and wormholes are simplified for fun. It is a game, not a simulation.
 
-Minkowski Kart is a fork of SuperTuxKart (supertuxkart.net), itself licensed
-under GPLv3. All source code, assets, and build scripts are available on GitHub.
-Contributions are welcome.
+FREE AND OPEN SOURCE
 
-## Keywords / Tags
-kart racing, special relativity, physics game, free racing game, open source,
-multiplayer racing, arcade kart, SuperTuxKart fork, space racing, sci-fi racing,
-black hole, wormhole, time dilation, educational game, no ads
+The program is under the GNU General Public License, version 3 or later, and its source is on GitHub. It is based on SuperTuxKart, and owes its engine, most of its tracks and much of its music to the people who made that game.
 
 ## Category
+
 Games > Racing
 
-## Content Rating
-Everyone (ESRB) / PEGI 3
+## Content rating
 
-## In-App Purchases
-No
+Answer the questionnaire with [`content_rating.md`](content_rating.md). The rating is given by the authorities, so don't write one here.
 
-## Ads
-No
+## In-app purchases, ads
+
+No, no.
+
+## Pictures
+
+Don't use the files in `graphics/`: their origin is not recorded, and both are 1024 x 1024 and not the sizes in their names. `steam/make_assets.py` shows how to make new ones from a game picture.

@@ -77,6 +77,12 @@ private:
 
     bool m_has_color_emoji;
     // ------------------------------------------------------------------------
+    /** Contents of the font files, which FreeType needs as long as their faces. */
+    std::map<std::string, std::vector<unsigned char> > m_font_files;
+
+    // ------------------------------------------------------------------------
+    FT_Error openFace(const std::string& path, FT_Face* face);
+    // ------------------------------------------------------------------------
     std::vector<FT_Face> loadTTF(const std::vector<std::string>& ttf_list);
 
     hb_buffer_t* m_hb_buffer;

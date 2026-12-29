@@ -194,11 +194,12 @@ void TracksAndGPScreen::beforeAddingWidget()
     //I18N: track group name
     FOR_GETTEXT_ONLY( _("Add-Ons") )
 
-    // Add Minkowski Kart group first
+    // Add the featured group first
     for (int n=0; n<group_amount; n++)
     {
         if (groups[n] == "minkowski") {
-            tabs->addTextChild( _("Minkowski Kart") , groups[n]);
+            //I18N: name of the tab with the best tracks or karts of the game
+            tabs->addTextChild( _("Featured") , groups[n]);
             break;
         }
     }
@@ -207,8 +208,9 @@ void TracksAndGPScreen::beforeAddingWidget()
     for (int n=0; n<group_amount; n++)
     {
         if (groups[n] == "minkowski") continue;
-        if (groups[n] == "standard") // Fix capitalization (#4622)
-            tabs->addTextChild( _("STK") , groups[n]);
+        if (groups[n] == "standard")
+            //I18N: name of the tab with tracks or karts from SuperTuxKart
+            tabs->addTextChild( _("Classic") , groups[n]);
         else // Try to translate group names
             tabs->addTextChild( _(groups[n].c_str()) , groups[n]);
     } // for n<group_amount
@@ -323,8 +325,10 @@ void TracksAndGPScreen::buildTrackList()
                 continue;
             core::stringw search_text = m_search_box->getText();
             search_text.make_lower();
+            // The sort name has no special letters, so "mobius" is found, too
             if (!search_text.empty() &&
-                curr->getName().make_lower().find(search_text.c_str()) == -1)
+                curr->getName().make_lower().find(search_text.c_str()) == -1 &&
+                curr->getSortName().find(search_text.c_str()) == -1)
                 continue;
 
             tracks.push_back(curr);
@@ -344,8 +348,10 @@ void TracksAndGPScreen::buildTrackList()
                 continue;
             core::stringw search_text = m_search_box->getText();
             search_text.make_lower();
+            // The sort name has no special letters, so "mobius" is found, too
             if (!search_text.empty() &&
-                curr->getName().make_lower().find(search_text.c_str()) == -1)
+                curr->getName().make_lower().find(search_text.c_str()) == -1 &&
+                curr->getSortName().find(search_text.c_str()) == -1)
                 continue;
 
             tracks.push_back(curr);

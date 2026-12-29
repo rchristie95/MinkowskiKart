@@ -139,10 +139,10 @@
   </object>
   <checks>
     <check-lap kind="lap" active="true" same-group="0" other-ids="1"/>
-    <check-line kind="activate" same-group="1" other-ids="2" p1="0.000 1.869 37.000" p2="0.000 2.768 55.000"/>
-    <check-line kind="activate" same-group="2" other-ids="3" p1="-37.000 1.869 0.000" p2="-55.000 2.768 0.000"/>
-    <check-line kind="activate" same-group="3" other-ids="4" p1="-0.000 1.869 -37.000" p2="-0.000 2.768 -55.000"/>
-    <check-line kind="lap" active="false" same-group="4" other-ids="1" p1="37.000 1.869 0.000" p2="55.000 2.768 0.000"/>
+    <check-line kind="activate" same-group="1" other-ids="2" p1="0.000 0.569 37.000" p2="0.000 1.468 55.000"/>
+    <check-line kind="activate" same-group="2" other-ids="3" p1="-37.000 0.569 0.000" p2="-55.000 1.468 0.000"/>
+    <check-line kind="activate" same-group="3" other-ids="4" p1="-0.000 0.569 -37.000" p2="-0.000 1.468 -55.000"/>
+    <check-line kind="lap" active="false" same-group="4" other-ids="1" p1="37.000 0.569 0.000" p2="55.000 1.468 0.000"/>
   </checks>
   <start position="0" x="42.582" y="1.239" z="5.984" h="-8.00"/>
   <start position="1" x="48.523" y="1.272" z="6.819" h="-8.00"/>

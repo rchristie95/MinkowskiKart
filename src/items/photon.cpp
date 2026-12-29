@@ -21,6 +21,7 @@
 
 #include "items/photon.hpp"
 
+#include "achievements/achievements_status.hpp"
 #include "audio/sfx_manager.hpp"
 #include "config/stk_config.hpp"
 #include "io/xml_node.hpp"
@@ -461,6 +462,9 @@ bool Photon::hit(AbstractKart *kart, PhysicalObject *obj)
         m_moved_to_infinity = true;
         return false;
     }
+
+    if (kart && !kart->isShielded())
+        countForAchievements(AchievementsStatus::PHOTON_HIT, kart);
 
     // pulling back makes no sense in battle mode, since this mode is not a race.
     // so in battle mode, always hide view

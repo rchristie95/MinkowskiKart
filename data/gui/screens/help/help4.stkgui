@@ -2,7 +2,7 @@
 <stkgui>
     <icon-button id="back" x="1%" y="0" height="9%" icon="gui/icons/back.png"/>
     <div x="1%" y="1%" width="98%" height="98%" layout="vertical-row" >
-        <header width="80%" height="8%" align="center" text="MinkowskiKart Information" text_align="center"/>
+        <header width="80%" height="8%" align="center" text="Minkowski Kart Information" text_align="center"/>
         <spacer height="1%" width="100%"/>
 
         <div width="100%" height="91%" layout="horizontal-row" >
@@ -28,31 +28,23 @@
 
             <box width="78%" height="100%" layout="vertical-row">
                 <spacer height="1%" width="10"/>
-                <label align="center" word_wrap="true" text="Hitting a hazard can result in one of the following being attached to the kart:"/>
+                <label align="center" word_wrap="true" text="These things can slow you down or push you off your line:"/>
                 <spacer height="2%" width="10"/>                
+
+                <div width="100%" proportion="2" layout="horizontal-row">
+                    <icon align="center" width="8%" height="100%" icon="gui/icons/calabi_yau_translucent_128.png"/>
+                    <spacer width="3%" height="100%"/>
+                    <bubble proportion="1" height="100%"
+                            I18N="In the help menu"
+                            text="Calabi-Yau manifold: folds up your view for a moment and slows you down. In string theory, extra dimensions of space are folded up like this."/>
+                </div>
 
                 <div width="100%" proportion="2" layout="horizontal-row">
                     <icon align="center" width="8%" height="100%" icon="gui/icons/maxwell-boltzmann-icon.png"/>
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="1" height="100%"
                             I18N="In the help menu"
-                            text="Boltzmann - applies random Brownian kicks to the leaders velocity."/>
-                </div>
-                
-                <div width="100%" proportion="2" layout="horizontal-row">
-                    <icon align="center" width="8%" height="100%" icon="gui/icons/calabi_yau_translucent_128.png"/>
-                    <spacer width="3%" height="100%"/>
-                    <bubble proportion="1" height="100%"
-                            I18N="In the help menu"
-                            text="Calabi-Yau Manifold - folds your kart through extra dimensions required by string theory and briefly compactifies your view of the race. Sounds made up to me!"/>
-                </div>
-                
-                <div width="100%" proportion="2" layout="horizontal-row">
-                    <icon align="center" width="8%" height="100%" icon="gui/icons/bomb_icon.png"/>
-                    <spacer width="3%" height="100%"/>
-                    <bubble proportion="1" height="100%"
-                            I18N="In the help menu"
-                            text="Bomb - detonates after some amount of time, throwing the kart up in the air. Bump into another kart to transfer the bomb to it."/>
+                            text="Maxwell-Boltzmann: heats up your kart, so that it gets pushed around at random, like a speck of dust in warm air. Other racers fire this at the kart in first place."/>
                 </div>
 
                 <div width="100%" proportion="2" layout="horizontal-row">
@@ -60,7 +52,7 @@
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="1" height="100%"
                             I18N="In the help menu"
-                            text="Schroedinger's Cat - appears when Superposition powerup is active. Has a 50/50 chance of giving a random powerup or a very angry cat on the bonnet."/>
+                            text="Schroedinger's cat: only appears while Superposition is active. Half of the boxes contain a powerup, the other half a very angry cat, which jumps onto your bonnet."/>
                 </div>
             </box>
         </div>

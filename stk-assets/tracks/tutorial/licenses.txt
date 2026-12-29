@@ -1,0 +1,11 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Tutorial for SuperTuxKart
+Upstream-Contact: SuperTuxKart team
+Source: https://supertuxkart.net
+
+Files: *
+Copyright: Jean-Manuel Clémençon, Marianne Gagnon, Benau; first committed to the SuperTuxKart SVN by auria (Marianne Gagnon), r12350
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment:
+ The track uses the models and textures of the track Hacienda; their authors and licences are in ../hacienda/License.txt.
+ scripting.as was changed for Minkowski Kart by Robson Christie.

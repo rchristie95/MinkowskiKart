@@ -70,3 +70,13 @@ License: CC-BY-SA 3.0
 Files: plants.png
 Copyright: created by MiniBjorn (c) 2008-2010
 License: CC-BY-SA 3.0
+
+Files: *
+Copyright: SuperTuxKart contributors, see the history of stk-assets in the SuperTuxKart SVN
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment: Files that are not named above or in License.txt. License.txt names Jean-Manuel Clémençon as author of the track and says CC-BY-SA 3.0 for his files.
+
+Files: *.xml
+Copyright: Jean-Manuel Clémençon
+License: CC-BY-SA 3.0
+Comment: Track, from License.txt

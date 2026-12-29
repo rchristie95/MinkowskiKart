@@ -95,6 +95,30 @@ void BaseUserScreen::beforeAddingWidget()
 }   // beforeAddingWidget
 
 // ----------------------------------------------------------------------------
+/** Hides a widget together with everything else in its row, i.e. its label.
+ *  \param id The id of the widget.
+ *  \param widgets The widgets to search. The search includes their children.
+ *  \return True if the widget was found.
+ */
+bool BaseUserScreen::hideRowOf(const std::string& id,
+                               PtrVector<Widget>& widgets)
+{
+    for (unsigned int i = 0; i < widgets.size(); i++)
+    {
+        if (widgets[i].m_properties[PROP_ID] == id)
+        {
+            for (unsigned int j = 0; j < widgets.size(); j++)
+                widgets[j].setVisible(false);
+            return true;
+        }
+        if (widgets[i].getType() == WTYPE_DIV &&
+            hideRowOf(id, widgets[i].getChildren()))
+            return true;
+    }
+    return false;
+}   // hideRowOf
+
+// ----------------------------------------------------------------------------
 /** Initialises the user screen. Searches for all players to fill the
  *  list of users with their icons, and initialises all widgets for the
  *  current user (e.g. the online flag etc).
@@ -125,9 +149,8 @@ void BaseUserScreen::init()
     m_info_widget->setErrorColor();
 
     Screen::init();
-    m_online_cb->setActive(Online::HOSTED_SERVICE_AVAILABLE);
     if (!Online::HOSTED_SERVICE_AVAILABLE)
-        m_online_cb->setTooltip(Online::hostedServiceNotice());
+        hideRowOf("online", m_widgets);
 
     m_players->clearItems();
     int current_player_index = -1;

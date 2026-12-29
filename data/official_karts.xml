@@ -1,12 +1,12 @@
 <?xml version="1.0"?>
 <karts>
-    <kart name="curie" type="medium" width="0.852" height="0.775" length="0.943" gravity-shift="0 0.2829 0"/>
-    <kart name="einstein" type="medium" width="1.119" height="0.764" length="1.476" gravity-shift="0 0.382 0"/>
+    <kart name="curie" type="medium" width="0.6646" height="0.6045" length="0.7355" gravity-shift="0 0.2207 0"/>
+    <kart name="einstein" type="medium" width="1.0295" height="0.7029" length="1.3579" gravity-shift="0 0.3514 0"/>
     <kart name="feynman" type="heavy" width="0.837" height="0.847" length="1.49" gravity-shift="0 0.4235 0"/>
     <kart name="maxwell" type="light" width="0.625" height="0.735" length="1.146" gravity-shift="0 0.3438 0"/>
     <kart name="minkowski" type="medium" width="0.77" height="0.614" length="1.272" gravity-shift="0 0.307 0"/>
     <kart name="newton" type="light" width="0.77" height="0.949" length="1.345" gravity-shift="0 0.4035 0"/>
-    <kart name="noether" type="heavy" width="0.611" height="0.858" length="1.608" gravity-shift="0 0.429 0"/>
+    <kart name="noether" type="heavy" width="0.5621" height="0.7894" length="1.4794" gravity-shift="0 0.3947 0"/>
     <kart name="oppenheimer" type="heavy" width="0.725" height="0.645" length="1.413" gravity-shift="0 0.3225 0"/>
     <kart name="planck" type="light" width="0.866" height="0.974" length="1.227" gravity-shift="0 0.3681 0"/>
 </karts>

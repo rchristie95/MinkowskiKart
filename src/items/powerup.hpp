@@ -65,6 +65,8 @@ public:
     void            saveState(BareNetworkString *buffer) const;
     void            rewindTo(BareNetworkString *buffer);
     void            update(int ticks);
+    static AbstractKart* getMaxwellBoltzmannTarget(const AbstractKart* owner);
+    static bool     isBalanceLogged();
 
     /** Returns the number of powerups. */
     int             getNum       () const {return m_number;}

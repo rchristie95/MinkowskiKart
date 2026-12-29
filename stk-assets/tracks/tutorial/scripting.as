@@ -46,7 +46,7 @@ void tutorial_bananas(int idKart)
 {
     Utils::logInfo("tutorial_bananas(Kart " + idKart + "): Triggered");
     GUI::displayStaticMessage(
-        GUI::translate("Avoid compactifications!"),
+        GUI::translate("Avoid Calabi-Yau manifolds!"),
     GUI::ERROR);
 }
 

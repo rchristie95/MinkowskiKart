@@ -11,3 +11,8 @@ Copyright:
  Copyright 2012~2015 Jean-Manuel Clémençon
  Copyright 2017 Matthew Trescott <matthewtrescott@gmail.com>
 License: CC-BY-SA 4.0
+
+Files: *
+Copyright: Jean-Manuel Clémençon and other SuperTuxKart contributors
+License: CC-BY-SA 4.0
+Comment: Licence of the whole track, from the head of this file; the single files were not listed.

@@ -44,6 +44,14 @@ using namespace GUIEngine;
 using namespace GraphicalPresets;
 
 // --------------------------------------------------------------------------------------------
+/** Returns true for the renderers that have all effects: Vulkan and OpenGL with shaders.
+ *  Only Vulkan can change them during a race. */
+static bool hasEffects()
+{
+    return CVS->isGLSL() || GE::getVKDriver();
+}   // hasEffects
+
+// --------------------------------------------------------------------------------------------
 void OptionsScreenVideo::updateImageQuality(bool force_reload_texture)
 {
     core::dimension2du prev_max_size = irr_driver->getVideoDriver()
@@ -85,13 +93,14 @@ OptionsScreenVideo::OptionsScreenVideo() : Screen("options/options_video.stkgui"
 // --------------------------------------------------------------------------------------------
 void OptionsScreenVideo::loadedFromFile()
 {
-    assert(gfx_presets.size() == 7);
+    assert(gfx_presets.size() == PRESET_ULTRA);
     assert(blur_presets.size() == 3);
 
     GUIEngine::SpinnerWidget* gfx =
         getWidget<GUIEngine::SpinnerWidget>("gfx_level");
+    gfx->m_properties[GUIEngine::PROP_MIN_VALUE] = "0";
     gfx->m_properties[GUIEngine::PROP_MAX_VALUE] =
-        StringUtils::toString(gfx_presets.size());
+        StringUtils::toString(gfx_presets.size() - 1);
 
     GUIEngine::SpinnerWidget* blur =
         getWidget<GUIEngine::SpinnerWidget>("blur_level");
@@ -173,6 +182,10 @@ void OptionsScreenVideo::init()
     scale_rtts->addLabel("150%");
     scale_rtts->addLabel("200%");
 
+    gfx->clearLabels();
+    for (int i = PRESET_LOW; i <= PRESET_ULTRA; i++)
+        gfx->addLabel(getPresetName(i));
+
     // --- set gfx settings values
     updateGfxSlider(); // Also updates the RTTS slider
     updateBlurSlider();
@@ -182,7 +195,8 @@ void OptionsScreenVideo::init()
     // disabled)
     bool in_game = StateManager::get()->getGameState() == GUIEngine::INGAME_MENU;
 
-    gfx->setActive(!in_game && CVS->isGLSL());
+    const bool can_change = hasEffects() && (!in_game || GE::getVKDriver());
+    gfx->setActive(can_change);
     // Outside of pauses, the GFX slider update already overwrites the pause tooltip.
     // Running updatePauseTooltip would incorrectly disable the list of gfx settings.
     if (in_game && CVS->isGLSL())
@@ -198,7 +212,21 @@ void OptionsScreenVideo::init()
             in_game && GE::getDriver()->getDriverType() != video::EDT_VULKAN);
     }
 
-    getWidget<ButtonWidget>("benchmarkCurrent")->setActive(!in_game);
+    ButtonWidget* recommend = getWidget<ButtonWidget>("benchmarkRecommend");
+    recommend->setActive(can_change);
+    if (in_game && !can_change)
+        OptionsCommon::updatePauseTooltip(recommend, true);
+    else
+    {
+        recommend->setTooltip(_("Choose the settings that fit your graphics card "
+                                "and screen."));
+    }
+
+    // There is nothing to test without a recorded race
+    const bool has_benchmark = !stk_config->m_benchmark_files.empty();
+    getWidget<LabelWidget>("benchmark_label")->setVisible(has_benchmark);
+    getWidget<ButtonWidget>("benchmarkCurrent")->setVisible(has_benchmark);
+    getWidget<ButtonWidget>("benchmarkCurrent")->setActive(has_benchmark && !in_game);
     // Handle the setting/unsetting as we use a custom tooltip message
     if (in_game)
         getWidget<ButtonWidget>("benchmarkCurrent")->setTooltip(_("Performance tests are not possible during a race."));
@@ -214,9 +242,6 @@ void OptionsScreenVideo::init()
         bench_select->setActive(false);
         bench_select->setVisible(false);
         getWidget<LabelWidget>("benchmarkSelect_label")->setVisible(false);
-        // Disable the performance test button if there is no valid replay
-        if (stk_config->m_benchmark_files.size() == 0)
-            getWidget<ButtonWidget>("benchmarkCurrent")->setActive(false);
     }
     // Use the replay names as labels for selection
     // TODO: support user-friendly names for when the game come with multiple default replays
@@ -259,12 +284,12 @@ void OptionsScreenVideo::updateGfxSlider()
     }
     else
     {
-        gfx->setValue(preset);
+        gfx->setValue(preset - PRESET_LOW);
     }
 
     // Enable the blur slider if the modern renderer is used
     getWidget<GUIEngine::SpinnerWidget>("blur_level")->
-        setActive(UserConfigParams::m_dynamic_lights && CVS->isGLSL());
+        setActive(UserConfigParams::m_dynamic_lights && hasEffects());
     // Same with Render resolution slider
     updateScaleRTTsSlider();
 
@@ -421,6 +446,13 @@ void OptionsScreenVideo::updateTooltip()
         geometry_detail == 4 ?  _C("Geometry level", "Very high") :
                                 _C("Geometry level", "Ultra high"));
 
+    //I18N: in the graphical options
+    int effect_quality = UserConfigParams::m_shader_quality;
+    tooltip = tooltip + L"\n" + _("Effect quality: %s",
+        effect_quality <= 0 ? _C("Effect quality", "Low")    :
+        effect_quality == 1 ? _C("Effect quality", "Medium") :
+                              _C("Effect quality", "High"));
+
     gfx->setTooltip(tooltip);
 }   // updateTooltip
 
@@ -472,20 +504,12 @@ void OptionsScreenVideo::eventCallback(Widget* widget, const std::string& name,
             getWidget<GUIEngine::SpinnerWidget>("gfx_level");
         assert( gfx_level != NULL );
 
-        const int level = gfx_level->getValue();
-
-        // Enable the blur spinner only if the new renderer is on
-        getWidget<GUIEngine::SpinnerWidget>("blur_level")->setActive(level >= 3);
-
-        // Same with Render resolution slider
-        getWidget<GUIEngine::SpinnerWidget>("scale_rtts")->
-            setActive(UserConfigParams::m_dynamic_lights ||
-            GE::getDriver()->getDriverType() == video::EDT_VULKAN);
-
-        applyGFXPreset(level);
-        updateImageQuality(false /* force reload textures */);
+        applyGFXPreset(gfx_level->getValue() + PRESET_LOW);
+        setChosenByPlayer(false/*scale_chosen*/);
+        applyToRenderer();
         updateGfxSlider();
-        setSSR();
+        // The presets include the blur effects
+        updateBlurSlider();
     }
     else if (name == "blur_level")
     {
@@ -499,9 +523,11 @@ void OptionsScreenVideo::eventCallback(Widget* widget, const std::string& name,
         {
             UserConfigParams::m_motionblur = blur_presets[level].motionblur;
             UserConfigParams::m_dof = blur_presets[level].dof;
+            setChosenByPlayer(false/*scale_chosen*/);
         }
 
         updateBlurSlider();
+        updateGfxSlider();
     }
     else if (name == "vsync") // Also handles the FPS limiter
     {
@@ -536,6 +562,7 @@ void OptionsScreenVideo::eventCallback(Widget* widget, const std::string& name,
         assert(level < (int)scale_rtts_presets.size());
 
         UserConfigParams::m_scale_rtts_factor = scale_rtts_presets[level].value;
+        setChosenByPlayer(true/*scale_chosen*/);
 
         GE::GEVulkanDriver* gevk = GE::getVKDriver();
         if (gevk && GE::getGEConfig()->m_render_scale != UserConfigParams::m_scale_rtts_factor)
@@ -565,10 +592,10 @@ void OptionsScreenVideo::eventCallback(Widget* widget, const std::string& name,
 
         stk_config->m_active_benchmark_file = stk_config->m_benchmark_files[bench_id];
     }
-    /*else if (name == "benchmarkRecommend")
+    else if (name == "benchmarkRecommend")
     {
-        new RecommendVideoSettingsDialog(0.8f, 0.9f);
-    }*/ // benchmarkRecommend
+        new RecommendVideoSettingsDialog(0.7f, 0.6f);
+    } // benchmarkRecommend
 }   // eventCallback
 
 // --------------------------------------------------------------------------------------------
@@ -604,6 +631,8 @@ void OptionsScreenVideo::setSSR()
 {
     if (!UserConfigParams::m_ssr)
         GE::getGEConfig()->m_screen_space_reflection_type = GE::GSSRT_DISABLED;
+    else if (UserConfigParams::m_shader_quality < 2)
+        GE::getGEConfig()->m_screen_space_reflection_type = GE::GSSRT_FAST;
     else
     {
         int val = UserConfigParams::m_geometry_level;

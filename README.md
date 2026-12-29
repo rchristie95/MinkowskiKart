@@ -40,12 +40,15 @@ Minkowski Kart is a physics-inspired arcade game built for fast, playful racing.
 **Minkowski Kart 2.3** is available for Windows, Mac, Linux, and 64-bit Android devices running Android 7.0 or later. There are also downloads for iOS developers and Switch homebrew.
 
 - [Choose your device and see how to start](https://rchristie95.github.io/MinkowskiKart/download.html).
+- On Windows, the game needs the free [Visual C++ runtime (x64)](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) from Microsoft. Most computers have it already.
 - [Get the 2.3 release files and checksums](https://github.com/rchristie95/MinkowskiKart/releases/tag/version_2.3).
 - [Try the latest development preview](https://github.com/rchristie95/MinkowskiKart/releases/tag/preview).
 
 ## Controls
 
 Controls are configurable in **Options → Controls**. Keyboard and gamepad/joystick input are supported. **H** (or pressing the right stick of a gamepad) switches your headlights on and off. **R** (or pressing the left stick) switches the true redshift and blueshift on and off, see **Options → Relativity**. **C** switches between the cockpit, standard and drone cameras. Drag with the left mouse button to look around, and double-click to look ahead again. For local multiplayer, configure a separate input device or distinct keys for each player, choose **Splitscreen Multiplayer**, and press each device's fire control to join.
+
+Gamepads by default: right trigger accelerates, left trigger brakes, **A** uses the power-up, **B** looks back, the left shoulder button is nitro, the right one skids, **Back** calls a rescue, **Start** pauses, up on the D-pad changes the camera, and the right stick looks around.
 
 ## Build from source
 

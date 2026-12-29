@@ -2,7 +2,7 @@
 <!-- Generated with script from SVN rev 17016 -->
 <track  name           = "Northern Resort"
         version        = "7"
-        groups         = "standard"
+        groups         = "standard minkowski"
         designer       = "Canis Lupus"
         music          = "Snowy.music"
         screenshot     = "sshot-mountain.jpg"

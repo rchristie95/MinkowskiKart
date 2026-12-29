@@ -18,6 +18,7 @@ typedef curl_off_t progress_t;
 typedef double progress_t;
 #endif
 
+#include "online/hosted_service.hpp"
 #include "online/http_request.hpp"
 #include "online/http_response_buffer.hpp"
 #include "io/file_manager.hpp"
@@ -170,6 +171,18 @@ size_t curlWriteCallback(void *contents, size_t size,
 // ----------------------------------------------------------------------------
 void Online::HTTPRequest::operation()
 {
+    // Requests that are executed directly don't pass the check of the request
+    // manager. (With a service the last sign-out is still sent after the
+    // player has switched the internet off.)
+    if (!HOSTED_SERVICE_AVAILABLE && UserConfigParams::m_internet_status ==
+        RequestManager::IPERM_NOT_ALLOWED)
+    {
+        Log::warn("HTTPRequest", "Internet connections are not allowed.");
+        m_result_code = CURLE_COULDNT_CONNECT;
+        setProgress(-1.0f);
+        return;
+    }
+
     CURL* curl_session = curl_easy_init();
     if (!curl_session)
     {

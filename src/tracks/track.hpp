@@ -127,6 +127,10 @@ private:
     /* Gravity to be used for this track. */
     float                    m_gravity;
 
+    /** Speed for which wide jumps were built, or 0. Light can be slower than
+     *  that, see Kart::getJumpFactor. */
+    float                    m_jump_speed;
+
     /** Friction to be used for the track. */
     float                    m_friction;
 
@@ -530,6 +534,8 @@ public:
                                                   {m_music.push_back(mi);     }
     // ------------------------------------------------------------------------
     float              getGravity        () const {return m_gravity;          }
+    // ------------------------------------------------------------------------
+    float              getJumpSpeed      () const {return m_jump_speed;       }
     // ------------------------------------------------------------------------
     /** Returns the version of the .track file. */
     int                getVersion        () const {return m_version;          }

@@ -21,11 +21,13 @@
 
 #include "items/asteroid.hpp"
 
+#include "achievements/achievements_status.hpp"
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
 #include "graphics/camera/camera_normal.hpp"
 #include "graphics/delayed_hit_effect.hpp"
 #include "graphics/explosion.hpp"
+#include "graphics/flash_scale.hpp"
 #include "graphics/glow_mesh.hpp"
 #include "graphics/hit_sfx.hpp"
 #include "graphics/irr_driver.hpp"
@@ -44,12 +46,14 @@
 #include "io/file_manager.hpp"
 #include "io/xml_node.hpp"
 #include "karts/abstract_kart.hpp"
+#include "karts/controller/controller.hpp"
 #include "items/projectile_manager.hpp"
 #include "karts/explosion_animation.hpp"
 #include "modes/linear_world.hpp"
 #include "modes/world.hpp"
 #include "network/network_string.hpp"
 #include "physics/triangle_mesh.hpp"
+#include "race/race_manager.hpp"
 #include "relativity/relativity_math.hpp"
 #include "relativity/spacetime_field.hpp"
 #include "tracks/drive_graph.hpp"
@@ -58,6 +62,7 @@
 #include "tracks/track.hpp"
 #include "utils/constants.hpp"
 #include "utils/random_generator.hpp"
+#include "utils/test_env.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -132,12 +137,6 @@ static bool findTrack(const btVector3& from, const btVector3& to, Vec3* point)
 }   // findTrack
 
 #ifndef SERVER_ONLY
-// Mesh flung from the explosion. velociraptor.spm was converted from the
-// source .glb (which STK can't load) and normalised to unit size, so
-// RAPTOR_SCALE reads directly as the creature's length in metres.
-static const char* RAPTOR_MODEL = "velociraptor.spm";
-static const float RAPTOR_SCALE = 3.0f;   // ~3 m raptor (clearly readable)
-static const int   RAPTOR_COUNT = 2;
 static const char* ROCK_MODEL = "asteroid-meshy.spm";
 static const int   ROCK_COUNT = 9;
 /** A ring of light runs along the road, this far and in this time. */
@@ -154,9 +153,10 @@ inline float frand() { return (float)rand() / (float)RAND_MAX; }   // 0..1
 
 /** Layered impact effect for the asteroid landing: a brief white-hot
  *  procedural flash, the warm fireball, a rising mushroom cloud (a narrow stem
- *  plus a billowing cap spawned above it), and two meshes flung from the blast
- *  that tumble through the air and vanish on ground contact. Owns its particle
- *  emitters and mesh nodes and tears them all down once everything has faded.
+ *  plus a billowing cap spawned above it), and pieces of rock flung from the
+ *  blast that tumble through the air and vanish on ground contact. Owns its
+ *  particle emitters and mesh nodes and tears them all down once everything has
+ *  faded.
  *  Lifecycle modeled on graphics/explosion.cpp. Purely visual (client-side):
  *  the props have no gameplay collision, so non-deterministic randomness is
  *  fine. */
@@ -227,51 +227,6 @@ private:
         m_emitters.push_back(e);
     }
 
-    /** Flings RAPTOR_COUNT meshes up and out from the blast, two of them in
-     *  roughly opposite directions, each spinning on all axes. */
-    void spawnProps(const Vec3& coord)
-    {
-        scene::IMesh* mesh = irr_driver->getMesh(
-            file_manager->getAsset(FileManager::MODEL, RAPTOR_MODEL));
-        if (!mesh)
-            return;
-        for (int i = 0; i < RAPTOR_COUNT; i++)
-        {
-            scene::ISceneNode* node =
-                irr_driver->addMesh(mesh, "asteroid_raptor");
-            if (!node)
-                continue;
-            node->setScale(core::vector3df(RAPTOR_SCALE));
-
-            FlyingProp p;
-            p.node     = node;
-            p.pos      = coord.toIrrVector() + toWorld(0.0f, 1.2f, 0.0f);
-            // Launch up and outward in opposite-ish headings so the two
-            // raptors arc out of the smoke column to either side, tumbling,
-            // before falling back to the ground.
-            float side  = (i % 2 == 0) ? 1.0f : -1.0f;
-            float yaw   = side * (1.1f + (frand() * 0.6f - 0.3f));   // radians
-            float horiz = 7.0f + frand() * 2.5f;                     // m/s out
-            p.vel = toWorld(sinf(yaw) * horiz, 11.5f + frand() * 2.5f,
-                            cosf(yaw) * horiz);
-            p.rot = core::vector3df(frand() * 360.0f, frand() * 360.0f,
-                                    frand() * 360.0f);
-            p.ang_vel = core::vector3df((frand() * 2.0f - 1.0f) * 520.0f,
-                                        (frand() * 2.0f - 1.0f) * 420.0f,
-                                        (frand() * 2.0f - 1.0f) * 600.0f);
-            p.age = 0.0f;
-            node->setPosition(p.pos);
-            node->setRotation(p.rot);
-            // Relativity-stationary (velocity 0): keeps the props un-warped and
-            // co-located with the rest of the (un-warped) explosion, and the
-            // explicit-0 override path is stable - not the noisy estimator that
-            // ghosted the raptors.
-            SP::setNodeRelativityVelocity(node,
-                                          core::vector3df(0.0f, 0.0f, 0.0f));
-            m_props.push_back(p);
-        }
-    }
-
     /** Pieces of the asteroid. */
     void spawnRocks(const Vec3& coord)
     {
@@ -299,6 +254,8 @@ private:
             p.age = 0.0f;
             node->setPosition(p.pos);
             node->setRotation(p.rot);
+            // At rest for the relativistic effects, like the rest of the
+            // explosion. Their velocity isn't estimated then, which is noisy.
             SP::setNodeRelativityVelocity(node,
                                           core::vector3df(0.0f, 0.0f, 0.0f));
             m_props.push_back(p);
@@ -337,7 +294,7 @@ private:
             m_glow.addRibbon(m_ribbon, (i == 0 ? 0.5f : 1.0f) * (1.0f - f));
         }
         const float flash = std::max(0.0f, 1.0f - m_glow_time / 0.3f) *
-            (UserConfigParams::m_reduce_flashing ? 0.4f : 1.0f);
+            getFlashScale();
         m_glow.addFlare(centre + up, 14.0f * flash, WHITE, flash, 0.3f);
         m_glow.end();
     }
@@ -374,6 +331,24 @@ private:
         }
     }
 
+    // Gamepads of players nearby
+    void rumble() const
+    {
+        const World* world = World::getWorld();
+        for (unsigned int i = 0;
+             i < RaceManager::get()->getNumLocalPlayers(); i++)
+        {
+            AbstractKart* kart = world ? world->getLocalPlayerKart(i) : NULL;
+            if (!kart || !kart->getController())
+                continue;
+            const float strength = 1.0f -
+                (kart->getXYZ() - m_coord).length() / SHAKE_DISTANCE;
+            if (strength > 0.0f)
+                kart->getController()->rumble(0.8f * strength,
+                                              0.4f * strength, 300);
+        }
+    }
+
 public:
     AsteroidImpact(const Vec3& coord, const Vec3& up)
         : HitSFX(coord, "asteriod_impact"), m_glow(1024), m_coord(coord),
@@ -381,6 +356,7 @@ public:
     {
         findDirections();
         CameraNormal::shakeAll(coord, SHAKE_DISTANCE);
+        rumble();
         if (RelativisticVFXManager::get())
             RelativisticVFXManager::get()->triggerLightEcho(coord);
         m_remaining_ticks = stk_config->time2Ticks(0.12f);
@@ -389,15 +365,14 @@ public:
 
         if (UserConfigParams::m_particles_effects > 1)
         {
-            add("asteroid_flash.xml",         coord);
+            if (!UserConfigParams::m_reduce_flashing)
+                add("asteroid_flash.xml",     coord);
             add("explosion_asteroid.xml",     coord);
             add("asteroid_mushroom_stem.xml", coord);
             // Cap forms a few metres up so it sits atop the rising stem.
             add("asteroid_mushroom_cap.xml",  coord + up * 3.2f);
         }
 
-        // Two raptors blasted out of the explosion, tumbling through the air.
-        spawnProps(coord);
         spawnRocks(coord);
     }
 
@@ -434,7 +409,7 @@ public:
                 e->getNode()->getEmitter()->setMaxParticlesPerSecond(0);
             }
         }
-        // Stay alive until the cloud has faded AND every raptor has landed, so
+        // Stay alive until the cloud has faded AND every rock has landed, so
         // none get popped out of the air on teardown.
         return m_total_ticks <= 0 && m_props.empty();
     }
@@ -497,6 +472,7 @@ void Asteroid::updateGraphics(float dt)
             std::max(1.0f, std::min(4.0f, 0.45f * height)), landing, up,
             opened + WAIT_TIME + time));
         m_has_wormhole_effect = true;
+        playDelayedSound("asteroid_portal", m_mouth, m_owner);
     }
     // Its images start when it comes out. It often lands before the light of
     // that arrives, so this must not wait until it is seen.
@@ -563,12 +539,15 @@ bool Asteroid::hit(AbstractKart* kart, PhysicalObject* obj)
         // scoring/achievements and track-object impulses. The oversized area
         // stun is applied separately so the asteroid's blast/stun radius is
         // much larger than the normal per-kart explosion radius.
+        const bool was_free = kart && !kart->getKartAnimation();
         explode(kart, obj, /*secondary_hits*/false);
         ExplosionAnimation* explosion = kart ?
             dynamic_cast<ExplosionAnimation*>(kart->getKartAnimation()) : NULL;
+        if (was_free && explosion)
+            countForAchievements(AchievementsStatus::ASTEROID_HIT, kart);
         if (explosion && kart == (AbstractKart*)m_target)
             explosion->throwBack();
-        static const bool log = getenv("MK_GIVE_POWERUP") != NULL;
+        static const bool log = testEnv("MK_GIVE_POWERUP") != NULL;
         if (log && m_target)
         {
             const AbstractKart* target = (const AbstractKart*)m_target;
@@ -620,7 +599,8 @@ void Asteroid::applyBigBlast(const AbstractKart* direct_hit)
             continue;
         if (pos.distance2(k->getXYZ()) > r2)
             continue;
-        ExplosionAnimation::create(k, pos, /*direct_hit*/true);
+        if (ExplosionAnimation::create(k, pos, /*direct_hit*/true))
+            countForAchievements(AchievementsStatus::ASTEROID_HIT, k);
     }
 }   // applyBigBlast
 
@@ -987,7 +967,7 @@ void Asteroid::search()
 void Asteroid::open()
 {
     m_open_ticks = m_ticks_since_thrown;
-    static const bool log = getenv("MK_GIVE_POWERUP") != NULL;
+    static const bool log = testEnv("MK_GIVE_POWERUP") != NULL;
     if (!log)
         return;
     if (!m_target)

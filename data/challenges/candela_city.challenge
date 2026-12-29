@@ -21,6 +21,4 @@
         <karts number="6"/>
         <requirements position="1"/>
     </easy>
-
-    <unlock kart="sara_the_racer"/>
 </challenge>

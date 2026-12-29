@@ -979,6 +979,10 @@ bool FileManager::checkAndCreateDirectoryP(const std::string &path)
  */
 void FileManager::checkAndCreateConfigDir()
 {
+#if defined(WIN32)
+    std::string old_root;
+#endif
+
     if(getenv("SUPERTUXKART_SAVEDIR") &&
         checkAndCreateDirectory(getenv("SUPERTUXKART_SAVEDIR")) )
     {
@@ -1008,7 +1012,9 @@ void FileManager::checkAndCreateConfigDir()
         else
             m_user_config_dir = ".";
 
-        m_user_config_dir += "/supertuxkart";
+        // The game used the folder of SuperTuxKart up to version 2.3
+        old_root = m_user_config_dir + "/supertuxkart/";
+        m_user_config_dir += "/MinkowskiKart";
 
 #elif defined(__APPLE__)
 
@@ -1089,6 +1095,10 @@ void FileManager::checkAndCreateConfigDir()
                   "falling back to '.'.", m_user_config_dir.c_str());
         m_user_config_dir = "./";
     }
+#if defined(WIN32)
+    else if (!old_root.empty())
+        copyUserFilesFrom(old_root);
+#endif
 
     if (m_stdout_dir.empty())
     {
@@ -1097,6 +1107,113 @@ void FileManager::checkAndCreateConfigDir()
 
     return;
 }   // checkAndCreateConfigDir
+
+#if defined(WIN32)
+// ----------------------------------------------------------------------------
+/** Copies the settings, players, highscores, grand prix, replays and add-ons
+ *  from the folder that this game once shared with SuperTuxKart. This happens
+ *  only once, when there are no files in the new folder yet, and only if this
+ *  game was the last one to write the old settings: SuperTuxKart drops the
+ *  settings it doesn't know. The old files are never changed.
+ *  \param old_root The old folder, with a '/' at the end.
+ */
+void FileManager::copyUserFilesFrom(const std::string &old_root)
+{
+    if (fileExists(m_user_config_dir + "players.xml") ||
+        fileExists(m_user_config_dir + "config.xml"))
+        return;
+
+    const std::string old_config = old_root + "config-0.10/";
+    FILE *f = FileUtils::fopenU8Path(old_config + "config.xml", "rb");
+    if (!f)
+        return;
+    std::string config;
+    char buffer[4096];
+    size_t n;
+    while ((n = fread(buffer, 1, sizeof(buffer), f)) > 0)
+        config.append(buffer, n);
+    fclose(f);
+    if (config.find("c_light_normal") == std::string::npos)
+        return;
+
+    Log::info("FileManager", "Copying user files from '%s' to '%s'.",
+              old_config.c_str(), m_user_config_dir.c_str());
+
+    // The add-ons are next to the config folder. Icons are only a cache.
+    const std::string old_addons = old_root + "addons/";
+    const std::string new_addons = m_user_config_dir + "../addons/";
+    copyDirectory(old_addons + "karts", new_addons + "karts");
+    copyDirectory(old_addons + "tracks", new_addons + "tracks");
+    copyDirectory(old_addons + "skins", new_addons + "skins");
+    if (fileExists(old_addons + "addons_installed.xml") &&
+        checkAndCreateDirectory(new_addons))
+    {
+        copyFile(old_addons + "addons_installed.xml",
+                 new_addons + "addons_installed.xml");
+    }
+
+    copyDirectory(old_config + "grandprix", m_user_config_dir + "grandprix");
+    copyDirectory(old_config + "replay", m_user_config_dir + "replay");
+
+    // First copy all files under another name. The names that are tested above
+    // appear at the very end, so an interrupted copy starts again.
+    std::vector<std::string> copied;
+    for (const char *name : { "highscore.xml", "input.xml",
+                              "server_config.xml", "players.xml",
+                              "config.xml" })
+    {
+        if (!fileExists(old_config + name))
+            continue;
+        const std::string target = m_user_config_dir + name;
+        if (copyFile(old_config + name, target + ".tmp"))
+            copied.push_back(target);
+        else
+        {
+            Log::error("FileManager", "Could not copy '%s%s'.",
+                       old_config.c_str(), name);
+        }
+    }
+    for (const std::string &target : copied)
+    {
+        if (!removeFile(target) ||
+            FileUtils::renameU8Path(target + ".tmp", target) != 0)
+        {
+            Log::error("FileManager", "Could not create '%s'.",
+                       target.c_str());
+        }
+    }
+}   // copyUserFilesFrom
+
+// ----------------------------------------------------------------------------
+/** Copies a directory with everything in it. Nothing happens if the source
+ *  does not exist.
+ *  \param source The directory to copy, without a '/' at the end.
+ *  \param target The new directory, without a '/' at the end. It is created
+ *         if necessary.
+ */
+void FileManager::copyDirectory(const std::string &source,
+                                const std::string &target)
+{
+    if (!isDirectory(source) || !checkAndCreateDirectoryP(target))
+        return;
+
+    std::set<std::string> files;
+    listFiles(files, source);
+    for (const std::string &name : files)
+    {
+        if (name == "." || name == "..")
+            continue;
+        const std::string from = source + "/" + name;
+        const std::string to   = target + "/" + name;
+        if (isDirectory(from))
+            copyDirectory(from, to);
+        else if (!copyFile(from, to))
+        {
+            Log::error("FileManager", "Could not copy '%s'.", from.c_str());
+        }
+    }
+}   // copyDirectory
+#endif
 
 // ----------------------------------------------------------------------------
 /** Creates the directories for the addons data. This will set m_addons_dir

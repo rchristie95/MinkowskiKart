@@ -41,6 +41,20 @@ using namespace irr::video;
 static const char ALL_TRACK_GROUPS_ID[] = "all";
 
 // -----------------------------------------------------------------------------
+/** Returns if a group has a track with eggs, otherwise its tab would be empty. */
+static bool hasTrackWithEggs(const std::string& group)
+{
+    for (int index : track_manager->getTracksInGroup(group))
+    {
+        const Track* track = track_manager->getTrack(index);
+        if (track->hasEasterEggs() && !track->isArena() && !track->isSoccer() &&
+            !track->isInternal())
+            return true;
+    }
+    return false;
+}   // hasTrackWithEggs
+
+// -----------------------------------------------------------------------------
 
 EasterEggScreen::EasterEggScreen() : Screen("easter_egg.stkgui")
 {
@@ -149,11 +163,12 @@ void EasterEggScreen::beforeAddingWidget()
     //I18N: track group name
     FOR_GETTEXT_ONLY( _("Add-Ons") )
 
-    // Add Minkowski Kart group first
+    // Add the featured group first
     for (int n=0; n<group_amount; n++)
     {
-        if (groups[n] == "minkowski") {
-            tabs->addTextChild( _("Minkowski Kart") , groups[n]);
+        if (groups[n] == "minkowski" && hasTrackWithEggs(groups[n])) {
+            //I18N: name of the tab with the best tracks or karts of the game
+            tabs->addTextChild( _("Featured") , groups[n]);
             break;
         }
     }
@@ -161,9 +176,10 @@ void EasterEggScreen::beforeAddingWidget()
     // Add other groups after
     for (int n=0; n<group_amount; n++)
     {
-        if (groups[n] == "minkowski") continue;
-        if (groups[n] == "standard") // Fix capitalization (#4622)
-            tabs->addTextChild( _("STK") , groups[n]);
+        if (groups[n] == "minkowski" || !hasTrackWithEggs(groups[n])) continue;
+        if (groups[n] == "standard")
+            //I18N: name of the tab with tracks or karts from SuperTuxKart
+            tabs->addTextChild( _("Classic") , groups[n]);
         else // Try to translate group names
             tabs->addTextChild( _(groups[n].c_str()) , groups[n]);
     } // for n<group_amount
@@ -193,8 +209,9 @@ void EasterEggScreen::init()
 
     RibbonWidget* tabs = this->getWidget<RibbonWidget>("trackgroups");
     assert( tabs != NULL );
+    // If the last group has no tab here, all tracks are shown
+    tabs->select(ALL_TRACK_GROUPS_ID, PLAYER_ID_GAME_MASTER);
     tabs->select(UserConfigParams::m_last_used_track_group, PLAYER_ID_GAME_MASTER);
-
 
     buildTrackList();
 

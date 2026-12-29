@@ -223,6 +223,11 @@ public:
     void                      explode(AbstractKart* kart, PhysicalObject* obj=NULL,
                                       bool secondary_hits=true);
     unsigned int              getOwnerId();
+    void                      countForAchievements(unsigned int data,
+                                  const AbstractKart* kart_hit) const;
+    static void               playDelayedSound(const char* name,
+                                  const Vec3& position,
+                                  const AbstractKart* owner);
     // ------------------------------------------------------------------------
     /** Returns if this flyable has an animation playing (e.g. cannon). */
     bool hasAnimation() const { return m_animation != NULL;  }

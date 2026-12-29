@@ -509,6 +509,33 @@ namespace UserConfigParams
     PARAM_PREFIX BoolUserConfigParam          m_reduce_flashing
             PARAM_DEFAULT(  BoolUserConfigParam(false, "reduce-flashing",
             &m_race_setup_group, "Soften bright flashes, e.g. when hit by a photon.") );
+
+    // ---- Accessibility and comfort
+    PARAM_PREFIX GroupUserConfigParam         m_accessibility_group
+            PARAM_DEFAULT( GroupUserConfigParam("Accessibility",
+                           "Comfort for people who get motion sick or are "
+                           "sensitive to light.") );
+    PARAM_PREFIX BoolUserConfigParam          m_accessibility_asked
+            PARAM_DEFAULT(  BoolUserConfigParam(false, "accessibility-asked",
+            &m_accessibility_group, "If the player was asked at the first start "
+            "whether flashes and distortions should be reduced.") );
+    PARAM_PREFIX IntUserConfigParam           m_camera_shake
+            PARAM_DEFAULT(  IntUserConfigParam(100, "camera-shake",
+            &m_accessibility_group, "How much impacts shake the camera, 0 to 100.") );
+    PARAM_PREFIX IntUserConfigParam           m_lens_strength
+            PARAM_DEFAULT(  IntUserConfigParam(100, "lens-strength",
+            &m_accessibility_group, "How much black holes, wormholes, warp bubbles "
+            "and waves distort the picture, 0 to 100.") );
+    PARAM_PREFIX BoolUserConfigParam          m_steady_camera
+            PARAM_DEFAULT(  BoolUserConfigParam(false, "steady-camera",
+            &m_accessibility_group, "Filter bumps and rolls out of the camera.") );
+    PARAM_PREFIX BoolUserConfigParam          m_black_hole_inside_view
+            PARAM_DEFAULT(  BoolUserConfigParam(true, "black-hole-inside-view",
+            &m_accessibility_group, "If the camera follows the kart into a black "
+            "hole. Otherwise it stands still outside.") );
+    PARAM_PREFIX IntUserConfigParam           m_rumble_strength
+            PARAM_DEFAULT(  IntUserConfigParam(100, "rumble-strength",
+            &m_accessibility_group, "Strength of the vibration of gamepads, 0 to 100.") );
     PARAM_PREFIX BoolUserConfigParam          m_photo_finish
             PARAM_DEFAULT(  BoolUserConfigParam(true, "photo-finish",
             &m_race_setup_group, "Show the finish again in slow motion.") );
@@ -721,6 +748,27 @@ namespace UserConfigParams
         PARAM_DEFAULT(IntUserConfigParam(512, "max_texture_size",
         &m_video_group, "Max texture size when high definition textures are "
                         "disabled"));
+    PARAM_PREFIX IntUserConfigParam         m_gfx_auto_version
+        PARAM_DEFAULT(IntUserConfigParam(0, "gfx_auto_version",
+        &m_video_group, "Automatic choice of the graphics settings: -1 = at the "
+                        "next start, 0 = the player chose them, 1 = chosen for "
+                        "the graphics card, 2 = also adjusted after a race."));
+    PARAM_PREFIX IntUserConfigParam         m_gfx_auto_pixels
+        PARAM_DEFAULT(IntUserConfigParam(0, "gfx_auto_pixels",
+        &m_video_group, "Number of pixels to draw, from which the render scale "
+                        "(scale_rtts_factor) is chosen if the resolution changes. "
+                        "0 if the player chose the scale."));
+    PARAM_PREFIX StringUserConfigParam      m_gfx_auto_device
+        PARAM_DEFAULT(StringUserConfigParam("", "gfx_auto_device",
+        &m_video_group, "Graphics card for which the settings were chosen."));
+    PARAM_PREFIX IntUserConfigParam         m_shader_quality
+        PARAM_DEFAULT(IntUserConfigParam(2, "shader_quality",
+        &m_video_group, "Number of samples of screen effects and size of "
+                        "triangles: 0 = low, 1 = medium, 2 = high"));
+    PARAM_PREFIX StringUserConfigParam      m_vk_device_name
+        PARAM_DEFAULT(StringUserConfigParam("", "vk_device_name",
+        &m_video_group, "Part of the name of the graphics card to use with "
+                        "Vulkan, empty for the fastest one."));
     PARAM_PREFIX BoolUserConfigParam        m_ssr
         PARAM_DEFAULT(BoolUserConfigParam(true, "ssr",
         &m_video_group, "Enable screen space reflection"));
@@ -922,29 +970,18 @@ namespace UserConfigParams
         "Last 5 IP addresses that user entered",
         {{ "server-address", "address", "last-connection" }}, {}));
 
-    // Keep the upstream STK STUN pool for public address discovery. This
-    // service is independent from the custom gameplay wire protocol.
+    // No servers by default: a public address is only needed for games in the
+    // internet, and those need servers of our own (see hosted_service.hpp).
     PARAM_PREFIX StringToUIntUserConfigParam m_stun_servers_v4
         PARAM_DEFAULT(StringToUIntUserConfigParam("ipv4-stun-servers",
         "The stun servers that will be used to know the public address "
-        "(ipv4 only) with port", {{ "stun-server", "address", "ping" }},
-            {
-                 { "stunv4.linuxreviews.org:3478", 0u },
-                 { "stunv4.7.supertuxkart.net:3478", 0u },
-                 { "stunv4.8.supertuxkart.net:3478", 0u }
-             }
-         ));
+        "(ipv4 only) with port", {{ "stun-server", "address", "ping" }}, {}));
 
     PARAM_PREFIX StringToUIntUserConfigParam m_stun_servers
         PARAM_DEFAULT(StringToUIntUserConfigParam("ipv6-stun-servers",
         "The stun servers that will be used to know the public address "
         "(including ipv6) with port", {{ "stun-server", "address", "ping" }},
-            {
-                 { "stun.linuxreviews.org:3478", 0u },
-                 { "stun.supertuxkart.net:3478", 0u },
-                 { "stun.stunprotocol.org:3478", 0u }
-             }
-         ));
+        {}));
 
     PARAM_PREFIX GroupUserConfigParam  m_network_group
         PARAM_DEFAULT(GroupUserConfigParam("Network", "Network Settings"));
@@ -1317,7 +1354,7 @@ namespace UserConfigParams
                            "Last selected track group") );
 
     PARAM_PREFIX StringUserConfigParam m_discord_client_id
-            PARAM_DEFAULT( StringUserConfigParam("817760324983324753", "discord_client_id",
+            PARAM_DEFAULT( StringUserConfigParam("-1", "discord_client_id",
                            "Discord Client ID (Set to -1 to disable)") );
 
     PARAM_PREFIX BoolUserConfigParam m_rich_presence_debug
@@ -1390,7 +1427,7 @@ namespace UserConfigParams
     // ---- Internet related
 
     PARAM_PREFIX IntUserConfigParam        m_internet_status
-            PARAM_DEFAULT(  IntUserConfigParam(0, "enable_internet",
+            PARAM_DEFAULT(  IntUserConfigParam(2, "enable_internet",
                                                "Status of internet: 0 user "
                                                "wasn't asked, 1: allowed, 2: "
                                                "not allowed") );

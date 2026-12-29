@@ -30,9 +30,15 @@ models by Jean-Manuel Clémençon, scene by Marianne Gagnon
     
     except Gnu (GPL) by Benjamin Arnaudet and Nolok by Cheleb (CC-BY-SA 3.0)
 
-Spaceship_engine.ogg
+spaceship_engine.ogg, spaceship_engine_short.ogg (cut from spaceship_engine.ogg)
     by Marianne Gagnon
     released under CC-BY-SA 3.0
     based on CC0 sounds by Heigh-hoo and scarbelly25
         http://www.freesound.org/people/scarbelly25/sounds/33943/
         http://www.freesound.org/people/Heigh-hoo/sounds/63259/
+
+button.ogg
+    made for Minkowski Kart in 2026
+    licence: to be stated by the owner of Minkowski Kart
+    computed from sines and noise by tools/generate_sfx.py, without any recording.
+    The script was written by Claude, an AI model of Anthropic, for this project.

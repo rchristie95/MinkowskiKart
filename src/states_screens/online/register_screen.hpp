@@ -40,6 +40,7 @@ private:
     void makeEntryFieldsVisible();
     void handleLocalName(const irr::core::stringw &local_name);
     void doRegister();
+    bool isFirstStart() const;
     void init() OVERRIDE;
     RegisterScreen();
 
@@ -75,7 +76,7 @@ private:
 public:
 
     /** \brief implement callback from parent class GUIEngine::Screen */
-    virtual void loadedFromFile() OVERRIDE {};
+    virtual void loadedFromFile() OVERRIDE;
     virtual void onUpdate(float dt) OVERRIDE;
     virtual bool onEscapePressed() OVERRIDE;
     virtual void onDialogClose() OVERRIDE;
@@ -89,6 +90,12 @@ public:
     virtual void eventCallback(GUIEngine::Widget* widget,
                                const std::string& name,
                                const int playerID) OVERRIDE;
+
+    virtual GUIEngine::EventPropagation filterActions(PlayerAction action,
+        int deviceID,
+        const unsigned int value,
+        Input::InputType type,
+        int playerId) OVERRIDE;
 
     // ------------------------------------------------------------------------
     /** Set the parent screen. */

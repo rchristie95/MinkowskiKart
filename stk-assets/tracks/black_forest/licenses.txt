@@ -382,3 +382,8 @@ Copyright:
  Copyright ???? Secretlondon
  Copyright ???? Buffbill84
 License: CC-BY-SA 3.0
+
+Files: forest_startFlag.jpg
+Copyright: see the list above; changed by Robson Christie, 2026
+License: as in the list above
+Comment: Two light cones instead of the logo of SuperTuxKart, December 2026.

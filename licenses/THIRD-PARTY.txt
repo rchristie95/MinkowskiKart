@@ -1,0 +1,328 @@
+Minkowski Kart: software of others and its licences
+===================================================
+
+Minkowski Kart is free software under the GNU General Public License, version 3 or
+later (file COPYING). It is a modified version of SuperTuxKart
+(https://github.com/supertuxkart/stk-code) and contains the software listed here.
+Pictures, models, music and sounds are not in this list: see ATTRIBUTION.md, and the
+licence files in the folders data and stk-assets.
+
+The texts are in this folder (licenses) and in licenses/components. Texts that all
+components with the same licence share:
+  COPYING (next to the game)            GNU General Public License 3
+  GPL-2.0.txt                           GNU General Public License 2
+  LGPL-2.0.txt                          GNU Library General Public License 2
+  Apache-2.0.txt                        Apache License 2.0
+  MIT.txt                               MIT License, without a copyright line
+  MPL-2.0.txt                           Mozilla Public License 2.0
+  OFL-1.1.txt                           SIL Open Font License 1.1
+  CC0-1.0.txt, CC-BY-3.0.txt, CC-BY-4.0.txt, CC-BY-SA-3.0.html, CC-BY-SA-4.0.html
+                                        Creative Commons licences
+
+
+Notices that must be shown
+--------------------------
+
+This software is based in part on the work of the Independent JPEG Group.
+
+Portions of this software are copyright (c) 2022 The FreeType Project
+(www.freetype.org). All rights reserved.
+
+Uses Jimenez's MLAA. Copyright (C) 2010 by Jorge Jimenez, Belen Masia,
+Jose I. Echevarria, Fernando Navarro and Diego Gutierrez.
+
+OpenRelativity: Copyright (c) 2013 Massachusetts Institute of Technology, MIT License.
+
+
+1. Libraries that come as files next to the program (Windows)
+-------------------------------------------------------------
+
+The DLLs are from https://github.com/supertuxkart/dependencies. The versions are those
+found in the archive "1.4" for 64 bit; builds made on GitHub use the archive "preview".
+
+OpenAL Soft 1.22.2 (OpenAL32.dll)
+  Copyright: Chris Robinson and others
+  Licence:   GNU Library General Public License 2 or later; parts BSD 3-Clause
+  Texts:     LGPL-2.0.txt, components/openal-soft-BSD-3Clause.txt
+  Source:    https://github.com/kcat/openal-soft, release 1.22.2
+  You may replace this file with your own build of the library.
+
+SDL 2.24.1 (SDL2.dll)
+  Copyright: (C) 1997-2022 Sam Lantinga; HIDAPI: Alan Ott, Signal 11 Software
+  Licence:   zlib; HIDAPI: BSD 3-Clause (one of its choices)
+  Texts:     components/sdl2.txt, components/sdl2-hidapi.txt, components/sdl2-yuv2rgb.txt
+  Source:    https://github.com/libsdl-org/SDL
+
+curl 7.85.0 (libcurl.dll)
+  Copyright: (c) 1996-2022 Daniel Stenberg and many contributors
+  Licence:   curl licence (like MIT)
+  Text:      components/curl.txt
+  Source:    https://github.com/curl/curl
+
+FreeType 2.12.1 (libfreetype.dll)
+  Copyright: (c) 2000-2022 The FreeType Project
+  Licence:   FreeType License (FTL)
+  Texts:     components/freetype.txt, components/freetype-FTL.txt
+  Source:    https://freetype.org
+
+HarfBuzz 5.1.0 (libharfbuzz.dll)
+  Copyright: Google, Red Hat, Behdad Esfahbod and others, named in the text
+  Licence:   "Old MIT"
+  Texts:     components/harfbuzz.txt, components/harfbuzz-ms-use.txt
+  Source:    https://github.com/harfbuzz/harfbuzz
+
+libjpeg-turbo 2.1.4 (libjpeg-62.dll, libturbojpeg.dll)
+  Copyright: (C) 2009-2022 D. R. Commander, (C) 2015 Viktor Szathmáry,
+             (C) 1991-2020 Thomas G. Lane, Guido Vollbeding, and others
+  Licence:   IJG licence, BSD 3-Clause, zlib
+  Texts:     components/libjpeg-turbo.txt, components/libjpeg-turbo-README.ijg.txt
+  Source:    https://github.com/libjpeg-turbo/libjpeg-turbo
+
+Mbed TLS 3.2.1 (libmbedtls.dll, libmbedcrypto.dll, libmbedx509.dll)
+  Copyright: The Mbed TLS Contributors
+  Licence:   Apache License 2.0
+  Text:      Apache-2.0.txt
+  Source:    https://github.com/Mbed-TLS/mbedtls
+
+libogg 1.3.5 (libogg.dll)
+  Copyright: (c) 2002 Xiph.org Foundation
+  Licence:   BSD 3-Clause
+  Text:      components/libogg.txt
+  Source:    https://github.com/xiph/ogg
+
+libvorbis 1.3.7 (libvorbis.dll, libvorbisenc.dll, libvorbisfile.dll)
+  Copyright: (c) 2002-2020 Xiph.org Foundation
+  Licence:   BSD 3-Clause
+  Text:      components/libvorbis.txt
+  Source:    https://github.com/xiph/vorbis
+
+libpng 1.6.38 (libpng16.dll)
+  Copyright: PNG Reference Library Authors, Cosmin Truta, Glenn Randers-Pehrson and
+             others, named in the text
+  Licence:   PNG Reference Library License 2
+  Text:      components/libpng.txt
+  Source:    https://github.com/pnggroup/libpng
+
+zlib 1.2.12 (libzlib.dll)
+  Copyright: (C) 1995-2022 Jean-loup Gailly and Mark Adler
+  Licence:   zlib
+  Text:      components/zlib-README.txt
+  Source:    https://zlib.net
+
+SQLite 3.38.2 (libsqlite3.dll)
+  Author:    D. Richard Hipp and others
+  Licence:   public domain
+  Source:    https://sqlite.org
+
+libvpx 1.12.0 (libvpx.dll)
+  Copyright: (c) 2010 The WebM Project authors
+  Licence:   BSD 3-Clause, with a separate grant of patent rights
+  Text:      components/libvpx.txt
+  Patents:   https://github.com/webmproject/libvpx/blob/v1.12.0/PATENTS
+  Source:    https://github.com/webmproject/libvpx
+
+libopenglrecorder 0.1.0 (libopenglrecorder.dll)
+  Copyright: (c) 2017 libopenglrecorder contributors
+  Licence:   BSD 3-Clause
+  Text:      https://github.com/Benau/libopenglrecorder/blob/master/LICENSE
+  Source:    https://github.com/Benau/libopenglrecorder
+
+astcenc, the ASTC encoder of Arm (libastcenc.dll)
+  Copyright: 2011-2022 Arm Limited
+  Licence:   Apache License 2.0
+  Text:      components/astc-encoder.txt
+  Source:    https://github.com/ARM-software/astc-encoder
+
+shaderc, with glslang and SPIRV-Tools inside (shaderc.dll)
+  Copyright: Google Inc.; 3Dlabs Inc. Ltd., LunarG, Inc., The Khronos Group Inc., the
+             ANGLE Project Authors and others, named in the texts
+  Licence:   Apache License 2.0; glslang: BSD, MIT and Apache licences, and GPL 3 with
+             the Bison exception
+  Texts:     components/shaderc.txt, components/glslang.txt, components/spirv-tools.txt
+  Source:    https://github.com/google/shaderc
+
+LLVM runtime (libc++.dll, libunwind.dll)
+  Copyright: the LLVM Project contributors
+  Licence:   Apache License 2.0 with LLVM exceptions
+  Text:      components/llvm.txt
+  Source:    https://github.com/mstorsjo/llvm-mingw, https://github.com/llvm/llvm-project
+
+mingw-w64 runtime and winpthreads (inside of the program; libwinpthread-1.dll)
+  Copyright: the mingw-w64 project and others, named in the texts
+  Licence:   MIT, BSD, Zope Public License and public domain
+  Texts:     components/mingw-w64-runtime.txt, components/winpthreads.txt
+  Source:    https://www.mingw-w64.org
+
+GCC runtime, libstdc++ and libgcc (inside of the program if it was built with GCC)
+  Copyright: Free Software Foundation, Inc.
+  Licence:   GPL 3 or later with the GCC Runtime Library Exception 3.1
+  Texts:     COPYING, GCC-RUNTIME-EXCEPTION-3.1.txt
+  Source:    https://gcc.gnu.org
+
+
+2. Software inside of the program
+---------------------------------
+
+SuperTuxKart
+  Copyright: the SuperTuxKart team, named in the source files and in data/CREDITS
+  Licence:   GPL 3 or later
+  Text:      COPYING
+  Source:    https://github.com/supertuxkart/stk-code
+  Changed for Minkowski Kart by Robson Christie since April 2026.
+  Some files of the renderer: MIT, components/ge-math-headers.txt
+
+OpenRelativity (numbers and code for the colour shift)
+  Copyright: (c) 2013 Massachusetts Institute of Technology
+  Licence:   MIT
+  Texts:     OpenRelativity-MIT.txt, MIT.txt
+  Source:    https://github.com/MITGameLab/OpenRelativity
+
+AngelScript 2.35.1
+  Copyright: (c) 2003-2021 Andreas Jonsson
+  Licence:   zlib
+  Text:      components/angelscript.txt
+  Source:    https://www.angelcode.com/angelscript/
+
+Bullet Physics 2.79 (changed)
+  Copyright: (c) 2003-2010 Erwin Coumans, and others
+  Licence:   zlib
+  Texts:     components/bullet.txt, components/bullet-btKart.txt
+  Source:    https://github.com/bulletphysics/bullet3
+
+ENet 1.3.14 (changed)
+  Copyright: (c) 2002-2019 Lee Salzman
+  Licence:   MIT
+  Text:      components/enet.txt
+  Source:    https://github.com/lsalzman/enet
+
+Irrlicht Engine 1.8.0 (changed)
+  Copyright: (C) 2002-2012 Nikolaus Gebhardt, and others
+  Licence:   zlib
+  Text:      components/irrlicht.txt
+  Source:    https://irrlicht.sourceforge.io
+
+libsquish
+  Copyright: (c) 2006 Simon Brown
+  Licence:   MIT
+  Text:      components/libsquish.txt
+
+mcpp
+  Copyright: (c) 1998, 2002-2008 Kiyoshi Matsui
+  Licence:   BSD 2-Clause
+  Text:      components/mcpp.txt
+
+SheenBidi
+  Copyright: (C) 2014-2019 Muhammad Tayyab Akram
+  Licence:   Apache License 2.0
+  Text:      Apache-2.0.txt
+  Source:    https://github.com/Tehreer/SheenBidi
+
+SIMDe
+  Copyright: (c) 2017 Evan Nemerson, and others
+  Licence:   MIT, parts CC0
+  Texts:     components/simde.txt, CC0-1.0.txt
+  Source:    https://github.com/simd-everywhere/simde
+
+tinygettext
+  Copyright: (c) 2004-2016 Ingo Ruhnke and others, named in the text
+  Licence:   zlib
+  Text:      components/tinygettext.txt
+  Source:    https://github.com/tinygettext/tinygettext
+
+Mipmap and SIMD code
+  Copyright: (c) 2008-2017 Alexis Naveros, (C) 2007 Julien Pommier, (C) 2008 José Fonseca
+  Licence:   zlib, one part MIT
+  Text:      components/mipmap.txt
+
+Vulkan Memory Allocator 3.0.1
+  Copyright: (c) 2017-2022 Advanced Micro Devices, Inc.
+  Licence:   MIT
+  Text:      components/vulkan-memory-allocator.txt
+  Source:    https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator
+
+bc7e
+  Copyright: (C) 2018-2020 Binomial LLC
+  Licence:   Apache License 2.0
+  Text:      Apache-2.0.txt
+  Source:    https://github.com/BinomialLLC/bc7e
+
+Loaders made with glad 2, headers of OpenGL and Vulkan
+  Copyright: (c) 2008-2025 The Khronos Group Inc.; glad: David Herberth
+  Licence:   Apache License 2.0 and MIT; the code that glad writes: WTFPL or CC0
+  Texts:     Apache-2.0.txt, CC0-1.0.txt, components/khrplatform.txt
+  Source:    https://github.com/Dav1dde/glad
+
+wiiuse (Wii remotes; only in some builds)
+  Copyright: 2006-2007 Michael Laforest, and others
+  Licence:   GPL 3 or later
+  Texts:     components/wiiuse.txt, COPYING
+  Source:    https://github.com/wiiuse/wiiuse
+
+UTF8-CPP
+  Copyright: 2006 Nemanja Trifunovic
+  Licence:   Boost Software License 1.0
+  Text:      components/utf8-cpp.txt
+  Source:    https://github.com/nemtrif/utfcpp
+
+Simplex noise
+  Copyright: (C) 2011 Ashima Arts, (C) 2011-2015 Lauri Kasanen
+  Licence:   MIT
+  Text:      components/simplex-noise.txt
+
+
+3. Shaders, fonts and data
+--------------------------
+
+MLAA (data/shaders)
+  Copyright: (C) 2010 Jorge Jimenez, Belen Masia, Jose I. Echevarria, Fernando Navarro,
+             Diego Gutierrez, (C) 2011 Lauri Kasanen
+  Licence:   BSD 2-Clause with a notice, shown above
+  Text:      components/mlaa.txt
+
+Google Filament (parts of the shaders for light and shadow)
+  Copyright: The Android Open Source Project
+  Licence:   Apache License 2.0. The parts were changed for SuperTuxKart.
+  Text:      Apache-2.0.txt
+  Source:    https://github.com/google/filament
+
+Fonts: Cantarell, Sigmar One, Noto, Inter UI
+  Licence:   SIL Open Font License 1.1
+  Text:      OFL-1.1.txt; authors: data/ttf/LICENSE, data/skins/cartoon/licenses.txt
+
+Font: WenQuanYi Micro Hei
+  Copyright: (C) 2008-2009 The WenQuanYi Project Board of Trustees, (C) 2007 Google
+  Licence:   Apache License 2.0, or GPL 3 with font embedding exception
+  Text:      Apache-2.0.txt, COPYING
+
+Root certificates (data/cacert.pem)
+  Author:    Mozilla
+  Licence:   Mozilla Public License 2.0
+  Text:      MPL-2.0.txt
+  Source:    https://curl.se/docs/caextract.html
+
+Thai dictionary (data/thaidict.txt)
+  Copyright: (C) 2016 and later: Unicode, Inc. and others, (c) 2006-2015 International
+             Business Machines Corporation, Apple Inc., and others
+  Licence:   Unicode and ICU licences
+  Text:      Unicode-ICU.txt
+
+Map data of the track "Lorentz Ring"
+  Copyright: (c) OpenStreetMap contributors
+  Licence:   Open Database License (ODbL) 1.0
+  Text:      https://opendatacommons.org/licenses/odbl/1-0/
+  Source:    https://www.openstreetmap.org/copyright
+
+
+4. Only in versions for other systems
+-------------------------------------
+
+MojoAL (Apple)             (c) 2018-2023 Ryan C. Gordon, zlib: components/mojoal.txt
+libsamplerate (Apple)      (c) 2012-2016 Erik de Castro Lopo, BSD 2-Clause:
+                           components/libsamplerate.txt
+dnsc (Cygwin, Switch)      (c) 2008-2015 William Ahern, MIT: components/dnsc.txt
+ifaddrs (Android)          (c) 2011 The WebRTC project authors, BSD 3-Clause:
+                           components/ifaddrs.txt
+libadrenotools (Android)   (c) 2021 Billy Laws, BSD 2-Clause:
+                           components/libadrenotools.txt, components/linkernsbypass.txt
+MoltenVK header (Apple)    (c) 2015-2023 The Brenwill Workshop Ltd., Apache License 2.0:
+                           Apache-2.0.txt

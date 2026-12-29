@@ -103,6 +103,15 @@ enum GEVulkanPipelineType : unsigned
     GVPT_GLOW,
 };
 
+// Bits of the push constant of displace_color.frag
+enum GEDisplaceColorFlags : uint32_t
+{
+    // The displace mask was drawn in this frame
+    GDCF_DISPLACE = 1,
+    // Objects were drawn into the glow attachment in this frame
+    GDCF_GLOW = 2,
+};
+
 struct GEMaterial;
 
 struct PipelineSettings
@@ -242,6 +251,21 @@ private:
     // dynamic offset in renderPipeline for GVPT_SHADOW).
     unsigned m_shadow_cascade;
 
+    // False if the shader would ignore the sun shadow map of this frame, see
+    // updateSunShadowCamera
+    bool m_shadow_visible;
+
+    // If the pipelines were created for a depth prepass
+    bool m_depth_prepass;
+
+    // Frames drawn with the complete displace_color pipeline, see
+    // renderDisplaceColor
+    unsigned m_displace_color_frames;
+
+    // ------------------------------------------------------------------------
+    static bool hasSpacetimeEffects(const GEVulkanCameraUBO& ubo);
+    // ------------------------------------------------------------------------
+    bool useDepthPrepass() const;
     // ------------------------------------------------------------------------
     void createAllPipelines(GEVulkanDriver* vk);
     // ------------------------------------------------------------------------
@@ -341,7 +365,7 @@ public:
     void uploadDynamicData(GEVulkanDriver* vk, GEVulkanCameraSceneNode* cam,
                            VkCommandBuffer custom_cmd = VK_NULL_HANDLE);
     // ------------------------------------------------------------------------
-    bool doDepthOnlyRenderingFirst();
+    bool doDepthOnlyRenderingFirst() const          { return m_depth_prepass; }
     // ------------------------------------------------------------------------
     void bindAllMaterials(VkCommandBuffer cmd);
     // ------------------------------------------------------------------------
@@ -359,11 +383,12 @@ public:
     // ------------------------------------------------------------------------
     void renderDeferredConvertColor(GEVulkanDriver* vk, VkCommandBuffer cmd);
     // ------------------------------------------------------------------------
+    // flags is a combination of GEDisplaceColorFlags
     void renderDisplaceColor(GEVulkanDriver* vk, VkCommandBuffer cmd,
-                             VkBool32 has_displace);
+                             GEVulkanCameraSceneNode* cam, uint32_t flags);
     // ------------------------------------------------------------------------
     // Renders the sun shadow map (own render pass, recorded before the main
-    // render pass begins). No-op when shadows are disabled.
+    // render pass begins). No-op when shadows are disabled or faded out.
     void renderShadowMap(GEVulkanDriver* vk, VkCommandBuffer cmd);
     // ------------------------------------------------------------------------
     // True if any visible batch contains a glowing node this frame.

@@ -14,6 +14,7 @@
 
 #include "graphics/camera/camera.hpp"
 #include "graphics/central_settings.hpp"
+#include "graphics/flash_scale.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/light.hpp"
 #include "graphics/sp/sp_base.hpp"
@@ -95,7 +96,7 @@ bool LightEcho::update()
     const float fade = 1.0f - detour / (2.0f * RADIUS);
     // The surfaces are darker in the lighting model of OpenGL
     const float energy =
-        ENERGY * (CVS->isGLSL() ? 3.0f : 1.0f) * fade * fade;
+        ENERGY * (CVS->isGLSL() ? 3.0f : 1.0f) * fade * fade * getFlashScale();
 
     const core::vector3df position = m_origin.toIrrVector() +
         core::vector3df(0.0f, 0.6f, 0.0f);
@@ -128,7 +129,8 @@ bool LightEcho::update()
         else
         {
             // No shader for a shell, so only a short flash
-            const float flash = std::max(0.0f, 1.0f - detour / 8.0f);
+            const float flash =
+                std::max(0.0f, 1.0f - detour / 8.0f) * getFlashScale();
             light.DiffuseColor =
                 video::SColorf(flash, 0.62f * flash, 0.28f * flash, 1.0f);
         }

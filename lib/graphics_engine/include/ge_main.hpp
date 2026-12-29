@@ -42,6 +42,22 @@ enum GEScreenSpaceReflectionType : unsigned
     GSSRT_COUNT,
 };
 
+// Parts of a frame whose time on the GPU is measured
+enum GEGPUPass : unsigned
+{
+    GGP_FRAME = 0,   // everything
+    GGP_SHADOW,      // sun shadow maps
+    GGP_DEPTH,       // depth prepass
+    GGP_SOLID,       // G-buffer, or the whole scene without a deferred FBO
+    GGP_AO,
+    GGP_LIGHTING,    // deferred lighting and sky
+    GGP_TRANSPARENT, // tone mapping and transparent objects
+    GGP_MASK,        // Hi-Z depth, displace mask and glowing objects
+    GGP_EFFECTS,     // displace_color.frag
+    GGP_2D,          // scaling to the window and GUI
+    GGP_COUNT
+};
+
 struct GEConfig
 {
 bool m_disable_npot_texture;
@@ -84,6 +100,18 @@ bool m_pcss;
 bool m_glow;
 // Hidden Vulkan GTAO path; checked per frame when recording the AO dispatches.
 bool m_ssao;
+// Draw the depth of all solid objects first (desktop GPUs with PBR). Without it
+// a deferred FBO gets half of the triangles, but more pixels are written several
+// times. Applies to draw calls that are created later.
+bool m_depth_prepass;
+// 0 (low) to 2 (high): GE_QUALITY in all shaders, for the number of samples and
+// the tessellation. Call GEVulkanDriver::reloadShaders after changing it.
+int m_shader_quality;
+// Part of the name of the Vulkan device to use, or empty for the fastest one.
+// Read when the driver is created.
+std::string m_vk_device_name;
+// Measure all of GEGPUPass and not only the whole frame.
+bool m_gpu_pass_times;
 };
 
 // Optional callback used to fill the per-object relativistic velocity in the
@@ -152,6 +180,11 @@ const std::string& getShaderFolder();
 GEConfig* getGEConfig();
 void deinit();
 uint64_t getMonoTimeMs();
+// How long the GPU needed for the last frame that it finished, in ms. Waiting for
+// the screen is not included. Returns -1 if it is unknown: no frame was measured
+// yet, the driver has no timestamps or it is not the Vulkan driver. Passes other
+// than GGP_FRAME are only known with m_gpu_pass_times.
+float getLastGPUTime(GEGPUPass pass = GGP_FRAME);
 void mathPlaneFrustumf(float* out, const irr::core::matrix4& pvm);
 inline size_t getPadding(size_t in, size_t alignment)
 {

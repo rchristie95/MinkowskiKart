@@ -1,1 +1,33 @@
 100 ICON "@PROJECT_SOURCE_DIR@/tools/windows_installer/icon.ico"
+
+// What Windows shows in the properties of the program and in the Task Manager.
+// steam/build-steam-package.ps1 reads ProductVersion, which is STK_RELEASE_VERSION.
+// The numbers are written out, so that windres and rc.exe need no header.
+1 VERSIONINFO
+FILEVERSION @STK_WINDOWS_VERSION_COMMAS@
+PRODUCTVERSION @STK_WINDOWS_VERSION_COMMAS@
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Robson Christie"
+            VALUE "FileDescription", "Minkowski Kart"
+            VALUE "FileVersion", "@STK_WINDOWS_VERSION_DOTS@"
+            VALUE "InternalName", "MinkowskiKart"
+            VALUE "LegalCopyright", "(C) SuperTuxKart contributors, (C) 2026 Robson Christie. GNU GPL version 3 or later, without any warranty."
+            VALUE "OriginalFilename", "MinkowskiKart.exe"
+            VALUE "ProductName", "Minkowski Kart"
+            VALUE "ProductVersion", "@PROJECT_VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

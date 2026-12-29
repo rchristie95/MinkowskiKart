@@ -272,7 +272,7 @@ void FeatureUnlockedCutScene::addTrophy(RaceManager::Difficulty difficulty,
                     CHALLENGE_POINTS[max_unlocked_difficulty]*gp_factor);
             break;
         case RaceManager::DIFFICULTY_BEST:
-            msg = _("You completed the SuperTux challenge! "
+            msg = _("You completed the Savant challenge! "
                     "Points earned on this level: %i/%i",
                     CHALLENGE_POINTS[RaceManager::DIFFICULTY_BEST]*gp_factor,
                 CHALLENGE_POINTS[max_unlocked_difficulty]*gp_factor);

@@ -110,7 +110,7 @@ void AddonsManager::init(const XMLNode *xml,
         setErrorState();
         NewsManager::get()->addNewsMessage(
             NewsManager::NTYPE_MAINMENU,
-            _("Failed to connect to the MinkowskiKart add-ons server."));
+            _("Failed to connect to the Minkowski Kart add-ons server."));
         return;
     }
 

@@ -20,6 +20,7 @@
 #include "config/player_manager.hpp"
 #include "config/user_config.hpp"
 #include "audio/sfx_manager.hpp"
+#include "guiengine/screen_keyboard.hpp"
 #include "guiengine/widgets/button_widget.hpp"
 #include "guiengine/widgets/check_box_widget.hpp"
 #include "guiengine/widgets/label_widget.hpp"
@@ -66,6 +67,38 @@ RegisterScreen::RegisterScreen() : Screen("online/register.stkgui")
 }   // RegisterScreen
 
 // -----------------------------------------------------------------------------
+/** Without a service this screen only asks for a name, so everything that is
+ *  needed for an online account is removed. All other functions of this class
+ *  have to handle missing widgets.
+ */
+void RegisterScreen::loadedFromFile()
+{
+    if (HOSTED_SERVICE_AVAILABLE)
+    {
+        getWidget("name_box")->deleteChild("logo");
+    }
+    else
+    {
+        getWidget("register_box")->deleteChild("mode_tabs");
+        Widget* name_box = getWidget("name_box");
+        name_box->deleteChild("row_username");
+        name_box->deleteChild("row_password");
+        name_box->deleteChild("row_password_confirm");
+        name_box->deleteChild("password_reset");
+    }
+    calculateLayout();
+}   // loadedFromFile
+
+// -----------------------------------------------------------------------------
+/** Returns if there is no player yet. This screen is then the first one that a
+ *  new player sees.
+ */
+bool RegisterScreen::isFirstStart() const
+{
+    return PlayerManager::get()->getNumPlayers() == 0;
+}   // isFirstStart
+
+// -----------------------------------------------------------------------------
 void RegisterScreen::init()
 {
     Widget* createUser = getWidget("create_user");
@@ -73,6 +106,10 @@ void RegisterScreen::init()
     {
         if (m_existing_player)
             createUser->setText(_("Rename"));
+        else if (isFirstStart())
+            createUser->setText(_("Welcome to Minkowski Kart"));
+        else if (!HOSTED_SERVICE_AVAILABLE)
+            createUser->setText(_("New Player"));
         else
             createUser->setText(_("Create User"));
     }
@@ -111,32 +148,20 @@ void RegisterScreen::init()
         ribbon->setVisible(m_existing_player == NULL);
     }
     Screen::init();
-    if (!HOSTED_SERVICE_AVAILABLE)
-    {
-        getWidget("tab_new_online")->setActive(false);
-        getWidget("tab_existing_online")->setActive(false);
-    }
 
-    // If there is no player (i.e. first start of MK), try to pick
-    // a good default name
+    // If there is no player (i.e. first start of MK), suggest a name. The name
+    // of the user account of the system is not used: others see the name of the
+    // player in network games and on pictures.
     stringw username = "";
     if(m_existing_player)
     {
         username = m_existing_player->getName();
     }
-    else if (PlayerManager::get()->getNumPlayers() == 0)
+    else if (isFirstStart())
     {
-#ifndef MOBILE_STK
-    // For mobile stk always use the name Player as in iOS the following
-    // getenv return "mobile" for some reason
-#if defined(WIN32)
-        std::vector<wchar_t> env;
-        // An environment variable has a maximum size limit of 32,767 characters
-        env.resize(32767, 0);
-        DWORD length = GetEnvironmentVariable(L"USERNAME", env.data(), 32767);
-        if (length != 0)
-            username = env.data();
-#elif defined(__SWITCH__)
+        // I18N: Suggested name of the player at the first start
+        username = _("Player");
+#if defined(__SWITCH__)
         AccountUid uid;
         // It's possible the user is using an app that doesn't need a user selection
         // We try the last opened user as well
@@ -155,12 +180,6 @@ void RegisterScreen::init()
             }
             accountExit();
         }
-#else
-        if (getenv("USER") != NULL)          // Linux, Macs
-            username = getenv("USER");
-        else if (getenv("LOGNAME") != NULL)  // Linux, Macs
-            username = getenv("LOGNAME");
-#endif
 #endif
     }
 
@@ -227,6 +246,13 @@ void RegisterScreen::onDialogClose()
             // Set the account mode and the info text
             eventCallback(ribbon, "mode_tabs", PLAYER_ID_GAME_MASTER);
         }
+    }
+    if (!HOSTED_SERVICE_AVAILABLE && m_info_widget)
+    {
+        m_info_widget->setDefaultColor();
+        m_info_widget->setText(
+            _("This name is shown in races and high scores."), false);
+        m_info_widget->setVisible(true);
     }
     makeEntryFieldsVisible();
 }   // onDialogClose
@@ -340,6 +366,7 @@ void RegisterScreen::doRegister()
         return;
     }
 
+    const bool first_start = isFirstStart();
     handleLocalName(local_name);
 
     // If no online account is requested, don't register
@@ -359,7 +386,16 @@ void RegisterScreen::doRegister()
     else if(m_account_mode==ACCOUNT_OFFLINE)
     {
         m_existing_player = NULL;
-        StateManager::get()->popMenu();
+        if (first_start && PlayerManager::getCurrentPlayer())
+        {
+            // The new player is already selected, so don't show the list of
+            // players below this screen. Save that selection, too.
+            PlayerManager::get()->save();
+            StateManager::get()
+                ->resetAndGoToScreen(MainMenuScreen::getInstance());
+        }
+        else
+            StateManager::get()->popMenu();
         return;
     }
 
@@ -508,8 +544,6 @@ void RegisterScreen::eventCallback(Widget* widget, const std::string& name,
     {
         RibbonWidget *ribbon = static_cast<RibbonWidget*>(widget);
         std::string selection = ribbon->getSelectionIDString(PLAYER_ID_GAME_MASTER);
-        if (!HOSTED_SERVICE_AVAILABLE && selection != "tab_offline")
-            return;
         if ( (selection == "tab_new_online" || selection == "tab_existing_online")
             && (UserConfigParams::m_internet_status == Online::RequestManager::IPERM_NOT_ALLOWED) )
         {
@@ -526,10 +560,9 @@ void RegisterScreen::eventCallback(Widget* widget, const std::string& name,
             {
                 m_info_widget->setDefaultColor();
                 m_info_widget->setText(_("You can play without creating an online account.")
-                    + L"\n\n" + (HOSTED_SERVICE_AVAILABLE
-                        ? _("An online account is required for online multiplayer, "
-                            "to be notified when friends are online, etc.")
-                        : hostedServiceNotice()), false);
+                    + L"\n\n"
+                    + _("An online account is required for online multiplayer, "
+                        "to be notified when friends are online, etc."), false);
                 m_info_widget->setVisible(true);
             }
         }
@@ -575,6 +608,32 @@ void RegisterScreen::eventCallback(Widget* widget, const std::string& name,
     }
 
 }   // eventCallback
+
+// -----------------------------------------------------------------------------
+/** At the first start the enter key in the name field is the same as OK. This is
+ *  not done later, because the key that opened this screen could still be held.
+ */
+EventPropagation RegisterScreen::filterActions(PlayerAction action,
+                                               int deviceID,
+                                               const unsigned int value,
+                                               Input::InputType type,
+                                               int playerId)
+{
+    if (action == PA_MENU_SELECT && value > Input::MAX_VALUE * 2 / 3 &&
+        m_account_mode == ACCOUNT_OFFLINE && isFirstStart() &&
+        !ModalDialog::isADialogActive() &&
+        (!ScreenKeyboard::shouldUseScreenKeyboard() ||
+        ScreenKeyboard::hasSystemScreenKeyboard()))
+    {
+        TextBoxWidget* name = getWidget<TextBoxWidget>("local_username");
+        if (name && name->isFocusedForPlayer(PLAYER_ID_GAME_MASTER))
+        {
+            doRegister();
+            return EVENT_BLOCK;
+        }
+    }
+    return EVENT_LET;
+}   // filterActions
 
 // -----------------------------------------------------------------------------
 bool RegisterScreen::onEscapePressed()

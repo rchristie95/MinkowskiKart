@@ -15,8 +15,10 @@
 #include "karts/controller/kart_control.hpp"
 #include "karts/kart_model.hpp"
 #include "karts/kart_properties.hpp"
+#include "achievements/achievements_status.hpp"
 #include "modes/world.hpp"
 #include "physics/physical_object.hpp"
+#include "race/race_manager.hpp"
 #include "relativity/relativity_math.hpp"
 #include "relativity/spacetime_field.hpp"
 
@@ -374,7 +376,20 @@ inline bool AntiKarticle::hit(AbstractKart *kart, PhysicalObject *obj)
             return true;
         }
         if (!kart->getKartAnimation())
+        {
             explode(kart, obj, false/*secondary_hits*/);
+            // Not if it is invulnerable or in the same team
+            if (kart->getKartAnimation())
+            {
+                countForAchievements(AchievementsStatus::ANTI_KARTICLE_HIT,
+                                     kart);
+                if (RaceManager::get()->isLinearRaceMode())
+                {
+                    countForAchievements(
+                        AchievementsStatus::ANTI_KARTICLE_HIT_1RACE, kart);
+                }
+            }
+        }
         return true;
     }
 

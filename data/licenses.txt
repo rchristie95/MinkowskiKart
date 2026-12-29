@@ -1,0 +1,130 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Data of Minkowski Kart, based on SuperTuxKart
+Upstream-Contact: Robson Christie
+Source: https://github.com/rchristie95/MinkowskiKart
+Comment:
+ The licence files in the folders below (gui/icons, skins, ttf) count before this one.
+ The texts of the licences are in the folder "licenses" of the game.
+
+Files:
+ *.xml
+ *.stkgui
+ *.challenge
+ *.grandprix
+ *.tutorial
+ *.frag
+ *.vert
+ *.geom
+ *.comp
+ *.tesc
+ *.tese
+ *.glsl
+ *.metal
+ *.h
+ *.txt
+ *.md
+ *.sh
+ *.desktop
+ *.plist
+ supertuxkart.*
+ replay/.gitkeep
+Copyright: SuperTuxKart team; changes and new files by Robson Christie
+License: GPL 3.0 or later (file COPYING)
+Comment: Program data: settings, screens, particles, shaders. Many of these files, but not all, were changed or added for Minkowski Kart since April 2026; steam/ASSET_LICENCES.csv in the source code names them.
+
+Files:
+ gfx/antikarticle_flash.xml
+ gfx/asteroid_*.xml
+ gfx/dust_*.xml
+ gfx/explosion_asteroid.xml
+ gfx/rocket_smoke_screen.xml
+ gfx/spray_wheel.xml
+ gfx/srb_*.xml
+Copyright: Copyright 2026 Robson Christie
+License: GPL 3.0 or later (file COPYING)
+
+Files: po/*
+Copyright: the translators named in each file; SuperTuxKart team
+License: GPL 3.0 or later (file COPYING)
+Comment: The files say "same license as the supertuxkart package". The name of the game was changed in the texts.
+
+Files:
+ shaders/mlaa_*.frag
+ shaders/mlaa_*
+Copyright: Jorge Jimenez, Belen Masia, Jose I. Echevarria, Fernando Navarro, Diego Gutierrez, Lauri Kasanen
+License: BSD 2-Clause with a notice, see shaders/MLAA_COPYING
+Comment: Uses Jimenez's MLAA. Copyright (C) 2010 by Jorge Jimenez, Belen Masia, Jose I. Echevarria, Fernando Navarro and Diego Gutierrez.
+
+Files: shaders/irrlicht/*
+Copyright: Amundis, Nikolaus Gebhardt
+License: zlib, see licenses/components/irrlicht.txt
+Comment: From the Irrlicht Engine
+
+Files:
+ shaders/utils/relativity_color.frag
+ shaders/ge_metal/common/relativity_color.h
+Copyright: Copyright (c) 2013 Massachusetts Institute of Technology; Robson Christie
+License: MIT for the numbers and code of the colour shift from OpenRelativity, see licenses/OpenRelativity-MIT.txt; the rest GPL 3.0 or later (file COPYING)
+Comment: https://github.com/MITGameLab/OpenRelativity
+
+Files:
+ shaders/ssao.frag
+ shaders/sunlightshadowpcss.frag
+ shaders/ge_shaders/utils/pbr_*.glsl
+ shaders/ge_metal/shared/pbr_*.h
+Copyright: The Android Open Source Project (Google Filament); SuperTuxKart team
+License: Apache-2.0 for the parts from Filament, see licenses/Apache-2.0.txt; the rest GPL 3.0 or later (file COPYING)
+Comment: https://github.com/google/filament; changed for SuperTuxKart
+
+Files: ttf/Cantarell-Regular.otf
+Copyright: The Cantarell Project Authors
+License: OFL 1.1, see ttf/LICENSE
+
+Files: ttf/Noto*.ttf
+Copyright: Google Inc., The Noto Project Authors
+License: OFL 1.1, see ttf/LICENSE
+
+Files: ttf/SigmarOne.otf
+Copyright: Vernon Adams
+License: OFL 1.1, see ttf/LICENSE
+
+Files: ttf/wqy-microhei.ttf
+Copyright: The WenQuanYi Project Board of Trustees, Google Corporation
+License: Apache-2.0 or GPL 3.0 with font embedding exception, see ttf/LICENSE
+
+Files: cacert.pem
+Copyright: Mozilla
+License: MPL 2.0, see licenses/MPL-2.0.txt
+Comment: Root certificates, from https://curl.se/docs/caextract.html
+
+Files: thaidict.txt
+Copyright: Copyright (C) 2016 and later: Unicode, Inc. and others; Copyright (c) 2006-2015 International Business Machines Corporation, Apple Inc., and others
+License: Unicode and ICU licence, see licenses/Unicode-ICU.txt
+Comment: Thai dictionary of ICU
+
+Files:
+ country_names.tsv
+ localized_name.tsv
+Copyright: unknown; from SuperTuxKart
+License: not stated
+Comment: Names of countries and languages
+
+Files: gamerzilla/achievement*.png
+Copyright: unknown; from SuperTuxKart
+License: not stated
+
+Files: net.supertuxkart.SuperTuxKart.metainfo.xml
+Copyright: SuperTuxKart team; changed by Robson Christie
+License: CC0
+Comment: Stated in the file
+
+Files:
+ supertuxkart_*.png
+ supertuxkart_*.jpg
+ supertuxkart.icns
+ gamerzilla/supertuxkart.png
+Copyright: Robson Christie; the source of the portrait is not recorded
+License: to be stated by the owner
+Comment:
+ Portrait of Hermann Minkowski.
+ Change in December 2026: Red cap recoloured to dark blue, white badge to brass.

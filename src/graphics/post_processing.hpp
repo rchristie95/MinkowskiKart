@@ -61,6 +61,10 @@ public:
      *  proportional to the speed of the kart: 0 if it stands still. */
     static float getMotionBlurLimit(const AbstractKart* kart);
 
+    /** Returns how much weaker than real the distortions by black holes,
+     *  wormholes, warp bubbles and waves are: 0 (not at all) to 1 (none). */
+    static float getLensReduction();
+
                  PostProcessing();
 
     void         reset();

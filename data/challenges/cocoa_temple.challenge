@@ -26,6 +26,4 @@
         <karts number="1"/>
         <requirements position="1"/>
     </easy>
-
-    <unlock kart="suzanne"/>
 </challenge>

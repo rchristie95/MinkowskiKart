@@ -2,7 +2,24 @@
 // time dilation, for displace_color.frag (Vulkan) and tonemap.frag (OpenGL).
 // They have to provide u_camera, u_depth, u_gbuffer_normal, sceneLuma, viewPosAt,
 // sampleScene, DecodeNormal, relativity_visual.vert and slow_light.frag. Colours
-// are the ones after the tone mapping.
+// are the ones after the tone mapping. LENS_REDUCTION is 0 for the real strength of
+// all distortions, and 1 for none. The shadows, disks and rings always stay, because
+// they show where the danger is.
+
+#define LENS_STRENGTH (1.0 - LENS_REDUCTION)
+
+// Moves the source of light that is bent towards the pixel where it is seen
+vec2 reduceLens(vec2 source, vec2 px)
+{
+    return mix(source, px, LENS_REDUCTION);
+}
+
+// Some lenses show the scene without the other screen effects. If they hardly bend
+// it anymore, the normal picture is used instead.
+float getLensShare()
+{
+    return min(1.0, 4.0 * LENS_STRENGTH);
+}
 
 // ---- Black hole accretion ----
 // The spin of each black hole is in m_black_hole_spins. Without spin it is a
@@ -659,8 +676,9 @@ vec2 warpBubbleLens(vec2 px, vec2 frag_px, out float fringe, out vec2 direction)
             if (low == 1.0)
                 break;
         }
-        source += shift * low;
-        float amount = low < 1.0 ? 0.0 : min(bend * bubble.z * 0.04, 2.5);
+        source += shift * (low * LENS_STRENGTH);
+        float amount = low < 1.0 ? 0.0 :
+            min(bend * bubble.z * 0.04, 2.5) * LENS_STRENGTH;
         if (amount > fringe)
         {
             fringe = amount;
@@ -852,7 +870,7 @@ bool lensBlackHoles(vec2 frag_px, inout vec2 src_px,
                     float fade = 1.0 - smoothstep(R_L * 2.5,
                         R_L * 6.0, visible_r);
                     fade *= foreground_visibility;
-                    src_px = mix(src_px, deflected, fade);
+                    src_px = mix(src_px, deflected, fade * LENS_STRENGTH);
                     distortion_strength = max(distortion_strength,
                         clamp(1.0 - (r_src / (R_L * 2.0)), 0.0, 1.0) *
                         fade);
@@ -860,7 +878,7 @@ bool lensBlackHoles(vec2 frag_px, inout vec2 src_px,
                     float ring_dist = abs(shadow_r - R_E) / R_E;
                     float ca = min(2.0 / max(ring_dist + 0.15, 0.15),
                         12.0) * fade;
-                    ca = min(ca, max(1.0, R_E * 0.25));
+                    ca = min(ca, max(1.0, R_E * 0.25)) * LENS_STRENGTH;
                     if (ca > bh_chroma_amt)
                     {
                         bh_chroma_amt = ca;
@@ -913,9 +931,9 @@ vec3 lensFall(vec2 frag_px, inout vec2 src_px)
     vec3 aside = ray - axis * cosine;
     aside = dot(aside, aside) > 1e-8 ? normalize(aside) :
         normalize(cross(axis, vec3(0.3, 0.5, 0.8)));
-    float swirl = lens.y * lens.x * exp(-b / 0.5);
+    float swirl = lens.y * lens.x * exp(-b / 0.5) * LENS_STRENGTH;
     aside = aside * cos(swirl) + cross(axis, aside) * sin(swirl);
-    float bend = 0.65 * lens.x * exp(-b / 0.28);
+    float bend = 0.65 * lens.x * exp(-b / 0.28) * LENS_STRENGTH;
     vec2 low = u_camera.m_viewport.xy;
     vec2 size = u_camera.m_viewport.zw;
     // A kart in front of the scene must not be seen twice, so then the light comes
@@ -1028,8 +1046,11 @@ vec3 shadeGravWave(vec3 col, vec2 frag_px)
                         vec2 v = frag_px - osc;
                         if (dot(v, v) > 1.0) rdir = normalize(v);
                     }
-                    float disp = slope * 60.0;            // refraction (pixels)
-                    float ca   = abs(slope) * 28.0;       // chromatic split
+                    // In pixels of a view with 1080 lines, so that it looks the
+                    // same with each resolution
+                    float bend = vp_wh.y / 1080.0 * LENS_STRENGTH;
+                    float disp = slope * 60.0 * bend;     // refraction
+                    float ca   = abs(slope) * 28.0 * bend; // chromatic split
                     vec2 base = frag_px + rdir * disp;
                     vec3 refr = vec3(
                         sampleScene(clamp(base + rdir * ca,
@@ -1038,7 +1059,8 @@ vec3 shadeGravWave(vec3 col, vec2 frag_px)
                             vp_xy, vp_xy + vp_wh)).g,
                         sampleScene(clamp(base - rdir * ca,
                             vp_xy, vp_xy + vp_wh)).b);
-                    col = mix(col, refr, clamp(amp * 2.0, 0.0, 1.0));
+                    col = mix(col, refr,
+                        clamp(amp * 2.0, 0.0, 1.0) * getLensShare());
                     // Bluish sheen riding the crests for readability.
                     float crest = max(0.0, sin(phase)) * amp;
                     col += vec3(0.16, 0.28, 0.55) * (crest * 0.9);

@@ -149,7 +149,7 @@ namespace Online
     void RequestManager::addRequest(std::shared_ptr<Online::Request> request)
     {
         if (UserConfigParams::m_internet_status == RequestManager::IPERM_NOT_ALLOWED
-            && request->getType() != Request::RT_QUIT)
+            && request->usesInternet())
         {
             Log::error("RequestManager", "addRequest called, but internet connections are forbidden");
             return;

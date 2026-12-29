@@ -18,10 +18,13 @@
 
 #include "audio/sfx_base.hpp"
 #include "audio/sfx_manager.hpp"
+#include "graphics/flash_scale.hpp"
 #include "graphics/weather.hpp"
 #include "modes/world.hpp"
 #include "tracks/track.hpp"
 #include "utils/random_generator.hpp"
+
+#include <algorithm>
 
 
 /**  The weather manager stores information about the weather.
@@ -101,11 +104,18 @@ void Weather::playSound()
     }
 }
 
+// ----------------------------------------------------------------------------
+/** The brightness that a lightning adds to the whole picture. */
 irr::core::vector3df Weather::getIntensity()
 {
-    irr::core::vector3df value = {0.7f * m_lightning,
-                                  0.7f * m_lightning,
-                                  0.7f * std::min(1.0f, m_lightning * 1.5f)};
-                                 
+    float scale = 0.7f * getFlashScale();
+    // It gets bright at once. That is too sudden for people who are sensitive to
+    // light, so with reduced flashing it takes a moment.
+    if (UserConfigParams::m_reduce_flashing)
+        scale *= std::min(1.0f, (1.0f - m_lightning) / 0.25f);
+    irr::core::vector3df value = {scale * m_lightning,
+                                  scale * m_lightning,
+                                  scale * std::min(1.0f, m_lightning * 1.5f)};
+
     return value;
 }

@@ -1,0 +1,26 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Second intro scene for SuperTuxKart
+Upstream-Contact: SuperTuxKart team
+Source: https://supertuxkart.net
+
+Files: *
+Copyright: SuperTuxKart contributors, see the history of stk-assets in the SuperTuxKart SVN
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment: Models and textures; license.txt names only the sounds.
+
+Files:
+ intro2.ogg
+ intro2.music
+Copyright: Mekathratos ("Gran Batalla")
+License: CC-BY-SA 3.0
+
+Files: nolok_speech.ogg
+Copyright: Viktor Aurelius
+License: CC-BY-SA 3.0
+
+Files:
+ spaceship.ogg
+ spaceship_engine_short.ogg
+Copyright: Marianne Gagnon
+License: CC-BY-SA 3.0
+Comment: See license.txt

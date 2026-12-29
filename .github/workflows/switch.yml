@@ -42,11 +42,12 @@ jobs:
           echo "archive=MinkowskiKart-$version-switch.zip" >> "$GITHUB_OUTPUT"
           echo "release=$version" >> "$GITHUB_OUTPUT"
           echo "PROJECT_VERSION=$version" >> "$GITHUB_ENV"
-      - name: Download verified game assets
+      - name: Prepare an empty folder for additional assets
         shell: bash
-        run: |
-          python3 stk-code/tools/ci/download_verified.py stk-assets-full.zip
-          unzip -q stk-assets-full.zip -d stk-assets
+        # switch/make.sh copies this folder first and the assets of the repository
+        # over it. The repository has all of them. The archive of SuperTuxKart would
+        # bring back karts that this game has removed.
+        run: mkdir stk-assets
       - name: Build and check Switch archive
         working-directory: stk-code
         shell: bash

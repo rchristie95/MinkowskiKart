@@ -21,6 +21,7 @@ PUBLIC_PAGES = {
     "physics.html": CANONICAL_ROOT + "physics.html",
     "about.html": CANONICAL_ROOT + "about.html",
     "faq.html": CANONICAL_ROOT + "faq.html",
+    "privacy.html": CANONICAL_ROOT + "privacy.html",
     "404.html": CANONICAL_ROOT + "404.html",
 }
 REQUIRED_META = {

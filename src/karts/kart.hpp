@@ -264,6 +264,9 @@ protected:
     /** The speed before the kart got its warp bubble, as a part of the speed of
      *  light, or < 0 without a warp bubble. */
     float m_beta_before_bubble;
+    /** If the player already got close to the speed of light in this race. It is
+     *  only used for an achievement, so it isn't saved for rewinds. */
+    bool  m_was_near_light;
     /** See getLapse. The velocity of the kart belongs to this value. It is not
      *  part of the state for rewinds, since it follows from the position. */
     float  m_lapse;
@@ -356,6 +359,8 @@ public:
     virtual void beginLapse() OVERRIDE;
     virtual void endLapse(int ticks) OVERRIDE;
     virtual float getLapse() const OVERRIDE { return m_lapse; }
+    // ------------------------------------------------------------------------
+    float getJumpFactor() const;
     virtual float getStartupBoost() const OVERRIDE  { return m_startup_boost; }
     virtual void setStartupBoost(float val) OVERRIDE { m_startup_boost = val; }
     virtual const Material *getMaterial() const OVERRIDE;

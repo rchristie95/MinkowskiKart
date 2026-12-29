@@ -295,6 +295,12 @@ void DeviceConfig::save (std::ofstream& stream)
 
     for(int n = 0; n < PA_COUNT; n++) // Start at 0?
     {
+        // An action of a newer version gets its default when the device is
+        // plugged in. Until then it stays new, so it must not be in the file.
+        if (m_plugged == 0 && m_bindings[n].getType() == Input::IT_NONE &&
+            std::find(m_new_actions.begin(), m_new_actions.end(),
+                      (PlayerAction)n) != m_new_actions.end())
+            continue;
         stream << "    "
                << "<action "
                << "name=\""      << KartActionStrings[n] << "\" ";

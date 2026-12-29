@@ -82,6 +82,9 @@ namespace GUIEngine
         
         /** The edit box that is assigned to the keyboard */
         CGUIEditBox* m_edit_box;
+
+        /** ID of the edit box, to find it again when the keyboard is closed */
+        int m_edit_box_id;
         
         /** A button that is used as backspace key */
         irr::gui::IGUIButton* m_back_button;
@@ -104,6 +107,7 @@ namespace GUIEngine
         void initButtons();
         void assignButtons(ButtonsType buttons_type);
         core::stringw getKeyName(std::string key_id);
+        static void dismissAndFocus();
 
     public:
         LEAK_CHECK()
@@ -126,7 +130,7 @@ namespace GUIEngine
         /** Returns true if keyboard is created */
         static bool isActive() {return m_screen_keyboard != NULL;}
 
-        static bool shouldUseScreenKeyboard();
+        static bool shouldUseScreenKeyboard(bool by_pointer = false);
         static bool hasSystemScreenKeyboard();
 
         /** Override to be notified of updates */

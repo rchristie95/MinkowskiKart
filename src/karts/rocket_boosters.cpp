@@ -31,6 +31,7 @@
 #include "modes/world.hpp"
 #include "race/race_manager.hpp"
 #include "utils/log.hpp"
+#include "utils/test_env.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -164,7 +165,7 @@ RocketBoosters::~RocketBoosters()
 /** Debug: only used if powerups are granted by MK_GIVE_POWERUP. */
 void RocketBoosters::logState(const char* state) const
 {
-    static const bool log = getenv("MK_GIVE_POWERUP") != NULL;
+    static const bool log = testEnv("MK_GIVE_POWERUP") != NULL;
     if (log && World::getWorld())
     {
         const Vec3& xyz = m_kart->getSmoothedXYZ();
@@ -309,7 +310,8 @@ void RocketBoosters::update(float dt)
                 continue;
             // The two flames don't flicker in step
             const float t = m_time + 0.37f * i;
-            const float flicker = 0.10f * std::sin(t * 71.0f) +
+            const float flicker = UserConfigParams::m_reduce_flashing ? 0.0f :
+                0.10f * std::sin(t * 71.0f) +
                 0.07f * std::sin(t * 113.0f);
             m_boosters[i].m_flame_node->setScale(core::vector3df(
                 (0.5f + 0.5f * power) * (1.0f - 0.4f * flicker),

@@ -226,6 +226,7 @@ extern "C" {
 #include "guiengine/dialog_queue.hpp"
 #include "guiengine/message_queue.hpp"
 #include "input/device_manager.hpp"
+#include "input/gamepad_config.hpp"
 #include "input/input_manager.hpp"
 #include "input/keyboard_device.hpp"
 #include "input/wiimote_manager.hpp"
@@ -267,6 +268,7 @@ extern "C" {
 #include "network/stk_host.hpp"
 #include "network/stk_peer.hpp"
 #include "online/profile_manager.hpp"
+#include "online/hosted_service.hpp"
 #include "online/request_manager.hpp"
 #include "race/grand_prix_manager.hpp"
 #include "race/highscore_manager.hpp"
@@ -300,6 +302,7 @@ extern "C" {
 #include "utils/profiler.hpp"
 #include "utils/stk_process.hpp"
 #include "utils/string_utils.hpp"
+#include "utils/test_env.hpp"
 #include "utils/translation.hpp"
 #include "io/rich_presence.hpp"
 
@@ -558,7 +561,7 @@ void setupRaceStart()
         PlayerManager::get()->getPlayer(0), device);
 
     // Debug: MK_TEST_PLAYERS=n starts a split screen race with n players
-    if (const char* test_players = getenv("MK_TEST_PLAYERS"))
+    if (const char* test_players = testEnv("MK_TEST_PLAYERS"))
     {
         const int players = std::max(1, std::min(4, atoi(test_players)));
         RaceManager::get()->setNumPlayers(players);
@@ -598,8 +601,8 @@ void cmdLineHelp()
 {
     fprintf(stdout,
     "Usage: %s [OPTIONS]\n\n"
-    "Run MinkowskiKart, a go-kart racing game that features "
-    "Tux and friends.\n\n"
+    "Run Minkowski Kart, a go-kart racing game with physicists and "
+    "relativity.\n\n"
     "Options:\n"
     "  -N,  --no-start-screen  Immediately start race without showing a "
                               "menu.\n"
@@ -636,7 +639,7 @@ void cmdLineHelp()
     "  -f,  --fullscreen       Use fullscreen display.\n"
     "  -w,  --windowed         Use windowed display (default).\n"
     "  -s,  --screensize=WxH   Set the display size (e.g. 320x200).\n"
-    "  -v,  --version          Print version of MinkowskiKart.\n"
+    "  -v,  --version          Print version of Minkowski Kart.\n"
     "       --trackdir=DIR     A directory from which additional tracks are "
                               "loaded.\n"
     "       --seed=n           Seed for random number generation to provide reproducible behavior.\n"
@@ -705,14 +708,15 @@ void cmdLineHelp()
     "       --log=N            Set the verbosity to a value between\n"
     "                          0 (Debug) and 5 (Only Fatal messages)\n"
     "       --logbuffer=N      Buffers up to N lines log lines before writing.\n"
-    "       --root=DIR         Path to add to the list of MK root directories.\n"
+    "       --root=DIR         Path to add to the list of root directories.\n"
     "                          You can specify more than one by separating them\n"
     "                          with colons (:).\n"
     "       --cutscene=NAME    Launch the specified track as a cutscene.\n"
     "                          This is for internal debugging use only.\n"
-    "       --gfx-preset=n     Set the graphics settings to the selected preset.\n"
-    "                          Valid values for this MK version are between 1 and 7.\n"
+    "       --gfx-preset=n     Set the graphics settings to the selected preset:\n"
+    "                          1 = low, 2 = medium, 3 = high, 4 = ultra.\n"
     "                          Other graphic command-line parameters will override the preset.\n"
+    "       --no-vsync         Don't wait for the screen, e.g. to measure the speed.\n"
     "       --enable-glow      Enable glow effect.\n"
     "       --disable-glow     Disable glow effect.\n"
     "       --enable-bloom     Enable bloom effect.\n"
@@ -773,8 +777,8 @@ void cmdLineHelp()
     "                                      fullscreen window, eg. HDMI-0\n"
 #endif
     "\n"
-    "You can visit MinkowskiKart's homepage at "
-    "https://online.robsonchristie.com\n\n",
+    "You can visit Minkowski Kart's homepage at "
+    "https://rchristie95.github.io/MinkowskiKart/\n\n",
     CommandLine::getExecName().c_str()
     );
 }   // cmdLineHelp
@@ -783,8 +787,8 @@ void cmdDebugHelp()
 {
     fprintf(stdout,
     "Usage: %s [OPTIONS]\n\n"
-    "Run MinkowskiKart, a go-kart racing game that features "
-    "Tux and friends.\n\n"
+    "Run Minkowski Kart, a go-kart racing game with physicists and "
+    "relativity.\n\n"
     "Debug options (some work only if artist debug mode is enabled):\n"
     "       --debug=s                   s=all Log everything, s=addons Log addons management,\n"
     "                                   s=gui Log GUI events, s=flyable Log flyables,\n"
@@ -823,8 +827,8 @@ void cmdDebugHelp()
     "                                   debugging client/server item management.\n"
     "       --network-item-debugging    Print item handling debug information.\n"
     "\n"
-    "You can visit MinkowskiKart's homepage at "
-    "https://online.robsonchristie.com\n\n",
+    "You can visit Minkowski Kart's homepage at "
+    "https://rchristie95.github.io/MinkowskiKart/\n\n",
     CommandLine::getExecName().c_str()
     );
 }   // cmdDebugHelp
@@ -978,30 +982,25 @@ int handleCmdLinePreliminary()
     if(CommandLine::has("--windowed") || CommandLine::has("-w"))
         UserConfigParams::m_fullscreen = false;
 
-    int n;
-    if (CommandLine::has("--gfx-preset", &n))
-    {
-        if (n <= 0 || n > (int)GraphicalPresets::gfx_presets.size())
-        {
-            Log::warn("main", "Invalid graphical preset (%i), ignored", n);
-        }
-        else
-        {
-            if ((strcmp(UserConfigParams::m_render_driver.c_str(), "vulkan")   == 0 && n >= 4) ||
-                (strcmp(UserConfigParams::m_render_driver.c_str(), "directx9") == 0 && n >= 3))
-            {
-                Log::warn("main", "Some settings of the selected preset (%i) are not "
-                    "supported by the current renderer!");
-            }
+    // To measure the speed. Like the options below it is kept in the config file.
+    if (CommandLine::has("--no-vsync"))
+        UserConfigParams::m_swap_interval = 0;
 
-            // Apply the chosen graphical presets
-            if (strcmp(UserConfigParams::m_render_driver.c_str(), "vulkan") == 0 && n <= 2)
-                Log::error("main", "The vulkan renderer does not support the very low presets!");
-            else if (UserConfigParams::m_force_legacy_device)
-                Log::error("main", "The legacy renderer cannot use any of the gfx presets!");
-            else
-                GraphicalPresets::applyGFXPreset(n);
+    const int old_preset = GraphicalPresets::findCurrentGFXPreset();
+    int n;
+    bool preset_given = CommandLine::has("--gfx-preset", &n);
+    if (preset_given)
+    {
+        if (n < GraphicalPresets::PRESET_LOW || n > GraphicalPresets::PRESET_ULTRA)
+        {
+            Log::warn("main", "Invalid graphical preset (%i), ignored. "
+                "Use 1 (low) to 4 (ultra).", n);
+            preset_given = false;
         }
+        else if (UserConfigParams::m_force_legacy_device)
+            Log::error("main", "The legacy renderer cannot use any of the gfx presets!");
+        else
+            GraphicalPresets::applyGFXPreset(n);
     }
 
     // toggle graphical options
@@ -1093,8 +1092,13 @@ int handleCmdLinePreliminary()
         UserConfigParams::m_anisotropic = n;
     if (CommandLine::has("--geometry-level", &n))
         UserConfigParams::m_geometry_level = n;
-    if (CommandLine::has("--rtt-scale", &n))
+    const bool scale_given = CommandLine::has("--rtt-scale", &n);
+    if (scale_given)
         UserConfigParams::m_scale_rtts_factor = ((float) n) / 100.0f;
+    // Don't replace settings from the command line by automatic ones
+    if (scale_given || preset_given ||
+        GraphicalPresets::findCurrentGFXPreset() != old_preset)
+        GraphicalPresets::setChosenByPlayer(scale_given);
 
     // Enable loading grand prix from local directory
     if(CommandLine::has("--add-gp-dir", &s))
@@ -1242,6 +1246,8 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
     bool can_wan = false;
     if (!login.empty() && !password.empty())
     {
+        // Who gives a login wants to use a server, see disableInternet
+        UserConfigParams::m_internet_status = Online::RequestManager::IPERM_ALLOWED;
         if (!PlayerManager::getCurrentPlayer())
         {
             Log::error("Main", "Run supertuxkart with --init-user");
@@ -1284,6 +1290,7 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
     if (!can_wan && CommandLine::has("--login-id", &n) &&
         CommandLine::has("--token", &s))
     {
+        UserConfigParams::m_internet_status = Online::RequestManager::IPERM_ALLOWED;
         NetworkConfig::get()->setCurrentUserId(n);
         NetworkConfig::get()->setCurrentUserToken(s);
         can_wan = true;
@@ -1991,7 +1998,15 @@ void initUserConfig()
         FileManager::addRootDirs(s);
 
     user_config  = new UserConfig();     // needs file_manager
-    user_config->loadConfig();
+    if (!user_config->loadConfig())
+    {
+#ifndef MOBILE_STK
+        // The first start. Remember it till the graphics card is known, the
+        // settings are chosen for it then.
+        UserConfigParams::m_gfx_auto_version = GraphicalPresets::AUTO_PENDING;
+        user_config->saveConfig();
+#endif
+    }
     // Some parts of the file manager needs user config (paths for models
     // depend on artist debug flag). So init the rest of the file manager
     // after reading the user config file.
@@ -2204,6 +2219,26 @@ void initRest()
 }   // initRest
 
 //=============================================================================
+/** Without a service of its own the game has no reason to contact anybody in
+ *  the internet. This also changes the settings of older versions, which could
+ *  allow it and contain the servers of SuperTuxKart. Games in the local network
+ *  don't depend on these settings.
+ */
+static void disableInternet()
+{
+    if (Online::HOSTED_SERVICE_AVAILABLE)
+        return;
+#ifndef MOBILE_STK
+    // The mobile version can download its assets if the player allows it
+    UserConfigParams::m_internet_status =
+        Online::RequestManager::IPERM_NOT_ALLOWED;
+#endif
+    // These are only needed to find the own address in the internet
+    UserConfigParams::m_stun_servers_v4 = std::map<std::string, uint32_t>();
+    UserConfigParams::m_stun_servers = std::map<std::string, uint32_t>();
+}   // disableInternet
+
+//=============================================================================
 void askForInternetPermission()
 {
     if (UserConfigParams::m_internet_status !=
@@ -2243,7 +2278,7 @@ void askForInternetPermission()
     };   // ConfirmServer
 
     MessageDialog *dialog =
-    new MessageDialog(_("MinkowskiKart may connect to a server "
+    new MessageDialog(_("Minkowski Kart may connect to a server "
         "to download add-ons and notify you of updates.") + L"\n\n"
         + _("Please read our privacy policy at %s.", "https://online.robsonchristie.com/privacy")
         + L"\n\n" + _("Would you like this feature to be enabled? (To change this setting "
@@ -2409,9 +2444,14 @@ int main(int argc, char *argv[])
         // smoke test also asserts this line.
         Log::info("main", "MinkowskiKart, %s.", STK_VERSION);
 
+        CrashReporting::setReportFiles(file_manager->getUserConfigDir(),
+            file_manager->getStdoutDir() + FileManager::getStdoutName());
+        disableInternet();
+
         CommandLine::addArgsFromUserConfig();
 
         handleCmdLinePreliminary();
+        GraphicalPresets::initAutomaticChoice(argc, argv);
 
         // ServerConfig will use stk_config for server version testing
         stk_config->load(file_manager->getAsset("stk_config.xml"));
@@ -2559,7 +2599,7 @@ int main(int argc, char *argv[])
                 {
                     MessageDialog *dialog =
                         new MessageDialog(_("Your screen resolution is too "
-                                            "low to run MK."),
+                                            "low to run Minkowski Kart."),
                                             /*from queue*/ true);
                     GUIEngine::DialogQueue::get()->pushDialog(dialog);
                 }
@@ -2630,7 +2670,7 @@ int main(int argc, char *argv[])
                     #endif
                     MessageDialog *dialog = new MessageDialog(_(
                         "Your graphics driver appears to be very old. Please "
-                        "check if an update is available. MinkowskiKart "
+                        "check if an update is available. Minkowski Kart "
                         "recommends a driver supporting %s or better. The game "
                         "will likely still run, but in a reduced-graphics mode.",
                         version),
@@ -2693,7 +2733,8 @@ int main(int argc, char *argv[])
                 wiimote_manager->askUserToConnectWiimotes();
             }
 #endif
-            askForInternetPermission();
+            if (Online::HOSTED_SERVICE_AVAILABLE)
+                askForInternetPermission();
         }
         else
         {
@@ -3031,6 +3072,8 @@ void runUnitTests()
     SocketAddress::unitTesting();
     Log::info("UnitTest", "StringUtils::versionToInt");
     StringUtils::unitTesting();
+    Log::info("UnitTest", "GamepadConfig");
+    GamepadConfig::unitTesting();
 
     Log::info("UnitTest", "Easter detection");
     // Test easter mode: in 2015 Easter is 5th of April - check with 0 days

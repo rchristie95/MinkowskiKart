@@ -384,7 +384,7 @@ public:
 };   // LensBlendShader
 
 // ============================================================================
-class ToneMapShader : public TextureShader<ToneMapShader, 4, float>
+class ToneMapShader : public TextureShader<ToneMapShader, 4, float, float>
 {
 public:
 
@@ -392,7 +392,7 @@ public:
     {
         loadProgram(OBJECT, GL_VERTEX_SHADER, "screenquad.vert",
                             GL_FRAGMENT_SHADER, "tonemap.frag");
-        assignUniforms("vignette_weight");
+        assignUniforms("vignette_weight", "lens_reduction");
         assignSamplerNames(0, "tex", ST_BILINEAR_CLAMPED_FILTERED,
                            1, "dtex",  ST_NEAREST_FILTERED,
                            2, "diffuse_color", ST_NEAREST_FILTERED,
@@ -405,7 +405,8 @@ public:
         fbo.bind();
         glClear(GL_COLOR_BUFFER_BIT);
         setTextureUnits(rtt, depth_stencil, diffuse_color, normal);
-        drawFullScreenEffect(vignette_weight);
+        drawFullScreenEffect(vignette_weight,
+                             PostProcessing::getLensReduction());
     }   // render
 };   // ToneMapShader
 
@@ -1054,6 +1055,14 @@ float PostProcessing::getMotionBlurLimit(const AbstractKart* kart)
 {
     return kart ? std::min(0.1f, 0.0018f * fabsf(kart->getSpeed())) : 0.0f;
 }   // getMotionBlurLimit
+
+// ----------------------------------------------------------------------------
+float PostProcessing::getLensReduction()
+{
+    const int strength = UserConfigParams::m_lens_strength;
+    // Exactly 0 with the full strength
+    return (float)(100 - std::max(0, std::min(100, strength))) / 100.0f;
+}   // getLensReduction
 
 // ----------------------------------------------------------------------------
 void PostProcessing::renderMotionBlur(const FrameBuffer &in_fbo,

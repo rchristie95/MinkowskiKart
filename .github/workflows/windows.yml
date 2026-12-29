@@ -188,13 +188,13 @@ jobs:
         run: |
           mkdir -p build
           cd build
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../toolchain.cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSTK_RELEASE_VERSION=${{ env.project_version }} -DCHECK_ASSETS=OFF -DUSE_DIRECTX=ON -DBC7_ISPC=ON -DCMAKE_ISPC_COMPILER=/opt/ispc/bin/ispc
+          cmake .. -DCMAKE_TOOLCHAIN_FILE=../toolchain.cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSTK_RELEASE_VERSION=${{ env.project_version }} -DCHECK_ASSETS=OFF -DUSE_DIRECTX=ON -DBC7_ISPC=ON -DCMAKE_ISPC_COMPILER=/opt/ispc/bin/ispc -DMK_TEST_HOOKS=OFF
       - name: Configure bulid for MinGW (armv7 or aarch64)
         if: ${{ matrix.os == 'ubuntu-24.04' && ( matrix.arch == 'armv7' || matrix.arch == 'aarch64' ) }}
         run: |
           mkdir -p build
           cd build
-          cmake .. -DLLVM_ARCH=${{ matrix.arch }} -DLLVM_PREFIX=/llvm-mingw -DCMAKE_TOOLCHAIN_FILE=../cmake/Toolchain-llvm-mingw.cmake -DSTK_RELEASE_VERSION=${{ env.project_version }} -DCHECK_ASSETS=OFF -DUSE_DIRECTX=ON -DBC7_ISPC=ON -DCMAKE_ISPC_COMPILER=/opt/ispc/bin/ispc
+          cmake .. -DLLVM_ARCH=${{ matrix.arch }} -DLLVM_PREFIX=/llvm-mingw -DCMAKE_TOOLCHAIN_FILE=../cmake/Toolchain-llvm-mingw.cmake -DSTK_RELEASE_VERSION=${{ env.project_version }} -DCHECK_ASSETS=OFF -DUSE_DIRECTX=ON -DBC7_ISPC=ON -DCMAKE_ISPC_COMPILER=/opt/ispc/bin/ispc -DMK_TEST_HOOKS=OFF
       - name: Build for MSVC
         if: ${{ matrix.os == 'windows-2022' }}
         working-directory: build
@@ -246,10 +246,6 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
           submodules: false
-      - name: Stash custom stk-assets before upstream download overwrites them
-        shell: bash
-        run: |
-          mv stk-assets stk-assets-custom
       - name: Configure packaging name for git default branch
         shell : bash
         if: ${{ github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main' }}
@@ -315,45 +311,45 @@ jobs:
           Expand-Archive -Path cv2pdb-0.50.zip -DestinationPath . -Force
           if (Test-Path i686/MinkowskiKart.exe) { .\cv2pdb.exe i686/MinkowskiKart.exe }
           if (Test-Path x86_64/MinkowskiKart.exe) { .\cv2pdb.exe x86_64/MinkowskiKart.exe }
-      - name: Downloading stk-assets
-        if: ${{ env.release_tag != '' }}
-        shell: pwsh
-        run: |
-          python tools/ci/download_verified.py stk-assets-full.zip
-          if ($LASTEXITCODE -ne 0) { throw 'Build input verification failed' }
-          New-Item -ItemType Directory -Force -Path stk-assets
-          Expand-Archive -Path stk-assets-full.zip -DestinationPath stk-assets -Force
       - name: Move folders
         shell : bash
         if: ${{ env.release_tag != '' }}
         run: |
-          mkdir MinkowskiKart-${{ env.release_tag }}-win
-          # Keep stk-assets and data as separate siblings so the game's
-          # file manager can find them (it expects data/ and stk-assets/
-          # in the same root directory)
-          cp -r stk-assets MinkowskiKart-${{ env.release_tag }}-win/stk-assets
-          cp -r stk-assets-custom/. MinkowskiKart-${{ env.release_tag }}-win/stk-assets/
-          cp -r data MinkowskiKart-${{ env.release_tag }}-win/data
-          cp COPYING ATTRIBUTION.md README.md MinkowskiKart-${{ env.release_tag }}-win/
-          # Every released binary uses release_tag as STK_VERSION, including
-          # preview and workflow_dispatch builds, so it needs a matching marker.
-          cp "MinkowskiKart-${{ env.release_tag }}-win/data/supertuxkart.git" \
-            "MinkowskiKart-${{ env.release_tag }}-win/data/supertuxkart.${{ env.release_tag }}"
-          # replay/ is required by the file manager but upload-artifact strips
-          # hidden files so .gitkeep doesn't survive — ensure the dir exists
-          mkdir -p MinkowskiKart-${{ env.release_tag }}-win/data/replay
-          mv tools/run_game.bat MinkowskiKart-${{ env.release_tag }}-win/
-          mkdir -p MinkowskiKart-${{ env.release_tag }}-win/bin/i686
-          mkdir -p MinkowskiKart-${{ env.release_tag }}-win/bin/x86_64
-          mkdir -p MinkowskiKart-${{ env.release_tag }}-win/bin/armv7
-          mkdir -p MinkowskiKart-${{ env.release_tag }}-win/bin/aarch64
-          [ -d i686 ] && cp -r i686/* MinkowskiKart-${{ env.release_tag }}-win/bin/i686/ || true
-          [ -d x86_64 ] && cp -r x86_64/* MinkowskiKart-${{ env.release_tag }}-win/bin/x86_64/ || true
-          [ -d armv7 ] && cp -r armv7/* MinkowskiKart-${{ env.release_tag }}-win/bin/armv7/ || true
-          [ -d aarch64 ] && cp -r aarch64/* MinkowskiKart-${{ env.release_tag }}-win/bin/aarch64/ || true
-          # libwinpthread-1.dll is useless because we statically link
-          rm -f MinkowskiKart-${{ env.release_tag }}-win/bin/armv7/libwinpthread-1.dll
-          rm -f MinkowskiKart-${{ env.release_tag }}-win/bin/aarch64/libwinpthread-1.dll
+          package="MinkowskiKart-${{ env.release_tag }}-win"
+          symbols="MinkowskiKart-${{ env.release_tag }}-win-symbols"
+          mkdir "$package" "$symbols"
+          cp README.md "$package/"
+          mv tools/run_game.bat "$package/"
+          for arch in i686 x86_64 armv7 aarch64; do
+            mkdir -p "$package/bin/$arch"
+            if [ -d "$arch" ]; then
+              cp -r "$arch"/* "$package/bin/$arch/"
+              # Needed to read crash reports, but not to play
+              if [ -f "$arch/MinkowskiKart.pdb" ]; then
+                mkdir "$symbols/$arch"
+                cp "$arch/MinkowskiKart.pdb" "$arch/MinkowskiKart.exe" "$symbols/$arch/"
+              fi
+            fi
+            rm -f "$package/bin/$arch"/*.pdb "$package/bin/$arch"/*_test.exe
+          done
+      - name: Copy the game files and licences
+        if: ${{ env.release_tag != '' }}
+        shell: pwsh
+        run: |
+          # The repository has all assets of the game. The archive of SuperTuxKart was
+          # unpacked under them before, and brought back karts and a track that this
+          # game has removed. data/ and stk-assets/ must be next to each other.
+          . ./steam/package-files.ps1
+          $pkg = "MinkowskiKart-$env:release_tag-win"
+          $missing = @(Copy-GameFiles $PWD.Path "$PWD\$pkg" $env:release_tag)
+          if ($missing.Count -gt 0) { throw "Not in the checkout: $($missing -join ', ')" }
+          # The tag "preview" moves, so its packages name only the commit
+          $tag = ""
+          if ($env:GITHUB_REF -eq "refs/tags/$env:release_tag" -and $env:release_tag -ne "preview") {
+            $tag = $env:release_tag
+          }
+          Write-SourceNote "$PWD\$pkg" $env:release_tag $tag $env:GITHUB_SHA
+          Write-ZipNote "$PWD\$pkg" "run_game.bat"
       - name: Add LLVM runtimes required by bundled dependencies
         if: ${{ env.release_tag != '' }}
         shell: pwsh
@@ -382,6 +378,34 @@ jobs:
             $destination = "MinkowskiKart-${{ env.release_tag }}-win/bin/$architecture"
             Copy-Item -LiteralPath $libcxx, $libunwind -Destination $destination
           }
+      - name: Remove unused libraries and check the package
+        if: ${{ env.release_tag != '' }}
+        shell: pwsh
+        run: |
+          . ./steam/package-files.ps1
+          $pkg = "MinkowskiKart-$env:release_tag-win"
+          $needed = @()
+          foreach ($arch in @("x86_64", "i686", "armv7", "aarch64")) {
+            $bin = "$PWD\$pkg\bin\$arch"
+            if (!(Test-Path "$bin\MinkowskiKart.exe")) { continue }
+            try { $dlls = Get-NeededDlls $bin }
+            catch {
+              # Only the version for normal computers stops the release
+              if ($arch -eq "x86_64") { throw }
+              Write-Warning "${arch}: $_"
+              continue
+            }
+            $needed += $dlls.Needed
+            Get-ChildItem "$bin\*.dll" | Where-Object { $dlls.Needed -notcontains $_.Name } |
+              ForEach-Object { Write-Host "Not used by ${arch}: $($_.Name)"; Remove-Item $_ }
+            Write-Host "${arch} needs from the Visual C++ runtime: $($dlls.Runtime -join ', ')"
+          }
+          $problems = @(Get-PackageProblems $pkg $env:release_tag @($needed | Sort-Object -Unique))
+          if ($problems.Count -gt 0) { throw "FAILED: $($problems -join '; ')" }
+          $texts = @(Get-MissingLicenceTexts $pkg @($needed | Sort-Object -Unique))
+          if ($texts.Count -gt 0) { Write-Warning "Missing licence texts: $($texts -join ', ')" }
+          $size = Get-FolderSize $pkg
+          Write-Host "$($size.Files) files, $($size.MB) MB"
       - name: Verify packaged user relativity defaults
         if: ${{ env.release_tag != '' }}
         shell: pwsh
@@ -408,6 +432,7 @@ jobs:
         if: ${{ env.release_tag != '' }}
         run: |
           Compress-Archive -LiteralPath MinkowskiKart-${{ env.release_tag }}-win -DestinationPath MinkowskiKart-${{ env.release_tag }}-win.zip
+          Compress-Archive -LiteralPath MinkowskiKart-${{ env.release_tag }}-win-symbols -DestinationPath MinkowskiKart-${{ env.release_tag }}-win-symbols.zip
       - name: Verify exact archive and generate SHA-256 checksum
         if: ${{ env.release_tag != '' }}
         shell: pwsh
@@ -422,6 +447,8 @@ jobs:
             "COPYING",
             "ATTRIBUTION.md",
             "README.md",
+            "SOURCE.txt",
+            "licenses\THIRD-PARTY.txt",
             "bin\x86_64\MinkowskiKart.exe",
             "data\stk_config.xml",
             "data\supertuxkart.$env:release_tag",
@@ -580,12 +607,13 @@ jobs:
           path: |
             MinkowskiKart-${{ env.release_tag }}-win.zip
             MinkowskiKart-${{ env.release_tag }}-win.zip.sha256
+            MinkowskiKart-${{ env.release_tag }}-win-symbols.zip
       - name: Create release
         if: ${{ env.release_tag != '' && github.ref_name != vars.ARTIFACT_ONLY_RELEASE_TAG }}
         uses: ncipollo/release-action@10c84d509b28aae3903113151bfd832314964f2e # v1.8.8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          artifacts: "MinkowskiKart-${{ env.release_tag }}-win.zip,MinkowskiKart-${{ env.release_tag }}-win.zip.sha256"
+          artifacts: "MinkowskiKart-${{ env.release_tag }}-win.zip,MinkowskiKart-${{ env.release_tag }}-win.zip.sha256,MinkowskiKart-${{ env.release_tag }}-win-symbols.zip"
           tag: ${{ env.release_name }}
           omitBodyDuringUpdate: true
           omitNameDuringUpdate: true

@@ -11,7 +11,58 @@ License: CC-BY-SA 3.0
 Comment: Material data
 
 Files:
- *.png
+ blue_arrow.png
+ bomb-attach-icon.png
+ bomb_icon.png
+ challenge.png
+ cup_bronze.png
+ cup_gold.png
+ cup_platinum.png
+ cup_silver.png
+ edit.png
+ gamepad.png
+ gamepad_off.png
+ gift.png
+ gp_copy.png
+ gp_edit.png
+ gp_new.png
+ gp_remove.png
+ gpeditor.png
+ gui_lock.png
+ icons-frame.png
+ icons-frame_arrow.png
+ keyboard.png
+ keyboard_off.png
+ loading.png
+ mode_ghost.png
+ mystery_unlock.png
+ networking_icon.png
+ nitro.png
+ no-package-featured.png
+ no-package.png
+ notes.png
+ options_audio.png
+ options_display.png
+ options_input.png
+ options_players.png
+ options_ui.png
+ options_video.png
+ race_giveup.png
+ random_kart.png
+ red_arrow.png
+ red_mark.png
+ rename.png
+ restart.png
+ save.png
+ scroll_down.png
+ scroll_up.png
+ slipstream_icon.png
+ story_mode_book.png
+ fly-swatter-icon.png
+ top_bar.png
+ track_random.png
+ track_unknown.png
+ up.png
  back.png
  player.png
  mode_3strikes.png
@@ -55,10 +106,8 @@ Comment: combination of main_network.png and blue_plus.png
 
 Files:
  mode_ftl.png
- mode_ghost.png
  mode_normal.png
  mode_soccer.png
- race_giveup.png
 Copyright: Totoplus62, SuperTuxKart dev team, ???
 License: CC-BY-SA 3.0
 Comment:
@@ -107,11 +156,6 @@ Comment:
  Flag is lap_flag.png by Alina Oleynik
 
 Files:
- tutorial.png
-Copyright: Totoplus62
-License: CC-BY-SA 3.0
-
-Files:
  hourglass.png
  tablet.png
  blue_flag.png
@@ -132,11 +176,6 @@ Copyright: Néd J. Édoire
 License: CC-BY-SA 3.0
 
 Files:
- difficulty_*.png
-Copyright: Conso (Constantin Pelikan)
-License: CC-BY-SA 3.0
-
-Files:
  screen*.png
  mass.png
  power.png
@@ -153,8 +192,6 @@ Comment:
 
 Files:
  menu_addons*
- menu_multi*
- menu_race*
 Copyright: Dakal, SuperTuxKart dev team
 License: CC-BY-SA 3.0
 Comment:
@@ -174,7 +211,6 @@ Comment:
 
 Files:
  menu_story*
- menu_online*
 Copyright: tavariz91, Dakal
 License: CC-BY-SA 3.0
 Comment:
@@ -242,3 +278,120 @@ Comment:
  An error X symbol icon as emblem. A combination of two icons of project Tango. Source: https://commons.wikimedia.org/wiki/File:Dialog-error-round.svg
  A magnifying glass icon. Source: https://commons.wikimedia.org/wiki/File:System-search.svg
 
+# ------------------------------------------------------------------------------------------
+# Files made or changed for Minkowski Kart
+# ------------------------------------------------------------------------------------------
+
+Files: online/*
+Copyright: Dakal, yeKcim, onyum.com, SuperTuxKart dev team; changed by Robson Christie
+License: CC-BY-SA 3.0
+Comment: Change for Minkowski Kart: background removed
+
+Files:
+ menu_addons.png
+ menu_addons_focus.png
+Copyright: Dakal, yeKcim, SuperTuxKart dev team; changed by Robson Christie
+License: CC-BY-SA 3.0
+Comment: Change for Minkowski Kart: background removed, stamp "ADDONS" added
+
+Files: anchor-icon.png
+Copyright: Copyright 2008-2010 MiniBjorn
+License: CC-BY-SA 3.0
+Comment: From the entry in stk-assets/models/licenses.txt
+
+Files: zipper_collect.png
+Copyright: SuperTuxKart dev team
+License: CC-BY-SA 3.0+
+Comment: Picture of SuperTuxKart, not changed
+
+Files:
+ fly-swatter-icon.png
+Copyright: Public Domain by Totoplus62 (2012)
+License: CC0
+Comment: From the entry in stk-assets/models/licenses.txt
+
+Files:
+ karts.png
+ calabi_yau_translucent_128.png
+ compactification-icon.png
+Copyright: Robson Christie, with an OpenAI picture generator
+License: to be stated by the owner
+Comment:
+ Made by AI, as the data in the files (for karts.png in its first version) say.
+ Change to karts.png in December 2026: Script and badges of a car maker painted out.
+
+Files:
+ curie.png
+ einstein.png
+ feynman.png
+ maxwell.png
+ minkowski.png
+ newton.png
+ noether.png
+ oppenheimer.png
+ planck.png
+Copyright: Robson Christie, with an OpenAI picture generator
+License: to be stated by the owner
+Comment: Same pictures as the icons in stk-assets/karts, with the same changes (einstein.png, feynman.png). Historical persons are shown in cartoon style, without any endorsement by them, their families or their estates.
+
+Files:
+ black-hole-icon.png
+ asteroid-icon.png
+ anti-karticle-icon.png
+ time-dilation-icon.png
+ warp-bubble-icon.png
+ wormhole-icon.png
+ maxwell-boltzmann-icon.png
+ maxwell-boltzmann-powerup-icon.png
+ rocket_boost.png
+ space_shuttle_128x128.png
+ shield-icon.png
+ bookmark_icon.png
+ difficulty_easy.png
+ difficulty_medium.png
+ difficulty_hard.png
+ difficulty_best.png
+ menu_race.png
+ menu_race_focus.png
+ menu_multi.png
+ menu_multi_focus.png
+ main_race.png
+ menu_online.png
+ menu_online_focus.png
+Copyright: Robson Christie; tool not recorded
+License: to be stated by the owner
+Comment: Added for Minkowski Kart since April 2026. Made with an AI tool or by hand; the way was not recorded for each picture.
+
+Files: logo_mk.png
+Copyright: Robson Christie; the source of the portrait is not recorded
+License: to be stated by the owner
+Comment:
+ Portrait of Hermann Minkowski.
+ Change in December 2026: Red cap recoloured to dark blue, white badge to brass.
+
+Files: hud_white.png
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment: White square
+
+Files: title_mk.png
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment: Title cut out of the menu background, which was made with OpenAI
+ gpt-image. See background.jpg in data/skins/common/licenses.txt
+
+Files: options_accessibility.png
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment: Drawn in December 2026 for the page "Accessibility"
+
+Files:
+ tutorial.png
+ photon-icon.png
+ super-position-icon.png
+ mode_ghost.png
+ race_giveup.png
+ cat_box_superposition_128_transparent.png
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment: Drawn in December 2026 by BlenderConversionScripts/draw_icons.py; nothing was taken from other pictures.

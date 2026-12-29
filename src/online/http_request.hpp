@@ -91,6 +91,12 @@ namespace Online
         HTTPRequest(const std::string &filename, int priority = 1);
         HTTPRequest(const char * const filename, int priority = 1);
         virtual bool       isAllowedToAdd() const OVERRIDE;
+        // ------------------------------------------------------------------------
+        /** A request without an address can't contact anybody. This is the
+         *  case for the search in the local network, which is based on an
+         *  XMLRequest but only sends a broadcast. */
+        virtual bool usesInternet() const OVERRIDE   { return !m_url.empty(); }
+        // ------------------------------------------------------------------------
         void               setApiURL(const std::string& url, const std::string &action);
         void               setAddonsURL(const std::string& path);
 

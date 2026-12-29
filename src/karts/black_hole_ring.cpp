@@ -18,6 +18,7 @@
 
 #ifndef SERVER_ONLY
 
+#include "config/user_config.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "io/file_manager.hpp"
@@ -230,7 +231,7 @@ void BlackHoleRing::updateBoom(const core::vector3df& centre)
 /** The ring after the throw. The black hole drags it along and swallows it.
  *  \param centre Of the ring if the magnet still held it. Set to where it is.
  *  \param size Set to its size, from 0 to 1.
- *  eturn False if it doesn't exist any more. */
+ *  \return False if it doesn't exist any more. */
 bool BlackHoleRing::updateFall(float dt, core::vector3df* centre, float* size)
 {
     if (!m_falls || m_off_time >= FALL_TIME)
@@ -315,7 +316,9 @@ void BlackHoleRing::update(float dt)
     m_ring->setScale(core::vector3df(RADIUS * size));
 
     const bool beams = hole && m_time > FIRE_TIME;
-    const float flicker = std::sin(m_time * 160.0f);
+    // The lasers flicker about 25 times per second, which some people can't stand
+    const bool steady = UserConfigParams::m_reduce_flashing;
+    const float flicker = steady ? 0.0f : std::sin(m_time * 160.0f);
     if (beams)
     {
         for (scene::ISceneNode* beam : m_beams)
@@ -330,7 +333,8 @@ void BlackHoleRing::update(float dt)
         {
             if (!m_field[i])
                 continue;
-            const float width = 0.7f + 0.2f * std::sin(m_time * 23.0f + 2.0f * i);
+            const float width = steady ? 0.7f :
+                0.7f + 0.2f * std::sin(m_time * 23.0f + 2.0f * i);
             m_field[i]->setScale(core::vector3df(width, width,
                 m_field[i]->getPosition().getLength()));
         }

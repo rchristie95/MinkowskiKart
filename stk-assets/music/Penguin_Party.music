@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
 <music title    = "Penguin Party" 
        composer = "Magne Djupvik" 
+       gain     = "1.11"
        file     = "Penguin_Party.ogg"/>

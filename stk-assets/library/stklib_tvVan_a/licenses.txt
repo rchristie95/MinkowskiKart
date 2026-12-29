@@ -7,3 +7,8 @@ License: CC-BY-SA 4.0
 Files: *
 Copyright: Geekpenguinbr
 License: CC-BY-SA 4.0
+
+Files: stktex_tvVan_a.png
+Copyright: Geekpenguinbr; changed by Robson Christie
+License: CC-BY-SA 4.0
+Comment: Change in December 2026: Station name WXTB repainted as MKTV.

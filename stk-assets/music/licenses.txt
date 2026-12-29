@@ -2,7 +2,18 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Music for SuperTuxKart
 Upstream-Contact: Marianne "Auria" Gagnon <auria.mg@gmail.com>
 Source: https://supertuxkart.net
-Comment: This file should hopefully be complete.
+Comment:
+ The texts of the licences used in this file:
+ CC-BY 3.0        https://creativecommons.org/licenses/by/3.0/
+ CC-BY-SA 3.0     https://creativecommons.org/licenses/by-sa/3.0/
+ CC-BY-SA 4.0     https://creativecommons.org/licenses/by-sa/4.0/
+ GPL              https://www.gnu.org/licenses/gpl-3.0.html
+ .
+ The *.music files of Minkowski Kart set the volume of each song, so that all
+ of them are equally loud (tools/check-loudness.py).
+ .
+ Some tracks have their own music in stk-assets/tracks, with its licence in the
+ folder of the track.
 
 Files: *.music
 Copyright: NA
@@ -11,21 +22,31 @@ Comment: Trivial info files
 
 Files: bay.ogg
 Copyright: 0zone0ne
-License: CC-SA v3.0
+License: CC-BY-SA 3.0
+Comment:
+ The text of SuperTuxKart says "CC-SA v3.0", a licence that doesn't exist. It is
+ read as CC-BY-SA 3.0 here.
 
 Files: Boom_boom_boom.ogg
 Copyright: Keith Baylis aka Vim
 License: CC-BY-SA v4.0
 
-Files: celtic.ogg
+Files:
+ celtic.ogg
+ celtic_fast.ogg
 Copyright: 0zone0ne and Krobonil
 License: CC-BY-SA v3.0
 
 Files: egypt.ogg
 Copyright: 0zone0ne
-License: CC-SA v3.0
+License: CC-BY-SA 3.0
+Comment:
+ The text of SuperTuxKart says "CC-SA v3.0", a licence that doesn't exist. It is
+ read as CC-BY-SA 3.0 here.
 
-Files: farm.ogg
+Files:
+ farm.ogg
+ farm_f.ogg
 Copyright: 0zone0ne and Krobonil
 License: CC-BY-SA v3.0
 
@@ -40,8 +61,8 @@ License: CC-BY-SA 3.0
 Files:
  jumping_to_the_stars_remake.ogg
  jumping_to_the_stars_remake_fast.ogg
-Copyright: Copyright 2016, 2022 
-License: CC BY-SA 3.0 GeekPenguinBR, Heuchi1
+Copyright: Copyright 2016, 2022 GeekPenguinBR, Heuchi1
+License: CC-BY-SA 3.0
 
 Files: kart_grand_prix.ogg
 Copyright: Weirwood
@@ -50,8 +71,11 @@ License: CC-BY-SA v3.0
 Files: klabauter_dance.ogg
 Copyright: Chris Leutwyler (Krobonil)
 License: GPL
+Comment: No version of the licence is named.
 
-Files: landing_in_gran_paradiso.ogg
+Files:
+ landing_in_gran_paradiso.ogg
+ landing_in_gran_paradiso_fast.ogg
 Copyright: Ozoneone & Krobonil
 License: CC-BY-SA 3.0
 
@@ -75,7 +99,7 @@ Files: overworld.ogg
 Copyright: 0zone0ne
 License: CC-BY-SA 3.0
 
-Files: penguin_party.ogg
+Files: Penguin_Party.ogg
 Copyright: Magne Djupvik
 License: CC-BY-SA 3.0+
 
@@ -84,16 +108,28 @@ Copyright: Dundersylt
 License: CC-BY-SA 3.0+
 
 Files: SkyVibe-HighFrequency.ogg
-Copyright: Speedsound (modified by Constantin Pelikan)
+Copyright: Copyright 2008 Speedsound (modified by Constantin Pelikan)
 License: CC-BY-SA v3.0
+Comment:
+ The tags of the file name the original, "Sky Vibe - High Frequency" from the
+ album "Friendship Vol.01" (http://www.jamendo.com/album/28829/), under CC-BY 3.0.
+ Changed for Minkowski Kart in 2026: 8.2 dB quieter, so that it doesn't clip.
 
-Files: Snowmountain.ogg demonhill.ogg
+Files:
+ snowmountain.ogg
+ demonhill.ogg
 Copyright: 0zone0ne
-License: CC-SA v3.0
+License: CC-BY-SA 3.0
+Comment:
+ The text of SuperTuxKart says "CC-SA v3.0", a licence that doesn't exist. It is
+ read as CC-BY-SA 3.0 here.
 
 Files: Snowy.ogg
 Copyright: Chris Leutwyler (Krobonil)
 License: CC-SA. (Creative Commons - Share Alike)
+Comment:
+ No version is named. Most other songs of the author are under CC-BY-SA 3.0.
+ Changed for Minkowski Kart in 2026: 3.9 dB quieter, so that it doesn't clip.
 
 Files: subsea.ogg
 Copyright: Claude Werner (bollen)
@@ -115,7 +151,9 @@ Files: xeon6.ogg
 Copyright: commissioned by Bart Kelsey (http://opengameart.org)
 License: CC-BY-SA 3.0
 
-Files: ravenbridge_mansion.ogg ravenbridge_mansion_fast.ogg
+Files:
+ ravenbridge_mansion.ogg
+ ravenbridge_mansion_fast.ogg
 Copyright: Copyright 2017 0zone0ne and Krobonil
 License: CC-BY-SA 3.0
 
@@ -126,3 +164,60 @@ License: CC-BY-SA 3.0
 Files: alien_signal.ogg
 Copyright: Copyright 2021 Heuchi1
 License: CC-BY-SA 4.0
+
+Files:
+ cocoa_river.ogg
+ cocoa_river_fast.ogg
+Copyright: Max Freeman (0zone0ne)
+License: not stated
+Comment:
+ The author is named in the tags of the files. SuperTuxKart has shipped them
+ since 2014 (SVN r15696, r15886) without an entry here. The other songs that the
+ author made alone or with Krobonil are under CC-BY-SA 3.0 in this file, so the
+ same is assumed for these, but this has not been confirmed.
+
+Files:
+ theGreatFair.ogg
+ theGreatFair_fast.ogg
+Copyright: Chris Leutwyler (Krobonil) and Max Freeman (0zone0ne)
+License: not stated
+Comment:
+ The authors are named in the tags of the files. SuperTuxKart has shipped them
+ since 2015 (SVN r16500) without an entry here. The other songs that both authors
+ made together are under CC-BY-SA 3.0, so the same is assumed for these, but this
+ has not been confirmed.
+
+Files: maintheme.ogg
+Copyright: made with Suno (https://suno.com), a generator of music that uses AI
+License: to be stated by the owner of Minkowski Kart
+Comment:
+ Title "Turbo Trophy Run", account "stringentclassical3309", created 2026-04-22,
+ id 9925675e-8719-4fca-b020-00c32d176814, all from the tags of the file.
+ The plan of the account at that time is unknown here. It decides who owns the
+ song and what it may be used for, and is to be stated by the owner.
+
+Files: highway_gravel.ogg
+Copyright: made with Suno (https://suno.com), a generator of music that uses AI
+License: to be stated by the owner of Minkowski Kart
+Comment:
+ Title "Highway Gravel", account "slipperyfish223", created 2026-05-18,
+ id 0e636bbe-80ca-4f48-97d8-d126aeddb793, all from the tags of the file.
+ The plan of the account at that time is unknown here, to be stated by the owner.
+
+Files: rennfieber.ogg
+Copyright: made with Suno (https://suno.com), a generator of music that uses AI
+License: to be stated by the owner of Minkowski Kart
+Comment:
+ Title "Rennfieber", account "slipperyfish223", created 2026-06-15,
+ id 0b20baab-146b-4c52-89a7-7811ac45b1ee, all from the tags of the file.
+ The plan of the account at that time is unknown here, to be stated by the owner.
+ The cover picture was removed from the file. Sound and tags are unchanged.
+
+Files: grid_burn.ogg
+Copyright: made with Suno (https://suno.com), a generator of music that uses AI
+License: to be stated by the owner of Minkowski Kart
+Comment:
+ Title "Grid Burn", account "slipperyfish223", created 2026-06-15,
+ id 5e8c6770-bf0f-4362-bcf4-11dd703fad67, all from the tags of the file.
+ The plan of the account at that time is unknown here, to be stated by the owner.
+ The cover picture was removed from the file. Sound and tags are unchanged.

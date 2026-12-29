@@ -460,35 +460,26 @@ void ArenaAI::useItems(const float dt)
     {
     case PowerupManager::POWERUP_WARP_BUBBLE:
         {
-            Attachment::AttachmentType type = m_kart->getAttachment()->getType();
-            // Don't use shield when we have a Swatter.
-            if (type == Attachment::ATTACH_ANTI_KARTICLE)
-                break;
-
-            // Check if a flyable (asteroid, ...) is close or a kart nearby
-            // has a Swatter attachment. If so, use bubblegum
-            // as shield
-            if ( (!m_kart->isShielded() &&
-                   ProjectileManager::get()->projectileIsClose(m_kart,
-                                    m_ai_properties->m_shield_incoming_radius)  ) ||
-                 (dist_to_kart < 15.0f &&
-                  (m_closest_kart->getAttachment()->
-                                       getType() == Attachment::ATTACH_ANTI_KARTICLE)  )    )
+            // Check if a flyable (asteroid, ...) is close. If so, use the warp
+            // bubble as shield
+            if (!m_kart->isShielded() &&
+                ProjectileManager::get()->projectileIsClose(m_kart,
+                                    m_ai_properties->m_shield_incoming_radius))
             {
                 m_controls->setFire(true);
                 m_controls->setLookBack(false);
                 break;
             }
 
-            // Avoid dropping all bubble gums one after another
+            // Avoid using all warp bubbles one after another
             if (m_time_since_last_shot < 3.0f) break;
 
-            // Use bubblegum if the kart around is close,
-            // or can't find a close kart for too long time
+            // Use it if the kart around is close, or can't find a close kart
+            // for too long time
             if (dist_to_kart < 15.0f || m_time_since_last_shot > 15.0f)
             {
                 m_controls->setFire(true);
-                m_controls->setLookBack(true);
+                m_controls->setLookBack(false);
                 break;
             }
 
@@ -536,15 +527,19 @@ void ArenaAI::useItems(const float dt)
 
     case PowerupManager::POWERUP_ANTI_KARTICLE:
         {
-            // Squared distance for which the anti-karticle is worth spawning.
-            float d2 = m_kart->getKartProperties()->getAntiKarticleDistance();
             // If the kart has a shield, do not break it by firing a weapon.
             if (m_kart->getShieldTime() > min_bubble_time)
                 break;
 
-            if (!m_closest_kart->isSquashed()          &&
-                 dist_to_kart * dist_to_kart < d2 &&
-                 m_closest_kart->getSpeed() < m_kart->getSpeed())
+            // Leave some time between shots
+            if (m_time_since_last_shot < 1.0f) break;
+
+            // It drives backwards from this kart, so it hits a kart behind.
+            // Don't keep it for ever, since this kart gets no other item then.
+            const bool is_behind = closest_kart_point_lc.z() < 0 &&
+                abs_angle < 0.5f && dist_to_kart > 4.0f && dist_to_kart < 25.0f;
+            if ((is_behind && !m_closest_kart->isInvulnerable()) ||
+                m_time_since_last_shot > 15.0f)
             {
                 m_controls->setFire(true);
                 m_controls->setLookBack(false);

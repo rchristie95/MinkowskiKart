@@ -25,6 +25,7 @@
 #include "race/race_manager.hpp"
 #include "tracks/drive_graph.hpp"
 #include "tracks/track.hpp"
+#include "utils/test_env.hpp"
 
 #include "ICameraSceneNode.h"
 
@@ -149,7 +150,7 @@ void CameraEnd::update(float dt)
     // Debug: MK_TEST_END_CAMERA=2 (or another number above 1) stands next to
     // the road ahead of the kart, shows that many kart lengths, and moves on
     // after the kart has passed.
-    static const char* test = getenv("MK_TEST_END_CAMERA");
+    static const char* test = testEnv("MK_TEST_END_CAMERA");
     static const float test_lengths = test ? (float)atof(test) : 0.0f;
     if (test_lengths > 1.0f)
     {

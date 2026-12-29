@@ -2,7 +2,7 @@
 <stkgui>
     <icon-button id="back" x="1%" y="0" height="9%" icon="gui/icons/back.png"/>
     <div x="1%" y="1%" width="98%" height="98%" layout="vertical-row" >
-        <header width="80%" height="8%" align="center" text="MinkowskiKart Options" text_align="center"/>
+        <header width="80%" height="8%" align="center" text="Minkowski Kart Options" text_align="center"/>
         <spacer width="100%" height="1%"/>
 
         <div width="100%" height="91%" layout="horizontal-row" >
@@ -18,6 +18,8 @@
                         I18N="Section in the settings menu" text="Audio"/>
                 <icon-button id="tab_ui" width="128" height="128" icon="gui/icons/options_ui.png"
                         I18N="Section in the settings menu" text="Interface"/>
+                <icon-button id="tab_accessibility" width="128" height="128" icon="gui/icons/options_accessibility.png"
+                        I18N="Section in the settings menu" text="Comfort"/>
                 <icon-button id="tab_players" width="128" height="128" icon="gui/icons/options_players.png"
                         I18N="Section in the settings menu" text="Players"/>
                 <icon-button id="tab_controls" width="128" height="128" icon="gui/icons/options_input.png"
@@ -51,10 +53,10 @@
                 <div width="100%" height="fit" layout="horizontal-row">
                     <spacer width="3%" height="100%" />
                     <div layout="vertical-row" width="10f" height="fit">
-                        <gauge id="gfx_level" min_value="1" max_value="8" width="100%" align="center" />
+                        <gauge id="gfx_level" min_value="0" max_value="3" width="100%" align="center" />
                     </div>
                     <div layout="vertical-row" proportion="1" height="100%">
-                        <label height="100%" I18N="In the video settings" text="Graphical Effects Level" align="left"/>
+                        <label height="100%" I18N="In the video settings" text="Graphics level" align="left"/>
                     </div>
                 </div>
 
@@ -91,10 +93,18 @@
                     <button id="custom" text="Custom settings..." I18N="In the video settings" align="center"/>
                 </div>
 
+                <spacer width="5" height="2%"/>
+
+                <div width="100%" height="fit" layout="horizontal-row" id="outer_box" >
+                    <spacer width="5%" height="100%" />
+                    <button id="benchmarkRecommend" text="Recommend settings" I18N="In the video settings" align="center"/>
+                </div>
+
                 <!-- ************ BENCHMARK OPTIONS ************ -->
+                <!-- Hidden if there is no file for the test -->
                 <spacer width="5" height="3%"/>
 
-                <label width="100%" I18N="In the video settings" text="Performance tests"/>
+                <label id="benchmark_label" width="100%" I18N="In the video settings" text="Performance tests"/>
 
                 <spacer width="5" height="2%"/>
 
@@ -114,14 +124,6 @@
                         <label id="benchmarkSelect_label" height="100%" I18N="In the video options" text="Scene for the performance test" align="left"/>
                     </div>
                 </div>
-                <!--
-                <spacer width="5" height="2%"/>
-
-                <div width="100%" height="fit" layout="horizontal-row" id="outer_box" >
-                    <spacer width="5%" height="100%" />
-                    <button id="benchmarkRecommend" text="Recommend settings" I18N="In the video settings" align="center"/>
-                </div>
-                -->
             </box>
         </div>
     </div>

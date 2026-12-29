@@ -89,6 +89,7 @@
 #include "tracks/track_object_manager.hpp"
 #include "utils/constants.hpp"
 #include "utils/profiler.hpp"
+#include "utils/test_env.hpp"
 #include "utils/translation.hpp"
 #include "utils/string_utils.hpp"
 
@@ -115,7 +116,7 @@ public:
     virtual void update(int ticks) OVERRIDE
     {
         AI::update(ticks);
-        static const bool look_back = getenv("MK_TEST_LOOK_BACK") != NULL;
+        static const bool look_back = testEnv("MK_TEST_LOOK_BACK") != NULL;
         // Also uses power-ups backwards
         if (look_back)
             this->m_controls->setLookBack(true);
@@ -126,7 +127,7 @@ public:
                 camera->getType() != Camera::CM_TYPE_END)
                 camera->setMode(Camera::CM_REVERSE);
         }
-        static const bool end_camera = getenv("MK_TEST_END_CAMERA") != NULL;
+        static const bool end_camera = testEnv("MK_TEST_END_CAMERA") != NULL;
         for (unsigned i = 0; end_camera && i < Camera::getNumCameras(); i++)
         {
             Camera *camera = Camera::getCamera(i);
@@ -1310,7 +1311,7 @@ void World::update(int ticks)
 {
     // Debug: MK_TEST_AI_PLAYER=1 lets the computer drive for the players, so
     // that results, records and the tutorial can be tested without input.
-    static const bool test_ai_player = getenv("MK_TEST_AI_PLAYER") != NULL;
+    static const bool test_ai_player = testEnv("MK_TEST_AI_PLAYER") != NULL;
     if (test_ai_player && isRacePhase() && !TutorialWorld::isShowingDemo())
     {
         for (auto &kart : m_karts)
@@ -1327,13 +1328,13 @@ void World::update(int ticks)
                 controller = new PlayerTestAI<SkiddingAI>(kart.get(), controller);
             kart->setController(controller);
             // MK_GIVE_NITRO=1 also fills the tank
-            if (getenv("MK_GIVE_NITRO"))
+            if (testEnv("MK_GIVE_NITRO"))
                 kart->setEnergy(kart->getKartProperties()->getNitroMax());
         }
     }
 
     // Debug: MK_TEST_RESCUE=5 rescues the players every 5 seconds
-    static const char* test_rescue = getenv("MK_TEST_RESCUE");
+    static const char* test_rescue = testEnv("MK_TEST_RESCUE");
     if (test_rescue && isRacePhase() && getTicksSinceStart() %
         std::max(1, stk_config->time2Ticks((float)atof(test_rescue))) == 0)
     {

@@ -35,16 +35,29 @@ layout(location = 10) out float tc_disable_rel[];
 #include "utils/camera.glsl"
 #include "utils/relativity_bridge.glsl"
 #include "../utils/relativity_visual.vert"
+#include "../utils/patch_visibility.vert"
 
 // Desktop GPUs retain the original high-quality limits.  Tile-based mobile
 // GPUs need tessellation for correct relativistic warping of large triangles,
 // but factor 64 can amplify one triangle into thousands.  Use a coarser world
 // target and a strict factor cap there; the projected-edge term below still
 // drives large visible or strongly aberrated edges to that cap.
-#ifdef TILED_GPU
+// The lower shader qualities of desktop GPUs work in the same way.
+#if defined(TILED_GPU)
+#define PROJECTED_EDGES
 const float TARGET_EDGE_LENGTH_NEAR = 0.35;
 const float TARGET_EDGE_LENGTH_SCREEN = 64.0;
 const float MAX_TESS_LEVEL = 8.0;
+#elif defined(GE_QUALITY) && GE_QUALITY == 0
+#define PROJECTED_EDGES
+const float TARGET_EDGE_LENGTH_NEAR = 0.3;
+const float TARGET_EDGE_LENGTH_SCREEN = 48.0;
+const float MAX_TESS_LEVEL = 16.0;
+#elif defined(GE_QUALITY) && GE_QUALITY == 1
+#define PROJECTED_EDGES
+const float TARGET_EDGE_LENGTH_NEAR = 0.2;
+const float TARGET_EDGE_LENGTH_SCREEN = 32.0;
+const float MAX_TESS_LEVEL = 32.0;
 #else
 const float TARGET_EDGE_LENGTH_NEAR = 0.1;
 const float MAX_TESS_LEVEL = 64.0;
@@ -61,24 +74,7 @@ float getDistanceToEdge(vec3 point, vec3 pA, vec3 pB)
     return length(point - (pA + edge * t));
 }
 
-// Aberration magnifies image space by ~1/(1 + beta.d) (largest behind the
-// observer, where the denominator shrinks), so geometry there needs
-// proportionally denser tessellation to keep the nonlinear warp smooth.
-// Depends only on the edge endpoints, so shared edges still agree (no cracks).
-float getWarpAmplification(vec3 pA, vec3 pB)
-{
-    vec3 beta = getRelativityBetaVector();
-    if (dot(beta, beta) < 1e-6)
-        return 1.0;
-    vec3 mid = 0.5 * (pA + pB) - u_relativity_observer_pos.xyz;
-    float len2 = dot(mid, mid);
-    if (len2 < 1e-6)
-        return 8.0;
-    vec3 dir = mid * inversesqrt(len2);
-    return clamp(1.0 / max(1.0 + dot(beta, dir), 0.125), 1.0, 8.0);
-}
-
-#ifdef TILED_GPU
+#ifdef PROJECTED_EDGES
 // Approximate the unwarped projected edge length in pixels.  This depends only
 // on the shared edge endpoints and camera, so adjacent patches select the same
 // outer level.  Edges crossing the camera plane fall back to the conservative
@@ -111,13 +107,18 @@ float getTessLevel(vec3 pA, vec3 pB)
         max(1.0, dist / FULL_TESSELLATION_RADIUS) /
         warp_amplification;
     float level = edge_l / target_edge;
-#ifdef TILED_GPU
+#ifdef PROJECTED_EDGES
     // Retain enough subdivisions for long on-screen edges even when they are
     // far from the bubble.  Aberration raises the requirement in the direction
     // where the visual transform magnifies nonlinear curvature.
-    float screen_level = getProjectedEdgeLength(pA, pB) *
-        warp_amplification / TARGET_EDGE_LENGTH_SCREEN;
-    level = max(level, screen_level);
+    // Without aberration, e.g. for the sun cameras, flat triangles stay flat.
+    vec3 beta = getRelativityBetaVector();
+    if (relativityVisualsEnabled() && dot(beta, beta) >= 1e-6)
+    {
+        float screen_level = getProjectedEdgeLength(pA, pB) *
+            warp_amplification / TARGET_EDGE_LENGTH_SCREEN;
+        level = max(level, screen_level);
+    }
 #endif
     return clamp(level, 1.0, MAX_TESS_LEVEL);
 }
@@ -145,6 +146,16 @@ void main()
         vec3 p0 = tcs_world_position[0].xyz;
         vec3 p1 = tcs_world_position[1].xyz;
         vec3 p2 = tcs_world_position[2].xyz;
+
+        // Also used by the sun cameras, with their own matrix
+        if (isPatchInvisible(p0, p1, p2, tcs_velocity[0], tcs_disable_rel[0]))
+        {
+            gl_TessLevelOuter[0] = 0.0;
+            gl_TessLevelOuter[1] = 0.0;
+            gl_TessLevelOuter[2] = 0.0;
+            gl_TessLevelInner[0] = 0.0;
+            return;
+        }
 
         float level0 = getTessLevel(p1, p2);
         float level1 = getTessLevel(p2, p0);

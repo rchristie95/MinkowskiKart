@@ -207,10 +207,6 @@ jobs:
           fi
       - name: Download binaries
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-      - name: Download stk-assets
-        if: ${{ env.package_tag != '' }}
-        run: |
-          python tools/ci/download_verified.py stk-assets-full.zip
       - name: Run dylibbundler and sign macOS build
         if: ${{ env.package_tag != '' }}
         run: |
@@ -225,7 +221,8 @@ jobs:
           # We use SDL_Vulkan_LoadLibrary for 10.9 compatibility, so otool -L MinkowskiKart has no libMoltenVK.dylib
           cp ./dependencies-macosx/lib/libMoltenVK.dylib ./macosx-arm64/MinkowskiKart.app/Contents/libs/
           cd ./macosx-arm64/MinkowskiKart.app/Contents/Resources/data
-          unzip -q ../../../../../stk-assets-full.zip
+          # The repository has all assets. The archive of SuperTuxKart would bring
+          # back karts that this game has removed.
           cp -r ../../../../../stk-assets/. .
           cp -r ../../../../../data/. .
           mkdir -p replay
@@ -347,7 +344,6 @@ jobs:
       - name: Rebuild and verify the IPA
         working-directory: release-source
         run: |
-          python3 tools/ci/download_verified.py stk-assets-full.zip
           bash "$GITHUB_WORKSPACE/tools/ci/package_ios.sh" "$TARGET_RELEASE"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

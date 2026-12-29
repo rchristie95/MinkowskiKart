@@ -30,7 +30,6 @@
 #include "states_screens/help/help_screen_2.hpp"
 #include "states_screens/help/help_screen_3.hpp"
 #include "states_screens/help/help_screen_4.hpp"
-#include "states_screens/help/help_screen_5.hpp"
 #include "states_screens/help/help_screen_6.hpp"
 #include "states_screens/help/help_screen_7.hpp"
 #include "states_screens/help/help_screen_8.hpp"

@@ -25,11 +25,14 @@
 #include "guiengine/widget.hpp"
 #include "guiengine/widgets/button_widget.hpp"
 #include "guiengine/widgets/CGUIEditBox.hpp"
+#include "input/device_manager.hpp"
+#include "input/input_device.hpp"
 #include "states_screens/state_manager.hpp"
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 #include <string>
 #include <IrrlichtDevice.h>
 #include <IGUIEnvironment.h>
@@ -124,6 +127,7 @@ ScreenKeyboard::ScreenKeyboard(float percent_width, float percent_height,
     m_percent_height  = std::min(std::max(percent_height, 0.0f), 1.0f);
     m_irrlicht_window = NULL;
     m_edit_box        = edit_box;
+    m_edit_box_id     = edit_box ? edit_box->getID() : -1;
     m_back_button     = NULL;
     m_repeat_time     = 0;
     m_back_button_pressed = false;
@@ -428,7 +432,7 @@ bool ScreenKeyboard::onEvent(const SEvent &event)
             {
                 if (!is_point_inside && m_schedule_close)
                 {
-                    dismiss();
+                    dismissAndFocus();
                     return true;
                 }
                 else
@@ -529,7 +533,7 @@ EventPropagation ScreenKeyboard::processEvent(const std::string& eventSource)
 
     if (close_keyboard)
     {
-        dismiss();
+        dismissAndFocus();
     }
 
     return EVENT_BLOCK;
@@ -545,20 +549,58 @@ void ScreenKeyboard::dismiss()
 }   // dismiss
 
 // ----------------------------------------------------------------------------
+/** The player closes the keyboard. The text box gets the focus back, otherwise a
+ *  player with a gamepad would have to start again at the first widget.
+ */
+void ScreenKeyboard::dismissAndFocus()
+{
+    if (!m_screen_keyboard)
+        return;
+    const int id = m_screen_keyboard->m_edit_box_id;
+    dismiss();
+    // The text box may be gone, if entering the text has closed its dialog
+    Widget* widget = id == -1 ? NULL : GUIEngine::getWidget(id);
+    if (widget && widget->getType() == WTYPE_TEXTBOX &&
+        widget->isVisible() && widget->isActivated())
+        widget->setFocusForPlayer(PLAYER_ID_GAME_MASTER);
+}   // dismissAndFocus
+
+// ----------------------------------------------------------------------------
 /** A function that handles escape pressed event
  */
 bool ScreenKeyboard::onEscapePressed()
 {
-    dismiss();
+    dismissAndFocus();
     return true;
 }   // onEscapePressed
 
 // ----------------------------------------------------------------------------
-/** A function that determines if (native) screen keyboard should be activated
+/** A function that determines if (native) screen keyboard should be activated.
+ *  Besides the setting this depends on what the player has at hand: nobody can
+ *  type with a gamepad.
+ *  \param by_pointer If a text box was clicked or tapped. This does not need a
+ *         keyboard on the screen, unless it is a Steam Deck.
  */
-bool ScreenKeyboard::shouldUseScreenKeyboard()
+bool ScreenKeyboard::shouldUseScreenKeyboard(bool by_pointer)
 {
-    return UserConfigParams::m_screen_keyboard == 1;
+    if (UserConfigParams::m_screen_keyboard == 1)
+        return true;
+#if defined(MOBILE_STK) || defined(SERVER_ONLY)
+    // There the setting is the choice of the player
+    return false;
+#else
+    if (by_pointer)
+    {
+        // Set by Steam, also for a Windows game that runs in Proton
+        const char* steam_deck = getenv("SteamDeck");
+        return steam_deck && std::string(steam_deck) == "1";
+    }
+    if (!input_manager)
+        return false;
+    InputDevice* device =
+        input_manager->getDeviceManager()->getLatestUsedDevice();
+    return device && device->getType() == DT_GAMEPAD && device->isConnected();
+#endif
 }
 
 // ----------------------------------------------------------------------------

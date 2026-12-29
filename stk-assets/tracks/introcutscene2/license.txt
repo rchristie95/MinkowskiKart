@@ -1,13 +1,13 @@
 
-Song
+Song (intro2.ogg)
     Gran Batalla by Mekathratos
     Released under CC-BY-SA 3.0
 
-Voice acting
+Voice acting (nolok_speech.ogg)
     by Viktor Aurelius
     released under CC-BY-SA 3.0
 
-Spaceship.ogg
+spaceship.ogg, spaceship_engine_short.ogg (cut from spaceship.ogg)
     by Marianne Gagnon
     released under CC-BY-SA 3.0
     based on CC0 sounds by Heigh-hoo and scarbelly25

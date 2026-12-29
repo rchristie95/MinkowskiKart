@@ -58,6 +58,8 @@
 
 #include "LinearMath/btTransform.h"
 
+#include <algorithm>
+
 /** The constructor for a local player kart, i.e. a player that is playing
  *  on this machine (non-local player would be network clients).
  *  \param kart_name Name of the kart.
@@ -560,8 +562,9 @@ void LocalPlayerController::doCrashHaptics() {
     if ((now - lastCrash) < stk_config->time2Ticks(0.2f))
         return;
 
-    float strength =
-        pow(2, (abs(m_player->getKart()->getVelocity().length())) / 15.0f) - 1.0f;
+    // Full strength from 15 m/s on
+    float strength = std::min(1.0f,
+        powf(2.0f, m_player->getKart()->getVelocity().length() / 15.0f) - 1.0f);
     rumble(strength, strength, 200);
 #endif
 }
@@ -570,11 +573,17 @@ void LocalPlayerController::rumble(float strength_low, float strength_high, uint
 #ifndef SERVER_ONLY
     if (RewindManager::get()->isRewinding())
         return;
+    // A single player may have used several devices. Only the gamepad in the
+    // hands must vibrate, not one that lies on the table.
+    DeviceManager* devices = input_manager->getDeviceManager();
+    const InputDevice* used = devices->getSinglePlayer() ?
+        devices->getLatestUsedDevice() : NULL;
     int count = input_manager->getGamepadCount();
     while(count--)
     {
         SDLController* controller = input_manager->getSDLController(count);
-        if (controller && controller->getGamePadDevice()->getPlayer() == m_player)
+        if (controller && controller->getGamePadDevice()->getPlayer() == m_player &&
+            (!used || used == controller->getGamePadDevice()))
         {
             if (!controller->getGamePadDevice()->useForceFeedback())
                 return;

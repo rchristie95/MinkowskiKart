@@ -34,6 +34,7 @@
 #include "guiengine/widgets/spinner_widget.hpp"
 
 // Other option screens, for navigation between them
+#include "states_screens/options/options_screen_accessibility.hpp"
 #include "states_screens/options/options_screen_audio.hpp"
 #include "states_screens/options/options_screen_display.hpp"
 #include "states_screens/options/options_screen_general.hpp"

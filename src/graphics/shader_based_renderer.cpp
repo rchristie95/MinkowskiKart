@@ -46,6 +46,7 @@
 #include "tracks/track.hpp"
 #include "utils/profiler.hpp"
 #include "utils/string_utils.hpp"
+#include "utils/test_env.hpp"
 
 #include "../../lib/irrlicht/source/Irrlicht/CSceneManager.h"
 #include "../../lib/irrlicht/source/Irrlicht/os.h"
@@ -104,7 +105,7 @@ void ShaderBasedRenderer::uploadLightingData() const
     // TEMPORARY diagnostic
     static int s_light_log = 0;
     s_light_log++;
-    if (getenv("MK_DRIVER_SWITCH_TEST") &&
+    if (testEnv("MK_DRIVER_SWITCH_TEST") &&
         (s_light_log < 4 || s_light_log % 300 == 0))
     {
         Log::info("LightDiag", "sun dir %.3f %.3f %.3f col %.4f %.4f %.4f "
@@ -235,6 +236,19 @@ public:
 };   // CombineDiffuseColor
 
 // ----------------------------------------------------------------------------
+/** If the current player is so fast that sunlightshadow.frag has faded out all
+ *  shadows, see getRelativisticShadowFade there.
+ */
+static bool isTooFastForShadows()
+{
+    const std::array<float, 74> data =
+        SP::getRelativityUBOTail(SP::sp_cur_player);
+    // u_relativity_params.x and u_relativity_beta
+    return data[2] > 0.5f && data[6] * data[6] + data[7] * data[7] +
+        data[8] * data[8] >= 0.5f * 0.5f;
+}   // isTooFastForShadows
+
+// ----------------------------------------------------------------------------
 void ShaderBasedRenderer::renderSceneDeferred(scene::ICameraSceneNode * const camnode,
                                               float dt,
                                               bool hasShadow,
@@ -258,7 +272,7 @@ void ShaderBasedRenderer::renderSceneDeferred(scene::ICameraSceneNode * const ca
     PROFILER_POP_CPU_MARKER();
 
     // Shadows
-    if (CVS->isShadowEnabled() && hasShadow)
+    if (CVS->isShadowEnabled() && hasShadow && !isTooFastForShadows())
     {
         renderShadows();
     }

@@ -13,13 +13,13 @@ License: CC-BY-SA 3.0
 Comment: From peach skin, first found in commit 5cddb8ffb61001407ce97ee5a8c63faa18a08c2c.  It is unclear which author made these particular files.
 
 Files:
- src/Inter-UI-Black.ttf
+ data/ttf/Inter-UI-Black.ttf
 Copyright: Copyright 2018 The Inter UI project authors
 License: OFL 1.1 (SIL Open Font License, Version 1.1)
 Comment: Specifically using version 2.5 of the font, later versions have a different look
 
 Files:
- src/NotoSans*
+ data/ttf/NotoSans*
 Copyright: Copyright 2015-2016 Google Inc. All Rights Reserved.
 License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
 Comment: Bold/Black versions of the language-specific fonts used in the other skins
@@ -28,3 +28,40 @@ Files: *
 Copyright: Copyright 2018-2020 LCP and QwertyChouskie
 License: CC-BY-SA 4.0
 Comment: Original style, most icons, and some elements by LCP, skin finished by QwertyChouskie
+
+# ------------------------------------------------------------------------------------------
+# Files made or changed for Minkowski Kart
+# ------------------------------------------------------------------------------------------
+
+Files: background.jpg
+Copyright: Robson Christie, with an OpenAI picture generator
+License: to be stated by the owner
+Comment:
+ Nine physicists in karts, made for Minkowski Kart by AI, as the data in the first version of the file say.
+ Change in December 2026: Word SUPER above the title painted out; name of a car maker and car badges on two karts removed; saved as real JPEG (was PNG data).
+ Historical persons are shown in cartoon style, without any endorsement by them, their families or their estates.
+
+Files:
+ data/gui/icons/difficulty_easy.png
+ data/gui/icons/difficulty_medium.png
+ data/gui/icons/difficulty_hard.png
+ data/gui/icons/difficulty_best.png
+ data/gui/icons/menu_race.png
+ data/gui/icons/menu_race_focus.png
+ data/gui/icons/menu_multi.png
+ data/gui/icons/menu_multi_focus.png
+ data/gui/icons/rocket_boost.png
+ data/gui/icons/time-dilation-icon.png
+Copyright: Robson Christie; tool not recorded
+License: to be stated by the owner
+Comment: Same pictures as in data/gui/icons. Added for Minkowski Kart since April 2026. Made with an AI tool or by hand; the way was not recorded for each picture.
+
+Files: data/gui/icons/photon-icon.png
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment: Drawn in December 2026 by BlenderConversionScripts/draw_icons.py; nothing was taken from other pictures.
+
+Files: data/gui/icons/zipper_collect.png
+Copyright: Copyright 2018-2020 LCP and QwertyChouskie
+License: CC-BY-SA 4.0
+Comment: Restored from SuperTuxKart; not changed.

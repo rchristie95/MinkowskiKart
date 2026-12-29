@@ -24,6 +24,7 @@
 #include "graphics/material.hpp"
 #include "guiengine/engine.hpp"
 #include "items/attachment.hpp"
+#include "items/flyable.hpp"
 #include "karts/abstract_kart.hpp"
 #include "modes/linear_world.hpp"
 #include "network/network_string.hpp"
@@ -36,6 +37,7 @@
 #include "tracks/track_sector.hpp"
 #include "utils/log.hpp"
 #include "mini_glm.hpp"
+#include "utils/test_env.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -497,8 +499,15 @@ void SwallowedAnimation::update(int ticks)
     {
         m_kart->setXYZ(m_release_transform.getOrigin());
         m_kart->setRotation(m_release_transform.getRotation());
+        // Once for all karts in it, as they get out at the same time
+        if (m_slot == 0 && now == m_end_ticks)
+        {
+            Flyable::playDelayedSound("black_hole_release", m_centre,
+                m_owner_id < World::getWorld()->getNumKarts() ?
+                World::getWorld()->getKart(m_owner_id) : NULL);
+        }
         // Debug: see Powerup::use
-        static const bool log_release = getenv("MK_GIVE_POWERUP") != NULL;
+        static const bool log_release = testEnv("MK_GIVE_POWERUP") != NULL;
         if (log_release)
         {
             const Vec3 xyz = m_kart->getXYZ();

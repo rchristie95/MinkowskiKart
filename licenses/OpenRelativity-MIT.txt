@@ -1,0 +1,15 @@
+OpenRelativity
+https://github.com/MITGameLab/OpenRelativity
+
+The MIT License (MIT)
+
+Copyright (c) 2013 Massachusetts Institute of Technology
+
+The text of the MIT License is in the file MIT.txt in this folder.
+The original notice of the project is the file MITLicense.md at the address above.
+
+Minkowski Kart uses numbers and code for the colour shift from OpenRelativity, in
+changed form, in data/shaders/utils/relativity_color.frag and
+data/shaders/ge_metal/common/relativity_color.h.
+Minkowski Kart is not affiliated with or endorsed by the Massachusetts Institute of
+Technology or the MIT Game Lab.

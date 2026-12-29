@@ -4,5 +4,4 @@
     <!-- This is the (rounded) point equivalent of finishing all challenges
          in easy, except the final challenge   -->
     <requirements trophies="190"/>
-    <unlock kart="amanda"/>
 </challenge>

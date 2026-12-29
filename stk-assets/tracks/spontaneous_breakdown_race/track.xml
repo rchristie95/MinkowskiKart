@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
-<track  name           = "Spontaneous Breakdown Sprint"
+<track  name           = "Spontaneous Breakdown Sprint|02 spontaneous breakdown sprint"
         version        = "7"
         groups         = "standard minkowski"
         designer       = "Robson Christie"
         music          = "grid_burn.music"
         screenshot     = "spontaneous_breakdown_screenshot.png"
         smooth-normals = "false"
-        default-number-of-laps = "3"
-        reverse        = "Y">
+        default-number-of-laps = "6"
+        reverse        = "N">
 </track>

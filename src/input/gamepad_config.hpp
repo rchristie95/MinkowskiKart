@@ -66,6 +66,14 @@ private:
 
     std::set<int> m_digital_axes;
 
+    /** Axes of triggers that rest at one end (usually -32768) and not in the
+     *  middle, and the direction in which they are pressed. */
+    std::map<int, Input::AxisDirection> m_trigger_axes;
+
+    /** If the buttons have the names of a PlayStation gamepad. */
+    bool m_is_playstation;
+
+    void bindNewActions();
     bool getMappingTuple(const std::string& rhs,
                          std::tuple<int, Input::AxisDirection>& t);
     void setBindingFromTuple(const PlayerAction action,
@@ -84,6 +92,25 @@ public:
     void        setDefaultBinds     ();
     virtual core::stringw getBindingAsString(const PlayerAction action) const OVERRIDE;
     virtual bool load(const XMLNode *config) OVERRIDE;
+    virtual bool getMenuAction(Input::InputType type, const int id, int* value,
+                               PlayerAction* action /* out */) OVERRIDE;
+    bool        hasWholeAxisBinding(int axis, bool in_menu) const;
+    bool        isPressed(int axis, int value) const;
+    bool        isRightStickFree() const;
+    void        restoreDefaults();
+    static int  getPressure(int value, int deadzone);
+    static void unitTesting();
+    // ------------------------------------------------------------------------
+    /** Returns if this axis is a trigger that rests at one end of its range.
+     *  \param[out] direction In which direction it is pressed. */
+    bool isTriggerAxis(int axis, Input::AxisDirection* direction) const
+    {
+        auto it = m_trigger_axes.find(axis);
+        if (it == m_trigger_axes.end())
+            return false;
+        *direction = it->second;
+        return true;
+    }   // isTriggerAxis
     // ------------------------------------------------------------------------
     /** Returns if this device uses analog axes. */
     virtual bool isAnalog(Input::InputType type, int id) const OVERRIDE;
@@ -118,7 +145,7 @@ public:
     virtual bool isKeyboard() const OVERRIDE { return false; }
     // ------------------------------------------------------------------------
     void initSDLController(const std::string& mapping, int buttons, int axes,
-                           int hats);
+                           int hats, bool is_playstation = false);
     // ------------------------------------------------------------------------
     void initSDLMapping();
     // ------------------------------------------------------------------------

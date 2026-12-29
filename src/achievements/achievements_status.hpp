@@ -118,8 +118,30 @@ public :
            SKIDDING_1LAP                 = 52,
            SKIDDING_1LAP_MAX             = 53,
 
+           // The order is that of the saved values, so new ones have to be
+           // added at the end. Older files don't have them, then they are 0.
+           // Count how many karts were hit by an asteroid of the player, or
+           // were close enough to its impact
+           ASTEROID_HIT                  = 54,
+           // Count how many karts were dazzled by a photon of the player
+           PHOTON_HIT                    = 55,
+           // Count how often the player went through a wormhole
+           WORMHOLE_TRAVERSAL            = 56,
+           // Count how many karts fell into a black hole of the player with
+           // almost the highest spin
+           MAX_SPIN_HIT                  = 57,
+           // Count the races in which the player was close to the speed of light
+           NEAR_LIGHT_SPEED              = 58,
+           // Count how many karts were reached by a wave of the player that
+           // slows down time
+           TIME_DILATION_HIT             = 59,
+           // Count how many hits were absorbed by a warp bubble of the player
+           SHIELD_ABSORBED               = 60,
+           // Count how often the player finished a race on the Moebius strip
+           MOBIUS_FINISHED               = 61,
 
-           ACHIEVE_DATA_NUM              = 54
+
+           ACHIEVE_DATA_NUM              = 62
     };
 
 private:

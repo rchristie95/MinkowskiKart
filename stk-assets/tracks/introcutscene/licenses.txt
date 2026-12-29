@@ -1,0 +1,47 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Intro scene for SuperTuxKart
+Upstream-Contact: SuperTuxKart team
+Source: https://supertuxkart.net
+
+Files: *.spm
+Copyright: Jean-Manuel Clémençon
+License: CC-BY-SA 3.0
+Comment: license.txt: "models by Jean-Manuel Clémençon"
+
+Files: *.xml
+Copyright: Marianne Gagnon
+License: CC-BY-SA 3.0
+Comment: license.txt: "scene by Marianne Gagnon"
+
+Files: *
+Copyright: SuperTuxKart contributors, see the history of stk-assets in the SuperTuxKart SVN
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment: Files that are not named above or in license.txt
+
+Files: Gnu_intro.spm
+Copyright: Benjamin Arnaudet
+License: GPL (version not stated)
+
+Files:
+ Nolok_intro.spm
+ NolokShadow.spm
+Copyright: Cheleb
+License: CC-BY-SA 3.0
+
+Files:
+ Ship.spm
+ ShipMouth.spm
+ nolokship.png
+Copyright: Jean-Manuel Clémençon
+License: CC-BY-SA 3.0
+Comment: license.txt: nolikship
+
+Files: spaceship_engine_short.ogg
+Copyright: Marianne Gagnon
+License: CC-BY-SA 3.0
+Comment: Shorter copy of Spaceship_engine.ogg, see license.txt
+
+Files: button.ogg
+Copyright: made for Minkowski Kart by tools/generate_sfx.py (script written by Claude, an AI model of Anthropic)
+License: to be stated by the owner
+Comment: Computed sound, no recording. It replaced a sound of unknown origin.

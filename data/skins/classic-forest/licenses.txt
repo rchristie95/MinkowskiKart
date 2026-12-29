@@ -1,0 +1,21 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Skin "classic-forest" of SuperTuxKart
+Upstream-Contact: SuperTuxKart team
+Source: https://supertuxkart.net
+
+Files: *.png
+Copyright: unknown; from SuperTuxKart
+License: not stated for these files; License.txt in this folder is under CC-BY-SA 3.0 and names only some of them
+Comment: Copies from SuperTuxKart, not changed
+
+Files:
+ friend.png
+ error.png
+ achievement.png
+Copyright: Magne Djupvik, based on cup_gold.png by onyum.com
+License: CC-BY-SA 3.0
+Comment: From License.txt
+
+Files: stkskin.xml
+Copyright: SuperTuxKart team
+License: GPL 3.0 or later (file COPYING)

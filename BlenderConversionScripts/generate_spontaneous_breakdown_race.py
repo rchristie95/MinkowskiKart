@@ -303,8 +303,12 @@ def write_scene_xml():
     lines.append('    <check-lap kind="lap" active="true" same-group="0" other-ids="1"/>')
     for i, deg in enumerate(GATE_ANGLES_DEG):
         grp = i + 1
+        # The road is a bowl and the line is straight, so between its ends the
+        # road is lower. A line reaches from 1 m below to 4 m above its ends.
         p1 = ring_pt(CHECK_R_IN, deg)
         p2 = ring_pt(CHECK_R_OUT, deg)
+        p1 = (p1[0], p1[1] - 1.3, p1[2])
+        p2 = (p2[0], p2[1] - 1.3, p2[2])
         if grp < len(GATE_ANGLES_DEG):
             lines.append(f'    <check-line kind="activate" same-group="{grp}" other-ids="{grp + 1}"'
                          f' p1="{fmt_vec(p1)}" p2="{fmt_vec(p2)}"/>')
@@ -358,14 +362,14 @@ def write_scene_xml():
 def write_track_xml():
     (RACE_DIR / "track.xml").write_text(
         '<?xml version="1.0"?>\n'
-        '<track  name           = "Spontaneous Breakdown Sprint"\n'
+        '<track  name           = "Spontaneous Breakdown Sprint|02 spontaneous breakdown sprint"\n'
         '        version        = "7"\n'
         '        groups         = "standard minkowski"\n'
         '        designer       = "Robson Christie"\n'
         '        music          = "grid_burn.music"\n'
         '        screenshot     = "spontaneous_breakdown_screenshot.png"\n'
         '        smooth-normals = "false"\n'
-        '        default-number-of-laps = "3"\n'
+        '        default-number-of-laps = "6"\n'
         '        reverse        = "Y">\n'
         '</track>\n',
         encoding="utf-8",

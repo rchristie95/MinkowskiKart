@@ -251,7 +251,7 @@ core::stringw getLookHint()
         input_manager->getDeviceManager()->getMultitouchDevice())
         return L"";
     //I18N: While watching a demonstration of a power-up. Keep it short!
-    return core::stringw(L"\n") + _("Drag the mouse or steer to look around.");
+    return core::stringw(L"\n") + _("Use the mouse, the right stick or the steering to look around.");
 }   // getLookHint
 
 // ----------------------------------------------------------------------------
@@ -305,7 +305,7 @@ core::stringw getDemoText(PowerupManager::PowerupType type, bool is_used)
         return is_used ?
             _("It is pushed around at random,\n"
               "like a speck of dust in warm air.") :
-            _("Maxwell-Boltzmann: heats up the kart\nin first place.");
+            _("Maxwell-Boltzmann: heats up the kart\nin first place, or the next one if you lead.");
     default:
         return "";
     }
@@ -986,7 +986,7 @@ void TutorialWorld::updateLesson()
             MessageQueue::addStatic(MessageQueue::MT_ACHIEVEMENT,
                 _("You are now ready to race. Good luck!\n"
                   "To see what each power-up does, go to\n"
-                  "Help > Powerups in the main menu."));
+                  "Information > Powerups in the main menu."));
         }
         return;
     }

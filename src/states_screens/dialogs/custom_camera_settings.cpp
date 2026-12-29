@@ -61,9 +61,9 @@ void CustomCameraSettingsDialog::beforeAddingWidgets()
 #ifndef SERVER_ONLY
     getWidget<SpinnerWidget>("fov")->setRange(75, 115);
     getWidget<SpinnerWidget>("camera_distance")->setRange(0.05f, 20, 0.05f);
-    getWidget<SpinnerWidget>("smooth_position")->setRange(0.0f, 0.5f, 0.005f);
-    getWidget<SpinnerWidget>("smooth_rotation")->setRange(0.0f, 0.5f, 0.005f);
     getWidget<SpinnerWidget>("camera_angle")->setRange(0, 80);
+    // The camera is fixed to the kart, so there is nothing to choose for the smoothing
+    // of the old camera. Its values in the configuration file stay as they are.
     getWidget<SpinnerWidget>("backward_camera_distance")->setRange(0.05f, 20, 0.05f);
     getWidget<SpinnerWidget>("backward_camera_angle")->setRange(0, 80);
     if (UserConfigParams::m_camera_present == 1) // Standard camera
@@ -74,8 +74,6 @@ void CustomCameraSettingsDialog::beforeAddingWidgets()
         getWidget<SpinnerWidget>("camera_angle")->setValue(UserConfigParams::m_standard_camera_forward_up_angle);
         getWidget<SpinnerWidget>("backward_camera_distance")->setFloatValue(UserConfigParams::m_standard_camera_backward_distance);
         getWidget<SpinnerWidget>("backward_camera_angle")->setValue(UserConfigParams::m_standard_camera_backward_up_angle);
-        getWidget<SpinnerWidget>("smooth_position")->setFloatValue(UserConfigParams::m_standard_camera_forward_smooth_position);
-        getWidget<SpinnerWidget>("smooth_rotation")->setFloatValue(UserConfigParams::m_standard_camera_forward_smooth_rotation);
         getWidget<CheckBoxWidget>("use_soccer_camera")->setState(UserConfigParams::m_standard_reverse_look_use_soccer_cam);
     }
     else if (UserConfigParams::m_camera_present == 2) // Drone chase camera
@@ -86,8 +84,6 @@ void CustomCameraSettingsDialog::beforeAddingWidgets()
         getWidget<SpinnerWidget>("camera_angle")->setValue(UserConfigParams::m_drone_camera_forward_up_angle);
         getWidget<SpinnerWidget>("backward_camera_distance")->setFloatValue(UserConfigParams::m_drone_camera_backward_distance);
         getWidget<SpinnerWidget>("backward_camera_angle")->setValue(UserConfigParams::m_drone_camera_backward_up_angle);
-        getWidget<SpinnerWidget>("smooth_position")->setFloatValue(UserConfigParams::m_drone_camera_forward_smooth_position);
-        getWidget<SpinnerWidget>("smooth_rotation")->setFloatValue(UserConfigParams::m_drone_camera_forward_smooth_rotation);
         getWidget<CheckBoxWidget>("use_soccer_camera")->setState(UserConfigParams::m_drone_reverse_look_use_soccer_cam);
     }
     else // Custom camera
@@ -98,8 +94,6 @@ void CustomCameraSettingsDialog::beforeAddingWidgets()
         getWidget<SpinnerWidget>("camera_angle")->setValue(UserConfigParams::m_saved_camera_forward_up_angle);
         getWidget<SpinnerWidget>("backward_camera_distance")->setFloatValue(UserConfigParams::m_saved_camera_backward_distance);
         getWidget<SpinnerWidget>("backward_camera_angle")->setValue(UserConfigParams::m_saved_camera_backward_up_angle);
-        getWidget<SpinnerWidget>("smooth_position")->setFloatValue(UserConfigParams::m_saved_camera_forward_smooth_position);
-        getWidget<SpinnerWidget>("smooth_rotation")->setFloatValue(UserConfigParams::m_saved_camera_forward_smooth_rotation);
         getWidget<CheckBoxWidget>("use_soccer_camera")->setState(UserConfigParams::m_saved_reverse_look_use_soccer_cam);
     }
 #endif
@@ -122,8 +116,6 @@ GUIEngine::EventPropagation CustomCameraSettingsDialog::processEvent(const std::
             UserConfigParams::m_camera_forward_up_angle = getWidget<SpinnerWidget>("camera_angle")->getValue();
             UserConfigParams::m_camera_backward_distance = getWidget<SpinnerWidget>("backward_camera_distance")->getFloatValue();
             UserConfigParams::m_camera_backward_up_angle = getWidget<SpinnerWidget>("backward_camera_angle")->getValue();
-            UserConfigParams::m_camera_forward_smooth_position = getWidget<SpinnerWidget>("smooth_position")->getFloatValue();
-            UserConfigParams::m_camera_forward_smooth_rotation = getWidget<SpinnerWidget>("smooth_rotation")->getFloatValue();
             UserConfigParams::m_reverse_look_use_soccer_cam = getWidget<CheckBoxWidget>("use_soccer_camera")->getState();
 
             if (UserConfigParams::m_camera_present == 1) // Standard camera, only smoothing and follow soccer is customizable
@@ -201,8 +193,6 @@ GUIEngine::EventPropagation CustomCameraSettingsDialog::processEvent(const std::
             getWidget<SpinnerWidget>("fov")->setValue(UserConfigParams::m_camera_fov);
             getWidget<SpinnerWidget>("camera_distance")->setFloatValue(UserConfigParams::m_camera_distance);
             getWidget<SpinnerWidget>("camera_angle")->setValue(UserConfigParams::m_camera_forward_up_angle);
-            getWidget<SpinnerWidget>("smooth_position")->setFloatValue(UserConfigParams::m_camera_forward_smooth_position);
-            getWidget<SpinnerWidget>("smooth_rotation")->setFloatValue(UserConfigParams::m_camera_forward_smooth_rotation);
             getWidget<SpinnerWidget>("backward_camera_distance")->setFloatValue(UserConfigParams::m_camera_backward_distance);
             getWidget<SpinnerWidget>("backward_camera_angle")->setValue(UserConfigParams::m_camera_backward_up_angle);
             getWidget<CheckBoxWidget>("use_soccer_camera")->setState(UserConfigParams::m_reverse_look_use_soccer_cam);

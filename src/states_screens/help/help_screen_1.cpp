@@ -98,11 +98,35 @@ void HelpScreen1::init()
         input_manager->getDeviceManager()->getLatestUsedDevice();
     if (rescue && device && device->getConfiguration())
     {
-        rescue->setText(_("Stephen Hawking rescues you if you fall off the "
-            "track: he lifts your kart, carries it back and sets it down on the "
-            "road. You can also call him with <%s> if you are stuck, but this "
+        rescue->setText(_("A rescue helicopter comes if you fall off the "
+            "track: it lifts your kart, carries it back and sets it down on the "
+            "road. You can also call it with <%s> if you are stuck, but this "
             "costs some time.",
             device->getConfiguration()->getBindingAsString(PA_RESCUE)));
+    }
+
+    Widget* keys = getWidget("keys");
+    if (keys && device && device->getConfiguration())
+    {
+        const DeviceConfig* config = device->getConfiguration();
+        // Not all devices have a key for each of them
+        if (config->getMappingIdString(PA_CHANGE_VIEW)  != L"none" &&
+            config->getMappingIdString(PA_HEADLIGHTS)   != L"none" &&
+            config->getMappingIdString(PA_TRUE_DOPPLER) != L"none")
+        {
+            keys->setText(_("<%s> switches between the cameras, <%s> switches "
+                "the headlights on and off, and <%s> shows the true redshift "
+                "and blueshift.",
+                config->getBindingAsString(PA_CHANGE_VIEW),
+                config->getBindingAsString(PA_HEADLIGHTS),
+                config->getBindingAsString(PA_TRUE_DOPPLER)));
+        }
+        else
+        {
+            // The text could still be that of another device
+            keys->setText(_("There are also keys for the camera, the headlights "
+                "and the true redshift and blueshift, see Options > Controls."));
+        }
     }
 
     if (w != NULL)

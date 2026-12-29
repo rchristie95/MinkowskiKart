@@ -1,20 +1,24 @@
 # Handoff: open work on Minkowski Kart
 
-State of 30 December 2026, branch `wip/asteroid-black-hole`. The asteroid (2a, 2b, 2c), the black hole ring (3a)
-and the swallowed karts (3b) are written and tested on Windows. The long version of this list, with the design and
-its reasons, is in the git history (commit `433407a7`). Delete this file when the points below are done.
+State of 30 December 2026, branch `steam-polish`: the work for a free release on Steam (Windows, split screen, LAN).
+The game is finished as far as it can be tested on one computer. What is new is in `CHANGELOG.md`, the way to the release
+is in `steam/CHECKLIST.md`. Delete this file when the points below are done.
 
 ## Left to do
 
-1. **The user plays it**, then commit and merge.
-2. **Online:** never tested, because it needs two games at the same time. 2b, 3a and 3b change what is sent, so clients
-   and servers with and without them can't play together. Look at: a kart that falls in after a rewind, all karts
-   of a black hole free in the same tick, a target that is thrown back.
-3. **Metal (macOS):** its shaders are ported by hand. They only have the red color of frozen karts. The ring, the view
-   from the inside and the images at the horizon (`displace_color.frag`, `camera.glsl`, `spacetime_effects.frag`) are missing,
-   and nothing was run there.
-4. Not looked at: a restart from the pause menu, frozen karts with the true colors of light turned on, and without
-   advanced lighting (there a black hole is only a sphere).
+1. **Only the owner:** the points marked "You" in `steam/CHECKLIST.md`, first of all the keys, the origin of the pictures,
+   music and models, and the Steam account.
+2. **Four licence texts** are missing (`licenses/README.md`). The Steam package stops without them.
+3. **LAN and online:** never tested with two computers. Items are sent in a new way since the black hole ring, so all
+   players need the same version.
+4. **Other computers:** weak laptops, AMD and Intel graphics, a Steam Deck, several gamepads. The automatic choice of the
+   graphics level is only tested on an RTX 4080.
+5. **Metal (macOS):** its shaders are ported by hand and never ran. The black hole ring, the view from the inside, and the
+   images at the horizon are missing there. The lens strength is ported, but not tried.
+6. **Sounds:** made by `tools/generate_sfx.py` and measured, but nobody has listened to all of them in a race.
+7. **Translations** of December 2026 are by an AI. Somebody who speaks the language should look through the menus.
+8. Slow light makes races long: a lap of Lorentz Ring takes about 195 s of track time. Check with players if the default
+   numbers of laps are right.
 
 ## Rules
 
@@ -40,6 +44,12 @@ its reasons, is in the git history (commit `433407a7`). Delete this file when th
 - Black hole: races, battle, soccer, follow the leader, split screen (OpenGL), Möbius Trip and the demo. All karts of
   one black hole get out in the same tick, never inside each other.
 - Einstein at the start in split screen and in an arena, and the rescue on Möbius Trip.
+
+## Speed
+
+2880x1779, Ultra, RTX 4080, before and after this branch: forest 60 and 121 frames per second. With render scale 2, Lighthouse:
+125 and 224. The largest gain in the forest came from the clock of Irrlicht on Windows, which moved the thread to another
+processor core at each query (`os.cpp`). `MK_GPU_TIMES=1` logs the time of each pass on the graphics card.
 
 ## How to test
 

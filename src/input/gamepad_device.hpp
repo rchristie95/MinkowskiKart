@@ -36,6 +36,13 @@ class GamePadDevice : public InputDevice
 
     std::vector<Input::AxisDirection> m_prev_axis_directions;
 
+    /** For each axis that is used as a whole (a trigger or pedal), if the game
+     *  knows that it is pressed. */
+    std::vector<bool> m_whole_axis_pressed;
+
+    bool processWholeAxis(const int id, InputManager::InputDriverMode mode,
+                          PlayerAction *action, int *value);
+
     /** Irrlicht index of this gamepad. */
     int                   m_irr_index;
 
@@ -54,6 +61,8 @@ public:
                                     ) OVERRIDE;
     int getNumberOfButtons() const;
     bool moved(int value) const;
+    bool usesWholeAxis(Input::InputType type, const int id,
+                       InputManager::InputDriverMode mode) const;
 
     // ------------------------------------------------------------------------
     /** Returns the irrlicht index of this gamepad. */

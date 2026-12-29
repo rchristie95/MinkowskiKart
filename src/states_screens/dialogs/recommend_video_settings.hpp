@@ -19,16 +19,20 @@
 #ifndef HEADER_RECOMMEND_VIDEO_SETTINGS_HPP
 #define HEADER_RECOMMEND_VIDEO_SETTINGS_HPP
 
+#include "graphics/graphical_presets.hpp"
 #include "guiengine/modaldialog.hpp"
 #include "guiengine/screen.hpp"
 
 /**
- * \brief Dialog that asks the player some questions before starting a benchmark to
- *        recommend video settings
+ * \brief Dialog that shows the settings for this graphics card and screen, and
+ *        applies them if the player wants
  * \ingroup states_screens
  */
 class RecommendVideoSettingsDialog : public GUIEngine::ModalDialog
 {
+private:
+    GraphicalPresets::Recommendation m_recommendation;
+
 public:
     /**
      * Creates a modal dialog with given percentage of screen width and height

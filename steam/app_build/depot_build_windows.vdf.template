@@ -1,0 +1,15 @@
+"DepotBuild"
+{
+	"DepotID" "@DEPOTID@"
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+	// build-steam-package.ps1 already refuses these, this is a second net
+	"FileExclusion" "*.pdb"
+	"FileExclusion" "*.log"
+	"FileExclusion" "*.dmp"
+	"InstallScript" "installscript.vdf"
+}

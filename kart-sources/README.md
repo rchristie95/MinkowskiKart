@@ -2,12 +2,26 @@
 
 Everything that the nine karts in `stk-assets/karts` were made from. It is not needed to build or play the game, and is not part of its releases.
 
-- `<kart>/reference.png`: the picture that the kart follows
+- `<kart>/reference.png`: the picture that the kart follows. Made by AI: the data in each file name OpenAI (gpt-image)
 - `<kart>/meshy/`: kart and driver generated from it with [Meshy](https://www.meshy.ai) (AI-generated), the pictures given to it (`*_input.png`), and its textures and skeleton
 - `<kart>/<kart>.blend`: the assembled and rigged kart
 - `<kart>/export/`: the files for the game
 - `<kart>/backup-original/`: the kart before this work; put it back with `python BlenderConversionScripts/install_kart.py --restore <kart>`
 - `review/`: pictures from the game
+
+## Licence
+
+The files of the game itself have their entries in `stk-assets/karts/<kart>/licenses.txt`.
+
+- `meshy/`, `<kart>.blend`, `export/` and `backup-original/`: Robson Christie, created with Meshy (https://www.meshy.ai), CC BY 4.0 unless the owner's plan gives him the rights; plan to be stated by the owner
+- `reference.png` and the pictures `*_input.png` made from it, `review/`: licence to be stated by the owner
+- `build.sh`: part of the source code of the program (GPL 3.0 or later)
+
+The drivers are cartoon tributes to historical persons. Neither they nor their families or estates have endorsed the game.
+
+Some reference and input pictures still show the name of a car maker (Einstein) and the badges of another one (Feynman). They were removed from the textures and icons of the game in December 2026. Do not use these pictures for advertising.
+
+## State
 
 The notes below are from 25 December 2026, when the karts were made.
 
@@ -31,7 +45,7 @@ The notes below are from 25 December 2026, when the karts were made.
 Newton has its own script, `build_newton_kart.py`; run `python add_hair.py newton` after it.
 
 ## Lettering repaired from the source pictures
-- Minkowski: H. MINKOWSKI. Einstein: Daimler Benz at the back. Oppenheimer: DANGER on the right side.
+- Minkowski: H. MINKOWSKI. Einstein: the name plates; since the end of December 2026 they say "E = mc2" and "A. Einstein". Oppenheimer: DANGER on the right side.
 - Noether: SYMMETRY ⇒ CONSERVATION / E. Noether, at the front and back.
 
 ## Left off because the source is unreadable

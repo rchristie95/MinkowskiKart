@@ -1,0 +1,27 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: End scene for SuperTuxKart
+Upstream-Contact: SuperTuxKart team
+Source: https://supertuxkart.net
+
+Files: *
+Copyright: SuperTuxKart contributors, see the history of stk-assets in the SuperTuxKart SVN
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment: Files that are not named above or in License.txt
+
+Files:
+ tuxkartshadow.png
+ EndingTux.spm
+ TuxShadow.spm
+Copyright: original SuperTuxKart team
+License: GPL 2.0
+Comment: License.txt: tux_body, tux_shadow
+
+Files: EndingGNU.spm
+Copyright: Benjamin Arnaudet
+License: GPL (version not stated)
+Comment: License.txt names the texture gnu.png; the model belongs to it
+
+Files: chain2.png
+Copyright: based on work by Wagner51
+License: CC-BY-SA 3.0
+Comment: From License.txt (chain)

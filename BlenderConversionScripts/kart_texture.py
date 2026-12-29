@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from scipy.ndimage import binary_dilation
 from scipy.spatial import cKDTree
 
 KARTS = Path(__file__).resolve().parents[1] / "kart-sources"
@@ -89,16 +90,83 @@ def minkowski(kart, p, driver, q):
 
 
 def einstein(kart, p, driver, q):
-    # The plate at the back
-    right, up, facing = view(p, -1)
-    plate = (facing > 0.5) & (abs(right) < 0.2) & (abs(up + 0.226) < 0.028) \
-        & (p[..., 1] < -0.5)
-    dark = np.median(kart[plate], 0)
-    print("  plate", plate.sum(), dark)
-    kart[plate] = dark
-    paint(kart, plate, right, up + 0.226,
-          lettering([("Daimler Benz", 1)], "georgia.ttf"), 0.21, 0.036,
-          (190, 150, 105))
+    # The generated plates carried the name of a car maker: at the back a
+    # wide one, in front one inside a brass frame with rivets.
+    for forward, middle, width, height, text, size in (
+            (-1, -0.226, 0.2, 0.028, "A. Einstein", (0.21, 0.036)),
+            (1, -0.384, 0.152, 0.062, "E = mc\u00b2", (0.21, 0.058))):
+        right, up, facing = view(p, forward)
+        plate = (facing > 0.5) & (abs(right) < width) \
+            & (abs(up - middle) < height) & (p[..., 1] * forward > 0.5)
+        dark = np.median(kart[plate], 0)
+        print("  plate", plate.sum(), dark)
+        kart[plate] = dark
+        paint(kart, plate, right, up - middle,
+              lettering([(text, 1)], "georgia.ttf"), *size, (190, 150, 105))
+
+
+def feynman_diagram(size=400):
+    """Two electrons that swap a photon, white on black, as an array."""
+    image = Image.new("L", (size, size))
+    draw = ImageDraw.Draw(image)
+    pen = size // 22
+    for s in (-1, 1):
+        at = [((0.5 + s * x) * size, y * size)
+              for x, y in ((0.36, 0.14), (0.17, 0.5), (0.36, 0.86))]
+        draw.line(at, 255, pen, "curve")
+        draw.circle(at[1], size * 0.045, 255)
+    t = np.linspace(-0.17, 0.17, 200)
+    wave = 0.5 + 0.055 * np.sin((t + 0.17) / 0.34 * 6 * np.pi)
+    draw.line([tuple(a) for a in np.stack((0.5 + t, wave), 1) * size],
+              255, pen, "curve")
+    return np.asarray(image).astype(float) / 255
+
+
+def feynman(kart, p, driver, q):
+    """Take off the script and badges of a real car."""
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]
+    red = (kart[..., 0] > 150) & (kart[..., 0] > 5 * kart[..., 1])
+
+    def cover(where):
+        """Red paint; the soft edge of the letters goes too."""
+        good = where & ~binary_dilation(~red, iterations=2)
+        print("  cover", where.sum(), good.sum())
+        kart[where & ~good] = np.median(kart[good], 0)
+
+    # Script and flags on both sides, above and below the chrome strip. The
+    # frames of the lamps are not far away and have to stay grey.
+    for s in (-1, 1):
+        side = (p[..., 3] * s > 0.5) & (x * s > 0.284)
+        for a, b, low, high in ((-0.65, -0.48, 0.233, 0.262),
+                                (-0.65, -0.48, 0.18, 0.21),
+                                (0.58, 0.67, 0.18, 0.21),
+                                (0.33, 0.40, 0.165, 0.207)):
+            cover(side & (y > a) & (y < b) & (z > low) & (z < high))
+    # The emblem on the nose, down to the chrome edge
+    cover((abs(x) < 0.09) & (y > 0.6) & (z > 0.2615) & (z < 0.285))
+    # Script in the grille: take the other half. Badge at the back: take the
+    # bars beside it.
+    for bad, good, move in (
+            ((p[..., 4] > 0.3) & (y > 0.68) & (x < -0.05) & (x > -0.16)
+             & (z > 0.182) & (z < 0.245), (y > 0.68) & (x > 0.03), None),
+            ((p[..., 4] < -0.3) & (y < -0.6) & (abs(x) < 0.05)
+             & (z > 0.204) & (z < 0.235), (y < -0.6) & (x > 0.05), 0.1)):
+        good = good & (p[..., 4] * p[..., 4][bad].mean() > 0)
+        want = p[bad][:, :3] * ((-1, 1, 1) if move is None else 1) + (
+            move or 0, 0, 0)
+        i = cKDTree(p[good][:, :3]).query(want)[1]
+        kart[bad] = kart[good][i]
+        print("  grille", bad.sum())
+    edge = (y < -0.6) & (abs(x) < 0.05) & (abs(z - 0.2195) < 0.0155) & (
+        abs(p[..., 4]) <= 0.3)
+    kart[edge] = (20, 20, 22)
+    # The round badge on the boot: a diagram, upright from behind
+    right, up = x - 0.112, y + 0.44
+    disc = (p[..., 5] > 0.5) & (z > 0.29) & (np.hypot(right, up) < 0.0715)
+    print("  badge", disc.sum())
+    kart[disc] = (232, 226, 210)
+    paint(kart, disc, right, up, feynman_diagram(), 0.125, 0.125,
+          (40, 38, 42))
 
 
 def lighten_skin(driver, q, colour, light):
@@ -184,7 +252,7 @@ def noether(kart, p, driver, q):
 
 
 REPAIRS = dict(minkowski=minkowski, einstein=einstein, planck=planck,
-               curie=curie,
+               curie=curie, feynman=feynman,
                oppenheimer=oppenheimer, noether=noether)
 
 

@@ -90,3 +90,16 @@ find_planets.py
 
 # Cloudflare Origin Certificate + private key for the online stack (never commit secrets)
 deploy/online/certs/
+
+# Settings of a tool on one computer
+/.codex/
+
+# Steam: collected files, logs, filled-in scripts and symbols. The templates are in git.
+/steam/content/
+/steam/output/
+/steam/symbols/
+/steam/trailer/
+/steam/*.vdf
+/build-steam/
+/_package_staging/
+/MinkowskiKart-windows.zip

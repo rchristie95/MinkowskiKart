@@ -15,3 +15,13 @@ License: CC0
 Files: bridge_physics.spm ghost_bridge.spm
 Copyright: Copyright 2018 Benau
 License: CC-BY-SA 4.0
+
+Files: *
+Copyright: ctdabomb, dakal, kalado, Ned J., Lili Lith, Mac, Benau (see License.txt)
+License: GPL (version not stated)
+Comment: From License.txt: "Released under GNU GPL", except the files named there
+
+Files: skybox*.jpg
+Copyright: ctdabomb, based on sky3.jpg by Mac
+License: CC-BY-SA 3.0
+Comment: From License.txt

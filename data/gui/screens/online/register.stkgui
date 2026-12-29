@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <stkgui>
-    <div x="1%" y="1%" width="98%" height="98%" layout="vertical-row" >
+    <!-- Without servers register_screen.cpp removes the tabs and the fields of online accounts. -->
+    <div id="register_box" x="1%" y="1%" width="98%" height="98%" layout="vertical-row" >
         <header id="create_user" align="center" height="8%" width="80%" text="Create User" text_align="center"
                 I18N="In the registration dialog" />
         <spacer height="1%" width="10"/>
@@ -15,26 +16,28 @@
       </tabs>
 
       <box proportion="1" width="100%" height="100%" layout="vertical-row">
-            <div width="90%" align="center" layout="vertical-row" height="80%">
+            <div id="name_box" width="90%" align="center" layout="vertical-row" height="80%">
+                <icon id="logo" align="center" width="100%" height="50%" icon="gui/icons/logo_mk.png"/>
+
                 <div width="100%" height="12%" layout="horizontal-row" >
                     <label   proportion="1" height="100%" text_align="left"
-                             I18N="In the registration dialog" text="Local Name"/>
+                             I18N="In the registration dialog" text="Your name"/>
                     <textbox id="local_username" proportion="2" height="fit" I18N="In the registration dialog"/>
                 </div>
 
-                <div width="100%" height="12%" layout="horizontal-row" >
+                <div id="row_username" width="100%" height="12%" layout="horizontal-row" >
                     <label   id="label_username" proportion="1" height="100%" text_align="left"
                              I18N="In the registration dialog" text="Online Username"/>
                     <textbox id="username" proportion="2" height="fit" I18N="In the registration dialog"/>
                 </div>
 
-                <div width="100%" height="12%" layout="horizontal-row" >
+                <div id="row_password" width="100%" height="12%" layout="horizontal-row" >
                     <label   id="label_password" proportion="1" height="100%" text_align="left"
                              I18N="In the registration dialog" text="Password"/>
                     <textbox id="password" proportion="2" height="fit" I18N="In the registration dialog"/>
                 </div>
 
-                <div width="100%" height="12%" layout="horizontal-row" >
+                <div id="row_password_confirm" width="100%" height="12%" layout="horizontal-row" >
                     <label   id="label_password_confirm" proportion="1" height="100%" text_align="left"
                              I18N="In the registration dialog" text="Confirm"/>
                     <textbox id="password_confirm" proportion="2" height="fit" I18N="In the registration dialog"/>

@@ -15,7 +15,15 @@ Comment:
  shipwreck.spm from https://opengameart.org/content/pirate-ship-0 by killuagameplay, edited by Typhon306
  road.jpg by ctdabomb under CC BY-SA 3.0, (modified by Sven Andreas Belting?)
 
-File:
+Files:
  Gran_Paradiso_Unused_-_TuxKart_5a_Gowns_Bow_Remix.ogg
 Copyright: 0zone0ne
 License: CC-BY-SA 3.0
+
+Files: gran_paradiso_-_tk5a_remix.music
+Copyright: 0zone0ne
+License: CC-BY-SA 3.0
+
+Files: shipwreck.spm
+Copyright: killuagameplay, edited by Typhon306
+License: not stated for the source, https://opengameart.org/content/pirate-ship-0; the entry above says CC-BY-SA 3.0 for the arena

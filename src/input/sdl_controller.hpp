@@ -42,6 +42,9 @@ private:
     GamePadDevice* m_gamepad;
 
     SDL_Haptic* m_haptic;
+
+    /** If m_haptic can do a simple rumble. */
+    bool m_haptic_rumble;
     int m_auto_center;
 
     int m_buttons;
@@ -57,6 +60,9 @@ private:
     int16_t m_prev_axes[irr::SEvent::SJoystickEvent::NUMBER_OF_AXES];
 
     uint64_t m_last_power_level_time;
+
+    /** How far the right stick turns the view now, to the right and up. */
+    float m_look_yaw, m_look_pitch;
 #ifdef ANDROID
     void handleDirectScanCode(const SDL_Event& event);
 #endif
@@ -77,7 +83,7 @@ public:
     bool handleAxis(const SDL_Event& event)
     {
         int axis_idx = event.jaxis.axis;
-        if (axis_idx > m_axes)
+        if (axis_idx >= m_axes)
             return false;
         m_irr_event.JoystickEvent.Axis[axis_idx] = event.jaxis.value;
         m_prev_axes[axis_idx] = event.jaxis.value;
@@ -88,7 +94,7 @@ public:
     // ------------------------------------------------------------------------
     bool handleHat(const SDL_Event& event)
     {
-        if (event.jhat.hat > m_hats)
+        if (event.jhat.hat >= m_hats)
             return false;
         std::bitset<4> new_hat_status;
         // Up, right, down and left (4 buttons)
@@ -141,7 +147,7 @@ public:
     // ------------------------------------------------------------------------
     bool handleButton(const SDL_Event& event)
     {
-        if (event.jbutton.button > m_buttons)
+        if (event.jbutton.button >= m_buttons)
         {
 #ifdef ANDROID
             handleDirectScanCode(event);
@@ -162,6 +168,7 @@ public:
     void checkPowerLevel();
     // ------------------------------------------------------------------------
     void doRumble(float strength_low, float strength_high, uint32_t duration_ms);
+    bool updateLook(float dt, float* yaw, float* pitch);
     GamePadDevice* getGamePadDevice() const { return m_gamepad; }
 };
 

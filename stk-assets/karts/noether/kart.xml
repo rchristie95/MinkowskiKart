@@ -27,4 +27,5 @@
             outer-cone="0.5"
             />
   </headlights>
+  <sounds engine="engine_noether" />
 </kart>

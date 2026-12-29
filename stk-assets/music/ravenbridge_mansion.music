@@ -4,7 +4,7 @@
        file = "ravenbridge_mansion.ogg"
        fast = "true"
        fast-filename = "ravenbridge_mansion_fast.ogg"
-       gain = "1"
+       gain = "0.78"
        loop-start = "3.429"
        fast-loop-start = "3.200"
 />

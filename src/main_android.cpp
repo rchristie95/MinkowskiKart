@@ -18,6 +18,7 @@
 #ifdef MOBILE_STK
 
 #include "config/user_config.hpp"
+#include "graphics/graphical_presets.hpp"
 #include "graphics/irr_driver.hpp"
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"
@@ -26,6 +27,7 @@
 #include "SDL_cpuinfo.h"
 #include "SDL_stdinc.h"
 #include "SDL_system.h"
+#include <algorithm>
 #include <cmath>
 #include <jni.h>
 std::string g_android_main_user_agent;
@@ -242,23 +244,10 @@ void override_default_params_for_mobile()
     else if (ddpi > 300)
         render_scale = 0.8f;
 
-    if (display_width > 0 && display_height > 0)
-    {
-        const float native_pixels =
-            (float)display_width * (float)display_height;
-        const float pixel_limited_scale =
-            std::sqrt(target_pixels / native_pixels);
-        if (pixel_limited_scale < render_scale)
-            render_scale = pixel_limited_scale;
-    }
-
-    // Keep the value on an existing options-screen preset and within a range
-    // that remains legible while avoiding native-resolution overload.
-    if (render_scale < 0.5f)
-        render_scale = 0.5f;
-    else if (render_scale > 0.85f)
-        render_scale = 0.85f;
-    render_scale = std::floor(render_scale * 20.0f) / 20.0f;
+    // Unknown sizes count as 0, only the limit above is used then
+    render_scale = GraphicalPresets::getScaleForPixels(target_pixels,
+        (float)std::max(display_width, 0) * (float)std::max(display_height, 0),
+        render_scale);
     UserConfigParams::m_scale_rtts_factor.setDefaultValue(render_scale);
 
     Log::info("MainAndroid", "Display: %ix%i at %i DPI, RAM: %i GB",

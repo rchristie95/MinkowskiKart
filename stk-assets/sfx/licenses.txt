@@ -3,7 +3,17 @@ Upstream-Name: Sound Effects for SuperTuxKart
 Upstream-Contact: Marianne "Auria" Gagnon <auria.mg@gmail.com>
 Source: https://supertuxkart.net
 License: Various
-Comment: This file is not yet complete.
+Comment:
+ The texts of the licences used in this file:
+ CC-BY 3.0        https://creativecommons.org/licenses/by/3.0/
+ CC-BY-SA 3.0     https://creativecommons.org/licenses/by-sa/3.0/
+ CC-BY-SA 4.0     https://creativecommons.org/licenses/by-sa/4.0/
+ CC0              https://creativecommons.org/publicdomain/zero/1.0/
+ GPL 2.0          https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+ GPL 3.0          https://www.gnu.org/licenses/gpl-3.0.html
+ zlib             https://www.zlib.net/zlib_license.html
+ .
+ cat_meow.ogg is described in stk-assets/licenses.txt.
 
 Files: airplane_jetEngine.ogg
 Copyright: Copyright 2011 Fritz Schlüter
@@ -29,7 +39,9 @@ Copyright: Not Applicable---Public Domain
 License: CC0
 Comment: By "vrodge" http://www.freesound.org/people/vrodge/sounds/119518/
 
-Files: bowling_roll.ogg
+Files:
+ bowling_roll.ogg
+ bowling_shoot.ogg
 Copyright:
  Copyright 2008 Marianne "Auria" Gagnon
  Copyright 2007 daveincamas
@@ -40,6 +52,7 @@ Comment:
  and https://www.freesound.org/people/daveincamas/sounds/44103/.
  Originally released under the Creative Commons Sampling Plus 1.0. Either qubodup or Marianne Gagnon
  obtained permission to release under CC-BY-SA 3.0. Relicensed on website as CC-BY 3.0.
+ bowling_shoot.ogg was cut from bowling_roll.ogg (SVN r14219 of SuperTuxKart).
  See also https://forum.freegamedev.net/viewtopic.php?f=18&t=1628.
 
 Files: break.ogg
@@ -71,7 +84,7 @@ Copyright: Copyright 2009 Mike Koenig
 License: CC-BY 3.0
 Comment: From http://soundbible.com/804-Engine-Rev-Inside-Car.html
 
-File: clock.ogg
+Files: clock.ogg
 Copyright: Not applicable---public domain by Natalie, published April 29, 2007
 License: public-domain
 Comment: Source: http://web.archive.org/web/20160103115202/http://www.pdsounds.org:80/sounds/clock_ticking
@@ -88,11 +101,6 @@ Comment:
  changes made to the splash sound the same year by OzoneOne.
  From https://forum.freegamedev.net/viewtopic.php?f=18&t=7425
 
-Files: dark.ogg
-Copyright: Not applicable---public domain by 7by7 (date of publication unknown)
-License: CC0 (Public Domain)
-Comment: Source unknown
-
 Files: energy_bar_full.ogg
 Copyright: Published in 2007 "legoluft" <legoluft@legoluft.de>
 License: public-domain
@@ -101,7 +109,10 @@ Comment: From the sound pack of the "Krank" game (krank.sf.net): http://opengame
 Files: energy_bar_unfull.ogg
 Copyright: themusicalnomad
 License: CC-0
-Comment: https://freesound.org/people/themusicalnomad/sounds/253886/
+Comment:
+ https://freesound.org/people/themusicalnomad/sounds/253886/
+ Changed for Minkowski Kart in 2026: peaks are limited, so that it doesn't clip,
+ and the last 15 ms are faded out.
 
 Files: engine_large.ogg
 Copyright:
@@ -110,7 +121,9 @@ Copyright:
  Copyright 2011 Marianne Gagnon <auria.mg@gmail.com>
  Copyright 2010 "SpeedJunkie" ("SnapJunkie")
 License: CC-BY-SA 3.0
-Comment: "Compressor Motor" by Stephen from http://pdsounds.org/sounds/compressor_motor. "Transfer Truck Idle and Drive" by Mike Koenig from http://soundbible.com/704-Transfer-Truck-Idle-And-Drive.html. "Car Accelerating" by "SpeedJunkie" from http://soundbible.com/1456-Car-Accelerating.html. Mixing and mash-up by Marianne Gagnon.
+Comment:
+ "Compressor Motor" by Stephen from http://pdsounds.org/sounds/compressor_motor. "Transfer Truck Idle and Drive" by Mike Koenig from http://soundbible.com/704-Transfer-Truck-Idle-And-Drive.html. "Car Accelerating" by "SpeedJunkie" from http://soundbible.com/1456-Car-Accelerating.html. Mixing and mash-up by Marianne Gagnon.
+ Changed for Minkowski Kart in 2026: peaks are limited, so that it doesn't clip.
 
 Files: engine_small.ogg
 Copyright: Copyright 2012 Ivan "qubodup" Gabovitch
@@ -120,6 +133,8 @@ Comment: From https://opengameart.org/content/car-engine-loop-96khz-4s
 Files: explosion.ogg
 Copyright: Copyright 2022 ZAQraven
 License: CC0
+Comment:
+ Changed for Minkowski Kart in 2026: peaks are limited, so that it doesn't clip.
 
 Files: exotic-birds.ogg
 Copyright: Copyright 2013 James "swiftoid" Swift
@@ -163,14 +178,6 @@ Copyright: Copyright 2009 Mike Koenig
 License: CC-BY 3.0
 Comment: From http://soundbible.com/989-10-Second-Applause.html
 
-Files: grab_collectable.ogg
-Copyright: ????
-License: public-domain
- These sound files are provided free of charge, without any representation or warranty whatsoever.
- To the best of our knowledge, all wave, midi, and audio files presented here are in the public domain
- and are available for use without restriction. (MT: This is the Tintagel license)
-Comment: From http://web.archive.org/web/20070210072156/http://www.freesoundfiles.tintagel.net:80/Audio/free-wave-files-chimes/CONGRATS.WAV
-
 Files: hammer.ogg
 Copyright:
  Copyright 2010 snottyboi
@@ -184,11 +191,6 @@ Comment: Mixed by Auria from four CC-BY 3.0 sources:
  http://freesound.org/people/Tomlija/sounds/98946/
  http://soundbible.com/1217-Metal-Clang.html
  http://freesound.org/people/Stickinthemud/sounds/27528/
-
-Files: helicopter_rescue.ogg
-Copyright: User-provided asset
-License: User-provided/generated asset for this project
-Comment: Copied from C:\Users\robso\Downloads\helecopter_sound.ogg
 
 Files: horn.ogg
 Copyright:
@@ -221,12 +223,16 @@ Comment:
 Files: lenautile_restaurant.ogg
 Copyright: Copyright 2015 "Alcappuccino"
 License: public-domain CC0
-Comment: From https://freesound.org/people/Alcappuccino/sounds/263528/
+Comment:
+ From https://freesound.org/people/Alcappuccino/sounds/263528/
+ Changed for Minkowski Kart in 2026: peaks are limited, so that it doesn't clip.
 
 Files: locked.ogg
 Copyright: ???? "Stephan"
 License: public-domain
-Comment: From pdsounds.org, but no link was recorded in the old license file.
+Comment:
+ From pdsounds.org, but no link was recorded in the old license file.
+ Changed for Minkowski Kart in 2026: peaks are limited, so that it doesn't clip.
 
 Files: machine_sound.ogg
 Copyright:
@@ -250,6 +256,7 @@ Comment:
  http://soundbible.com/27-Belt-Buckle-Clink.html
  http://soundbible.com/559-Chain-Dropped.html
  Possibly more...
+ Changed for Minkowski Kart in 2026: peaks are limited, so that it doesn't clip.
 
 Files: nitro.ogg
 Copyright:
@@ -261,7 +268,9 @@ Comment: From http://www.freesound.org/people/Nic3_one/sounds/166542/, with mino
 Files: parachute.ogg
 Copyright: Copyright 2009 Christoph Egger <debian@christoph-egger.com>
 License: zlib GPL 2.0 CC-BY 3.0
-Comment: (From the old unformatted license file) "based on Public Domain Sounds from either pdsounds or ghb_pd"
+Comment:
+ (From the old unformatted license file) "based on Public Domain Sounds from either pdsounds or ghb_pd"
+ Changed for Minkowski Kart in 2026: peaks are limited, so that it doesn't clip.
 
 Files: plopp.ogg
 Copyright: Copyright 2015 pacomav
@@ -290,6 +299,7 @@ Comment:
  From http://opengameart.org/content/race-start-beeps, which is based on
  https://opengameart.org/content/church-bell, which is based on
  https://commons.wikimedia.org/wiki/File:DKB_Dreierin.ogg
+ Changed for Minkowski Kart in 2026: the peaks of start_race.ogg are limited, so that it doesn't clip.
 
 Files: race_finish_victory.ogg
 Copyright:
@@ -297,7 +307,9 @@ Copyright:
  Copyright 2010 Alexander "Dundersylt" Björk
  Copyright 2016 QwertyChouskie
 License: CC-BY-SA 3.0
-Comment: Mixed from gp_win.ogg and race_finish.ogg by QwertyChouskie. gp_win is public domain.
+Comment:
+ Mixed from gp_win.ogg and race_finish.ogg by QwertyChouskie. gp_win is public domain.
+ The cover picture was removed from the file in 2026. The sound is unchanged.
 
 Files: rain.ogg
 Copyright:
@@ -327,6 +339,7 @@ Comment:
  http://freesound.org/people/2887679652/sounds/171755/
  And the voice acting is from this forum thread:
  https://forum.freegamedev.net/viewtopic.php?f=90&t=6106
+ Changed for Minkowski Kart in 2026: peaks are limited, so that it doesn't clip.
 
 Files: shoot.ogg
 Copyright:
@@ -410,15 +423,6 @@ Copyright: Copyright 2000 Steve Baker <steve@sjbaker.org>
 License: GPL 2.0
 Comment: From original TuxKart
 
-Files: WilhelmScream.ogg
-Copyright: N/A
-License: public-domain
-Comment:
- Considered public domain due to:
- (1) Threshold of originality
- (2) Lack of explicit copyright mention at time of publication when explicit notice was required.
- Dubious; but supposedly no one's ever tried to sue anyone because of it.
-
 Files: wooden_bridge.ogg
 Copyright:
  Copyright 2007 "Stephan"
@@ -433,4 +437,68 @@ Copyright:
  Copyright 2005 nicStage
  Copyright 2017 Jean-Manuel Clémençon (samuncle)
 License: CC-BY 3.0
-Comment: From http://freesound.org/people/nicStage/sounds/1906/ (modified by samuncle)
+Comment:
+ From http://freesound.org/people/nicStage/sounds/1906/ (modified by samuncle)
+ Changed for Minkowski Kart in 2026: peaks are limited, so that it doesn't clip.
+
+Files:
+ engine_curie.ogg
+ engine_einstein.ogg
+ engine_feynman.ogg
+ engine_minkowski.ogg
+ engine_oppenheimer.ogg
+Copyright:
+ Copyright 2012 Ivan "qubodup" Gabovitch (engine_small.ogg)
+ Copyright 2009 Mike Koenig (engine_large.ogg)
+ Copyright 2007 "Stephan" (engine_large.ogg)
+ Copyright 2011 Marianne Gagnon <auria.mg@gmail.com> (engine_large.ogg)
+ Copyright 2010 "SpeedJunkie" ("SnapJunkie") (engine_large.ogg)
+License: CC-BY-SA 3.0
+Comment:
+ Changed copies of engine_small.ogg and engine_large.ogg, mixed with each other.
+ Pitch, colour and pulse were changed by tools/generate_sfx.py for Minkowski Kart
+ in 2026. The entries of both files name their sources.
+
+Files:
+ engine_maxwell.ogg
+ engine_newton.ogg
+ engine_planck.ogg
+Copyright: Copyright 2012 Ivan "qubodup" Gabovitch
+License: CC-BY-SA 3.0
+Comment:
+ Changed copies of engine_small.ogg, made by tools/generate_sfx.py for Minkowski
+ Kart in 2026: another pitch, colour and pulse, and a quiet electric tone in
+ engine_maxwell.ogg.
+
+Files: engine_noether.ogg
+Copyright:
+ Copyright 2009 Mike Koenig
+ Copyright 2007 "Stephan"
+ Copyright 2011 Marianne Gagnon <auria.mg@gmail.com>
+ Copyright 2010 "SpeedJunkie" ("SnapJunkie")
+License: CC-BY-SA 3.0
+Comment:
+ A changed copy of engine_large.ogg below a computed hum, made by
+ tools/generate_sfx.py for Minkowski Kart in 2026.
+
+Files:
+ antikarticle_fire.ogg
+ asteriod_impact.ogg
+ asteroid_portal.ogg
+ black_hole_catch.ogg
+ black_hole_charge.ogg
+ black_hole_loop.ogg
+ black_hole_release.ogg
+ dark.ogg
+ grab_collectable.ogg
+ helicopter_rescue.ogg
+ maxwell_kick.ogg
+ photon_fire.ogg
+ rocket_boost.ogg
+ time_dialation.ogg
+ warpbubble_use.ogg
+Copyright: made for Minkowski Kart in 2026
+License: to be stated by the owner of Minkowski Kart
+Comment:
+ Computed from sines and noise by tools/generate_sfx.py, without any recording.
+ The script was written by Claude, an AI model of Anthropic, for this project.

@@ -36,10 +36,7 @@ Copyright: Copyright 2022 Typhon306
 License: CC0
 
 Files:
- icon-banana.png
  icon-bonus-box.png
- icon-bubblegum-nolok.png
- icon-bubblegum.png
  icon-easter-egg.png
  icon-nitro-big.png
  icon-nitro-small.png
@@ -571,3 +568,716 @@ Files:
 Copyright: Colorado Stark
 License: CC0
 Comment: See http://opengameart.org/content/statue-holding-lightpost. Modified by Jean-Manuel Clémençon.
+
+# ------------------------------------------------------------------------------------------
+# Files made or changed for Minkowski Kart
+# ------------------------------------------------------------------------------------------
+
+Files:
+ icon-compactification.png
+ icon-warp-bubble.png
+ icon-warp-bubble-nolok.png
+Copyright: Semphris
+License: CC0
+Comment: icon-banana.png, icon-bubblegum.png and icon-bubblegum-nolok.png of SuperTuxKart under new names.
+
+Files: icon-super-position.png
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment: Banana and gift in superposition. Drawn in December 2026 by BlenderConversionScripts/draw_icons.py; nothing was taken from other pictures.
+
+Files: cat-superposition.png
+Copyright: Public Domain by OpenClipart via FreeSVG.org
+License: CC0
+Comment: Source: https://freesvg.org/1539916076
+
+Files: zipper_belt.png
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment: Made by BlenderConversionScripts/generate_zipper_belt_texture.py
+
+Files: dust.png
+Copyright: Robson Christie; how it was made is not recorded
+License: to be stated by the owner
+Comment: Dust behind the wheels, added on 25 December 2026
+
+Files: plungerface.png
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment:
+ Redrawn: photon that hits the camera.
+ Drawn in December 2026 by BlenderConversionScripts/draw_icons.py; nothing was taken from other pictures.
+
+Files: stkcrowd_lowPoly_a.png
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment: Drawn figures, made in December 2026 by BlenderConversionScripts/draw_crowd.py. Same size and layout as the picture of SuperTuxKart before it, but nothing was taken from that one.
+
+# ------------------------------------------------------------------------------------------
+# Files of SuperTuxKart that are named in License.txt in this folder, or in the licence
+# file of another folder, but had no entry here
+# ------------------------------------------------------------------------------------------
+
+Files: chess.png
+Copyright: original (Super)TuxKart team
+License: GPL (version not stated)
+Comment: From License.txt
+
+Files:
+ crate1_diffuse.jpg
+ crate1_diffuseBIS.jpg
+ crate2_diffuse.jpg
+Copyright: Luke.RUSTLTD
+License: public domain
+Comment: From License.txt; http://opengameart.org/content/3-crate-textures-w-bump-normal
+
+Files: palmBark.jpg
+Copyright: Clark Thames
+License: CC-BY 3.0
+Comment: From License.txt
+
+Files: plants_alpha.jpg
+Copyright: 2008-2010 MiniBjorn
+License: CC-BY-SA 3.0
+Comment: Transparency for plants.jpg
+
+Files: sea.jpg
+Copyright: Marianne Gagnon (Auria)
+License: CC-BY-SA 3.0
+Comment: From License.txt
+
+Files: stk_generic_rockSnow_a.png
+Copyright: Jean-Manuel Clémençon
+License: CC-BY-SA 4.0
+Comment: From tracks/zengarden/licenses.txt
+
+Files: stktex_generic_WoodA.png
+Copyright: Jean-Manuel Clémençon; Sven Andreas Belting
+License: CC-BY-SA 4.0
+Comment: From library/stklib_old_house_a/licenses.txt
+
+Files: tiles.png
+Copyright: Ivar ten Cate (Varivar) <varivar@gmail.com>
+License: CC-BY-SA (version not stated)
+Comment: From License.txt
+
+Files: tree_zen.jpg
+Copyright: Jean-Manuel Clémençon (Samuncle)
+License: CC-BY-SA 3.0
+Comment: From tracks/minigolf/license.txt
+
+# ------------------------------------------------------------------------------------------
+# Files of SuperTuxKart that have no licence entry, neither here before nor in the
+# SuperTuxKart SVN (looked up in December 2026). The person who committed a file is not
+# always its author. "Licence not stated" means just that: nothing was added by guess.
+# ------------------------------------------------------------------------------------------
+
+Files:
+ confetti.png
+ explode_spark.png
+ gfxGlow_White_a.png
+ gfxGlow_blue_a.png
+ gfxGlow_green_a.png
+ gfxGlow_red_a.png
+ gfxGlow_softScreen_a.png
+ gfxGlow_yellow_a.png
+ gfx_blueStars_a.png
+ gfx_booster_AlphaTest.png
+ gfx_bubble_a.png
+ gfx_cloudAnimated_a.png
+ gfx_distord_AlphaTested.png
+ gfx_earthJetblast_a.png
+ gfx_electricArc_a.png
+ gfx_fireflies_a.png
+ gfx_leaf_a.png
+ gfx_lensDust_a.png
+ gfx_lightBlinker_a.png
+ gfx_lightBlinker_b.png
+ gfx_mud_a.png
+ gfx_resetWaterSplash_AlphaTested.png
+ gfx_rocketFlame_a.png
+ gfx_sandAnimated_a.png
+ gfx_sandJetblast_a.png
+ gfx_snowStormAnimated_a.png
+ gfx_sparkBlue_a.png
+ gfx_sparkFire_a.png
+ gfx_sparkGreen_a.png
+ gfx_yellowBeam_a.png
+ motif.png
+ particle_water.png
+ smoke_nitro.png
+ stk_accacia_a.png
+ stk_antennaSign_a.png
+ stk_asianSunRay_a.png
+ stk_autumnSmallBush_a.png
+ stk_blueFutureSquareLight_a.png
+ stk_blueMetal_a.png
+ stk_blueTurbine_a.png
+ stk_books_a.png
+ stk_brushedbarrel_a.png
+ stk_cabbage_a.png
+ stk_carrot_a.png
+ stk_computerConnexion_a.png
+ stk_conelight_a.png
+ stk_corrugMetal_a.png
+ stk_darkGrayMetal_a.png
+ stk_darkSkidMark_a.png
+ stk_electronicalPattern_a.png
+ stk_emptyPanel_a.png
+ stk_emptyPanel_b.png
+ stk_endLog_a.png
+ stk_flyingMapBig_a.png
+ stk_flyingMap_a.png
+ stk_flyingPath_a.png
+ stk_futureBox_a.png
+ stk_futureYellowBox_a.png
+ stk_genericMineEarth_a.png
+ stk_genericMineRoad_a.png
+ stk_generic_FieldA.png
+ stk_generic_FieldB.png
+ stk_generic_Stucco_a.png
+ stk_generic_Stucco_b.png
+ stk_generic_Stucco_c.png
+ stk_generic_asianRoof_a.png
+ stk_generic_asianRoof_b.png
+ stk_generic_bedRockLava_a.png
+ stk_generic_bedRock_a.png
+ stk_generic_borderA.png
+ stk_generic_borderDarkGreenA.png
+ stk_generic_brickA.png
+ stk_generic_brickRoad_a.png
+ stk_generic_brownRock_a.png
+ stk_generic_cardboard_a.png
+ stk_generic_carpet_a.png
+ stk_generic_cloudsPattern_a.png
+ stk_generic_colorfabricA.png
+ stk_generic_corrugatedIronA.png
+ stk_generic_dirtA.png
+ stk_generic_dirtRoad_a.png
+ stk_generic_dirtRoad_b.png
+ stk_generic_grassA.png
+ stk_generic_grassB.png
+ stk_generic_grassC.png
+ stk_generic_gravalSnow_a.png
+ stk_generic_greyWall_a.png
+ stk_generic_gridA.png
+ stk_generic_grid_b.png
+ stk_generic_ice_a.png
+ stk_generic_ice_alpha.png
+ stk_generic_ironA.png
+ stk_generic_modernWindows_a.png
+ stk_generic_modernWindows_b.png
+ stk_generic_oldbricks_a.png
+ stk_generic_paper_a.png
+ stk_generic_pinkcrystal_a.png
+ stk_generic_plaster_a.png
+ stk_generic_plasticFabric_a.png
+ stk_generic_racingPattern_a.png
+ stk_generic_roadTrailDecal_a.png
+ stk_generic_rockStrata_a.png
+ stk_generic_rockStrata_b.png
+ stk_generic_rock_a.png
+ stk_generic_rock_b.png
+ stk_generic_runway_a.png
+ stk_generic_sandRoad_a.png
+ stk_generic_sand_a.png
+ stk_generic_sand_b.png
+ stk_generic_snow_a.png
+ stk_generic_sunsetPattern_a.png
+ stk_generic_thatch_a.png
+ stk_generic_wallRock_a.png
+ stk_generic_wickerA.png
+ stk_glassOrangeCocktail_a.png
+ stk_glassPanel_a.png
+ stk_goatSkull_a.png
+ stk_goldMetal_a.png
+ stk_grainElevatorLogoA.png
+ stk_grassAlpha.png
+ stk_grassAlternate.png
+ stk_grassLightcliff_a.png
+ stk_grasscliff_a.png
+ stk_greyMetal_a.png
+ stk_headLight_a.png
+ stk_headlight_halo_a.png
+ stk_karstRock_a.png
+ stk_lightGrayMetal_a.png
+ stk_longEmptyPanel_a.png
+ stk_lowPolyBuilding_a.png
+ stk_lowPolyCarsDay_a.png
+ stk_lowPolyCars_a.png
+ stk_lowPolyFish_a.png
+ stk_metalDoor_a.png
+ stk_metalGlobe_a.png
+ stk_metalRustedBlue_a.png
+ stk_metalTriangleStructure_a.png
+ stk_metaloverlap_a.png
+ stk_mudpot_a.png
+ stk_mushroom_a.png
+ stk_mushroom_b.png
+ stk_orangeFruit_a.png
+ stk_pineBranch_a.png
+ stk_pipe_a.png
+ stk_plasticBarrier_a.png
+ stk_plasticPanel_a.png
+ stk_redCrab_a.png
+ stk_redMetal_a.png
+ stk_redshell_a.png
+ stk_snowMountain_a.png
+ stk_snowSmallBush_a.png
+ stk_solarPanel_a.png
+ stk_spiderWeb_a.png
+ stk_spiralBlueShell_a.png
+ stk_terminalHappy_face_a.png
+ stk_terminalScreen_a.png
+ stk_wallpaperOld_a.png
+ stk_warningPanel_a.png
+ stk_wheatA.png
+ stk_wheatA_anim.png
+ stk_woodWindowA.png
+ stkcrowd_lowPoly_b.png
+ stkflag_TCPLogo_a.png
+ stkflag_abyssBanner_a.png
+ stkflag_albikStartingLine_a.png
+ stkflag_arenaSport_a.png
+ stkflag_asianPaperLantern_a.png
+ stkflag_beachBarMenuLogo_a.png
+ stkflag_blueBooster_a.png
+ stkflag_caldeiraFashion_a.jpg
+ stkflag_canyonJunctionRailway_a.png
+ stkflag_computerScreen_a.png
+ stkflag_computerSpam_a.png
+ stkflag_cupcakeAirwayLogo_a.png
+ stkflag_goldCupVertical_a.png
+ stkflag_greenCheckBorard_a.png
+ stkflag_jumpRamp_a.png
+ stkflag_lamponeCouture_a.png
+ stkflag_lasDunasArena_a.png
+ stkflag_lasDunasArena_anime_a.png
+ stkflag_latexBluePinkPattern_a.png
+ stkflag_leNautileMenuLogo_a.png
+ stkflag_leRegentPosterLogo_a.png
+ stkflag_leatherPatern_a.png
+ stkflag_mandaravaMotors_a.png
+ stkflag_monoTubeAd_a.png
+ stkflag_nolok_a.png
+ stkflag_oceanicAirlinesAD_a.png
+ stkflag_orangeBooster_a.png
+ stkflag_orangeStartingLine_a.png
+ stkflag_pinkStartingLine_a.png
+ stkflag_redBooster_a.png
+ stkflag_saraAgency_a.png
+ stkflag_saraVertical_a.png
+ stkflag_smartphoneLandscape_a.png
+ stkflag_transContPostAD_a.png
+ stkflag_valverdePresident_a.png
+ stkflag_valverdeVertical_a.png
+ stkflag_welcome_a.png
+ stkflag_worldMap_a.png
+ stkflag_yellowCheckBoard_a.png
+ stkkart_wheel_a.png
+ stkkart_wheel_b.png
+ stkkart_wheel_c.png
+ stklama_gravelRoad_a.png
+ stklama_gravelSide_a.png
+ stklama_roadSeparator_a.png
+ stklama_road_a.png
+ stklib_conifer_a_low.png
+ stklib_cornField_a.png
+ stklib_hayBall_diff_a.png
+ stklib_oldcar_a.png
+ stklib_oldcar_a_mask.png
+ stklib_prayerFlags_a.png
+ stkspon_japimpactDonator_a.png
+ stkt_rustedMetal_a.png
+ stktex_LasDunasLocationAtlas_a.png
+ stktex_agave_a.png
+ stktex_animatedFire_a.png
+ stktex_animatedPinkFire_a.png
+ stktex_ants_a.png
+ stktex_autumnLeaf_a.png
+ stktex_aztecRope_a.png
+ stktex_beachball_a.png
+ stktex_blimp_a.png
+ stktex_blueNebula_a.png
+ stktex_blueNebula_b.png
+ stktex_branches_diff_a.png
+ stktex_candle_a.png
+ stktex_cattail_diff_a.png
+ stktex_churchRosetteGlass_a.png
+ stktex_churchRosette_a.png
+ stktex_cliff_a.png
+ stktex_clouds_a.png
+ stktex_cockSilhouette_a.png
+ stktex_cocoaBeam_a.png
+ stktex_cocoaTreeLeaf_a.png
+ stktex_coralBump_a.png
+ stktex_coralDisk_a.png
+ stktex_cornPlant_a.png
+ stktex_counterSSAO_a.png
+ stktex_deadTree_a.png
+ stktex_directionPattern_a.png
+ stktex_directionSign_a.png
+ stktex_earthSnow_a.png
+ stktex_fireCloud_a.png
+ stktex_flightList_a.png
+ stktex_frozenWaterFall_a.png
+ stktex_generic_WoodB.png
+ stktex_generic_WoodC.png
+ stktex_generic_WoodD.png
+ stktex_generic_WoodE.png
+ stktex_generic_WoodF.png
+ stktex_generic_WoodG.png
+ stktex_generic_WoodH.png
+ stktex_generic_aztekWall_a.png
+ stktex_generic_chocolateChunk_a.png
+ stktex_generic_cobbleStoneA.png
+ stktex_generic_concreteA.png
+ stktex_generic_coral_a.png
+ stktex_generic_earth_a.png
+ stktex_generic_gravelA.png
+ stktex_generic_lavaA.png
+ stktex_generic_roadSnow_a.png
+ stktex_generic_rockA.png
+ stktex_generic_stoneWallA.png
+ stktex_generic_tilesA.png
+ stktex_generic_tilesB.png
+ stktex_generic_underwaterRock_a.png
+ stktex_generic_waterAztekWallA.png
+ stktex_generic_waterConcreteA.png
+ stktex_generic_waterRockA.png
+ stktex_granParadisoLocation_a.png
+ stktex_hayFiber_a.png
+ stktex_hexaJetRCAlivery_a.png
+ stktex_iceEdges_a.png
+ stktex_itemBannedAirport_a.png
+ stktex_ivyVines_a.png
+ stktex_jetBlast_a.png
+ stktex_jungleLeaf_a.png
+ stktex_jungleLeaf_b.png
+ stktex_jungleLiana_a.png
+ stktex_jungleLiana_b.png
+ stktex_lasDunasSponsors_a.png
+ stktex_launchpad42location_a.png
+ stktex_lowPalmLeaf_a.png
+ stktex_lowPalmTree_a.png
+ stktex_mansionLocationAtlas_a.png
+ stktex_nebulaCloud_a.png
+ stktex_palmLeafDry_a.png
+ stktex_palmLeaf_a.png
+ stktex_palmTreeBark_a.png
+ stktex_piranhaScales_a.png
+ stktex_planetEarth_a.png
+ stktex_pupleCarpet_a.png
+ stktex_purpleNebula_a.png
+ stktex_roadTrail_a.png
+ stktex_rope_a.png
+ stktex_screenDepartureBack_a.png
+ stktex_screenLed_a.png
+ stktex_seaFlower_a.png
+ stktex_seaweed_a.png
+ stktex_silviaLocationAtlas_a.png
+ stktex_snowRock_a.png
+ stktex_stalactic_a.png
+ stktex_stonePurple_a.png
+ stktex_stopPattern_a.png
+ stktex_stopSign_a.png
+ stktex_treeBark_a.png
+ stktex_treeBark_b.png
+ stktex_trijetTCPlivery_a.png
+ stktex_usSignAtlas_a.png
+ stktex_valVerdeLocationAtlas_a.png
+ stktex_warning_a.png
+ stktex_waterLily_a.png
+ stktex_waterfall_a.png
+ stktex_whiteTires_a.png
+ stktex_windowsSet_a.png
+ stktex_yellowNebulaCloud_a.png
+ stktex_yellowNebula_a.png
+Copyright: unknown; first committed to the SuperTuxKart SVN by samuncle (Jean-Manuel Clémençon)
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment:
+ Revision and date of the first commit:
+  r12941, 2013-06-23: smoke_nitro.png
+  r14745, 2013-12-22: stk_grassAlpha.png
+  r14866, 2014-01-01: stk_grainElevatorLogoA.png
+  r15019, 2014-01-12: stktex_generic_concreteA.png
+  r15096, 2014-01-22: stk_generic_ironA.png
+  r15107, 2014-01-27: stk_generic_grassA.png, stk_generic_grassB.png,
+    stktex_generic_aztekWall_a.png, stktex_generic_earth_a.png, stktex_hayFiber_a.png
+  r15197, 2014-03-16: stktex_generic_cobbleStoneA.png
+  r15212, 2014-03-17: stktex_jungleLeaf_a.png, stktex_palmTreeBark_a.png
+  r15214, 2014-03-17: stktex_generic_WoodB.png
+  r15221, 2014-03-20: explode_spark.png, particle_water.png, stktex_jungleLiana_a.png,
+    stktex_palmLeafDry_a.png, stktex_palmLeaf_a.png, stktex_usSignAtlas_a.png
+  r15256, 2014-04-12: stktex_jungleLeaf_b.png, stktex_treeBark_a.png
+  r15271, 2014-04-15: stktex_branches_diff_a.png
+  r15301, 2014-04-24: stk_generic_brickA.png, stktex_generic_tilesA.png,
+    stktex_generic_tilesB.png
+  r15336, 2014-05-12: stktex_generic_rockA.png
+  r15362, 2014-05-21: gfx_leaf_a.png
+  r15380, 2014-06-07: stk_generic_borderA.png
+  r15390, 2014-06-09: gfx_sparkFire_a.png, stk_generic_dirtA.png, stktex_animatedFire_a.png,
+    stktex_generic_gravelA.png, stktex_generic_stoneWallA.png
+  r15394, 2014-06-10: stk_generic_colorfabricA.png
+  r15409, 2014-06-17: stktex_lowPalmLeaf_a.png, stktex_lowPalmTree_a.png
+  r15419, 2014-06-24: gfx_distord_AlphaTested.png
+  r15428, 2014-06-27: stk_generic_gridA.png, stk_generic_rockStrata_a.png,
+    stk_generic_rockStrata_b.png, stktex_waterfall_a.png
+  r15458, 2014-07-06: stk_generic_dirtRoad_a.png
+  r15492, 2014-08-08: gfx_bubble_a.png, stk_generic_wickerA.png
+  r15520, 2014-08-19: stk_generic_thatch_a.png, stktex_generic_chocolateChunk_a.png,
+    stktex_rope_a.png
+  r15522, 2014-08-22: stktex_generic_WoodD.png, stktex_generic_waterAztekWallA.png,
+    stktex_generic_waterConcreteA.png, stktex_generic_waterRockA.png
+  r15528, 2014-08-24: stkflag_valverdeVertical_a.png, stktex_cattail_diff_a.png,
+    stktex_valVerdeLocationAtlas_a.png
+  r15534, 2014-08-27: stkflag_goldCupVertical_a.png, stkflag_saraVertical_a.png,
+    stktex_generic_lavaA.png
+  r15554, 2014-09-08: stkflag_greenCheckBorard_a.png, stkflag_valverdePresident_a.png
+  r15588, 2014-09-20: stktex_ants_a.png
+  r15597, 2014-09-23: stkflag_orangeStartingLine_a.png
+  r15604, 2014-09-23: stkflag_orangeBooster_a.png, stktex_aztecRope_a.png
+  r15624, 2014-09-24: stktex_waterLily_a.png
+  r15629, 2014-09-25: gfx_booster_AlphaTest.png
+  r15650, 2014-09-29: stktex_cocoaBeam_a.png, stktex_cocoaTreeLeaf_a.png,
+    stktex_generic_WoodE.png
+  r15665, 2014-10-05: stkkart_wheel_a.png, stkkart_wheel_b.png
+  r15677, 2014-10-07: stk_antennaSign_a.png, stk_emptyPanel_a.png, stk_generic_grid_b.png,
+    stk_metalDoor_a.png
+  r15688, 2014-10-09: stkkart_wheel_c.png
+  r15703, 2014-10-18: stk_generic_rock_a.png, stk_generic_sandRoad_a.png,
+    stk_generic_sand_a.png, stktex_coralBump_a.png, stktex_coralDisk_a.png,
+    stktex_seaFlower_a.png, stktex_stonePurple_a.png
+  r15762, 2014-11-10: gfx_mud_a.png, stk_generic_borderDarkGreenA.png,
+    stk_generic_brownRock_a.png, stk_generic_dirtRoad_b.png, stk_generic_grassC.png,
+    stk_generic_runway_a.png, stk_grasscliff_a.png, stk_mudpot_a.png, stktex_deadTree_a.png,
+    stktex_granParadisoLocation_a.png
+  r15780, 2014-11-14: gfx_blueStars_a.png, stk_endLog_a.png, stktex_generic_WoodC.png
+  r15785, 2014-11-14: stk_blueFutureSquareLight_a.png, stk_blueMetal_a.png,
+    stk_brushedbarrel_a.png, stk_corrugMetal_a.png, stk_darkGrayMetal_a.png,
+    stk_emptyPanel_b.png, stk_futureBox_a.png, stk_generic_bedRock_a.png, stk_greyMetal_a.png,
+    stk_lightGrayMetal_a.png, stk_longEmptyPanel_a.png, stk_metalRustedBlue_a.png,
+    stk_metaloverlap_a.png, stk_pipe_a.png, stk_solarPanel_a.png, stk_terminalHappy_face_a.png,
+    stk_terminalScreen_a.png, stk_warningPanel_a.png, stkflag_blueBooster_a.png,
+    stkflag_saraAgency_a.png
+  r15803, 2014-11-23: stk_generic_pinkcrystal_a.png, stk_generic_snow_a.png
+  r15835, 2014-12-04: stk_generic_wallRock_a.png, stk_mushroom_a.png
+  r15838, 2014-12-05: stk_generic_asianRoof_a.png, stkflag_asianPaperLantern_a.png,
+    stktex_generic_WoodF.png
+  r15860, 2014-12-11: stktex_jetBlast_a.png
+  r15880, 2014-12-14: stk_generic_greyWall_a.png, stkflag_oceanicAirlinesAD_a.png,
+    stktex_itemBannedAirport_a.png
+  r15908, 2014-12-21: motif.png, stkflag_transContPostAD_a.png, stktex_generic_roadSnow_a.png
+  r15946, 2015-01-12: stktex_flightList_a.png, stktex_screenDepartureBack_a.png
+  r15954, 2015-01-13: stk_blueTurbine_a.png, stkflag_beachBarMenuLogo_a.png
+  r15960, 2015-01-13: stkflag_cupcakeAirwayLogo_a.png, stktex_hexaJetRCAlivery_a.png
+  r15963, 2015-01-14: gfx_earthJetblast_a.png, gfx_sandJetblast_a.png, stkflag_TCPLogo_a.png,
+    stktex_trijetTCPlivery_a.png
+  r15974, 2015-01-17: stk_redCrab_a.png
+  r15994, 2015-02-12: stktex_beachball_a.png, stktex_generic_underwaterRock_a.png
+  r16004, 2015-02-14: stkspon_japimpactDonator_a.png
+  r16028, 2015-02-25: stk_goldMetal_a.png
+  r16031, 2015-02-26: stk_accacia_a.png
+  r16051, 2015-02-27: stktex_agave_a.png
+  r16054, 2015-03-01: gfx_sandAnimated_a.png
+  r16065, 2015-03-01: stk_pineBranch_a.png
+  r16071, 2015-03-02: gfxGlow_yellow_a.png
+  r16088, 2015-03-02: stklib_conifer_a_low.png, stktex_candle_a.png
+  r16096, 2015-03-03: gfxGlow_White_a.png, gfxGlow_red_a.png, stk_spiralBlueShell_a.png
+  r16129, 2015-03-20: gfx_electricArc_a.png, stk_redshell_a.png, stktex_piranhaScales_a.png,
+    stktex_seaweed_a.png
+  r16153, 2015-03-23: stktex_animatedPinkFire_a.png
+  r16178, 2015-03-25: gfxGlow_blue_a.png, stkflag_latexBluePinkPattern_a.png
+  r16188, 2015-03-26: gfx_cloudAnimated_a.png
+  r16245, 2015-03-28: gfx_resetWaterSplash_AlphaTested.png, gfx_yellowBeam_a.png
+  r16263, 2015-03-29: stk_darkSkidMark_a.png
+  r16275, 2015-04-01: gfx_sparkBlue_a.png
+  r16285, 2015-05-09: stk_glassOrangeCocktail_a.png, stk_orangeFruit_a.png
+  r16303, 2015-06-02: gfxGlow_green_a.png, stk_redMetal_a.png, stk_wheatA.png
+  r16315, 2015-06-03: stk_generic_paper_a.png
+  r16319, 2015-06-05: stktex_jungleLiana_b.png
+  r16322, 2015-06-14: stk_mushroom_b.png
+  r16324, 2015-06-14: stk_generic_gravalSnow_a.png, stk_generic_ice_a.png
+  r16331, 2015-06-16: gfx_snowStormAnimated_a.png
+  r16350, 2015-07-27: gfx_lensDust_a.png, stk_electronicalPattern_a.png,
+    stk_generic_bedRockLava_a.png, stkflag_abyssBanner_a.png, stklib_prayerFlags_a.png,
+    stktex_blueNebula_a.png, stktex_blueNebula_b.png, stktex_nebulaCloud_a.png,
+    stktex_planetEarth_a.png, stktex_purpleNebula_a.png, stktex_yellowNebulaCloud_a.png,
+    stktex_yellowNebula_a.png
+  r16358, 2015-07-29: stkflag_nolok_a.png
+  r16400, 2015-08-27: stk_generic_carpet_a.png, stkflag_albikStartingLine_a.png
+  r16416, 2015-08-28: stk_generic_sand_b.png, stktex_generic_coral_a.png
+  r16423, 2015-08-30: stkflag_pinkStartingLine_a.png
+  r16436, 2015-09-04: stkflag_smartphoneLandscape_a.png, stkflag_worldMap_a.png
+  r16450, 2015-09-12: stk_generic_Stucco_a.png, stk_generic_Stucco_b.png, stk_glassPanel_a.png,
+    stk_metalTriangleStructure_a.png, stkflag_monoTubeAd_a.png,
+    stktex_silviaLocationAtlas_a.png
+  r16455, 2015-09-15: stk_generic_brickRoad_a.png, stkflag_leNautileMenuLogo_a.png
+  r16458, 2015-09-17: gfx_lightBlinker_a.png, stkflag_leRegentPosterLogo_a.png
+  r16462, 2015-09-17: stkflag_lamponeCouture_a.png, stkflag_leatherPatern_a.png
+  r16463, 2015-09-22: stktex_churchRosetteGlass_a.png, stktex_churchRosette_a.png
+  r16468, 2015-09-22: stk_metalGlobe_a.png
+  r16471, 2015-09-29: stk_generic_Stucco_c.png, stk_generic_asianRoof_b.png,
+    stktex_directionPattern_a.png, stktex_directionSign_a.png, stktex_stopPattern_a.png,
+    stktex_stopSign_a.png
+  r16473, 2015-09-29: stk_lowPolyBuilding_a.png, stk_lowPolyCars_a.png
+  r16481, 2015-10-06: stk_lowPolyFish_a.png, stktex_windowsSet_a.png
+  r16495, 2015-10-13: confetti.png, stk_computerConnexion_a.png, stk_headLight_a.png,
+    stkflag_computerScreen_a.png, stkflag_computerSpam_a.png, stktex_ivyVines_a.png
+  r16499, 2015-10-14: gfx_sparkGreen_a.png
+  r16511, 2015-12-01: stk_genericMineEarth_a.png, stk_genericMineRoad_a.png,
+    stklama_gravelRoad_a.png, stklama_gravelSide_a.png, stklama_roadSeparator_a.png,
+    stklama_road_a.png
+  r16520, 2015-12-04: stk_generic_ice_alpha.png, stktex_frozenWaterFall_a.png,
+    stktex_iceEdges_a.png, stktex_snowRock_a.png, stktex_stalactic_a.png
+  r16532, 2015-12-18: stk_futureYellowBox_a.png, stktex_earthSnow_a.png
+  r16558, 2016-01-29: stk_flyingMapBig_a.png, stk_flyingMap_a.png, stk_flyingPath_a.png,
+    stk_snowMountain_a.png, stkflag_welcome_a.png, stktex_clouds_a.png
+  r16564, 2016-01-30: gfx_lightBlinker_b.png
+  r16593, 2016-05-05: stk_asianSunRay_a.png, stk_grassAlternate.png, stk_snowSmallBush_a.png,
+    stktex_counterSSAO_a.png, stktex_launchpad42location_a.png
+  r16605, 2016-05-12: gfx_rocketFlame_a.png, stk_generic_modernWindows_a.png,
+    stk_generic_modernWindows_b.png, stkcrowd_lowPoly_b.png, stkflag_lasDunasArena_anime_a.png,
+    stkflag_yellowCheckBoard_a.png, stktex_LasDunasLocationAtlas_a.png, stktex_blimp_a.png,
+    stktex_fireCloud_a.png
+  r16609, 2016-05-13: stktex_warning_a.png
+  r16613, 2016-05-16: gfxGlow_softScreen_a.png, stktex_cliff_a.png,
+    stktex_lasDunasSponsors_a.png, stktex_screenLed_a.png
+  r16625, 2016-05-22: stk_generic_cardboard_a.png, stkflag_mandaravaMotors_a.png,
+    stktex_generic_WoodG.png, stktex_whiteTires_a.png
+  r16632, 2016-05-23: stk_generic_plasticFabric_a.png, stk_plasticBarrier_a.png,
+    stkflag_arenaSport_a.png, stkflag_canyonJunctionRailway_a.png, stkflag_jumpRamp_a.png,
+    stkflag_lasDunasArena_a.png, stkflag_redBooster_a.png
+  r16633, 2016-05-24: stkflag_caldeiraFashion_a.jpg
+  r16637, 2016-05-24: stk_generic_cloudsPattern_a.png, stk_generic_racingPattern_a.png,
+    stk_generic_sunsetPattern_a.png, stk_lowPolyCarsDay_a.png
+  r16795, 2016-12-03: stklib_oldcar_a.png, stklib_oldcar_a_mask.png
+  r16807, 2016-12-11: stk_goatSkull_a.png
+  r16808, 2016-12-11: stk_generic_FieldB.png, stk_generic_corrugatedIronA.png,
+    stk_generic_rock_b.png
+  r16811, 2016-12-11: stk_grassLightcliff_a.png, stk_wheatA_anim.png, stklib_cornField_a.png,
+    stklib_hayBall_diff_a.png, stktex_cornPlant_a.png
+  r16824, 2016-12-14: stk_autumnSmallBush_a.png, stk_generic_FieldA.png
+  r16826, 2016-12-14: stk_woodWindowA.png, stkt_rustedMetal_a.png, stktex_autumnLeaf_a.png
+  r16827, 2016-12-14: stktex_generic_WoodH.png, stktex_treeBark_b.png
+  r16831, 2016-12-17: stktex_roadTrail_a.png
+  r16841, 2016-12-21: stk_cabbage_a.png, stk_carrot_a.png
+  r16874, 2017-01-12: stk_karstRock_a.png, stk_plasticPanel_a.png, stktex_cockSilhouette_a.png
+  r16905, 2017-01-14: stk_generic_roadTrailDecal_a.png
+  r16926, 2017-01-19: gfx_fireflies_a.png, stk_generic_oldbricks_a.png,
+    stk_generic_plaster_a.png, stk_wallpaperOld_a.png
+  r16949, 2017-01-25: stk_headlight_halo_a.png
+  r16951, 2017-01-25: stk_conelight_a.png
+  r17025, 2017-06-06: stk_books_a.png, stk_spiderWeb_a.png, stktex_mansionLocationAtlas_a.png,
+    stktex_pupleCarpet_a.png
+
+Files:
+ city_bricks.png
+ deprecated/wood.jpg
+ displace.png
+ rain.png
+ round_shadow.png
+ skidmarks.png
+ smoke_black.png
+ smoke_brown.png
+ smoke_red.png
+ smoke_yellow.png
+ snowyroad.png
+ stkflag_blueCheckBorard_a.png
+ stkflag_blueStartingLine_a.png
+ unlit.png
+ waterparticles.png
+Copyright: unknown; first committed to the SuperTuxKart SVN by auria (Marianne Gagnon)
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment:
+ Revision and date of the first commit:
+  r4610, 2010-02-01: deprecated/wood.jpg
+  r5486, 2010-06-08: snowyroad.png
+  r6511, 2010-11-13: city_bricks.png
+  r7331, 2011-01-08: smoke_brown.png, smoke_red.png, smoke_yellow.png
+  r7406, 2011-01-14: rain.png
+  r10336, 2011-12-04: smoke_black.png
+  r11645, 2012-09-30: round_shadow.png
+  r12052, 2012-11-23: waterparticles.png
+  r14241, 2013-10-12: skidmarks.png
+  r14590, 2013-11-30: displace.png
+  r15658, 2014-10-02: unlit.png
+  r15697, 2014-10-12: stkflag_blueCheckBorard_a.png, stkflag_blueStartingLine_a.png
+
+Files:
+ clouds.png
+ deprecated/bonusblock2.png
+ deprecated/fuzzy.png
+ deprecated/metalgrid.png
+ deprecated/tinytux.png
+ generickartshadow.png
+ sandgrass.png
+ transparence.png
+ transparence2.png
+Copyright: unknown; first committed to the SuperTuxKart SVN by hikerstk (Joerg Henrichs)
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment:
+ Revision and date of the first commit:
+  r3246, 2009-03-13: deprecated/bonusblock2.png
+  r3247, 2009-03-13: clouds.png, deprecated/fuzzy.png, generickartshadow.png
+  r3248, 2009-03-13: deprecated/metalgrid.png
+  r3249, 2009-03-13: deprecated/tinytux.png, sandgrass.png, transparence.png, transparence2.png
+
+Files:
+ cs_tux_body.jpg
+ cs_tux_engine.jpg
+ cs_tux_kart.jpg
+ cs_tux_wheel.jpg
+ stklib_loveLantern_glow_a.png
+ stktex_gnuMeditation_mask.png
+Copyright: unknown; first committed to the SuperTuxKart SVN by benaustk (Benau)
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment:
+ Revision and date of the first commit:
+  r17121, 2017-08-24: cs_tux_body.jpg, cs_tux_engine.jpg, cs_tux_kart.jpg, cs_tux_wheel.jpg,
+    stktex_gnuMeditation_mask.png
+  r17160, 2017-08-28: stklib_loveLantern_glow_a.png
+
+Files: water-splash.png
+Copyright: unknown; first committed to the SuperTuxKart SVN by mbjornstk (MiniBjorn)
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment:
+ Revision and date of the first commit:
+  r4145, 2009-10-21: water-splash.png
+
+Files: stk_lowPolyCarsDay_a.png
+Copyright: unknown; first committed to the SuperTuxKart SVN by samuncle (Jean-Manuel Clémençon); changed by Robson Christie
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment: Change in December 2026: Red cross on the ambulance recoloured to green.
+
+Files: stktex_valVerdeLocationAtlas_a.png
+Copyright: unknown; first committed to the SuperTuxKart SVN by samuncle (Jean-Manuel Clémençon); changed by Robson Christie
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment: Change in December 2026: Red cross on the clinic sign recoloured to green.
+
+Files: stk_terminalCode_a.png
+Copyright: Copyright 2017 Jean-Manuel Clémençon; changed by Robson Christie
+License: CC-BY-SA 3.0
+Comment: Change in December 2026: Two joke names from another game replaced by 'Terminal' and 'Robot'.
+
+Files: stktex_puertoEncanto_a.png
+Copyright: Copyright 2017 Jean-Manuel Clémençon; changed by Robson Christie
+License: CC-BY-SA 3.0
+Comment: Change in December 2026: Two joke names from a film replaced by 'Puerto Encanto Observatory' and 'Puerto Encanto'.
+
+Files: stkflag_smartphoneLandscape_a.png
+Copyright: unknown; first committed to the SuperTuxKart SVN by samuncle (Jean-Manuel Clémençon); changed by Robson Christie
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment: Change in December 2026: Text now "Don't forget to share your score with your friends", without names of websites.
+
+Files: stkflag_stkVertical_a.png stkflag_stkVerticalRed_a.png
+Copyright: Copyright 2026 Robson Christie
+License: to be stated by the owner
+Comment: Banners drawn by BlenderConversionScripts/draw_banner.py. The letters are
+ in the font SigmarOne (OFL 1.1, see data/ttf). They replace the banners of
+ SuperTuxKart with the same names.
+
+Files: stkflag_blueStartingLine_a.png stkflag_orangeStartingLine_a.png stkflag_pinkStartingLine_a.png stkflag_lasDunasArena_a.png
+Copyright: see the lists above; changed by Robson Christie, 2026
+License: as in the lists above
+Comment: The name of the game in the texts was changed in December 2026.

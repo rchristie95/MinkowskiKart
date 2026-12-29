@@ -32,8 +32,6 @@ namespace HelpCommon
             screen = HelpScreen3::getInstance();
         else if (selected_tab == "page4")
             screen = HelpScreen4::getInstance();
-        else if (selected_tab == "page5")
-            screen = HelpScreen5::getInstance();
         else if (selected_tab == "page6")
             screen = HelpScreen6::getInstance();
         else if (selected_tab == "page7")

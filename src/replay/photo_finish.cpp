@@ -964,7 +964,7 @@ void renderCaption()
     draw(font, g_clock_text, 0, width, title_height + line, line, grey);
     const int side = width / 5;
     draw(font, g_text, side, width - 2 * side, height - bottom, bottom, white);
-    draw(font, _("Press any key to skip"), width - side, side, height - bottom,
+    draw(font, _("Press any button to skip"), width - side, side, height - bottom,
          bottom, grey);
 }   // renderCaption
 

@@ -40,8 +40,10 @@
 #include "modes/cutscene_world.hpp"
 #include "modes/demo_world.hpp"
 #include "modes/overworld.hpp"
+#include "modes/profile_world.hpp"
 #include "modes/tutorial_utils.hpp"
 #include "network/network_config.hpp"
+#include "online/hosted_service.hpp"
 #include "online/request_manager.hpp"
 #include "states_screens/addons_screen.hpp"
 #include "states_screens/credits.hpp"
@@ -102,6 +104,10 @@ void MainMenuScreen::loadedFromFile()
         rw_top->removeChildNamed("story");
     }
 
+    // Add-ons come from a server
+    if (!HOSTED_SERVICE_AVAILABLE)
+        rw_top->removeChildNamed("addons");
+
 #if DEBUG_MENU_ITEM != 1
     RibbonWidget* rw = getWidget<RibbonWidget>("menu_bottomrow");
     rw->removeChildNamed("test_gpwin");
@@ -153,6 +159,9 @@ void MainMenuScreen::init()
         if (btn) btn->setLabelColor(white);
     }
 
+    if (HOSTED_SERVICE_AVAILABLE)
+        getWidget<IconButtonWidget>("online")->setLabel(_("Online"));
+
     m_user_id = getWidget<ButtonWidget>("user-id");
     assert(m_user_id);
 
@@ -177,9 +186,9 @@ void MainMenuScreen::init()
     input_manager->getDeviceManager()->clearLatestUsedDevice();
 
 #ifndef SERVER_ONLY
-    if (addons_manager && addons_manager->isLoading())
+    IconButtonWidget* w = getWidget<IconButtonWidget>("addons");
+    if (w != NULL && addons_manager && addons_manager->isLoading())
     {
-        IconButtonWidget* w = getWidget<IconButtonWidget>("addons");
         w->setActive(false);
         w->resetAllBadges();
         w->setBadge(LOADING_BADGE);
@@ -243,9 +252,9 @@ void MainMenuScreen::init()
     }
 
     m_news_text = L"";
-    LabelWidget* w = getWidget<LabelWidget>("info_addons");
-    w->setText(m_news_text, true);
-    w->update(0.01f);
+    LabelWidget* news = getWidget<LabelWidget>("info_addons");
+    news->setText(m_news_text, true);
+    news->update(0.01f);
 #endif
 
     RibbonWidget* r = getWidget<RibbonWidget>("menu_bottomrow");
@@ -337,7 +346,7 @@ void MainMenuScreen::onUpdate(float delta)
     if(PlayerManager::getCurrentOnlineState() == PlayerProfile::OS_GUEST  ||
        PlayerManager::getCurrentOnlineState() == PlayerProfile::OS_SIGNED_IN)
     {
-        m_user_id->setText(player->getLastOnlineName() + "@stk");
+        m_user_id->setText(player->getLastOnlineName());
     }
     else if (PlayerManager::getCurrentOnlineState() == PlayerProfile::OS_SIGNED_OUT)
     {
@@ -348,6 +357,8 @@ void MainMenuScreen::onUpdate(float delta)
         // now must be either logging in or logging out
         m_user_id->setText(player->getName());
     }
+
+    askForReducedEffects();
 
     // Ask if user want to play tutorial when profile is newly created
     if (player->getUseFrequency() != 0)
@@ -379,6 +390,58 @@ void MainMenuScreen::onUpdate(float delta)
         false/*closes_any_dialog*/);
 #endif
 }   // onUpdate
+
+// ----------------------------------------------------------------------------
+/** At the first start asks if bright flashes and distortions should be reduced.
+ *  This is important for people who are sensitive to light or get motion sick,
+ *  so it comes before the first race. It is not asked when the game was started
+ *  without the menu, e.g. by a test, since nobody could answer then. If the
+ *  dialog is closed without an answer, the question comes again at the next
+ *  start.
+ */
+void MainMenuScreen::askForReducedEffects()
+{
+#ifndef SERVER_ONLY
+    static bool asked_now = false;
+    if (asked_now || UserConfigParams::m_accessibility_asked ||
+        UserConfigParams::m_no_start_screen || ProfileWorld::isProfileMode())
+        return;
+    asked_now = true;
+
+    class ReduceEffects : public MessageDialog::IConfirmDialogListener
+    {
+    private:
+        void close()
+        {
+            UserConfigParams::m_accessibility_asked = true;
+            user_config->saveConfig();
+            // This also deletes this object
+            GUIEngine::ModalDialog::dismiss();
+        }   // close
+    public:
+        virtual void onConfirm()
+        {
+            UserConfigParams::m_reduce_flashing = true;
+            UserConfigParams::m_camera_shake    = 0;
+            UserConfigParams::m_lens_strength   = 50;
+            close();
+        }   // onConfirm
+        // --------------------------------------------------------------------
+        virtual void onCancel() { close(); }
+    };   // ReduceEffects
+
+    MessageDialog* dialog = new MessageDialog(
+        _("This game contains bright flashes and strong distortions of the "
+          "picture. Reduce them?") + L"\n\n" +
+        // I18N: "Comfort" is the name of a section in the settings menu
+        _("You can change this at any time in the options, section "
+          "\"Comfort\"."),
+        MessageDialog::MESSAGE_DIALOG_YESNO, new ReduceEffects(),
+        true/*delete_listener*/, true/*from_queue*/);
+    GUIEngine::DialogQueue::get()->pushDialog(dialog,
+        false/*closes_any_dialog*/);
+#endif
+}   // askForReducedEffects
 
 // ----------------------------------------------------------------------------
 
@@ -684,7 +747,7 @@ void MainMenuScreen::onDisabledItemClicked(const std::string& item)
             new MessageDialog( _("Sorry, an error occurred while contacting "
                                  "the add-ons website. Make sure you are "
                                  "connected to the Internet and that "
-                                 "MinkowskiKart is not blocked by a firewall"));
+                                 "Minkowski Kart is not blocked by a firewall"));
         }
         else if (addons_manager->isLoading())
         {
@@ -709,7 +772,7 @@ bool MainMenuScreen::onEscapePressed()
         }   // onConfirm
     };   // ConfirmClose
 
-    new MessageDialog(_("Are you sure you want to quit MK?"),
+    new MessageDialog(_("Are you sure you want to quit Minkowski Kart?"),
         MessageDialog::MESSAGE_DIALOG_YESNO, new ConfirmClose(),
         true/*delete_listener*/);
     return false;

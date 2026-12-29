@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
 <music title    = "Secret Garden"
        composer = "DJ Helium"
+       gain     = "0.79"
        file     = "garden.ogg" />

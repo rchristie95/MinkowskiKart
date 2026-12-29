@@ -34,6 +34,20 @@ CMAKE_DEPENDENT_OPTION(USE_IPV6 "Allow create or connect to game server with IPv
   "NOT USE_SWITCH" OFF)
 option(USE_SYSTEM_WIIUSE "Use system WiiUse instead of the built-in version, when available." OFF)
 option(USE_SQLITE3 "Use sqlite to manage server stats and ban list." ON)
+option(MK_TEST_HOOKS "Obey the MK_... environment variables that tests and developers use. Switch it off for releases." ON)
+if(NOT MK_TEST_HOOKS)
+    # See src/utils/test_env.hpp. The definition says "no", so that builds without
+    # this file (Android) and builds with the option on need no definition.
+    add_definitions(-DMK_NO_TEST_HOOKS)
+endif()
+
+# A release must not name the folders of the computer it was built on. They would get
+# into the program through __FILE__ and through the path of the symbols.
+if(MINGW AND CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT PROJECT_VERSION STREQUAL "git")
+    add_compile_options(
+        "$<$<COMPILE_LANGUAGE:C,CXX>:-fmacro-prefix-map=${PROJECT_SOURCE_DIR}/=>")
+    string(APPEND CMAKE_EXE_LINKER_FLAGS " -Wl,--Xlink=-pdbaltpath:MinkowskiKart.pdb")
+endif()
 
 if(APPLE)
     CMAKE_DEPENDENT_OPTION(DLOPEN_MOLTENVK "Use dlopen to load MoltenVK for Apple." ON
@@ -556,6 +570,27 @@ endif()
 if(WIN32)
     set(STK_WINDOWS_ICON "${PROJECT_SOURCE_DIR}/tools/windows_installer/icon.ico")
     set(STK_WINDOWS_ICON_RC "${PROJECT_BINARY_DIR}/tmp/icon.rc")
+
+    # Windows wants four numbers from 0 to 65535 as the version of a program. Take
+    # them from the start of names such as 2.4.0, v2.4 or version_2.3. All other
+    # names (git, preview) get 0.0.0.0, and only the text shows the name itself.
+    set(STK_WINDOWS_VERSION 0 0 0 0)
+    if("${PROJECT_VERSION}" MATCHES
+        "^(version_|v)?([0-9]+)(\\.([0-9]+))?(\\.([0-9]+))?(\\.([0-9]+))?")
+        set(STK_WINDOWS_VERSION "")
+        foreach(number "${CMAKE_MATCH_2}" "${CMAKE_MATCH_4}"
+                       "${CMAKE_MATCH_6}" "${CMAKE_MATCH_8}")
+            # A leading zero would mean an octal number in the resource file
+            string(REGEX REPLACE "^0+" "" number "${number}")
+            if("${number}" STREQUAL "" OR "${number}" GREATER 65535)
+                set(number 0)
+            endif()
+            list(APPEND STK_WINDOWS_VERSION ${number})
+        endforeach()
+    endif()
+    string(REPLACE ";" "," STK_WINDOWS_VERSION_COMMAS "${STK_WINDOWS_VERSION}")
+    string(REPLACE ";" "." STK_WINDOWS_VERSION_DOTS "${STK_WINDOWS_VERSION}")
+
     configure_file("${STK_SOURCE_DIR}/../tools/windows_installer/icon_rc.template" "${STK_WINDOWS_ICON_RC}")
     set_source_files_properties("${STK_WINDOWS_ICON_RC}" PROPERTIES
         OBJECT_DEPENDS "${STK_WINDOWS_ICON}")
@@ -925,6 +960,8 @@ endif()
 if(MINGW)
   SET(CMAKE_SHARED_LINKER_FLAGS /MANIFEST:NO)
   target_sources(supertuxkart PRIVATE windows/windows_config.rc)
+  set_source_files_properties(windows/windows_config.rc PROPERTIES
+    OBJECT_DEPENDS "${PROJECT_SOURCE_DIR}/windows/dpi_aware.manifest")
 endif()
 
 if(MINGW)

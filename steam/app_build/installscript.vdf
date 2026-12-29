@@ -1,0 +1,7 @@
+"InstallScript"
+{
+	"Firewall"
+	{
+		"Minkowski Kart" "%INSTALLDIR%\\MinkowskiKart.exe"
+	}
+}

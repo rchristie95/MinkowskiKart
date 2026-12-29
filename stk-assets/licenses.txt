@@ -6,6 +6,15 @@ Upstream-Contact:
  Jean-Manuel Clémençon <sam.un@protonmail.com>
 Source: https://supertuxkart.net
 License: GPL2+ and CC-BY-SA
+Comment:
+ This is the asset collection of SuperTuxKart, changed for Minkowski Kart by Robson
+ Christie since April 2026. Files of SuperTuxKart keep their authors and licences. The
+ licence file in the folder of a file counts before this one. Pictures, models and
+ sounds that were changed are named there, with the change. Settings (track.xml,
+ scene.xml, materials.xml, *.music, sfx.xml) were changed in several folders; the exact
+ differences are in the history of https://github.com/rchristie95/MinkowskiKart.
+ The texts of the licences are in the folder "licenses" of the game.
+ "python tools/check-licences.py" lists files without an entry.
 
 Files: textures/cat-superposition.png
 Copyright: Public Domain by OpenClipart via FreeSVG.org
@@ -17,20 +26,6 @@ Copyright: Public Domain by Joseph SARDIN via BigSoundBank
 License: CC0
 Comment: Source: https://bigsoundbank.com/meow-cat-2-s1890.html
 
-Files:
- models/asteroid-meshy.obj
- models/asteroid-meshy.mtl
- models/asteroid-meshy.png
- models/calabi-yau.obj
- models/calabi-yau.mtl
- models/calabi-yau.png
- models/superposition-cat.obj
- models/superposition-cat.mtl
- models/superposition-cat.png
-Copyright: User-provided Meshy AI generated assets
-License: User-provided/generated asset; project-local use by repository owner
-Comment: Imported from user-supplied Meshy ZIP exports on 2026-04-23 and resized to 1024px textures for in-game use.
-
 Files: check_licenses.php
 Copyright: Copyright 2017-2018 Matthew Trescott <matthewtrescott@gmail.com>
 License: GPL 3.0+
@@ -40,13 +35,13 @@ Files:
  library/gfx_advertisingScreenArena_a/*
  library/gfx_cameraRig_a/*
  library/gfx_fireflies_a/*
- library/gfx_fireworksExplosion_a/*
+ library/gfx_fireworkExplosion_a/*
  library/gfx_fireworkTube_a/*
  library/gfx_fireworkTubeBlueSparks_a/*
  library/gfx_jetblastGround_a/*
  library/gfx_lightFlash_a/*
  library/gfx_lightning_a/*
- library/gfx_medeorit_a/*
+ library/gfx_meteorit_a/*
  library/gfx_rocketBlast_sa/*
  library/gfx_solarCore_a/*
  library/gfx_volumetricNebula_a/*
@@ -90,7 +85,7 @@ Files:
  library/stklib_electricalBox_a/*
  library/stklib_electricalFenceGate_a/*
  library/stklib_electricalFencePost_a/*
- library/stklib_electricFence_a/*
+ library/stklib_electricalFence_a/*
  library/stklib_fern_a/*
  library/stklib_fishSkeleton_a/*
  library/stklib_fitchBarrelTest_a/*
@@ -153,7 +148,7 @@ Files:
  library/stklib_redParrot_a/*
  library/stklib_redSeaweed_a/*
  library/stklib_redShell_a/*
- library/stklib_redTorii_Portal_a/*
+ library/stklib_redToriiPortal_a/*
  library/stklib_redXmasLight_a/*
  library/stklib_reef_a/*
  library/stklib_rocketBooster_a/*
@@ -186,7 +181,7 @@ Files:
  library/stklib_tropicalPlant_a/*
  library/stklib_umbrellaBeach_a/*
  library/stklib_waterLily_a/*
- library/stklib_waterTower_a/*
+ library/stklib_watertower_a/*
  library/stklib_weatherCock_a/*
  library/stklib_welcomeAboard_a/*
  library/stklib_windpump_a/*
@@ -289,3 +284,17 @@ Files: textures/stkflag_malampoorVertical_a.png
 Copyright: Copyright 2017 Matthew Trescott
 License: CC-BY-SA 4.0
 Comment: Incorporates a basic cloth texture by Jean-Manuel Clémençon, CC-BY-SA 4.0. Design and colors by Matthew Trescott.
+
+Files: library/stklib_oldLibraryLamp_a/*
+Copyright: unknown; first committed to the SuperTuxKart SVN by samuncle (Jean-Manuel Clémençon), r17026
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+
+Files: SVN-CONFIG
+Copyright: SuperTuxKart dev team
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment: Settings
+
+Files: sfx/sfx.xml
+Copyright: SuperTuxKart dev team; changed by Robson Christie
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment: Settings

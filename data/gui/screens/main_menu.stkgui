@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <stkgui>
     <div x="0" y="0" width="100%" height="100%" layout="vertical-row" >
-        <spacer height="10" proportion="5"/>
+        <div width="100%" proportion="5" layout="vertical-row">
+            <spacer width="10" height="14%"/>
+            <icon id="title" align="center" width="60%" height="34%" icon="gui/icons/title_mk.png"/>
+        </div>
 
         <buttonbar id="menu_toprow" proportion="3" width="90%" align="center">
             <icon-button id="new" width="128" height="128"
@@ -12,7 +15,7 @@
                          I18N="Main menu button" text="Splitscreen Multiplayer" word_wrap="true"/>
             <icon-button id="online" width="128" height="128"
                          icon="gui/icons/menu_online.png" focus_icon="gui/icons/menu_online_focus.png"
-                         I18N="Main menu button" text="Online" word_wrap="true"/>
+                         I18N="Main menu button" text="Local Network" word_wrap="true"/>
             <icon-button id="addons" width="128" height="128"
                          icon="gui/icons/menu_addons.png" focus_icon="gui/icons/menu_addons_focus.png"
                          I18N="Main menu button"  text="Addons" word_wrap="true"/>

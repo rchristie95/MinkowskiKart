@@ -41,49 +41,10 @@
 #include "relativity/relativity_math.hpp"
 #include "tracks/track.hpp"
 #include "utils/string_utils.hpp"
+#include "utils/test_env.hpp"
 
 namespace
 {
-/** Selects the kart hit by the Maxwell-Boltzmann powerup: the leader in a
- *  race. Arenas have no meaningful leader (e.g. soccer positions are only a
- *  kart order), so there the closest active opponent is hit instead.
- *  \param owner The kart that uses the powerup.
- *  \return The kart to affect, or NULL if there is no valid one.
- */
-AbstractKart* getMaxwellBoltzmannTarget(const AbstractKart *owner)
-{
-    World *world = World::getWorld();
-    const bool is_arena = RaceManager::get()->isBattleMode() ||
-                          RaceManager::get()->isSoccerMode();
-    AbstractKart *target = NULL;
-    float min_dist_2 = 0.0f;
-    for (unsigned int i = 0; i < world->getNumKarts(); i++)
-    {
-        AbstractKart *kart = world->getKart(i);
-        if (kart == owner || kart->isEliminated() || kart->isInvulnerable())
-            continue;
-        if (!is_arena)
-        {
-            if (kart->getPosition() == 1)
-                return kart;
-            continue;
-        }
-        if (kart->isGhostKart() ||
-            (world->hasTeam() &&
-             world->getKartTeam(kart->getWorldKartId()) ==
-             world->getKartTeam(owner->getWorldKartId())))
-            continue;
-        const float dist_2 =
-            (float)(kart->getXYZ() - owner->getXYZ()).length2();
-        if (!target || dist_2 < min_dist_2)
-        {
-            target = kart;
-            min_dist_2 = dist_2;
-        }
-    }
-    return target;
-}   // getMaxwellBoltzmannTarget
-
 // ----------------------------------------------------------------------------
 uint64_t mixItemCollectionSeed(uint64_t value)
 {
@@ -229,7 +190,9 @@ void Powerup::set(PowerupManager::PowerupType type, int n)
             break ;
 
         case PowerupManager::POWERUP_BLACK_HOLE:
-            m_sound_use = SFXManager::get()->createSoundSource("bowling_shoot");
+            m_sound_use = SFXManager::get()->createSoundSource(
+                SFXManager::get()->soundExist("black_hole_charge") ?
+                "black_hole_charge" : "bowling_shoot");
             break ;
 
         case PowerupManager::POWERUP_MAXWELL_BOLTZMANN:
@@ -267,6 +230,60 @@ void Powerup::set(PowerupManager::PowerupType type, int n)
     }
 
 }  // set
+
+//-----------------------------------------------------------------------------
+/** Selects the kart hit by the Maxwell-Boltzmann powerup: the leader in a race,
+ *  or the next kart behind if the owner leads. Arenas have no meaningful leader
+ *  (e.g. soccer positions are only a kart order), so there the closest active
+ *  opponent is hit instead.
+ *  \param owner The kart that uses the powerup.
+ *  \return The kart to affect, or NULL if there is no valid one.
+ */
+AbstractKart* Powerup::getMaxwellBoltzmannTarget(const AbstractKart *owner)
+{
+    World *world = World::getWorld();
+    const bool is_arena = RaceManager::get()->isBattleMode() ||
+                          RaceManager::get()->isSoccerMode();
+    AbstractKart *target = NULL;
+    float min_dist_2 = 0.0f;
+    for (unsigned int i = 0; i < world->getNumKarts(); i++)
+    {
+        AbstractKart *kart = world->getKart(i);
+        if (kart == owner || kart->isEliminated() || kart->isGhostKart())
+            continue;
+        if (!is_arena)
+        {
+            // Whoever has finished has nothing to lose any more
+            if (!kart->hasFinishedRace() &&
+                (!target || kart->getPosition() < target->getPosition()))
+                target = kart;
+            continue;
+        }
+        if (kart->isInvulnerable() ||
+            (world->hasTeam() &&
+             world->getKartTeam(kart->getWorldKartId()) ==
+             world->getKartTeam(owner->getWorldKartId())))
+            continue;
+        const float dist_2 =
+            (float)(kart->getXYZ() - owner->getXYZ()).length2();
+        if (!target || dist_2 < min_dist_2)
+        {
+            target = kart;
+            min_dist_2 = dist_2;
+        }
+    }
+    // An invulnerable leader doesn't pass it on to somebody else
+    return target && target->isInvulnerable() ? NULL : target;
+}   // getMaxwellBoltzmannTarget
+
+//-----------------------------------------------------------------------------
+/** Debug: MK_LOG_BALANCE=1 logs which items are handed out and used, and the ranks
+ *  of all karts, see tools/measure-balance.py. */
+bool Powerup::isBalanceLogged()
+{
+    static const bool log_balance = testEnv("MK_LOG_BALANCE") != NULL;
+    return log_balance;
+}   // isBalanceLogged
 
 //-----------------------------------------------------------------------------
 /** Sets the amount of the current collected item.
@@ -329,12 +346,34 @@ void Powerup::use()
         m_played_sound_ticks.insert(ticks);
 
     // Debug: show which items are used if they are granted by MK_GIVE_POWERUP
-    static const bool log_use = getenv("MK_GIVE_POWERUP") != NULL;
+    static const bool log_use = testEnv("MK_GIVE_POWERUP") != NULL;
     if (log_use)
     {
         Log::info("Powerup", "Kart %d uses item %d at %f.",
                   m_kart->getWorldKartId(), (int)m_type,
                   World::getWorld()->getTime());
+    }
+
+    AbstractKart* maxwell_target = NULL;
+    if (m_type == PowerupManager::POWERUP_MAXWELL_BOLTZMANN)
+    {
+        maxwell_target = getMaxwellBoltzmannTarget(m_kart);
+        // Without a target it is kept for later
+        if (!maxwell_target)
+        {
+            if (!has_played_sound && !RewindManager::get()->isRewinding() &&
+                m_kart->getController()->isLocalPlayerController())
+                SFXManager::get()->quickSound("bzzt");
+            return;
+        }
+    }
+
+    if (isBalanceLogged() && m_type != PowerupManager::POWERUP_NOTHING)
+    {
+        Log::info("Balance", "use kart %d item %d rank %d time %.2f target %d",
+                  m_kart->getWorldKartId(), (int)m_type, m_kart->getPosition(),
+                  World::getWorld()->getTime(),
+                  maxwell_target ? maxwell_target->getWorldKartId() : -1);
     }
 
     const KartProperties *kp = m_kart->getKartProperties();
@@ -480,7 +519,7 @@ void Powerup::use()
         // opponent) with deterministic Brownian velocity kicks in the local
         // track-tangent plane.
         {
-            AbstractKart *kart = getMaxwellBoltzmannTarget(m_kart);
+            AbstractKart *kart = maxwell_target;
             if (kart)
             {
                 kart->getAttachment()->set(Attachment::ATTACH_MAXWELL_BOLTZMANN,
@@ -630,6 +669,12 @@ void Powerup::hitBonusBox(const ItemState &item_state)
 
     new_powerup = powerup_manager->getRandomPowerup(position, &n,
                                                     random_number);
+    if (isBalanceLogged())
+    {
+        Log::info("Balance", "box kart %d item %d rank %d time %.2f count %d",
+                  m_kart->getWorldKartId(), (int)new_powerup, position,
+                  world->getTime(), (int)n);
+    }
 
     // Always add a new powerup in ITEM_MODE_NEW (or if the kart
     // doesn't have a powerup atm).

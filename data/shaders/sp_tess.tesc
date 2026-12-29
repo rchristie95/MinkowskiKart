@@ -25,10 +25,20 @@ out vec3 tc_velocity[];
 out float tc_disable_relativity_visual[];
 
 #stk_include "utils/relativity_visual.vert"
+#stk_include "utils/patch_visibility.vert"
 
+// As in ge_shaders/ge_tess.tesc
+#if defined(GE_QUALITY) && GE_QUALITY == 0
+const float TARGET_EDGE_LENGTH_NEAR = 0.3;
+const float MAX_TESS_LEVEL = 16.0;
+#elif defined(GE_QUALITY) && GE_QUALITY == 1
+const float TARGET_EDGE_LENGTH_NEAR = 0.2;
+const float MAX_TESS_LEVEL = 32.0;
+#else
 const float TARGET_EDGE_LENGTH_NEAR = 0.1;
-const float FULL_TESSELLATION_RADIUS = 10.0;
 const float MAX_TESS_LEVEL = 64.0;
+#endif
+const float FULL_TESSELLATION_RADIUS = 10.0;
 
 float getDistanceToEdge(vec3 point, vec3 pA, vec3 pB)
 {
@@ -41,27 +51,6 @@ float getDistanceToEdge(vec3 point, vec3 pA, vec3 pB)
 
     float t = clamp(dot(point - pA, edge) / edge_l2, 0.0, 1.0);
     return length(point - (pA + edge * t));
-}
-
-// Aberration magnifies image space by ~1/(1 + beta.d) (largest behind the
-// observer, where the denominator shrinks), so geometry there needs
-// proportionally denser tessellation to keep the nonlinear warp smooth.
-// Depends only on the edge endpoints, so shared edges still agree (no cracks).
-float getWarpAmplification(vec3 pA, vec3 pB)
-{
-    vec3 beta = getRelativityBetaVector();
-    if (dot(beta, beta) < 1e-6)
-    {
-        return 1.0;
-    }
-    vec3 mid = 0.5 * (pA + pB) - u_relativity_observer_pos.xyz;
-    float len2 = dot(mid, mid);
-    if (len2 < 1e-6)
-    {
-        return 8.0;
-    }
-    vec3 dir = mid * inversesqrt(len2);
-    return clamp(1.0 / max(1.0 + dot(beta, dir), 0.125), 1.0, 8.0);
 }
 
 float getTessLevel(vec3 pA, vec3 pB)
@@ -102,6 +91,16 @@ void main()
         vec3 p0 = v_world_position[0].xyz;
         vec3 p1 = v_world_position[1].xyz;
         vec3 p2 = v_world_position[2].xyz;
+
+        if (isPatchInvisible(p0, p1, p2, v_velocity[0],
+            v_disable_relativity_visual[0]))
+        {
+            gl_TessLevelOuter[0] = 0.0;
+            gl_TessLevelOuter[1] = 0.0;
+            gl_TessLevelOuter[2] = 0.0;
+            gl_TessLevelInner[0] = 0.0;
+            return;
+        }
 
         float level0 = getTessLevel(p1, p2);
         float level1 = getTessLevel(p2, p0);

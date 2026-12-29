@@ -23,6 +23,8 @@
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/local_player_controller.hpp"
 
+#include <algorithm>
+
 /** Constructor for GamePadDevice from a connected gamepad for which no
  *  configuration existed (defaults will be used)
  *  \param irrIndex Index of stick as given by irrLicht.
@@ -46,6 +48,7 @@ GamePadDevice::GamePadDevice(const int irr_index, const std::string &name,
 
     for (int i = 0; i < axis_count; i++)
         m_prev_axis_directions[i] = Input::AD_NEUTRAL;
+    m_whole_axis_pressed.resize(axis_count, false);
 
     m_button_pressed.resize(button_count);
     for(int n=0; n<button_count; n++)
@@ -123,6 +126,66 @@ void GamePadDevice::resetAxisDirection(const int axis,
 }   // resetAxisDirection
 
 // ----------------------------------------------------------------------------
+/** Returns if this is an axis of which an action uses the whole range, i.e. a
+ *  trigger or a pedal. It rests at -32768 and is half pressed at 0, so the
+ *  deadzone around 0 and the two directions of a stick mean nothing for it.
+ */
+bool GamePadDevice::usesWholeAxis(Input::InputType type, const int id,
+                                  InputManager::InputDriverMode mode) const
+{
+    return type == Input::IT_STICKMOTION &&
+        static_cast<GamepadConfig*>(m_configuration)
+            ->hasWholeAxisBinding(id, mode != InputManager::INGAME);
+}   // usesWholeAxis
+
+// ----------------------------------------------------------------------------
+/** Handles a trigger or pedal, see usesWholeAxis. Only the acceleration and the
+ *  steering know how far it is pressed, for all other actions it is a button.
+ *  \param[in,out] value The value of the axis. It is replaced with how far the
+ *                       trigger is pressed (0 to 32767) if there is an action.
+ *  \return True if there is something to do. A trigger at rest often still moves
+ *          a bit. This must not release what another device keeps pressed.
+ */
+bool GamePadDevice::processWholeAxis(const int id,
+                                     InputManager::InputDriverMode mode,
+                                     PlayerAction *action, int *value)
+{
+    if (id >= (int)m_whole_axis_pressed.size())
+        return false;
+    GamepadConfig* config = static_cast<GamepadConfig*>(m_configuration);
+    // -32768 stands for no input there
+    int pressure = std::max(*value, -Input::MAX_VALUE + 1);
+    const bool success = mode == InputManager::INGAME ?
+        config->getGameAction(Input::IT_STICKMOTION, id, &pressure, action) :
+        config->getMenuAction(Input::IT_STICKMOTION, id, &pressure, action);
+    if (!success)
+        return false;
+
+    pressure = GamepadConfig::getPressure(pressure, config->getDeadzone());
+    const bool was_pressed = m_whole_axis_pressed[id];
+    if (*action == PA_ACCEL || *action == PA_STEER_LEFT ||
+        *action == PA_STEER_RIGHT)
+    {
+        if (config->desensitize())
+            pressure = int(pressure / 32767.0f * pressure);
+        if (pressure == 0 && !was_pressed)
+            return false;
+    }
+    else
+    {
+        // It has to be released further than it was pressed, otherwise a finger
+        // that rests on it would fire several times
+        const int limit = Input::MAX_VALUE * (was_pressed ? 15 : 30) / 100;
+        pressure = pressure > limit ? Input::MAX_VALUE - 1 : 0;
+        if ((pressure > 0) == was_pressed)
+            return false;
+    }
+    m_whole_axis_pressed[id] = pressure > 0;
+    *value = pressure;
+    return true;
+}   // processWholeAxis
+
+// ----------------------------------------------------------------------------
 /** Invoked when this device it used. Verifies if the key/button that was
  *  pressed is associated with a binding. If yes, sets action and returns
  *  true; otherwise returns false. It can also modify the value used.
@@ -145,6 +208,20 @@ bool GamePadDevice::processAndMapInput(Input::InputType type, const int id,
                                        int* value           /* inout */ )
 {
     if (!m_configuration->isEnabled()) return false;
+
+    if (usesWholeAxis(type, id, mode))
+        return processWholeAxis(id, mode, action, value);
+    if (mode != InputManager::INGAME &&
+        usesWholeAxis(type, id, InputManager::INGAME) &&
+        id < (int)m_whole_axis_pressed.size() && m_whole_axis_pressed[id])
+    {
+        // A trigger that is released in the pause menu has to work after it
+        PlayerAction game_action;
+        int pressure = std::max(*value, -Input::MAX_VALUE + 1);
+        if (m_configuration->getGameAction(type, id, &pressure, &game_action) &&
+            pressure < Input::MAX_VALUE * 15 / 100)
+            m_whole_axis_pressed[id] = false;
+    }
 
     // A digital input value is 32767 or -32768 (which then triggers
     // time-full-steer to be used to adjust actual steering values.

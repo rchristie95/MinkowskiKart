@@ -33,6 +33,7 @@
 #include "guiengine/widgets/ribbon_widget.hpp"
 #include "network/protocols/client_lobby.hpp"
 #include "online/http_request.hpp"
+#include "online/request_manager.hpp"
 #include "states_screens/addons_screen.hpp"
 #include "states_screens/dialogs/addons_loading.hpp"
 #include "states_screens/dialogs/message_dialog.hpp"
@@ -269,6 +270,15 @@ void AddonsPack::install(const std::string& name)
     if (StateManager::get()->getGameState() != GUIEngine::MENU ||
         ModalDialog::isADialogActive())
         return;
+
+    // The host of a game or a chat message can ask for this, but nothing is
+    // downloaded if the player has not allowed it.
+    if (UserConfigParams::m_internet_status != RequestManager::IPERM_ALLOWED)
+    {
+        new MessageDialog(_("Add-ons can't be downloaded, because connections "
+                            "to the internet are switched off."));
+        return;
+    }
 
     NetworkingLobby* nl = dynamic_cast<NetworkingLobby*>(
         GUIEngine::getCurrentScreen());

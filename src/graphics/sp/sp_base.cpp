@@ -68,6 +68,7 @@
 #include "utils/log.hpp"
 #include "utils/profiler.hpp"
 #include "utils/string_utils.hpp"
+#include "utils/test_env.hpp"
 #include "utils/time.hpp"
 
 #include <algorithm>
@@ -566,7 +567,7 @@ struct SeenKart
 std::unordered_map<const scene::ISceneNode*, SeenKart> g_seen_karts;
 
 // Explicit per-node velocity overrides for objects that have a true physical
-// velocity available (flyables -> rigid-body velocity; raptor props ->
+// velocity available (flyables -> rigid-body velocity; rocks of asteroids ->
 // analytic velocity). Fed each frame so they share the karts' smooth, accurate
 // retarded-position transform instead of the noisy graphics-delta estimator
 // (which jitters/ghosts under non-constant velocity).
@@ -1598,7 +1599,7 @@ void updateProjectileImage(scene::ISceneNode* node, Projectile* projectile,
     g_kart_root_velocities[node] = core::vector3df(v.x(), v.y(), v.z());
     if (!is_seen)
         return;
-    if (!projectile->m_was_seen && getenv("MK_GIVE_POWERUP"))
+    if (!projectile->m_was_seen && testEnv("MK_GIVE_POWERUP"))
     {
         core::vector3df owner;
         const double delay =
@@ -1790,7 +1791,7 @@ float getKartRelativityFlag(const scene::ISceneNode* kart_root, int image)
 }   // getKartRelativityFlag
 
 // Mirrors findKartVelocityForNode for the explicit override map (flyables /
-// raptor props): returns true and the velocity if the node or any ancestor has
+// rocks of asteroids): returns true and the velocity if the node or any ancestor has
 // a registered physical velocity.
 bool findNodeOverrideVelocity(const scene::ISceneNode* node,
                               core::vector3df& out_velocity)
@@ -2087,10 +2088,12 @@ void getBlackHoleSpins(float* out)
 }   // getBlackHoleSpins
 
 // ----------------------------------------------------------------------------
-/** If the renderer can draw what is seen from the inside of a black hole. */
+/** If the renderer can draw what is seen from the inside of a black hole, and the
+ *  player wants to see it. */
 bool hasBlackHoleInside()
 {
-    return Relativity::isEnabled() && hasDopplerPass();
+    return UserConfigParams::m_black_hole_inside_view &&
+        Relativity::isEnabled() && hasDopplerPass();
 }   // hasBlackHoleInside
 
 // ----------------------------------------------------------------------------

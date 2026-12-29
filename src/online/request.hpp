@@ -201,6 +201,13 @@ namespace Online
         }   // hasBeenExecuted
 
         // --------------------------------------------------------------------
+        /** Returns if this request contacts a host in the internet. Such a
+         *  request is refused if the player has not allowed that. The thread
+         *  of the request manager also runs other work, e.g. the search for
+         *  servers in the local network, which must always be possible. */
+        virtual bool usesInternet() const { return false; }
+
+        // --------------------------------------------------------------------
         /** Virtual method to check if a request has initialized all needed
          *  members to a valid value. */
         virtual bool isAllowedToAdd()   const   { return isPreparing(); }

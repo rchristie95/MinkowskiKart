@@ -22,7 +22,5 @@
         <requirements position="1"/>
     </easy>
 
-    <unlock kart="gnu"/>
-    <unlock kart="nolok"/>
     <unlock track="fortmagma"/>
 </challenge>

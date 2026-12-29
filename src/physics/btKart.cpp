@@ -1037,6 +1037,12 @@ void btKart::updateSuspension(btScalar deltaTime)
             wheel_info.m_wheelsSuspensionForce =
                  -m_kart->getKartProperties()->getStabilityTrackConnectionAccel()
                 * chassisMass;
+            // In a jump it has to get weaker together with the gravity
+            if (m_num_wheels_on_ground == 0)
+            {
+                wheel_info.m_wheelsSuspensionForce *= m_kart->getJumpFactor() *
+                    m_kart->getLapse() * m_kart->getLapse();
+            }
             continue;
         }
 

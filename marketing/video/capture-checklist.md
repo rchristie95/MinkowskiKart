@@ -23,7 +23,7 @@ Record each shot long enough to provide clean edit handles.
 - [ ] A clear retarded-position/aberration view, preferably on the Möbius track.
 - [ ] The conditional Doppler-inspired colour effect, with the exact trigger recorded in the shot log.
 - [ ] Time-dilation power-up activation and an affected rival within its limited radius.
-- [ ] Black-hole projectile homing and its lensing effect.
+- [ ] Making a black hole, choosing its spin and throwing it, and a kart that falls in.
 - [ ] Both wormhole endpoints, entry, teleportation, exit and lensing.
 - [ ] A short keyboard-control shot and a gamepad-control shot, if input display is available.
 - [ ] Local split-screen play, only after both players complete a race segment successfully.
@@ -38,7 +38,7 @@ Record each shot long enough to provide clean edit handles.
 | 0:03–0:08 | High-beta corner with telemetry readable | `Relativistic kart racing` |
 | 0:08–0:14 | Baseline-to-aberrated view cut | `Adjust the speed of light` |
 | 0:14–0:19 | Proper-time telemetry close-up while driving | `Watch beta, gamma and proper time` |
-| 0:19–0:26 | Black-hole homing and lensing | `Bend the race with physics-themed items` |
+| 0:19–0:26 | A black hole is thrown, and its lensing | `Bend the race with physics-themed items` |
 | 0:26–0:33 | Wormhole entry and exit | `Link the track through wormholes` |
 | 0:33–0:39 | Time-dilation effect reaching a nearby rival | `Change the local race` |
 | 0:39–0:45 | Split-screen clip, if verified; otherwise another race angle | `Local split-screen · LAN` or no mode card |

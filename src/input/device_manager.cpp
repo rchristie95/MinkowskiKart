@@ -230,6 +230,8 @@ bool DeviceManager::deleteConfig(DeviceConfig* config)
     {
         if (m_keyboards[n].getConfiguration() == config)
         {
+            if (m_latest_used_device == m_keyboards.get(n))
+                m_latest_used_device = NULL;
             m_keyboards.erase(n);
             n--;
         }
@@ -238,6 +240,8 @@ bool DeviceManager::deleteConfig(DeviceConfig* config)
     {
         if (m_gamepads[n].getConfiguration() == config)
         {
+            if (m_latest_used_device == m_gamepads.get(n))
+                m_latest_used_device = NULL;
             m_gamepads.erase(n);
             n--;
         }
@@ -324,10 +328,12 @@ InputDevice *DeviceManager::mapGamepadInput(Input::InputType type,
     if (gPad != NULL)
     {
         // Ignore deadzone events if this isn't the latest used device in
-        // single-player mode (allowing the player to switch device at any time)
+        // single-player mode (allowing the player to switch device at any time).
+        // The device itself ignores a trigger at rest.
         int dz = static_cast<GamepadConfig*>(gPad->getConfiguration())->getDeadzone();
         if (m_single_player != NULL && m_latest_used_device != gPad
-            && *value > -dz && *value < dz)
+            && *value > -dz && *value < dz
+            && !gPad->usesWholeAxis(type, button_id, mode))
         {
             *player = NULL;
             return NULL;
@@ -395,6 +401,8 @@ bool DeviceManager::translateInput( Input::InputType type,
     }
 
     InputDevice *device = NULL;
+    // The first try below may change the value even if it finds no action
+    const int original_value = value ? *value : 0;
 
     // If the input event matches a bind on an input device, get a pointer to the device
     switch (type)
@@ -421,6 +429,7 @@ bool DeviceManager::translateInput( Input::InputType type,
             if(!device && m_map_fire_to_select)
             {
                 PlayerAction fire_action = PA_BEFORE_FIRST;
+                *value = original_value;
                 device = mapGamepadInput(type, device_id, button_id, axis_dir, value,
                                          InputManager::INGAME, player, &fire_action);
                 if (device && fire_action == PA_FIRE)

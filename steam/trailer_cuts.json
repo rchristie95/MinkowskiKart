@@ -1,0 +1,13 @@
+[
+  ["fm_mob",    110, 4.5, ""],
+  ["fm_mob",    275, 5.0, "Race where light is slow"],
+  ["fm_worm",   100, 3.5, "Open wormholes"],
+  ["fm_hole",    85, 5.5, "Throw black holes"],
+  ["fm_ast",    110, 5.5, "Call down asteroids"],
+  ["fm_bub",    120, 4.5, "Outrun your own light"],
+  ["fm_ship",   180, 3.0, "23 tracks"],
+  ["fm_ring",   180, 3.0, "23 tracks"],
+  ["fm_sprint", 200, 4.0, "23 tracks"],
+  ["fm_split",  100, 5.0, "Split screen and local network"],
+  ["fm_mob",    560, 3.5, "How fast can you go?"]
+]

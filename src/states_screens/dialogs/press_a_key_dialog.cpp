@@ -41,13 +41,13 @@ PressAKeyDialog::PressAKeyDialog(const float w, const float h, const bool isKeyb
     if(isKeyboardFlag)
     {
         // I18N: In press a key dialog, tell user to press a key to bind configuration
-        title->setText(_("Press any key...\n(Press ESC to cancel)"));
+        title->setText(_("Press a key...\n(Press ESC to cancel)"));
     }
     else
     {
         // Gamepad configuration, rename title to omit keyboard buttons
         // and hide assign esc button
-        title->setText(_("Press any key..."));
+        title->setText(_("Press a button, or move a stick or trigger..."));
         getWidget<IconButtonWidget>("assignEsc")->setVisible(false);
     }
 }

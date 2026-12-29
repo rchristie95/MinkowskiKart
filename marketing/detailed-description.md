@@ -4,7 +4,7 @@ Minkowski Kart is a free, open-source 3D relativistic kart-racing game created b
 
 The optical model changes how the course and other moving objects appear. Minkowski Kart uses retarded positions to account for light-travel delay and aberration to alter incoming viewing directions. A conditional Doppler-inspired colour effect can accompany the relativistic presentation. These systems are intended to make high-beta motion legible during a race: players can see the view change while comparing the track clock with the proper time recorded by their own kart.
 
-Relativity also shapes the item set. The time-dilation power-up affects nearby karts within a limited radius. A black-hole item behaves as a homing projectile and produces a lensing effect. Wormholes are created as a linked pair: entering one endpoint teleports the kart to the other, with distortion signalling the shortcut. Each idea becomes a clear, tactical arcade mechanic.
+Relativity also shapes the item set. The time-dilation power-up affects nearby karts within a limited radius. A black-hole item is thrown with a spin that the driver chooses, and produces a lensing effect. Wormholes are created as a linked pair: entering one endpoint teleports the kart to the other, with distortion signalling the shortcut. Each idea becomes a clear, tactical arcade mechanic.
 
 Minkowski Kart supports keyboard and gamepad controls. Players can race in local split-screen or connect over a LAN. There is no deployed public game server, so online discovery and hosted matchmaking should not be assumed.
 

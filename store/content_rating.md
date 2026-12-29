@@ -32,7 +32,7 @@ questionnaire in the Google Play Console.
 ### User-Generated Content
 | Question | Answer |
 |---|---|
-| Does the app allow users to interact with each other (e.g. chat, multiplayer)? | **Yes** — online racing; no real-time chat |
+| Does the app allow users to interact with each other (e.g. chat, multiplayer)? | **Yes** — only in the local network, with text chat between the players there |
 | Does the app include user-generated content features? | **No** |
 
 ### Gambling

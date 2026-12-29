@@ -38,6 +38,8 @@ private:
 
     core::stringw m_news_text;
 
+    void askForReducedEffects();
+
     MainMenuScreen();
 public:
     virtual void onUpdate(float delta) OVERRIDE;

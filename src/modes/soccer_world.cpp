@@ -502,23 +502,9 @@ void SoccerWorld::update(int ticks)
     if (UserConfigParams::m_arena_ai_stats)
         m_frame_count++;
 
-    // FIXME before next release always update soccer kart position to fix
-    // powerup random number
-    /*beginSetKartPositions();
-    int pos = 1;
-    for (unsigned i = 0; i < getNumKarts(); i++)
-    {
-        if (getKart(i)->isEliminated())
-            continue;
-        setKartPosition(i, pos++);
-    }
-    for (unsigned i = 0; i < getNumKarts(); i++)
-    {
-        if (!getKart(i)->isEliminated())
-            continue;
-        setKartPosition(i, pos++);
-    }
-    endSetKartPositions();*/
+    // Positions are only the order at the start here: all items have the same
+    // weights for every position in soccer, and the server and the clients create
+    // the karts in the same order. So nothing has to be updated.
 }   // update
 
 //-----------------------------------------------------------------------------

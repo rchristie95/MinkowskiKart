@@ -1,6 +1,6 @@
 # Claims deliberately omitted or qualified
 
-This file records publication boundaries for Minkowski Kart. Revisit a claim only when new evidence is available.
+This file records publication boundaries for Minkowski Kart. Revisit a claim only when new evidence is available. It describes `version_1.9`, except where a row names a later version. The texts for Steam are in [`steam/store_page.md`](../steam/store_page.md).
 
 | Claim not used | Reason | What would make it publishable |
 |---|---|---|
@@ -14,8 +14,8 @@ This file records publication boundaries for Minkowski Kart. Revisit a claim onl
 | “Windows graphics were independently retested in the archive audit” | The exact executable passed a 44.64-second headless race-initialization smoke without error or crash markers. A Defender command-line heuristic blocked the hidden graphical-launch command, but did not detect the game executable, so rendering was not independently retested. | Run and document a visible graphical smoke test of the exact published executable. |
 | “Scientifically exact” or “complete relativity simulation” | Driving uses arcade/Bullet dynamics with a speed cap, not full special-relativistic dynamics. | This should remain out unless the simulation architecture materially changes and is independently validated. |
 | “Simulates general relativity” | Black holes, wormholes and lensing are gameplay/visual approximations; no GR field equations are solved. | Implement and validate an appropriate GR model, with precise scope stated. |
-| Continuous relativistic Doppler rendering | The colour effect is conditional rather than continuously active across all high-speed play. | Implement and test a continuous rendering path. |
-| Full Lorentz contraction | It is not implemented. | Implement, document and verify it. |
+| Doppler colours that are always on | Since version 2.3 there is an option for it ("True redshift and blueshift", key R). It is off by default. | Say that it is an option. |
+| Lorentz contraction in every mode | Since version 2.3, races on one computer run on the clock of the kart, and the dashboard shows the shorter road. In a race over the network this is different. | Say "the road ahead gets shorter" and name no numbers. |
 | True portal rendering | Wormholes teleport and use lensing, but do not show the destination through the opening. | Implement and test a portal-view renderer. |
 | Public online multiplayer | Split-screen and LAN are present, but no public server is deployed. | Deploy, monitor and document a public service. |
 | Gameplay trailer or video | No genuine footage is currently available. | Record representative gameplay and publish it. |

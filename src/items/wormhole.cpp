@@ -18,8 +18,10 @@
 
 #include "items/wormhole.hpp"
 
+#include "achievements/achievements_status.hpp"
 #include "audio/sfx_base.hpp"
 #include "audio/sfx_manager.hpp"
+#include "config/player_manager.hpp"
 #include "config/stk_config.hpp"
 #include "graphics/camera/camera.hpp"
 #include "graphics/irr_driver.hpp"
@@ -29,6 +31,7 @@
 #include "io/file_manager.hpp"
 #include "io/xml_node.hpp"
 #include "karts/abstract_kart.hpp"
+#include "karts/controller/controller.hpp"
 #include "modes/linear_world.hpp"
 #include "modes/world.hpp"
 #include "network/network_string.hpp"
@@ -45,6 +48,7 @@
 #include "tracks/track.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/log.hpp"
+#include "utils/test_env.hpp"
 
 #ifndef SERVER_ONLY
 #include <ICameraSceneNode.h>
@@ -534,7 +538,7 @@ void Wormhole::teleportKart(AbstractKart *kart, int source_index)
         if (sector == Graph::UNKNOWN_SECTOR)
             exit_position = destination.getOrigin();
     }
-    static const bool log_use = getenv("MK_GIVE_POWERUP") != NULL;
+    static const bool log_use = testEnv("MK_GIVE_POWERUP") != NULL;
     if (log_use)
     {
         Log::info("Wormhole", "Kart %d teleported from %f %f %f to %f %f %f.",
@@ -584,6 +588,11 @@ void Wormhole::teleportKart(AbstractKart *kart, int source_index)
     ensureCooldownCapacity();
     m_kart_cooldowns[kart->getWorldKartId()] =
         World::getWorld()->getTicksSinceStart() + m_reentry_cooldown_ticks;
+    if (kart->getController()->canGetAchievements())
+    {
+        PlayerManager::increaseAchievement(
+            AchievementsStatus::WORMHOLE_TRAVERSAL, 1);
+    }
 
 #ifndef SERVER_ONLY
     // A rewind can repeat this, but the sound must not start again
@@ -920,7 +929,7 @@ void Wormhole::onFireFlyable()
     }
 
     rebuildCheckpointPath();
-    if (getenv("MK_GIVE_POWERUP"))
+    if (testEnv("MK_GIVE_POWERUP"))
     {
         const btVector3 &a = m_endpoint_transforms[0].getOrigin();
         const btVector3 &b = m_endpoint_transforms[1].getOrigin();
@@ -1146,7 +1155,7 @@ bool Wormhole::isEntered(const btVector3& from, const btVector3& to,
             // It collapses like at the end of its life
             m_expiry_ticks = std::min(m_expiry_ticks, World::getWorld()
                 ->getTicksSinceStart() + stk_config->time2Ticks(1.0f));
-            if (getenv("MK_GIVE_POWERUP"))
+            if (testEnv("MK_GIVE_POWERUP"))
             {
                 Log::info("Wormhole", "Closes at %f, because of an item with "
                     "a radius of %f.", stk_config->ticks2Time(m_expiry_ticks),
@@ -1184,7 +1193,7 @@ bool Wormhole::isEntered(const btVector3& from, const btVector3& to,
 
         *change = through;
         change->setOrigin(position - through.getBasis() * to);
-        if (getenv("MK_GIVE_POWERUP"))
+        if (testEnv("MK_GIVE_POWERUP"))
         {
             Log::info("Wormhole", "Item enters mouth %d at %f %f %f, continues "
                 "at %f %f %f, %.2f and %.2f above the road.", i,

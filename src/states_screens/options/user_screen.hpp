@@ -94,6 +94,8 @@ private:
 
     void selectUser(int index);
     void makeEntryFieldsVisible();
+    bool hideRowOf(const std::string& id,
+                   PtrVector<GUIEngine::Widget>& widgets);
     void login();
     void closeScreen();
     void deletePlayer();

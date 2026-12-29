@@ -2,7 +2,7 @@
 <stkgui>
     <icon-button id="back" x="1%" y="0" height="9%" icon="gui/icons/back.png"/>
     <div x="1%" y="1%" width="98%" height="98%" layout="vertical-row" >
-        <header width="80%" height="8%" align="center" text="MinkowskiKart Information" text_align="center"/>
+        <header width="80%" height="8%" align="center" text="Minkowski Kart Information" text_align="center"/>
         <spacer height="1%" width="100%"/>
 
         <div width="100%" height="91%" layout="horizontal-row" >
@@ -48,31 +48,39 @@
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="3" height="100%" word_wrap="true"
                             I18N="In the help menu"
-                            text="Avoid Calabi-Yau Manifolds!"/>
+                            text="Avoid Calabi-Yau manifolds!"/>
                 </div>
 
-                <div width="100%" proportion="6" layout="horizontal-row">
+                <div width="100%" proportion="4" layout="horizontal-row">
                     <icon align="center" width="8%" height="100%" icon="gui/icons/nitro.png"/>
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="3" height="100%" word_wrap="true"
                             I18N="In the help menu"
-                            text="Collecting nitro allows you to get speed boosts whenever you wish by pressing the appropriate key or button. You can see your current level of nitro in the gauge at the bottom-right of the race screen."/>
+                            text="Collect nitro, and use it whenever you want to be faster. The dashboard shows how much you have."/>
                     </div>
 
                 <div width="100%" proportion="4" layout="horizontal-row">
-                    <icon align="center" width="8%" height="100%" icon="gui/icons/gui_lock.png"/>
+                    <icon align="center" width="8%" height="100%" icon="gui/icons/black-hole-icon.png"/>
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="2" height="100%" word_wrap="true"
                             I18N="In the help menu"
-                            text="If you see a button with a lock like this one, you need to complete a challenge to unlock it."/>
+                            text="Light is slow here. The faster you drive, the shorter the road and the slower your clock. You can change how strong this is in Options > Relativity."/>
                 </div>
 
-                <div width="100%" proportion="6" layout="horizontal-row">
+                <div width="100%" proportion="4" layout="horizontal-row">
+                    <icon align="center" width="8%" height="100%" icon="gui/icons/keyboard.png"/>
+                    <spacer width="3%" height="100%"/>
+                    <bubble id="keys" proportion="2" height="100%" word_wrap="true"
+                            I18N="In the help menu"
+                            text="There are also keys for the camera, the headlights and the true redshift and blueshift, see Options > Controls."/>
+                </div>
+
+                <div width="100%" proportion="5" layout="horizontal-row">
                     <icon align="center" width="8%" height="100%" icon="gui/icons/android/drift.png"/>
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="2" height="100%" word_wrap="true"
                             I18N="In the help menu"
-                            text="You can skid by pressing a special key or button. Successive short skids help to take sharp turns; while medium skids will boost your speed, long skids more so. You can't stop turning while skidding, so orient your kart carefully before!"/>
+                            text="Press the skid key while you turn. Short skids help in sharp turns, longer ones give you a boost when you let go. You can't stop turning while you skid, so aim before you start."/>
                 </div>
 
                 <div width="100%" proportion="4" layout="horizontal-row">
@@ -80,20 +88,20 @@
                     <spacer width="3%" height="100%"/>
                     <bubble proportion="2" height="100%" word_wrap="true"
                             I18N="In the help menu"
-                            text="You can get a startup boost by pressing the accelerate button at 'Set!', before the race's start."/>
+                            text="Accelerate as soon as you see 'Set!' to get a boost at the start."/>
                 </div>
 
-                <div width="100%" proportion="6" layout="horizontal-row">
+                <div width="100%" proportion="5" layout="horizontal-row">
                     <icon align="center" width="8%" height="100%" icon="gui/icons/android/thunderbird_reset.png"/>
                     <spacer width="3%" height="100%"/>
                     <bubble id="rescue" proportion="2" height="100%" word_wrap="true"
                             I18N="In the help menu"
-                            text="Stephen Hawking rescues you if you fall off the track: he lifts your kart, carries it back and sets it down on the road. You can also call him with the rescue key or button if you are stuck, but this costs some time."/>
+                            text="A rescue helicopter comes if you fall off the track: it lifts your kart, carries it back and sets it down on the road. You can also call it with the rescue key or button if you are stuck, but this costs some time."/>
                 </div>
 
                 <spacer height="2%" width="10"/>
 
-                <label align="center" word_wrap="true" I18N="in the help screen" text="* Current key bindings can be seen/changed in the Options menu"/>
+                <label align="center" word_wrap="true" I18N="in the help screen" text="* You can see and change all keys in Options > Controls"/>
                 <spacer height="1%" width="10"/>
 
             </box>

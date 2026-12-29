@@ -37,7 +37,7 @@ float m_grav_wave_calm[12];        // 3x [point on the way of its calm zone, .w 
 float m_grav_wave_exit[16];        // [end of a wormhole relative to the origin, way to it (0 = none)], 3x calm zone
 // Screen-space post effect parameters (displace_color.frag)
 irr::core::matrix4 m_previous_pv_matrix; // previous frame projection*view
-float m_motion_blur[4];             // [boost_amount, exposure, blur_limit, 0]
+float m_motion_blur[4];             // [boost_amount, exposure, blur_limit, 1 - strength of distortions]
 float m_compactification[4];        // [strength, apparent kart position]
 // Track god rays / light shafts (matches the SP/OpenGL renderGodRays sun)
 float m_godrays_pos[4];             // [x, y, z, opacity] (opacity=0 = inactive)

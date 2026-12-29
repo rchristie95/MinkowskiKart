@@ -2,7 +2,7 @@ import xml.dom.minidom
 import sys
 import codecs
 
-f = open('./data/po/gui_strings.h', 'w')
+f = open('./data/po/gui_strings.h', 'w', encoding='utf-8')
 f.write(codecs.BOM_UTF8.decode('utf-8'))
 
 def traverse(file, node, isChallenge, isGP, isKart, isTrack, isAchievements, level=0):

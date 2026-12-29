@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <music title      = "Jumping To The Stars (Remake by Heuchi1)" 
        composer   = "Geek Penguin" 
-       gain       = "1.3"
+       gain       = "0.78"
        file       = "jumping_to_the_stars_remake.ogg"
        loop-start = "3.6"
        fast       = "true"

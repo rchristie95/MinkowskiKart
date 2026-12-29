@@ -1,0 +1,52 @@
+# GitHub sometimes has no free macOS machine. Then the packaging job waits for 15
+# minutes and is given up without having started. This starts only such jobs again.
+name: Retry apple jobs without a machine
+on:
+  workflow_run:
+    workflows: [apple]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.run_attempt < 5
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Start the jobs again that never got a machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          # An older commit must not replace a newer preview release
+          if [[ "$RUN_BRANCH" == main ]]; then
+            newest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+            if [[ "$newest" != "$RUN_SHA" ]]; then
+              echo "There is a newer commit on main, so this run is not repeated."
+              exit 0
+            fi
+          fi
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100")
+          # Nothing is repeated if any job failed for another reason
+          bad='.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .id'
+          ids=$(jq -r "$bad" <<< "$jobs")
+          for job in $ids; do
+            messages=$(gh api "repos/$GITHUB_REPOSITORY/check-runs/$job/annotations" --jq '.[].message')
+            if [[ "$messages" != *"not acquired by Runner"* ]]; then
+              echo "Job $job really failed, so this run is not repeated."
+              exit 0
+            fi
+          done
+          for job in $ids; do
+            echo "Job $job never got a machine and is started again."
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/jobs/$job/rerun"
+          done

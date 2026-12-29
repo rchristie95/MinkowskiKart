@@ -35,11 +35,15 @@ Environment variables, given before the `--`:
 |---|---|
 | `MK_TEST_AI_PLAYER=1` | The computer drives the player's kart |
 | `MK_AUTO_SHOT=8,0.5` | A picture every 0.5 s, from 8 s after the start |
+| `MK_FILM=30` | Every frame of the race is 1/30 s long and saved as `film-00000.jpg`, ..., for smooth videos with ffmpeg |
 | `MK_GIVE_POWERUP=photon` | Everybody always has this item (names in `data/powerup.xml`). Several names with commas are given in turn |
 | `MK_AI_FIRE=3` | Computer karts use their item every 3 s |
 | `MK_TEST_END_CAMERA=2` | Films from the side of the road, 2 kart lengths wide |
 | `MK_TEST_LOOK_BACK=1` | Looks back |
 | `MK_TEST_SPIN=-0.9` | The spin that computer drivers choose for black holes, from -1 (left) to 1 |
+| `MK_LOG_BALANCE=1` | Logs items, ranks and rescues for `tools/measure-balance.py` and `tools/measure-tracks.py` |
+| `MK_GPU_TIMES=1` | Logs the time of each pass on the graphics card every 5 s (Vulkan) |
+| `MK_TEST_SCREENS=main_menu,options_video` | Opens these menu screens one after the other, takes a picture of each and ends (names in `src/states_screens/test_screens.cpp`) |
 | `MKT_FPS=120` | Frame rate limit, 60 by default |
 | `MKT_ALONE=1` | Waits until no other game or build runs, to measure frame rates |
 

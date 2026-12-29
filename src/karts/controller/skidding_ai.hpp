@@ -43,6 +43,7 @@
 #endif
 
 
+#include "items/powerup_manager.hpp"
 #include "karts/controller/ai_base_lap_controller.hpp"
 #include "race/race_manager.hpp"
 #include "tracks/drive_node.hpp"
@@ -157,6 +158,10 @@ private:
     /** Time an item has been collected and not used. */
     float m_time_since_last_shot;
 
+    /** The power-up that this kart has, and for how long. */
+    PowerupManager::PowerupType m_held_powerup;
+    float m_time_powerup_held;
+
     float m_time_since_stuck;
 
     /** Direction of crash: -1 = left, 1 = right, 0 = no crash. */
@@ -261,18 +266,19 @@ private:
     int   computeSkill(SkillType type);
     void  handleItems(const float dt, const Vec3 *aim_point,
                                 int last_node, int item_skill);
-    void  handleBubblegum(int item_skill,
-                          const std::vector<const ItemState *> &items_to_collect,
-                          const std::vector<const ItemState *> &items_to_avoid);
+    void  handleWarpBubble(int item_skill,
+                           const std::vector<const ItemState *> &items_to_collect,
+                           const std::vector<const ItemState *> &items_to_avoid);
     void  handleAsteroid(int item_skill);
     void  handleBlackHole(int item_skill);
-    void  handleSwatter(int item_skill);
+    void  handleAntiKarticle(int item_skill);
     void  handleSwitch(int item_skill,
                        const std::vector<const ItemState *> &items_to_collect,
                        const std::vector<const ItemState *> &items_to_avoid);
     void  handleRescue(const float dt);
     void  handleBraking(float max_turn_speed, float min_speed);
     void  handleNitroAndZipper(float max_safe_speed);
+    bool  isOnStraight(float min_length) const;
     void  computeNearestKarts();
     void  handleItemCollectionAndAvoidance(Vec3 *aim_point,
                                            int last_node);

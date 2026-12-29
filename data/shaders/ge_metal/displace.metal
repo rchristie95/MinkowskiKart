@@ -203,10 +203,10 @@ struct MaskOut
     float4 o_displace_ssr  [[color(1)]];
 };
 
-// Push-constant block for displace_color.frag ( bool m_has_displace ).
+// Push-constant block for displace_color.frag ( int m_flags ).
 struct DisplaceColorPush
 {
-    int m_has_displace;   // GLSL `bool`; std430 pushes a 4-byte scalar.
+    int m_has_displace;   // Bit 0 = displace, bit 1 = glow objects (not used here)
 };
 
 // Push-constant block for displace_mask / displace_transparent
@@ -229,6 +229,19 @@ struct DisplacePush
 
 namespace displace_color_ns
 {
+
+// Strength of all distortions from 0 to 1, see spacetime_effects.frag
+inline float getLensStrength(constant CameraBuffer& u_camera)
+{
+    return 1.0 - u_camera.m_motion_blur.w;
+}
+
+// Some lenses show the scene without the other screen effects. If they hardly bend
+// it anymore, the normal picture is used instead.
+inline float getLensShare(constant CameraBuffer& u_camera)
+{
+    return min(1.0, 4.0 * getLensStrength(u_camera));
+}
 
 // The skybox is aberrated by the observer's relativistic motion, so the god-ray
 // / lens-flare sun must be aberrated the same way to stay locked to the sky sun.
@@ -1014,8 +1027,10 @@ inline float2 warpBubbleLens(constant CameraBuffer& u_camera,
             if (low == 1.0)
                 break;
         }
-        source += shift * low;
-        float amount = low < 1.0 ? 0.0 : min(bend * bubble.z * 0.04, 2.5);
+        const float strength = 1.0 - u_camera.m_motion_blur.w;
+        source += shift * (low * strength);
+        float amount = low < 1.0 ? 0.0 :
+            min(bend * bubble.z * 0.04, 2.5) * strength;
         if (amount > fringe)
         {
             fringe = amount;
@@ -1131,6 +1146,7 @@ fragment ColorOut displace_color_main(
 
     float2 src_px = frag_px;
     bool in_event_horizon = false;
+    const float lens_strength = getLensStrength(u_camera);
     float distortion_strength = 0.0;
     float2 bh_chroma_dir = float2(0.0);
     float bh_chroma_amt = 0.0;
@@ -1182,13 +1198,13 @@ fragment ColorOut displace_color_main(
                         float r_src = max(r - (R_L * R_L) / r, R_E * 0.05);
                         float2 deflected = bh_screen + (dragged / r) * r_src;
                         float fade = 1.0 - smoothstep(R_L * 2.5, R_L * 6.0, r);
-                        src_px = mix(src_px, deflected, fade);
+                        src_px = mix(src_px, deflected, fade * lens_strength);
                         distortion_strength = max(distortion_strength,
                             clamp(1.0 - (r_src / (R_L * 2.0)), 0.0, 1.0) *
                             fade);
                         float ring_dist = abs(r - R_E) / R_E;
                         float ca = min(2.0 / max(ring_dist + 0.15, 0.15),
-                            12.0) * fade;
+                            12.0) * fade * lens_strength;
                         if (ca > bh_chroma_amt)
                         {
                             bh_chroma_amt = ca;
@@ -1231,7 +1247,7 @@ fragment ColorOut displace_color_main(
     }
 
     // ---- Displace (heat shimmer etc. from displace materials) ----
-    if (u_push_constants.m_has_displace != 0)
+    if ((u_push_constants.m_has_displace & 1) != 0)
     {
         float2 mask = u_displace_mask.read(uint2(int2(frag_px)), 0).xy;
         if (!(mask.x == 0.0 && mask.y == 0.0))
@@ -1279,9 +1295,8 @@ fragment ColorOut displace_color_main(
 
     // Match Vulkan's destination mask: opaque geometry must not receive
     // background sun shafts gathered from neighbouring pixels.
-    float shaft_background = step(1.0,
-        u_depth.sample(u_depth_s, src_px / u_camera.m_screensize).r);
-    col += godRays(u_camera, u_depth, u_depth_s, src_px) * shaft_background;
+    if (u_depth.sample(u_depth_s, src_px / u_camera.m_screensize).r >= 1.0)
+        col += godRays(u_camera, u_depth, u_depth_s, src_px);
     col += lensFlare(u_camera, u_depth, u_depth_s, src_px);
     if (u_camera.m_postfx_flags2.x > 0.5)
         col = glowOutline(u_camera, u_glow, u_glow_s, col, src_px);
@@ -1346,12 +1361,17 @@ fragment ColorOut displace_color_main(
                             (rn_fisheye * R_S * (1.0 + ca));
                         float2 px_b = wh_screen + swirl_dir *
                             (rn_fisheye * R_S * (1.0 - ca));
+                        inside_px = mix(frag_px, inside_px, lens_strength);
+                        px_r = mix(frag_px, px_r, lens_strength);
+                        px_b = mix(frag_px, px_b, lens_strength);
                         float3 portal_col = float3(
                             sampleScene(u_camera, u_displace_color, u_displace_color_s, clamp(px_r, vp_xy, vp_xy + vp_wh)).r,
                             sampleScene(u_camera, u_displace_color, u_displace_color_s, clamp(inside_px, vp_xy,
                                               vp_xy + vp_wh)).g,
                             sampleScene(u_camera, u_displace_color, u_displace_color_s, clamp(px_b, vp_xy,
                                               vp_xy + vp_wh)).b);
+                        portal_col = mix(col, portal_col,
+                            getLensShare(u_camera));
                         float rim_darken =
                             mix(1.0, 0.65, smoothstep(0.55, 1.0, rn));
                         col = portal_col * rim_darken;
@@ -1362,8 +1382,10 @@ fragment ColorOut displace_color_main(
                         float r_src = max(r - (R_E * R_E) / r, R_S * 0.02);
 
                         float ring_dist = abs(r - R_S) / R_S;
-                        float ca_out = 2.0 / max(ring_dist + 0.15, 0.15);
-                        float2 base_pos = wh_screen + swirl_dir * r_src;
+                        float ca_out = 2.0 / max(ring_dist + 0.15, 0.15) *
+                            lens_strength;
+                        float2 base_pos = mix(frag_px,
+                            wh_screen + swirl_dir * r_src, lens_strength);
                         float3 lens_col = float3(
                             sampleScene(u_camera, u_displace_color, u_displace_color_s, clamp(base_pos + dir * ca_out,
                                 vp_xy, vp_xy + vp_wh)).r,
@@ -1371,8 +1393,8 @@ fragment ColorOut displace_color_main(
                                 vp_xy, vp_xy + vp_wh)).g,
                             sampleScene(u_camera, u_displace_color, u_displace_color_s, clamp(base_pos - dir * ca_out,
                                 vp_xy, vp_xy + vp_wh)).b);
-                        float ring_blend =
-                            1.0 - smoothstep(R_S, R_LENS_OUTER, r);
+                        float ring_blend = getLensShare(u_camera) *
+                            (1.0 - smoothstep(R_S, R_LENS_OUTER, r));
                         col = mix(col, lens_col, ring_blend);
                     }
 
@@ -1516,8 +1538,10 @@ fragment ColorOut displace_color_main(
                         float2 v = frag_px - osc;
                         if (dot(v, v) > 1.0) rdir = normalize(v);
                     }
-                    float disp = slope * 60.0;            // refraction (pixels)
-                    float ca   = abs(slope) * 28.0;       // chromatic split
+                    // In pixels of a view with 1080 lines
+                    float bend = vp_wh.y / 1080.0 * lens_strength;
+                    float disp = slope * 60.0 * bend;     // refraction
+                    float ca   = abs(slope) * 28.0 * bend; // chromatic split
                     float2 base = frag_px + rdir * disp;
                     float3 refr = float3(
                         sampleScene(u_camera, u_displace_color, u_displace_color_s, clamp(base + rdir * ca,
@@ -1526,7 +1550,8 @@ fragment ColorOut displace_color_main(
                             vp_xy, vp_xy + vp_wh)).g,
                         sampleScene(u_camera, u_displace_color, u_displace_color_s, clamp(base - rdir * ca,
                             vp_xy, vp_xy + vp_wh)).b);
-                    col = mix(col, refr, clamp(amp * 2.0, 0.0, 1.0));
+                    col = mix(col, refr, clamp(amp * 2.0, 0.0, 1.0) *
+                        getLensShare(u_camera));
                     float crest = max(0.0, sin(phase)) * amp;
                     col += float3(0.16, 0.28, 0.55) * (crest * 0.9);
                 }

@@ -88,7 +88,7 @@ namespace ServerConfig
         StringToUIntServerConfigParam;
     // ========================================================================
     SERVER_CFG_PREFIX StringServerConfigParam m_server_name
-        SERVER_CFG_DEFAULT(StringServerConfigParam("MK Server", "server-name",
+        SERVER_CFG_DEFAULT(StringServerConfigParam("Minkowski Kart Server", "server-name",
         "Name of server, encode in XML if you want to use unicode "
         "characters."));
 

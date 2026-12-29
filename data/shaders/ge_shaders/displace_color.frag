@@ -8,10 +8,28 @@ layout(location = 0) in vec2 f_uv;
 
 layout(location = 0) out vec4 o_color;
 
+// What is in this frame, see GEVulkanDrawCall::renderDisplaceColor
+const int HAS_DISPLACE = 1;
+const int HAS_GLOW = 2;
 layout(push_constant) uniform Constants
 {
-    bool m_has_displace;
+    int m_flags;
 } u_push_constants;
+
+// False in the pipeline for frames without any black hole, wormhole, wave of time
+// dilation, warp bubble or laser. The effects would do nothing then, but their code
+// alone makes the shader slower.
+layout(constant_id = 6) const bool u_spacetime_effects = true;
+
+// Number of samples of the effects: 0 = low, 1 = medium, 2 = high
+#ifndef GE_QUALITY
+#define GE_QUALITY 2
+#endif
+#ifdef TILED_GPU
+// Mobile GPUs pay heavily for wide gathers at the full resolution
+#undef GE_QUALITY
+#define GE_QUALITY 0
+#endif
 
 #include "utils/camera.glsl"
 #include "utils/global_light_data.glsl"
@@ -158,10 +176,9 @@ vec3 bloomGather(vec2 px)
         vec2(1.0, 0.0), vec2(0.7071, 0.7071), vec2(0.0, 1.0),
         vec2(-0.7071, 0.7071), vec2(-1.0, 0.0), vec2(-0.7071, -0.7071),
         vec2(0.0, -1.0), vec2(0.7071, -0.7071));
-#ifdef TILED_GPU
-    // Mobile TBDRs pay heavily for wide, full-resolution gathers. Four
-    // evenly-spaced directions at two radii retain a soft halo while cutting
-    // this effect from 25 scene reads to 9.
+#if GE_QUALITY < 2
+    // Four evenly-spaced directions at two radii retain a soft halo while
+    // cutting this effect from 25 scene reads to 9.
     for (int i = 0; i < 8; i += 2)
     {
         accum += brightPass(sampleScene(px + DIRS[i] * (5.0 * s))) * 0.25;
@@ -211,12 +228,19 @@ vec3 applyDOF(vec3 col_in, vec2 px)
         vec2(-0.15, 0.37), vec2(-0.29, 0.29), vec2(0.37, 0.15),
         vec2(-0.4, 0.0), vec2(-0.37, -0.15), vec2(-0.29, -0.29),
         vec2(0.15, -0.37));
-#ifdef TILED_GPU
-    // An 8-tap disc is a good compromise at the reduced mobile render scale.
-    // It preserves visible defocus without the desktop path's 40 extra reads.
+#if GE_QUALITY == 0
+    // An 8-tap disc is a good compromise at a reduced render scale.
+    // It preserves visible defocus without the 40 reads of the best quality.
     for (int i = 0; i < 16; i += 2)
         col += sampleScene(px + TAPS[i] * o);
     col /= 9.0;
+#elif GE_QUALITY == 1
+    // The sky has few details, so there every second one is enough
+    int tap_step =
+        texture(u_depth, px / u_camera.m_screensize).x >= 1.0 ? 2 : 1;
+    for (int i = 0; i < 16; i += tap_step)
+        col += sampleScene(px + TAPS[i] * o);
+    col /= float(16 / tap_step + 1);
 #else
     for (int i = 0; i < 16; i++)
         col += sampleScene(px + TAPS[i] * o);
@@ -289,6 +313,11 @@ vec3 godRays(vec2 px)
     vec2 rim_screen = vp_xy + (rim_ndc * 0.5 + 0.5) * vp_wh;
     float R_px = max(length(rim_screen - sun_screen), 4.0);
 
+    // Skip pixels far outside the shaft range to keep the pass cheap.
+    float px_dist = length(px - sun_screen);
+    if (px_dist > R_px * 14.0)
+        return vec3(0.0);
+
     // Hard occlusion gate: probe a small disc at the sun's (aberrated) screen
     // centre. When scene geometry sits in front of it - e.g. the track band
     // between the camera and the central sun - the sun is hidden, so suppress
@@ -296,7 +325,7 @@ vec3 godRays(vec2 px)
     // around the occluder and bleed through the track.
     float sun_vis = 0.0;
     float r_occ = 0.01 * vp_wh.y;
-#ifdef TILED_GPU
+#if GE_QUALITY == 0
     const int OCCLUSION_TAPS = 4;
 #else
     const int OCCLUSION_TAPS = 8;
@@ -312,19 +341,20 @@ vec3 godRays(vec2 px)
     if (sun_vis <= 0.001)
         return vec3(0.0);
 
-    // Skip pixels far outside the shaft range to keep the pass cheap.
-    float px_dist = length(px - sun_screen);
-    if (px_dist > R_px * 14.0)
-        return vec3(0.0);
-
-#ifdef TILED_GPU
+#if GE_QUALITY == 0
     const int N = 12;
-    // Preserve the desktop path's attenuation over the same ray distance when
-    // taking half as many, twice-as-long steps: sqrt(0.90) per mobile step.
+    // The sum of the weights is the same as with 24 steps: sqrt(0.90) per step.
     const float DECAY = 0.9486832981;
+    const float GAIN = 0.30;
+#elif GE_QUALITY == 1
+    const int N = 16;
+    // As with 24 steps over the same distance: 0.90 to the power of 24 / 16
+    const float DECAY = 0.8538149682;
+    const float GAIN = 0.44;
 #else
     const int N = 24;
     const float DECAY = 0.90;
+    const float GAIN = 0.30;
 #endif
     // Like godray.frag, march most of the way toward the sun.
     vec2 step_px = (sun_screen - px) / (float(N) * 1.12);
@@ -347,7 +377,7 @@ vec3 godRays(vec2 px)
 
     // Normalised march sum peaks around ~9 at the disc centre; the gain maps
     // that to roughly the additive brightness the GL chain produces.
-    return u_camera.m_godrays_color.rgb * (accum * 0.30 * opacity * sun_vis);
+    return u_camera.m_godrays_color.rgb * (accum * GAIN * opacity * sun_vis);
 }
 
 // ---- Sun lens flare ----
@@ -454,7 +484,7 @@ vec3 glowOutline(vec3 col_in, vec2 px)
         vec2(0.0, -1.0), vec2(0.7071, -0.7071));
     vec4 blur = center * 0.25;
     float weight = 0.25;
-#ifdef TILED_GPU
+#if GE_QUALITY == 0
     // Nine reads instead of seventeen; the alternating directions still
     // cover the full circle and the two radii keep the outline broad.
     for (int i = 0; i < 8; i += 2)
@@ -517,13 +547,19 @@ vec3 lightScatter(vec2 px)
         float t_near = t_center - radius;
         if (t_far <= max(t_near, 0.0))
             continue;
+        // The march adds nothing if the ray doesn't get into the sphere
+        vec3 nearest = light_pos + eyedir * clamp(t_center, 0.0, pixel_len);
+        if (dot(nearest, nearest) >= radius * radius)
+            continue;
         vec3 farthestpoint = -eyedir * t_far;
         vec3 closestpoint = -eyedir * t_near;
         if (closestpoint.z < 1.0)
             closestpoint = vec3(0.0);
 
-#ifdef TILED_GPU
+#if GE_QUALITY == 0
         const int STEPS = 4;
+#elif GE_QUALITY == 1
+        const int STEPS = 6;
 #else
         const int STEPS = 8;
 #endif
@@ -574,6 +610,8 @@ vec3 lightScatter(vec2 px)
     return fog;
 }
 
+// The option for the strength of distortions
+#define LENS_REDUCTION u_camera.m_motion_blur.w
 #include "../utils/spacetime_effects.frag"
 #include "../utils/filmic_color.frag"
 
@@ -584,42 +622,46 @@ void main()
     vec2 vp_wh = u_camera.m_viewport.zw;
     vec2 frag_px = gl_FragCoord.xy;
 
-    initBlackHoles(frag_px);
-
     // Source pixel in the scene colour texture for this output pixel.
     vec2 src_px = frag_px;
-    vec3 fall_tint = lensFall(frag_px, src_px);
-    if (fall_tint.r < 0.0)
-    {
-        o_color = vec4(addFallFlash(vec3(0.0), frag_px), 1.0);
-        return;
-    }
-    float distortion_strength;
+    vec3 fall_tint = vec3(1.0);
+    float distortion_strength = 0.0;
     // Chromatic aberration of the lensed background (wormhole-style): radial
     // direction and fringe magnitude of the strongest lensing at this pixel.
-    vec2  bh_chroma_dir;
-    float bh_chroma_amt;
+    vec2  bh_chroma_dir = vec2(0.0);
+    float bh_chroma_amt = 0.0;
 
-    bool in_event_horizon = lensBlackHoles(frag_px, src_px,
-        distortion_strength, bh_chroma_dir, bh_chroma_amt);
-
-    if (in_event_horizon)
+    if (u_spacetime_effects)
     {
-        // Inside the shadow: pure black, but the front rim of the accretion
-        // disk (matter between camera and hole) still occludes it.
-        o_color = vec4(addBlackHoleLasers(kerrAccretion(frag_px), frag_px),
-            1.0);
-        return;
-    }
+        initBlackHoles(frag_px);
+        fall_tint = lensFall(frag_px, src_px);
+        if (fall_tint.r < 0.0)
+        {
+            o_color = vec4(addFallFlash(vec3(0.0), frag_px), 1.0);
+            return;
+        }
 
-    // ---- Warp bubbles ----
-    float bubble_fringe;
-    vec2 bubble_direction;
-    src_px = warpBubbleLens(src_px, frag_px, bubble_fringe, bubble_direction);
-    if (bubble_fringe > bh_chroma_amt)
-    {
-        bh_chroma_amt = bubble_fringe;
-        bh_chroma_dir = bubble_direction;
+        bool in_event_horizon = lensBlackHoles(frag_px, src_px,
+            distortion_strength, bh_chroma_dir, bh_chroma_amt);
+        if (in_event_horizon)
+        {
+            // Inside the shadow: pure black, but the front rim of the accretion
+            // disk (matter between camera and hole) still occludes it.
+            o_color = vec4(addBlackHoleLasers(kerrAccretion(frag_px),
+                frag_px), 1.0);
+            return;
+        }
+
+        // ---- Warp bubbles ----
+        float bubble_fringe;
+        vec2 bubble_direction;
+        src_px = warpBubbleLens(src_px, frag_px, bubble_fringe,
+            bubble_direction);
+        if (bubble_fringe > bh_chroma_amt)
+        {
+            bh_chroma_amt = bubble_fringe;
+            bh_chroma_dir = bubble_direction;
+        }
     }
 
     // ---- Compactification: Calabi-Yau screen warp (banana debuff) ----
@@ -636,7 +678,7 @@ void main()
     }
 
     // ---- Displace (heat shimmer etc. from displace materials) ----
-    if (u_push_constants.m_has_displace)
+    if ((u_push_constants.m_flags & HAS_DISPLACE) != 0)
     {
         vec2 mask = texelFetch(u_displace_mask, ivec2(frag_px), 0).xy;
         if (!(mask.x == 0.0 && mask.y == 0.0))
@@ -691,15 +733,15 @@ void main()
     // God rays are evaluated at the lens-warped source position so black
     // holes bend and smear the sun glow along with the rest of the scene.
     // Radial gathering must not composite background sun shafts onto opaque
-    // surfaces, even when that surface is beyond the finite source. Apply
+    // surfaces, even when that surface is beyond the finite source. Test
     // this at the destination, not just at the gather's intermediate taps.
-    float shaft_background = step(1.0,
-        texture(u_depth, src_px / u_camera.m_screensize).r);
-    col += godRays(src_px) * shaft_background;
+    if (texture(u_depth, src_px / u_camera.m_screensize).r >= 1.0)
+        col += godRays(src_px);
     col += lensFlare(src_px);
     // Per-object glow outlines and volumetric light scattering, also at the
     // lens-warped position.
-    if (u_camera.m_postfx_flags2.x > 0.5)
+    if (u_camera.m_postfx_flags2.x > 0.5 &&
+        (u_push_constants.m_flags & HAS_GLOW) != 0)
         col = glowOutline(col, src_px);
     // The GL chain accumulates the fog in-scatter in HDR before the
     // tonemapper compresses it; here the input is already tonemapped, so
@@ -710,20 +752,23 @@ void main()
     vec3 scatter = lightScatter(src_px);
     col += scatter / (1.0 + sceneLuma(scatter));
 
-    // Darken the distorted region near the black hole.
-    if (distortion_strength > 0.01)
-        col *= (1.0 - distortion_strength * 0.4);
+    if (u_spacetime_effects)
+    {
+        // Darken the distorted region near the black hole.
+        if (distortion_strength > 0.01)
+            col *= (1.0 - distortion_strength * 0.4);
 
-    col *= fall_tint;
+        col *= fall_tint;
 
-    // Kerr accretion disk, photon ring and lensed arcs (additive, computed
-    // at the true pixel direction rather than the lens-warped lookup).
-    col += kerrAccretion(frag_px);
-    col = addBlackHoleLasers(col, frag_px);
+        // Kerr accretion disk, photon ring and lensed arcs (additive, computed
+        // at the true pixel direction rather than the lens-warped lookup).
+        col += kerrAccretion(frag_px);
+        col = addBlackHoleLasers(col, frag_px);
+    }
 
     // ---- Wormhole: Interstellar-style lensing mouth ----
     // u_wormhole.xyz = world-space mouth centre, .w = radius (>0 iff active).
-    if (u_camera.m_wormhole.w > 0.01)
+    if (u_spacetime_effects && u_camera.m_wormhole.w > 0.01)
     {
         vec4 wh_clip = u_camera.m_projection_view_matrix *
             vec4(u_camera.m_wormhole.xyz, 1.0);
@@ -781,12 +826,17 @@ void main()
                             (rn_fisheye * R_S * (1.0 + ca));
                         vec2 px_b = wh_screen + swirl_dir *
                             (rn_fisheye * R_S * (1.0 - ca));
+                        inside_px = reduceLens(inside_px, frag_px);
+                        px_r = reduceLens(px_r, frag_px);
+                        px_b = reduceLens(px_b, frag_px);
                         vec3 portal_col = vec3(
                             sampleScene(clamp(px_r, vp_xy, vp_xy + vp_wh)).r,
                             sampleScene(clamp(inside_px, vp_xy,
                                               vp_xy + vp_wh)).g,
                             sampleScene(clamp(px_b, vp_xy,
                                               vp_xy + vp_wh)).b);
+                        if (getLensShare() < 1.0)
+                            portal_col = mix(col, portal_col, getLensShare());
                         float rim_darken =
                             mix(1.0, 0.65, smoothstep(0.55, 1.0, rn));
                         col = portal_col * rim_darken;
@@ -798,8 +848,10 @@ void main()
                         float r_src = max(r - (R_E * R_E) / r, R_S * 0.02);
 
                         float ring_dist = abs(r - R_S) / R_S;
-                        float ca_out = 2.0 / max(ring_dist + 0.15, 0.15);
-                        vec2 base_pos = wh_screen + swirl_dir * r_src;
+                        float ca_out = 2.0 / max(ring_dist + 0.15, 0.15) *
+                            LENS_STRENGTH;
+                        vec2 base_pos = reduceLens(
+                            wh_screen + swirl_dir * r_src, frag_px);
                         vec3 lens_col = vec3(
                             sampleScene(clamp(base_pos + dir * ca_out,
                                 vp_xy, vp_xy + vp_wh)).r,
@@ -807,8 +859,8 @@ void main()
                                 vp_xy, vp_xy + vp_wh)).g,
                             sampleScene(clamp(base_pos - dir * ca_out,
                                 vp_xy, vp_xy + vp_wh)).b);
-                        float ring_blend =
-                            1.0 - smoothstep(R_S, R_LENS_OUTER, r);
+                        float ring_blend = getLensShare() *
+                            (1.0 - smoothstep(R_S, R_LENS_OUTER, r));
                         col = mix(col, lens_col, ring_blend);
                     }
 
@@ -835,10 +887,17 @@ void main()
     float exposure = u_camera.m_motion_blur.y;
     if (boost_amount > 0.001 || exposure > 0.001)
     {
-#ifdef TILED_GPU
+        // Shorter blurs (in pixels) are skipped. With the best quality these are
+        // only the ones that are too short for the filter of the texture.
+#if GE_QUALITY == 0
         const int NB_SAMPLES = 4;
+        const float MIN_BLUR = 0.5;
+#elif GE_QUALITY == 1
+        const int NB_SAMPLES = 6;
+        const float MIN_BLUR = 0.5;
 #else
         const int NB_SAMPLES = 8;
+        const float MIN_BLUR = 1.0 / 256.0;
 #endif
         vec2 texcoords = (frag_px - vp_xy) / vp_wh;
 
@@ -886,25 +945,37 @@ void main()
         // Only add the difference that the blur makes to the scene, at the
         // position from which the light of this pixel comes. So the lensing of
         // black holes and all other effects above are not lost.
-        vec2 inc = blur_dir / float(NB_SAMPLES);
-        vec2 offset = -0.5 * blur_dir;
-        vec3 sharp = sampleScene(src_px);
+        // There is no blur in the middle of the view, on the kart of the player
+        // and as long as the camera stands still.
         vec3 blur = vec3(0.0);
-        float src_z = texture(u_depth, src_px / u_camera.m_screensize).x;
-        for (int i = 1; i < NB_SAMPLES; i++)
+        vec2 blur_px = blur_dir * vp_wh;
+        if (dot(blur_px, blur_px) > MIN_BLUR * MIN_BLUR)
         {
-            vec2 tap_px = clamp(src_px + offset * vp_wh, vp_xy, vp_xy + vp_wh);
-            // Something much closer must not leave a ghost on what is behind
-            float tap_z = texture(u_depth, tap_px / u_camera.m_screensize).x;
-            if (boost_amount > 0.001 || 1.0 - tap_z <= 1.3 * (1.0 - src_z))
-                blur += sampleScene(tap_px) - sharp;
-            offset += inc;
+            vec2 inc = blur_dir / float(NB_SAMPLES);
+            vec2 offset = -0.5 * blur_dir;
+            vec3 sharp = sampleScene(src_px);
+            float src_z = texture(u_depth, src_px / u_camera.m_screensize).x;
+            for (int i = 1; i < NB_SAMPLES; i++)
+            {
+                vec2 tap_px = clamp(src_px + offset * vp_wh, vp_xy,
+                    vp_xy + vp_wh);
+                // Something much closer must not leave a ghost on what is behind
+                float tap_z =
+                    texture(u_depth, tap_px / u_camera.m_screensize).x;
+                if (boost_amount > 0.001 ||
+                    1.0 - tap_z <= 1.3 * (1.0 - src_z))
+                    blur += sampleScene(tap_px) - sharp;
+                offset += inc;
+            }
         }
         col = max(col + blur / float(NB_SAMPLES), vec3(0.0));
     }
 
-    col = shadeGravWave(col, frag_px);
-    col = addFallFlash(col, frag_px);
+    if (u_spacetime_effects)
+    {
+        col = shadeGravWave(col, frag_px);
+        col = addFallFlash(col, frag_px);
+    }
 
     // ---- Vignette ----
     col *= getVignette((frag_px - vp_xy) / vp_wh);

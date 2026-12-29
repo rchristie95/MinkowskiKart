@@ -18,10 +18,8 @@
 #include "states_screens/dialogs/recommend_video_settings.hpp"
 
 #include "config/user_config.hpp"
-#include "guiengine/widgets/check_box_widget.hpp"
-#include "guiengine/widgets/list_widget.hpp"
+#include "guiengine/widgets/label_widget.hpp"
 #include "guiengine/widgets/ribbon_widget.hpp"
-#include "guiengine/widgets/spinner_widget.hpp"
 #include "states_screens/options/options_screen_video.hpp"
 #include "states_screens/state_manager.hpp"
 #include "utils/string_utils.hpp"
@@ -51,53 +49,44 @@ RecommendVideoSettingsDialog::~RecommendVideoSettingsDialog()
 void RecommendVideoSettingsDialog::beforeAddingWidgets()
 {
 #ifndef SERVER_ONLY
-    getWidget<CheckBoxWidget>("performance")->setState(false);
-    getWidget<CheckBoxWidget>("balance")->setState(true);
-    getWidget<CheckBoxWidget>("graphics")->setState(false);
-    getWidget<CheckBoxWidget>("sparing")->setState(false);
-
-    SpinnerWidget* blur_priority = getWidget<SpinnerWidget>("blur_priority");
-    blur_priority->addLabel(_("No"));
-    blur_priority->addLabel(_("Yes"));
-    blur_priority->setValue(0);
+    m_recommendation = GraphicalPresets::getRecommendation();
+    const core::stringw device =
+        StringUtils::utf8ToWide(m_recommendation.m_device);
+    getWidget<LabelWidget>("device")->setText(
+        _("Graphics card: %s", device), false);
+    //I18N: the name of a graphics level and the render resolution, e.g. 85%
+    getWidget<LabelWidget>("settings")->setText(
+        _("Graphics level: %s, render resolution: %s",
+        GraphicalPresets::getPresetName(m_recommendation.m_preset),
+        GraphicalPresets::getScaleName(m_recommendation.m_scale)), false);
+    getWidget<LabelWidget>("info")->setText(
+        _("The game measures its speed in the next race and corrects the "
+          "settings once after it if needed."), false);
 #endif
-}
+}   // beforeAddingWidgets
 
 // -----------------------------------------------------------------------------
 
 GUIEngine::EventPropagation RecommendVideoSettingsDialog::processEvent(const std::string& eventSource)
 {
 #ifndef SERVER_ONLY
-
-    // Make sure that one and only one of the performance-to-graphics checkboxes is always selected.
-    if (eventSource == "performance" || eventSource == "balance" || eventSource == "graphics")
+    if (eventSource == "buttons")
     {
-        getWidget<CheckBoxWidget>("performance")->setState(false);
-        getWidget<CheckBoxWidget>("balance")->setState(false);
-        getWidget<CheckBoxWidget>("graphics")->setState(false);
-    }
-
-    if (eventSource == "performance")
-    {
-        getWidget<CheckBoxWidget>("performance")->setState(true);
-    }
-    else if (eventSource == "balance")
-    {
-        getWidget<CheckBoxWidget>("balance")->setState(true);
-    }
-    else if (eventSource == "graphics")
-    {
-        getWidget<CheckBoxWidget>("graphics")->setState(true);
-    }
-
-    else if (eventSource == "buttons")
-    {
-        const std::string& selection = getWidget<RibbonWidget>("buttons")->
+        const std::string selection = getWidget<RibbonWidget>("buttons")->
                                     getSelectionIDString(PLAYER_ID_GAME_MASTER);
-
-        if (selection == "start_test")
+        if (selection == "apply")
         {
-            // TODO
+            // Dismissing deletes this dialog
+            const GraphicalPresets::Recommendation recommendation =
+                m_recommendation;
+            ModalDialog::dismiss();
+            GraphicalPresets::applyRecommendation(recommendation);
+            GraphicalPresets::applyToRenderer();
+            user_config->saveConfig();
+            // Also updates the render scale
+            OptionsScreenVideo::getInstance()->updateGfxSlider();
+            OptionsScreenVideo::getInstance()->updateBlurSlider();
+            return GUIEngine::EVENT_BLOCK;
         }
         else if (selection == "cancel")
         {

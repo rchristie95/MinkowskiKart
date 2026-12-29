@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
 <music title    = "Las Dunas Champions"
        composer = "ALBatross"
+       gain     = "0.68"
        file     = "las_dunas.ogg"/>

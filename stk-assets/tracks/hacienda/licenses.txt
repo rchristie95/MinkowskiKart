@@ -1,0 +1,49 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Hacienda for SuperTuxKart
+Upstream-Contact: SuperTuxKart team
+Source: https://supertuxkart.net
+
+Files: *.spm
+Copyright: Jean-Manuel Clémençon
+License: CC-BY-SA 3.0
+Comment: License.txt: "all other models"
+
+Files: *
+Copyright: SuperTuxKart contributors, see the history of stk-assets in the SuperTuxKart SVN
+License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
+Comment: Files that are not named above or in License.txt
+
+Files: trail*.jpg
+Copyright: Marianne Gagnon
+License: CC-BY-SA 3.0
+Comment: License.txt: "Trail texture"
+
+Files: palm_b.png
+Copyright: Clark Thames
+License: CC-BY 3.0
+Comment: http://www.tutorialsforblender3d.com/Models/Trees/PalmTree_1.html
+
+Files: palmacacia_alpha.jpg
+Copyright: Yorik
+License: CC-BY 3.0
+Comment: http://yorik.uncreated.net/greenhouse.html
+
+Files: bigFork.png
+Copyright: based on work by Clint Bellanger
+License: CC-BY-SA 3.0
+
+Files:
+ crate1_diffuse.jpg
+ crate1_diffuseBIS.jpg
+ crate2_diffuse.jpg
+Copyright: Luke.RUSTLTD
+License: public domain
+Comment: From textures/License.txt
+
+Files: well.O.jpg
+Copyright: Sean Greene (Iconoclast)
+License: public domain
+
+Files: sageBrush_alpha.jpg
+Copyright: based on a photograph by Ragesoss
+License: CC-BY-SA 3.0

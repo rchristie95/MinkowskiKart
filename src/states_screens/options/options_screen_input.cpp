@@ -192,7 +192,7 @@ void OptionsScreenInput::init()
     }
     else
     {
-        getWidget("help1")->setText(_("Press enter or double-click on a device to configure it"));
+        getWidget("help1")->setText(_("Select a device to configure it"));
         getWidget("help2")->setVisible(true);
     }
 }   // init
@@ -329,7 +329,12 @@ void OptionsScreenInput::filterInput(Input::InputType type,
                 }
             }
 
-            if (internal_name.size() > 0 && abs(value) > Input::MAX_VALUE/2)
+            // A trigger rests at -32768
+            const bool is_pressed = type == Input::IT_STICKMOTION ?
+                static_cast<GamepadConfig*>(gamepad->getConfiguration())
+                    ->isPressed(btnID, value) :
+                abs(value) > Input::MAX_VALUE/2;
+            if (internal_name.size() > 0 && is_pressed)
                 m_highlights[internal_name] = 0.25f;
         }
     }

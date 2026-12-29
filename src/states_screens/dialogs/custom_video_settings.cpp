@@ -19,6 +19,7 @@
 
 #include "config/user_config.hpp"
 #include "graphics/graphical_presets.hpp"
+#include "guiengine/message_queue.hpp"
 #include "guiengine/widgets/check_box_widget.hpp"
 #include "guiengine/widgets/ribbon_widget.hpp"
 #include "guiengine/widgets/spinner_widget.hpp"
@@ -40,6 +41,15 @@ using namespace GUIEngine;
 using namespace irr;
 using namespace irr::core;
 using namespace irr::gui;
+
+// -----------------------------------------------------------------------------
+
+/** Everything can be switched off, but the player should know what this does. */
+static core::stringw getLightsWarning()
+{
+    return _("Without dynamic lights, black holes, wormholes and other power-ups "
+             "are shown without their effects.");
+}   // getLightsWarning
 
 // -----------------------------------------------------------------------------
 
@@ -111,6 +121,16 @@ void CustomVideoSettingsDialog::beforeAddingWidgets()
     getWidget<SpinnerWidget>("vk_flare")
         ->setValue(UserConfigParams::m_vk_flare);
 
+    SpinnerWidget* shader_quality = getWidget<SpinnerWidget>("shader_quality");
+    shader_quality->addLabel(_C("Effect quality", "Low"));
+    shader_quality->addLabel(_C("Effect quality", "Medium"));
+    shader_quality->addLabel(_C("Effect quality", "High"));
+    shader_quality->setValue(std::min(2,
+        std::max(0, (int)UserConfigParams::m_shader_quality)));
+    shader_quality->setTooltip(_("How finely blur, bloom, light effects and curved "
+                                 "surfaces are computed."));
+
+    getWidget<CheckBoxWidget>("dynamiclight")->setTooltip(getLightsWarning());
     getWidget<CheckBoxWidget>("dynamiclight")->setState(UserConfigParams::m_dynamic_lights);
     getWidget<CheckBoxWidget>("lightshaft")->setState(UserConfigParams::m_light_shaft);
     getWidget<CheckBoxWidget>("ibl")->setState(!UserConfigParams::m_degraded_IBL);
@@ -220,13 +240,8 @@ GUIEngine::EventPropagation CustomVideoSettingsDialog::processEvent(const std::s
         if (selection == "apply")
         {
             bool advanced_pipeline = getWidget<CheckBoxWidget>("dynamiclight")->getState();
-            bool pbr_changed = false;
-            bool ibl_changed = false;
-            if (UserConfigParams::m_dynamic_lights != advanced_pipeline)
-            {
-                pbr_changed = true;
-                GE::getGEConfig()->m_pbr = advanced_pipeline;
-            }
+            const bool lights_changed =
+                UserConfigParams::m_dynamic_lights != advanced_pipeline;
             UserConfigParams::m_dynamic_lights = advanced_pipeline;
 
             UserConfigParams::m_dof =
@@ -277,13 +292,8 @@ GUIEngine::EventPropagation CustomVideoSettingsDialog::processEvent(const std::s
             UserConfigParams::m_light_shaft =
                 advanced_pipeline && getWidget<CheckBoxWidget>("lightshaft")->getState();
 
-            bool degraded_ibl = !advanced_pipeline || !getWidget<CheckBoxWidget>("ibl")->getState();
-            if (UserConfigParams::m_degraded_IBL != degraded_ibl)
-            {
-                ibl_changed = true;
-                GE::getGEConfig()->m_ibl = !degraded_ibl;
-                UserConfigParams::m_degraded_IBL = degraded_ibl;
-            }
+            UserConfigParams::m_degraded_IBL =
+                !advanced_pipeline || !getWidget<CheckBoxWidget>("ibl")->getState();
 
             UserConfigParams::m_glow =
                 advanced_pipeline && getWidget<CheckBoxWidget>("glow")->getState();
@@ -293,6 +303,9 @@ GUIEngine::EventPropagation CustomVideoSettingsDialog::processEvent(const std::s
 
             UserConfigParams::m_light_scatter =
                 advanced_pipeline && getWidget<CheckBoxWidget>("lightscattering")->getState();
+
+            UserConfigParams::m_shader_quality =
+                getWidget<SpinnerWidget>("shader_quality")->getValue();
 
             // Vulkan post-processing style knobs
             UserConfigParams::m_vk_exposure =
@@ -319,8 +332,10 @@ GUIEngine::EventPropagation CustomVideoSettingsDialog::processEvent(const std::s
                 getWidget<CheckBoxWidget>("animated_characters")->getState();
 
             UserConfigParams::m_geometry_level =
-                getWidget<SpinnerWidget>("geometry_detail")->getValue();;
-            int quality = getWidget<SpinnerWidget>("image_quality")->getValue();
+                getWidget<SpinnerWidget>("geometry_detail")->getValue();
+            GraphicalPresets::setImageQuality(
+                getWidget<SpinnerWidget>("image_quality")->getValue());
+            GraphicalPresets::setChosenByPlayer(false/*scale_chosen*/);
 
             std::string rd = mapRenderDriverLabel(StringUtils::wideToUtf8(
                 getWidget<GUIEngine::SpinnerWidget>("render_driver")->getStringValue().make_lower()));
@@ -337,20 +352,10 @@ GUIEngine::EventPropagation CustomVideoSettingsDialog::processEvent(const std::s
             ModalDialog::dismiss();
             OptionsScreenVideo::getInstance()->updateGfxSlider();
             OptionsScreenVideo::getInstance()->updateBlurSlider();
-            GE::GEScreenSpaceReflectionType prev_gssrt = GE::getGEConfig()->m_screen_space_reflection_type;
-            OptionsScreenVideo::setSSR();
-            if (GE::getDriver()->getDriverType() == video::EDT_VULKAN)
-            {
-                bool need_recreate_swapchain = GE::getGEConfig()->m_screen_space_reflection_type != prev_gssrt;
-                if (need_recreate_swapchain || pbr_changed || ibl_changed)
-                    GE::getVKDriver()->updateDriver(need_recreate_swapchain, pbr_changed, ibl_changed);
-            }
-            // sameRestart will have the same effect
-            if (!(CVS->isGLSL() && pbr_changed))
-            {
-                GraphicalPresets::setImageQuality(quality);
-                OptionsScreenVideo::updateImageQuality(force_reload_texture);
-            }
+            // If the lights changed in OpenGL, sameRestart will have the same
+            // effect for the images
+            GraphicalPresets::applyToRenderer(force_reload_texture,
+                !(CVS->isGLSL() && lights_changed));
 
             if (need_restart)
             {
@@ -372,6 +377,8 @@ GUIEngine::EventPropagation CustomVideoSettingsDialog::processEvent(const std::s
     }
     else if (eventSource == "dynamiclight")
     {
+        if (!getWidget<CheckBoxWidget>("dynamiclight")->getState())
+            MessageQueue::add(MessageQueue::MT_GENERIC, getLightsWarning());
         updateActivation("");
     }
 #endif
@@ -443,28 +450,10 @@ void CustomVideoSettingsDialog::updateActivation(const std::string& renderer)
     // (depth-only pass sampled by deferred_pbr.frag with PCF/PCSS),
     // per-object glow (silhouette pass composited in displace_color.frag)
     // and volumetric light scattering (ray march in displace_color.frag).
-    // The shadow map resolution applies from the next race under Vulkan.
+    // The shadow map gets its new size at once, see applyToRenderer.
     getWidget<SpinnerWidget>("shadows")->setActive(light || (vk && real_light));
     getWidget<CheckBoxWidget>("glow")->setActive(light || (vk && real_light));
     getWidget<CheckBoxWidget>("lightscattering")->setActive(light || (vk && real_light));
-
-    // Powerup visuals (black hole / wormhole gravitational lensing and the
-    // other relativity effects) are screen-space passes that ride on the
-    // advanced lighting pipeline. To stop players from disabling something the
-    // powerups depend on, lock every effect that is currently enabled: a
-    // checked box is greyed out and can no longer be turned off, while
-    // unchecked boxes stay freely toggleable. Run this last so it overrides
-    // the renderer-availability setActive() calls above.
-    static const char* const s_lock_when_checked[] =
-    {
-        "dynamiclight", "lightshaft", "ibl", "motionblur", "mlaa", "glow",
-        "ssao", "ssr", "bloom", "lightscattering", "dof"
-    };
-    for (const char* id : s_lock_when_checked)
-    {
-        CheckBoxWidget* cb = getWidget<CheckBoxWidget>(id);
-        if (cb && cb->getState())
-            cb->setActive(false);
-    }
+    getWidget<SpinnerWidget>("shader_quality")->setActive(light || (vk && real_light));
 #endif
 }   // updateActivation

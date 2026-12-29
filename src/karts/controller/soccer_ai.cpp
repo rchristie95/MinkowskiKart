@@ -197,8 +197,7 @@ void SoccerAI::findTarget()
     // in case the ball chaser lost the ball somehow
     m_overtake_ball = false;
 
-    if (m_kart->getPowerup()->getType() == PowerupManager::POWERUP_NOTHING &&
-        m_kart->getAttachment()->getType() != Attachment::ATTACH_ANTI_KARTICLE)
+    if (m_kart->getPowerup()->getType() == PowerupManager::POWERUP_NOTHING)
     {
         tryCollectItem(&m_target_point , &m_target_node);
     }

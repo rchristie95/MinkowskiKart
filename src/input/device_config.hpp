@@ -56,11 +56,11 @@ private:
     /** Name of this configuration (given by the user). */
     irr::core::stringw m_config_name;
 
+protected:
+
     /** Game actions that didn't exist yet when this configuration was saved, so
      *  they have their default bindings. */
     std::vector<PlayerAction> m_new_actions;
-
-protected:
 
     Binding  m_bindings[PA_COUNT];
 
@@ -95,10 +95,10 @@ public:
                     const int              id,
                     Input::AxisDirection   direction = Input::AD_NEUTRAL,
                     Input::AxisRange       range     = Input::AR_HALF);
-    bool getMenuAction(Input::InputType       type,
-                       const int              id,
-                       int*                   value,
-                       PlayerAction*          action /* out */);
+    virtual bool getMenuAction(Input::InputType type,
+                               const int        id,
+                               int*             value,
+                               PlayerAction*    action /* out */);
     irr::core::stringw getMappingIdString (const PlayerAction action) const;
     virtual irr::core::stringw getBindingAsString(const PlayerAction action) const;
     virtual bool isGamePad()  const = 0;

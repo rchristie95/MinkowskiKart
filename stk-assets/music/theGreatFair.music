@@ -4,4 +4,4 @@
        file	= "theGreatFair.ogg"
        fast	= "true"
        fast-filename = "theGreatFair_fast.ogg"
-       gain	= "1"/>
+       gain	= "0.78"/>

@@ -175,7 +175,13 @@ bool PlayerController::action(PlayerAction action, int value, bool dry_run)
     case PA_ACCEL:
     {
         uint16_t v16 = (uint16_t)value;
+        // A trigger sends many values. Those of one that is already pulled must
+        // not release the brake, only a new press does.
+        const bool keeps_brake =
+            m_prev_accel != 0 && v16 != 0 && m_controls->getBrake();
         SET_OR_TEST(m_prev_accel, v16);
+        if (keeps_brake)
+            break;
         if (v16)
         {
             SET_OR_TEST_GETTER(Accel, v16 / 32768.0f);

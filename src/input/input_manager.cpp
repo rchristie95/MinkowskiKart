@@ -40,6 +40,7 @@
 #include "karts/abstract_kart.hpp"
 #include "items/powerup_manager.hpp"
 #include "karts/controller/controller.hpp"
+#include "karts/controller/local_player_controller.hpp"
 #include "modes/demo_world.hpp"
 #include "modes/tutorial_world.hpp"
 #include "modes/world.hpp"
@@ -111,7 +112,8 @@ using GUIEngine::EVENT_BLOCK;
 InputManager::InputManager() : m_mode(BOOTSTRAP),
                                m_mouse_val_x(-1), m_mouse_val_y(-1),
                                m_drags_view(false), m_drag_shows_pointer(false),
-                               m_drag_camera(0), m_drag_x(0), m_drag_y(0)
+                               m_drag_camera(0), m_drag_x(0), m_drag_y(0),
+                               m_spectator_accel(false)
 {
     Log::debug("InputManager", "Initialising InputManager!");
     m_device_manager = new DeviceManager();
@@ -196,9 +198,12 @@ void InputManager::handleJoystick(SDL_Event& event)
         }
         case SDL_JOYDEVICEREMOVED:
         {
-            m_gamepads_timer.erase(
-                m_sdl_controller.at(event.jdevice.which)->getInstanceID());
+            GamePadDevice* gamepad =
+                m_sdl_controller.at(event.jdevice.which)->getGamePadDevice();
+            m_gamepads_timer.erase(event.jdevice.which);
             m_sdl_controller.erase(event.jdevice.which);
+            // The device itself is kept, so that the player can plug it in again
+            handleGamepadLost(gamepad);
             break;
         }
         case SDL_JOYAXISMOTION:
@@ -238,6 +243,88 @@ void InputManager::handleJoystick(SDL_Event& event)
     }
 }   // handleJoystick
 
+// -----------------------------------------------------------------------------
+/** A gamepad was unplugged, or its battery is empty. Whoever drives with it must
+ *  not lose the race because of that. */
+void InputManager::handleGamepadLost(GamePadDevice* gamepad)
+{
+    if (!World::getWorld() || PhotoFinish::isPlaying() ||
+        StateManager::get()->getGameState() != GUIEngine::GAME)
+        return;
+    // A single player may use all devices, and perhaps not this one now
+    StateManager::ActivePlayer* player = m_device_manager->getSinglePlayer();
+    if (player && m_device_manager->getLatestUsedDevice() != gamepad)
+        return;
+    // A gamepad that is not used any more may still know a player of an earlier
+    // race, who doesn't exist now
+    for (unsigned int i = 0;
+         !player && i < StateManager::get()->activePlayerCount(); i++)
+    {
+        if (StateManager::get()->getActivePlayer(i) == gamepad->getPlayer())
+            player = gamepad->getPlayer();
+    }
+    if (!player)
+        return;
+    AbstractKart* kart = player->getKart();
+    if (!kart || kart->hasFinishedRace() || kart->isEliminated())
+        return;
+    // Someone else drives the kart after the finish, who doesn't need this
+    LocalPlayerController* controller =
+        dynamic_cast<LocalPlayerController*>(kart->getController());
+    if (!controller)
+        return;
+
+    MessageQueue::add(MessageQueue::MT_ERROR, _("Gamepad disconnected"));
+    // Otherwise the kart would do forever what was pressed at last
+    for (int i = PA_FIRST_GAME_ACTION; i < PA_PAUSE_RACE; i++)
+        controller->action((PlayerAction)i, 0);
+    // The stick can't turn the view back any more
+    for (unsigned int i = 0; i < Camera::getNumCameras(); i++)
+    {
+        CameraNormal* camera = dynamic_cast<CameraNormal*>(Camera::getCamera(i));
+        if (camera && camera->getKart() == kart)
+            camera->resetLook();
+    }
+    // Others go on in a race over the network, and a dialog has paused already
+    if (!NetworkConfig::get()->isNetworking() &&
+        !GUIEngine::ModalDialog::isADialogActive() &&
+        !GUIEngine::ScreenKeyboard::isActive())
+        StateManager::get()->escapePressed();
+}   // handleGamepadLost
+
+// -----------------------------------------------------------------------------
+/** The right stick of a gamepad turns the view of its player. */
+void InputManager::updateLook(float dt)
+{
+    if (!World::getWorld() || !Camera::getNumCameras() ||
+        StateManager::get()->getGameState() != GUIEngine::GAME ||
+        GUIEngine::ModalDialog::isADialogActive())
+        return;
+    for (auto& controller : m_sdl_controller)
+    {
+        float yaw, pitch;
+        if (!controller.second->updateLook(dt, &yaw, &pitch))
+            continue;
+        // A single player may use all gamepads
+        StateManager::ActivePlayer* player = m_device_manager->getSinglePlayer();
+        if (!player)
+            player = controller.second->getGamePadDevice()->getPlayer();
+        const AbstractKart* kart = player ? player->getKart() : NULL;
+        if (!kart)
+            continue;
+        for (unsigned int i = 0; i < Camera::getNumCameras(); i++)
+        {
+            CameraNormal* camera =
+                dynamic_cast<CameraNormal*>(Camera::getCamera(i));
+            if (!camera || camera->getKart() != kart)
+                continue;
+            camera->resetLook();
+            camera->turnLook(yaw, pitch);
+        }
+    }
+}   // updateLook
+
+// -----------------------------------------------------------------------------
 SDLController* InputManager::getSDLController(unsigned i) {
     assert(i < m_sdl_controller.size());
     auto it = m_sdl_controller.begin();
@@ -270,6 +357,7 @@ void InputManager::update(float dt)
 #ifndef SERVER_ONLY
     for (auto& controller : m_sdl_controller)
         controller.second->checkPowerLevel();
+    updateLook(dt);
 #endif
 }
 
@@ -320,8 +408,14 @@ void InputManager::handleStaticAction(int key, int value)
     // local player so effects can be tested without item boxes. Fire with
     // your normal fire control. Disabled in networked / multiplayer games to
     // avoid being a cheat there.
+    // Releases don't have it.
     static bool s_powerup_console = false;
-    if (value > 0 && world != NULL && !NetworkConfig::get()->isNetworking())
+#ifdef MK_NO_TEST_HOOKS
+    const bool has_console = false;
+#else
+    const bool has_console = true;
+#endif
+    if (has_console && value > 0 && world != NULL && !NetworkConfig::get()->isNetworking())
     {
         if (key == IRR_KEY_F9)
         {
@@ -470,7 +564,13 @@ void InputManager::handleStaticAction(int key, int value)
         {
             if (value)
             {
-                if (control_is_pressed)
+                // F12 alone is the key for screenshots in Steam
+                if (control_is_pressed && shift_is_pressed)
+                {
+                    UserConfigParams::m_display_fps =
+                    !UserConfigParams::m_display_fps;
+                }
+                else if (control_is_pressed)
                 {
                     UserConfigParams::m_karts_powerup_gui =
                     !UserConfigParams::m_karts_powerup_gui;
@@ -479,11 +579,6 @@ void InputManager::handleStaticAction(int key, int value)
                 {
                     UserConfigParams::m_soccer_player_list =
                     !UserConfigParams::m_soccer_player_list;
-                }
-                else
-                {
-                    UserConfigParams::m_display_fps =
-                    !UserConfigParams::m_display_fps;
                 }
             }
             break;
@@ -710,8 +805,16 @@ void InputManager::dispatchInput(Input::InputType type, int deviceID,
 
     // Abort demo mode if a key is pressed during the race in demo mode,
     // if a dialog is not active
+    bool is_pressed = value != 0;
+    if (type == Input::IT_STICKMOTION)
+    {
+        // Sticks and triggers also move a bit when nobody touches them
+        GamePadDevice* pad = m_device_manager->getGamePadFromIrrID(deviceID);
+        is_pressed = pad && static_cast<GamepadConfig*>(
+            pad->getConfiguration())->isPressed(button, value);
+    }
     if(dynamic_cast<DemoWorld*>(World::getWorld()) &&
-       !GUIEngine::ModalDialog::isADialogActive() && value)
+       !GUIEngine::ModalDialog::isADialogActive() && is_pressed)
     {
         RaceManager::get()->exitRace();
         StateManager::get()->resetAndGoToScreen(MainMenuScreen::getInstance());
@@ -941,10 +1044,21 @@ void InputManager::dispatchInput(Input::InputType type, int deviceID,
             if (abs(value) == 0 && type == Input::IT_STICKMOTION)
                 m_gamepads_timer.erase(deviceID);
 
+            // Without the gamepad of the game master, nobody else could leave
+            // the pause menu
+            StateManager::ActivePlayer* master = m_master_player_only &&
+                StateManager::get()->activePlayerCount() > 0 ? StateManager::get()
+                ->getActivePlayer(PLAYER_ID_GAME_MASTER) : NULL;
+            const InputDevice* master_device = master ? master->getDevice() : NULL;
+            const bool master_lost = master_device &&
+                master_device->getType() == DT_GAMEPAD &&
+                !master_device->isConnected();
+
             // When in master-only mode, we can safely assume that players
             // are set up, contrarly to early menus where we accept every
             // input because players are not set-up yet
-            if (m_master_player_only && player == NULL && !is_nw_spectator)
+            if (m_master_player_only && player == NULL && !is_nw_spectator &&
+                !master_lost)
             {
                 if (type == Input::IT_STICKMOTION ||
                     type == Input::IT_STICKBUTTON)
@@ -965,8 +1079,10 @@ void InputManager::dispatchInput(Input::InputType type, int deviceID,
                 return;
             }
 
-            // menu input
-            if (m_gamepads_timer.find(deviceID) == m_gamepads_timer.end())
+            // menu input. Only the stick has to wait, not a button that is
+            // pressed right after it (or a key: its ID may be the same)
+            if (type != Input::IT_STICKMOTION ||
+                m_gamepads_timer.find(deviceID) == m_gamepads_timer.end())
             {
                 if (type == Input::IT_STICKMOTION &&
                     abs(value) > Input::MAX_VALUE * 2 / 3)
@@ -976,6 +1092,16 @@ void InputManager::dispatchInput(Input::InputType type, int deviceID,
 
                 if (is_nw_spectator)
                 {
+                    // A trigger sends many values while it is pulled or
+                    // released, but it must change the camera only once
+                    if (type == Input::IT_STICKMOTION && action == PA_ACCEL)
+                    {
+                        const bool is_pulled =
+                            abs(value) > Input::MAX_VALUE * 2 / 3;
+                        if (is_pulled == m_spectator_accel)
+                            return;
+                        m_spectator_accel = is_pulled;
+                    }
                     cl->changeSpectateTarget(action, abs(value), type);
                     return;
                 }
@@ -983,6 +1109,8 @@ void InputManager::dispatchInput(Input::InputType type, int deviceID,
                 // player may be NULL in early menus, before player setup has
                 // been performed
                 int playerID = (player == NULL ? 0 : player->getID());
+                if (master_lost)
+                    playerID = PLAYER_ID_GAME_MASTER;
 
                 // If only the master player can act, and this player is not
                 // the master, ignore his input
@@ -995,6 +1123,19 @@ void InputManager::dispatchInput(Input::InputType type, int deviceID,
                     //I18N: is allowed to
                     GUIEngine::showMessage(
                         _("Only the Game Master may act at this point!"));
+                    return;
+                }
+
+                // While a text is entered, the keys that are bound to cancel
+                // may be letters. A gamepad has none, so it can always go back.
+                if ((type == Input::IT_STICKBUTTON ||
+                     type == Input::IT_STICKMOTION) &&
+                    action == PA_MENU_CANCEL &&
+                    (GUIEngine::ScreenKeyboard::isActive() ||
+                     GUIEngine::isWithinATextBox()))
+                {
+                    if (abs(value) > Input::MAX_VALUE * 2 / 3)
+                        StateManager::get()->escapePressed();
                     return;
                 }
 

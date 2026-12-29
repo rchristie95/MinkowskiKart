@@ -11,3 +11,10 @@ License: CC-BY-SA 4.0
 Files: *
 Copyright: STK team
 License: CC-BY-SA 4.0
+
+Files:
+ stktex_tvVan_a.png
+ satellite.png
+Copyright: see license.txt in this folder; changed by Robson Christie
+License: as stated in license.txt
+Comment: Change in December 2026: Station name WXTB repainted as MKTV.

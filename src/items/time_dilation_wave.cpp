@@ -20,12 +20,15 @@
 #include <algorithm>
 #include <cmath>
 
+#include "achievements/achievements_status.hpp"
+#include "config/player_manager.hpp"
 #include "config/stk_config.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "guiengine/engine.hpp"
 #include "items/black_hole.hpp"
 #include "items/projectile_manager.hpp"
 #include "karts/abstract_kart.hpp"
+#include "karts/controller/controller.hpp"
 #include "karts/kart_properties.hpp"
 #include "modes/tutorial_world.hpp"
 #include "modes/world.hpp"
@@ -36,6 +39,7 @@
 #include "tracks/drive_node.hpp"
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"
+#include "utils/test_env.hpp"
 
 // ----------------------------------------------------------------------------
 float TimeDilationWave::getSpeed()
@@ -184,6 +188,11 @@ void TimeDilationWaveProjectile::hitShield(AbstractKart* kart)
     if (kart->isShielded())
         kart->decreaseShieldTime();
     m_affected[kart->getWorldKartId()] = 1;
+    if (m_owner->getController()->canGetAchievements())
+    {
+        PlayerManager::increaseAchievement(
+            AchievementsStatus::TIME_DILATION_HIT, 1);
+    }
 }   // hitShield
 
 // ----------------------------------------------------------------------------
@@ -579,7 +588,7 @@ void TimeDilationWaveProjectile::findExit(float previous_radius,
         return;
     m_exit.m_calm = findCalmZone(m_owner, m_origin + m_exit.m_offset,
                                  m_exit_direction);
-    if (getenv("MK_GIVE_POWERUP"))
+    if (testEnv("MK_GIVE_POWERUP"))
     {
         Log::info("TimeDilationWave", "Through a wormhole after %f to an exit "
             "at a distance of %f.", m_exit.m_distance,

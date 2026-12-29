@@ -24,6 +24,12 @@
 namespace CrashReporting
 {
     void installHandlers();
+    /** Tells the handlers where to find the log file and where to store a
+     *  memory dump. This has to be known before a crash. Does nothing on
+     *  systems without a crash window.
+     *  \param dir The folder of the user files, with a '/' at the end.
+     *  \param log_file Full path of the log file. */
+    void setReportFiles(const std::string& dir, const std::string& log_file);
     void getCallStack(std::string& callstack);
 }
 

@@ -1,0 +1,22 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Skin "common" of SuperTuxKart
+Upstream-Contact: SuperTuxKart team
+Source: https://supertuxkart.net
+
+Files: *.png
+Copyright: unknown; from SuperTuxKart
+License: not stated for these files; License.txt in this folder is under CC-BY-SA 3.0 and names only some of them
+Comment: Copies from SuperTuxKart, not changed
+
+Files: glass_section.png
+Copyright: yeKcim (Anthony Carré)
+License: CC-BY-SA 3.0
+Comment: From License.txt
+
+Files: background.jpg
+Copyright: Robson Christie, with an OpenAI picture generator
+License: to be stated by the owner
+Comment:
+ Nine physicists in karts, made for Minkowski Kart by AI, as the data in the first version of the file say.
+ Change in December 2026: Word SUPER above the title painted out; name of a car maker and car badges on two karts removed; saved as real JPEG (was PNG data).
+ Historical persons are shown in cartoon style, without any endorsement by them, their families or their estates.

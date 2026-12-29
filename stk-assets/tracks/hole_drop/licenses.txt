@@ -41,3 +41,22 @@ Copyright: Copyright 2022 CrystalDaEevee
 License: CC-BY-SA 4.0
 Comment: 0bottom.png
  0top.png, 1north.png, 2east.png, 3south.png, 4west.png by Greg Zaal and Jarod Guest releasded under CC0
+
+Files: factory.music
+Copyright: CrystalDaEevee and Dernis
+License: CC-BY-SA 4.0
+
+Files:
+ 0bottom.png
+ 0top.png
+ 1north.png
+ 2east.png
+ 3south.png
+ 4west.png
+Copyright: Greg Zaal and Jarod Guest
+License: CC0
+
+Files: rain.ogg
+Copyright: made for Minkowski Kart by tools/generate_sfx.py (script written by Claude, an AI model of Anthropic)
+License: to be stated by the owner
+Comment: Computed sound, no recording. It replaced a sound of unknown origin.

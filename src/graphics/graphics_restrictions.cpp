@@ -242,6 +242,10 @@ public:
             return;
         }
 
+        // There is no version at all with Vulkan (see CentralVideoSettings)
+        if (driver_version.empty() && card_name.empty())
+            return;
+
         Log::warn("Graphics", "Can not find version for '%s' '%s' - ignored.",
             driver_version.c_str(), card_name.c_str());
 

@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <!-- Generated with script from SVN rev 17016 -->
-<track  name           = "Volcan Island"
+<track  name           = "Volcano Island"
         version        = "7"
-        groups         = "standard"
+        groups         = "standard minkowski"
         designer       = "Fabio Ponzi"
         music          = "jumping_to_the_stars_remake.music"
         screenshot     = "screenshot.png"

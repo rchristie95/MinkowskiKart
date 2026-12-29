@@ -50,6 +50,7 @@
 #include "tracks/track.hpp"
 #include "utils/constants.hpp"
 #include "utils/log.hpp"
+#include "utils/test_env.hpp"
 #include "utils/vs.hpp"
 
 #include <line2d.h>
@@ -64,6 +65,10 @@
 #include <ctime>
 #include <cstdio>
 #include <iostream>
+
+/** After this time (in seconds) a power-up is used even if the situation isn't
+ *  good for it. */
+static const float MAX_HOLD_TIME = 15.0f;
 
 SkiddingAI::SkiddingAI(AbstractKart *kart)
                    : AIBaseLapController(kart)
@@ -167,6 +172,8 @@ SkiddingAI::~SkiddingAI()
 void SkiddingAI::reset()
 {
     m_time_since_last_shot       = 0.0f;
+    m_held_powerup               = PowerupManager::POWERUP_NOTHING;
+    m_time_powerup_held          = 0.0f;
     m_start_kart_crash_direction = 0;
     m_start_delay                = -1;
     m_time_since_stuck           = 0.0f;
@@ -363,9 +370,9 @@ void SkiddingAI::update(int ticks)
     // fixed cadence, so debug-granted items (see MK_GIVE_POWERUP) are
     // actually launched and their flight / effect can be observed.
     // Larger values are the time between two uses in seconds.
-    static const bool debug_ai_fire = getenv("MK_AI_FIRE") != NULL;
+    static const bool debug_ai_fire = testEnv("MK_AI_FIRE") != NULL;
     static const double debug_ai_period = debug_ai_fire ?
-        std::max(1.5, atof(getenv("MK_AI_FIRE"))) : 1.5;
+        std::max(1.5, atof(testEnv("MK_AI_FIRE"))) : 1.5;
     if (debug_ai_fire && !m_world->isStartPhase() &&
         m_kart->getPowerup()->getType() != PowerupManager::POWERUP_NOTHING &&
         std::fmod(m_world->getTime(), debug_ai_period) < dt)
@@ -1289,7 +1296,6 @@ void SkiddingAI::evaluateItems(const ItemState *item, Vec3 kart_aim_direction,
  *  non-random strategies), but two levels may share a strategy for a given item.
  *  \param dt Time step size.
  *  STATE: shield on -> avoid usage of offensive items (with certain tolerance)
- *  STATE: Swatter on -> avoid usage of shield
  */
 void SkiddingAI::handleItems(const float dt, const Vec3 *aim_point, int last_node, int item_skill)
 {
@@ -1302,8 +1308,17 @@ void SkiddingAI::handleItems(const float dt, const Vec3 *aim_point, int last_nod
     }
     if(m_kart->getKartAnimation() ||
         m_kart->getPowerup()->getType() == PowerupManager::POWERUP_NOTHING )
+    {
+        m_held_powerup = PowerupManager::POWERUP_NOTHING;
         return;
+    }
 
+    if (m_held_powerup != m_kart->getPowerup()->getType())
+    {
+        m_held_powerup = m_kart->getPowerup()->getType();
+        m_time_powerup_held = 0.0f;
+    }
+    m_time_powerup_held += dt;
     m_time_since_last_shot += dt;
    
     //time since last shot is meant to avoid using the same item
@@ -1405,7 +1420,7 @@ void SkiddingAI::handleItems(const float dt, const Vec3 *aim_point, int last_nod
     {
     case PowerupManager::POWERUP_WARP_BUBBLE:
         {
-            handleBubblegum(item_skill, items_to_collect, items_to_avoid);
+            handleWarpBubble(item_skill, items_to_collect, items_to_avoid);
             break;
         } // POWERUP_WARP_BUBBLE
           
@@ -1470,9 +1485,15 @@ void SkiddingAI::handleItems(const float dt, const Vec3 *aim_point, int last_nod
 
     case PowerupManager::POWERUP_TIME_DILATION:
         {
-        // Wait one second more than a previous parachute
-        if(m_time_since_last_shot > m_kart->getKartProperties()->getTimeDilationDurationOther() + 1.0f)
-            m_controls->setFire(true);
+        // Wait one second more than a previous wave
+        if(m_time_since_last_shot <= m_kart->getKartProperties()->getTimeDilationDurationOther() + 1.0f)
+            break;
+        // The wave is strongest close to this kart, so wait for somebody. If
+        // nobody comes, another power-up will be more useful.
+        const float WAVE_DISTANCE = 40.0f;
+        m_controls->setFire(m_distance_ahead < WAVE_DISTANCE ||
+                            m_distance_behind < WAVE_DISTANCE ||
+                            m_time_powerup_held > MAX_HOLD_TIME);
         break;
         }// POWERUP_TIME_DILATION
 
@@ -1486,36 +1507,34 @@ void SkiddingAI::handleItems(const float dt, const Vec3 *aim_point, int last_nod
             // hit again before the previous effect becomes obvious.
             if(m_time_since_last_shot < 3.0f) break;
 
-            // This powerup always hits the kart in first position, so it is
-            // useless for the leader, and wasted on a leader that can't be
-            // affected, has finished or is already being kicked around.
-            const AbstractKart *leader = m_world->getKartAtPosition(1);
-            if(!leader || leader == m_kart || leader->isGhostKart() ||
-                leader->isEliminated() || leader->isInvulnerable()  ||
-                leader->hasFinishedRace())
-                break;
-            m_controls->setFire(leader->getAttachment()->getType() !=
+            // This powerup hits the first kart, or the next one if this kart is
+            // first. It is wasted on somebody who is already being kicked around.
+            const AbstractKart *target =
+                Powerup::getMaxwellBoltzmannTarget(m_kart);
+            m_controls->setFire(target && target->getAttachment()->getType() !=
                                 Attachment::ATTACH_MAXWELL_BOLTZMANN);
             break;
         }   // POWERUP_MAXWELL_BOLTZMANN
 
     case PowerupManager::POWERUP_ANTI_KARTICLE:
         {
-             // If the kart has a shield, do not break it by firing a weapon.
-            if(m_kart->getShieldTime() > min_bubble_time)
+            // If the kart has a shield, do not break it by firing a weapon.
+            if((m_kart->getShieldTime() > min_bubble_time) && (stk_config->m_shield_restrict_weapons == true))
                 break;
 
-            handleSwatter(item_skill);
+            handleAntiKarticle(item_skill);
             break;
         } // POWERUP_ANTI_KARTICLE
     case PowerupManager::POWERUP_WORMHOLE:
         // If the kart has a shield, do not break it by firing a weapon.
         if((m_kart->getShieldTime() > min_bubble_time) && (stk_config->m_shield_restrict_weapons == true))
             break;
-        // Perhaps some more sophisticated algorithm might be useful.
-        // For now: fire if there is a kart ahead (which means that
-        // this kart is certainly not the first kart)
-        m_controls->setFire(m_kart_ahead != NULL);
+        // Fire if there is a kart ahead (which means that this kart is certainly
+        // not the first kart). On a straight this kart can easily drive into the
+        // mouth ahead of it. Don't wait for ever on a winding track.
+        m_controls->setFire(m_kart_ahead != NULL &&
+            (isOnStraight(m_ai_properties->m_straight_length_for_zipper) ||
+             m_time_powerup_held > MAX_HOLD_TIME));
         break;
     default:
         Log::error(getControllerName().c_str(),
@@ -1528,83 +1547,52 @@ void SkiddingAI::handleItems(const float dt, const Vec3 *aim_point, int last_nod
 
 
 //-----------------------------------------------------------------------------
-/** Handle bubblegum depending on the chosen strategy
- * Level 2 : Use the shield immediately after a wait time
- * Level 3 : Use the shield against flyables except asteroids. Use the shield against bad attachments
- *           and plunger. Use the bubble gum against an enemy close behind, except if holding a Swatter.
- * Level 4 : Level 3, and protect against asteroids too, and use before hitting gum/banana
- * Level 5 : Level 4, and use before hitting item box, and let plunger hit
+/** Handle the warp bubble depending on the chosen strategy. It is always a shield,
+ *  which also makes this kart faster.
+ * Level 2 : Use it immediately after a wait time
+ * Level 3 : Use it against projectiles except asteroids, against bad attachments
+ *           and while dazzled by a photon. Without any danger, use it to get
+ *           faster on a straight.
+ * Level 4 : Level 3, and protect against asteroids too, and use before hitting a
+ *           bad item
+ * Level 5 : Level 4, and use before hitting item box, and let a photon hit
  *                   (can use the shield after), and use against bomb only when the timer ends
  *  \param item_skill The skill with which to use the item
  *  \param items_to_collect The list of close good items
  *  \param items_to_avoid The list of close bad items
  */
-void SkiddingAI::handleBubblegum(int item_skill,
-                                 const std::vector<const ItemState *> &items_to_collect,
-                                 const std::vector<const ItemState *> &items_to_avoid)
+void SkiddingAI::handleWarpBubble(int item_skill,
+                                  const std::vector<const ItemState *> &items_to_collect,
+                                  const std::vector<const ItemState *> &items_to_avoid)
 {
-    float shield_radius = m_ai_properties->m_shield_incoming_radius;
-
-    int projectile_types[4]; //[3] wormhole, [2] asteroid, [1] photon, [0] black hole
-    projectile_types[0] = ProjectileManager::get()->getNearbyProjectileCount(m_kart, shield_radius, PowerupManager::POWERUP_BLACK_HOLE);
-    projectile_types[1] = ProjectileManager::get()->getNearbyProjectileCount(m_kart, shield_radius, PowerupManager::POWERUP_PHOTON);
-    projectile_types[2] = ProjectileManager::get()->getNearbyProjectileCount(m_kart, shield_radius, PowerupManager::POWERUP_ASTEROID);
-    projectile_types[3] = ProjectileManager::get()->getNearbyProjectileCount(m_kart, shield_radius, PowerupManager::POWERUP_WORMHOLE);
-   
-    bool projectile_is_close = false;
-    projectile_is_close = ProjectileManager::get()->projectileIsClose(m_kart, shield_radius);
-
     Attachment::AttachmentType type = m_kart->getAttachment()->getType();
-    
+
     if((item_skill == 2) && (m_time_since_last_shot > 2.0f))
     {
         m_controls->setFire(true);
         m_controls->setLookBack(false);
         return;
     }
-    
-    // Check if a flyable (asteroid, ...) is close. If so, use bubblegum
-    // as shield
-    if(item_skill == 3) // don't protect against asteroids
+
+    // Check if a dangerous projectile of somebody else is close. A wormhole does
+    // no harm.
+    if (item_skill >= 3 && !m_kart->isShielded())
     {
-       if( !m_kart->isShielded() && projectile_is_close
-          && projectile_types[2] == 0)
-       {
-          //don't discard Swatter against plunger
-          if( projectile_types[1] == 0
-             || (projectile_types[1] >= 1 && type != Attachment::ATTACH_ANTI_KARTICLE))
-          {
-             m_controls->setFire(true);
-             m_controls->setLookBack(false);
-             return;
-          }
-       }
-    }
-    else if(item_skill == 4)
-    {
-       if( !m_kart->isShielded() && projectile_is_close)
-       {
-          //don't discard Swatter against plunger
-          if( projectile_types[1] == 0
-             || (projectile_types[1] >= 1 && type != Attachment::ATTACH_ANTI_KARTICLE))
-          {
-             m_controls->setFire(true);
-             m_controls->setLookBack(false);
-             return;
-          }
-       }
-    }
-    else if (item_skill == 5) //don't protect against plungers alone
-    {
-       if( !m_kart->isShielded() && projectile_is_close)
-       {
-          if (projectile_types[0] >=1 || projectile_types[2] >=1 || projectile_types[3] >=1 )
-          {
-             m_controls->setFire(true);
-             m_controls->setLookBack(false);
-             return;
-          }
-       }
+        const float shield_radius = m_ai_properties->m_shield_incoming_radius;
+        auto is_close = [&](PowerupManager::PowerupType projectile)
+        {
+            return ProjectileManager::get()->getNearbyProjectileCount(m_kart,
+                shield_radius, projectile, /*exclude_owned*/true) > 0;
+        };
+        if (is_close(PowerupManager::POWERUP_BLACK_HOLE)                      ||
+            is_close(PowerupManager::POWERUP_ANTI_KARTICLE)                   ||
+            (item_skill >= 4 && is_close(PowerupManager::POWERUP_ASTEROID))   ||
+            (item_skill <= 4 && is_close(PowerupManager::POWERUP_PHOTON)))
+        {
+            m_controls->setFire(true);
+            m_controls->setLookBack(false);
+            return;
+        }
     }
 
     // Use shield to remove bad attachments
@@ -1669,39 +1657,26 @@ void SkiddingAI::handleBubblegum(int item_skill,
        }
     }
       
-    // Avoid dropping all bubble gums one after another
-    if( m_time_since_last_shot < 2.0f) return;
-
-    // Use bubblegum if the next kart  behind is 'close'
-    // and straight behind
-
-    bool straight_behind = false;
-    if (m_kart_behind)
-    {
-        Vec3 behind_lc = m_kart->getTrans().inverse()
-            (m_kart_behind->getXYZ());
-        const float abs_angle =
-            atan2f(fabsf(behind_lc.x()), fabsf(behind_lc.z()));
-        if (abs_angle < 0.2f) straight_behind = true;
-    }
-
-    if(m_distance_behind < 8.0f && straight_behind &&
-       (!m_item_manager->areItemsSwitched() || item_skill < 4))
+    // Nothing had to be blocked for some time, so use it to get faster, but not
+    // before a curve
+    const float BOOST_AFTER = 8.0f;
+    if (item_skill >= 3 && !m_kart->isShielded() &&
+        m_time_powerup_held > BOOST_AFTER && m_kart->getSpeed() > 1.0f &&
+        !m_controls->getBrake() &&
+        isOnStraight(m_ai_properties->m_straight_length_for_zipper))
     {
         m_controls->setFire(true);
-        m_controls->setLookBack(true);
-        return;
+        m_controls->setLookBack(false);
     }
-    return;
-} //handleBubblegum
+}   // handleWarpBubble
 
 //-----------------------------------------------------------------------------
 /** Handle asteroid depending on the chosen strategy
  * Level 2 : Use the asteroid against any close vulnerable enemy, with priority to those ahead and close,
  *           check if the enemy is roughly ahead.
  * Level 3 : Level 2 and don't fire on slower karts
- * Level 4 : Level 3 and fire if the kart has a Swatter which may hit us
- * Level 5 : Level 4 and don't fire on a shielded kart if we're just behind (gum)
+ * Level 4 : Same as level 3
+ * Level 5 : Level 4 and don't fire on a shielded kart if we're just behind
  *  \param item_skill The skill with which to use the item
  */
 void SkiddingAI::handleAsteroid(int item_skill)
@@ -1715,7 +1690,7 @@ void SkiddingAI::handleAsteroid(int item_skill)
     bool kart_ahead_is_close = m_kart_ahead && m_distance_ahead < 20.0f &&
         Asteroid::canReach(m_kart, m_kart_ahead);
 
-    bool kart_ahead_has_gum = false;
+    bool kart_ahead_has_shield = false;
 
     bool straight_ahead = false;
     bool rather_ahead = false;//used to not fire in big curves
@@ -1723,7 +1698,7 @@ void SkiddingAI::handleAsteroid(int item_skill)
 
     if (m_kart_ahead)
     {
-        kart_ahead_has_gum = (m_kart_ahead->getAttachment()->getType()
+        kart_ahead_has_shield = (m_kart_ahead->getAttachment()->getType()
                                  == Attachment::ATTACH_WARP_BUBBLE);
 
         Vec3 ahead_lc = m_kart->getTrans().inverse()
@@ -1780,38 +1755,8 @@ void SkiddingAI::handleAsteroid(int item_skill)
         else                    fire_ahead += 25.0f;
     }
 
-    //Try to take out a kart which has a Swatter in priority
-    if (item_skill>=4)
-    {
-        bool kart_behind_has_Swatter = false;
-        if (m_kart_behind)
-        {
-            kart_behind_has_Swatter = (m_kart_behind->getAttachment()->getType()
-                                       == Attachment::ATTACH_ANTI_KARTICLE);
-        }
-
-        bool kart_ahead_has_Swatter = false;
-        if (m_kart_ahead)
-        {
-            kart_ahead_has_Swatter = (m_kart_ahead->getAttachment()->getType()
-                                      == Attachment::ATTACH_ANTI_KARTICLE);
-        }
-
-        //If it is slower, the Swatter is more dangerous
-        if (kart_ahead_has_Swatter)
-        {
-            if (kart_ahead_is_slow) fire_ahead += 75.0f;
-            else                    fire_ahead += 15.0f;
-        }
-        //If it is slower, we can wait for it to get faster and closer before firing
-        if (kart_behind_has_Swatter)
-        {
-            if (!kart_behind_is_slow) fire_behind += 25.0f;
-        }
-    }
-
-    //Don't fire on a kart straight ahead with a bubblegum shield
-    if (item_skill == 5 && kart_ahead_has_gum && straight_ahead)
+    //Don't fire on a kart straight ahead with a shield
+    if (item_skill == 5 && kart_ahead_has_shield && straight_ahead)
     {
         fire_ahead -= 100.0f;
     }
@@ -1859,62 +1804,40 @@ void SkiddingAI::handleBlackHole(int item_skill)
 } //handleBlackHole
 
 //-----------------------------------------------------------------------------
-/** Handle the Swatter depending on the chosen strategy
- * Level 2 : Use the Swatter immediately after a wait time
- * Level 3 : Use the Swatter when enemies are close
- * Level 4 : Level 3 and use the Swatter to remove bad attachments
- * Level 5 : Level 4 and use against bomb only when the timer ends
+/** Handle the anti-karticle depending on the chosen strategy. It drives backwards
+ *  from this kart and steers like its mirror image, so it only hits karts which are
+ *  not far behind.
+ * Level 2 : Use it immediately after a wait time
+ * Level 3 : Use it if the next kart is close behind, and as the first kart also if
+ *           it is further away
+ * Level 4 : Same as level 3
+ * Level 5 : Same as level 3
  *  \param item_skill The skill with which to use the item
  */
-void SkiddingAI::handleSwatter(int item_skill)
+void SkiddingAI::handleAntiKarticle(int item_skill)
 {
-    Attachment::AttachmentType type = m_kart->getAttachment()->getType();
-    
-    if((item_skill == 2) && (m_time_since_last_shot > 2.0f))
-    {
-        m_controls->setFire(true);
-        return;
-    }
-    
-    // Use Swatter to remove bad attachments
-    if((item_skill == 4) || (item_skill == 5))
-    {
-        if( (type == Attachment::ATTACH_BOMB
-             && item_skill == 4)
-             || type == Attachment::ATTACH_TIME_DILATION
-             || type == Attachment::ATTACH_MAXWELL_BOLTZMANN )
-        {
-            m_controls->setFire(true);
-            m_controls->setLookBack(false);
-            return;
-        }
-        //if it is a bomb, wait : we may pass it to another kart before the timer runs out
-        if (item_skill == 5 && type == Attachment::ATTACH_BOMB)
-        {
-            if (m_kart->getAttachment()->getTicksLeft() > stk_config->time2Ticks(3))
-            {
-                m_controls->setFire(true);
-                m_controls->setLookBack(false);
-                return;
-            }
-        }
-    }
-     // Squared distance for which the Swatter works
-     float d2 = m_kart->getKartProperties()->getAntiKarticleDistance();
+    const float MIN_DISTANCE   = 5.0f;
+    const float MAX_DISTANCE   = 30.0f;
+    const float FIRST_DISTANCE = 60.0f;
 
-     // Fire if the closest kart ahead or to the back is not already
-     // squashed and close enough.
-     // FIXME: this can be improved on, since more than one kart might
-     //        be hit, and a kart ahead might not be at an angle at
-     //        which the glove can be used.
-     if(  ( m_kart_ahead && !m_kart_ahead->isSquashed()      &&
-             (m_kart_ahead->getXYZ()-m_kart->getXYZ()).length2()<d2 &&
-             m_kart_ahead->getSpeed() < m_kart->getSpeed()     ) ||
-          ( m_kart_behind && !m_kart_behind->isSquashed() &&
-             (m_kart_behind->getXYZ()-m_kart->getXYZ()).length2()<d2) )
-             m_controls->setFire(true);
-     return;
-} //handleSwatter
+    // Leave some time between two uses
+    if (m_time_since_last_shot < 2.0f) return;
+
+    if (item_skill >= 3)
+    {
+        if (!m_kart_behind || m_kart_behind->isInvulnerable()) return;
+        const Vec3 behind_lc =
+            m_kart->getTrans().inverse()(m_kart_behind->getXYZ());
+        const float distance = behind_lc.length();
+        const float angle = atan2f(fabsf(behind_lc.x()), -behind_lc.z());
+        const float max_distance =
+            m_kart->getPosition() == 1 ? FIRST_DISTANCE : MAX_DISTANCE;
+        if (distance < MIN_DISTANCE || distance > max_distance || angle > 0.5f)
+            return;
+    }
+    m_controls->setFire(true);
+    m_controls->setLookBack(false);
+}   // handleAntiKarticle
 
 //-----------------------------------------------------------------------------
 /** Handle switch depending on the chosen strategy
@@ -2527,9 +2450,6 @@ void SkiddingAI::handleNitroAndZipper(float max_safe_speed)
         }
     }
 
-    // TODO : if a kart behind and reasonably close goes faster
-    //        and it has a Swatter, use nitro to try and dodge the Swatter.
-   
     // Don't use nitro if building an energy reserve
     if (m_kart->getEnergy() <= energy_reserve)
     {
@@ -2561,21 +2481,28 @@ void SkiddingAI::handleNitroAndZipper(float max_safe_speed)
         && item_skill >= 2 && m_kart->getSpeed()>1.0f &&
         m_kart->getSpeedIncreaseTicksLeft(MaxSpeed::MS_INCREASE_ZIPPER)<=0)
     {
-        DriveNode::DirectionType dir;
-        unsigned int last;
-        const DriveNode* dn = DriveGraph::get()->getNode(m_track_node);
-        dn->getDirectionData(m_successor_index[m_track_node], &dir, &last);
-        if(dir==DriveNode::DIR_STRAIGHT)
-        {
-            float diff = DriveGraph::get()->getDistanceFromStart(last)
-                       - DriveGraph::get()->getDistanceFromStart(m_track_node);
-            if(diff<0) diff += Track::getCurrentTrack()->getTrackLength();
-            if(diff>m_ai_properties->m_straight_length_for_zipper)
-                m_controls->setFire(true);
-        }
-
+        if (isOnStraight(m_ai_properties->m_straight_length_for_zipper))
+            m_controls->setFire(true);
     }
 }   // handleNitroAndZipper
+
+//-----------------------------------------------------------------------------
+/** Returns true if the track goes straight on from here.
+ *  \param min_length For at least this distance.
+ */
+bool SkiddingAI::isOnStraight(float min_length) const
+{
+    DriveNode::DirectionType dir;
+    unsigned int last;
+    const DriveNode* dn = DriveGraph::get()->getNode(m_track_node);
+    dn->getDirectionData(m_successor_index[m_track_node], &dir, &last);
+    if (dir != DriveNode::DIR_STRAIGHT)
+        return false;
+    float diff = DriveGraph::get()->getDistanceFromStart(last)
+               - DriveGraph::get()->getDistanceFromStart(m_track_node);
+    if (diff < 0) diff += Track::getCurrentTrack()->getTrackLength();
+    return diff > min_length;
+}   // isOnStraight
 
 //-----------------------------------------------------------------------------
 /** Returns the AI skill value used by the kart

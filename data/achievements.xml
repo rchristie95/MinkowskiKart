@@ -138,10 +138,10 @@
         egg-hunt-finished-all    
         -->
 <achievements version="1">
-    <achievement id="1" name="Christoffel Columbus" description="Play every official track at least once." >
+    <achievement id="1" name="Grand Tour of Spacetime" description="Finish a race on every official track." >
         <goal type="race-finished-all" value="1"/>
     </achievement>
-    <achievement id="2" name="Strike!" description="Hit 10 karts with a black hole.">
+    <achievement id="2" name="Event Horizon" description="Hit 10 karts with a black hole.">
         <goal type="black-hole-hit" value="10"/>
     </achievement>
     <achievement id="3" name="Arch Enemy" description="Hit the same kart at least 5 times in one race.">
@@ -164,15 +164,50 @@
     <achievement id="8" name="Unstoppable" description="Win 5 single races in a row against at least 3 AIs. Beware, restarting a race counts as a loss.">
         <goal type="cons-won-races" value="5"/>
     </achievement>
-    <achievement id="9" name="Compactification Catcher" description="Hit at least 5 compactifications in one race.">
+    <achievement id="9" name="Extra Dimensions" description="Drive into at least 5 Calabi-Yau manifolds in one race.">
         <goal type="compactification-1race" value="5"/>
     </achievement>
     <achievement id="10" name="It's secret" description="Really ... a secret." secret="yes">
     </achievement>
-    <achievement id="11" name="Mosquito Hunter" description="Take your opponents for mosquitos! With the Anti-Karticle, squash them at least 5 times in a race.">
-        <goal type="anti-karticle-hit-1race" value="5"/>
+    <achievement id="11" name="Annihilation" description="Hit karts with your anti-karticles at least 3 times in one race.">
+        <goal type="anti-karticle-hit-1race" value="3"/>
     </achievement>
-    <achievement id="12" name="Beyond Luck" description="Win 10 single races in a row in Expert or SuperTux against at least 5 AIs. Beware, restarting a race counts as a loss.">
+    <achievement id="12" name="Beyond Luck" description="Win 10 single races in a row in Expert or Savant against at least 5 AIs. Beware, restarting a race counts as a loss.">
         <goal type="cons-won-races-hard" value="10"/>
+    </achievement>
+    <!-- Counters for the relativistic features:
+
+        asteroid-hit // karts hit by the impact of an asteroid of the player
+        photon-hit // karts dazzled by a photon of the player
+        wormhole-traversal // through the wormhole of anybody
+        max-spin-hit // karts in a black hole with more than 90% of the highest spin
+        near-light-speed // races in which 90% of the speed of light was reached
+        time-dilation-hit // karts reached by a time dilation wave of the player
+        shield-absorbed // hits that a warp bubble of the player absorbed
+        mobius-finished // finished races on the track mobius_track
+        -->
+    <achievement id="13" name="Extinction Event" description="Hit 20 karts with asteroids.">
+        <goal type="asteroid-hit" value="20"/>
+    </achievement>
+    <achievement id="14" name="Photoelectric Effect" description="Dazzle 25 karts with photons.">
+        <goal type="photon-hit" value="25"/>
+    </achievement>
+    <achievement id="15" name="Shortcut Through Spacetime" description="Drive through 15 wormholes.">
+        <goal type="wormhole-traversal" value="15"/>
+    </achievement>
+    <achievement id="16" name="Extremal" description="Catch 3 karts with black holes that have almost the highest spin.">
+        <goal type="max-spin-hit" value="3"/>
+    </achievement>
+    <achievement id="17" name="Almost as Fast as Light" description="Reach 90 percent of the speed of light in 10 races.">
+        <goal type="near-light-speed" value="10"/>
+    </achievement>
+    <achievement id="18" name="Slow Motion" description="Catch 30 karts with waves of time dilation.">
+        <goal type="time-dilation-hit" value="30"/>
+    </achievement>
+    <achievement id="19" name="Flat Space" description="Let your warp bubbles absorb 10 hits.">
+        <goal type="shield-absorbed" value="10"/>
+    </achievement>
+    <achievement id="20" name="One-sided" description="Finish 3 races on Möbius Trip.">
+        <goal type="mobius-finished" value="3"/>
     </achievement>
 </achievements>

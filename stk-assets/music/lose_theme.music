@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
 <music title    = "Lose Theme"
        composer = "Weirwood"
+       gain     = "0.92"
        file     = "lose_theme.ogg" />
 

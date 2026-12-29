@@ -347,35 +347,15 @@ void PlayerManager::enforceCurrentPlayer()
 
 // ----------------------------------------------------------------------------
 /** Called when no player profiles exists. It creates two players: one
- *  guest player, and one non-guest player for which it tries to guess a
- *  name based on environment variables.
+ *  guest player, and one non-guest player. The name of the user account of
+ *  the system is not used, since other players see this name.
  */
 void PlayerManager::addDefaultPlayer()
 {
-    core::stringw username = "Player";
-
-#ifndef MOBILE_STK
-    // For mobile stk always use the name Player as in iOS the following
-    // getenv return "mobile" for some reason
-#if defined(WIN32)
-    std::vector<wchar_t> env;
-    // An environment variable has a maximum size limit of 32,767 characters
-    env.resize(32767, 0);
-    DWORD length = GetEnvironmentVariable(L"USERNAME", env.data(), 32767);
-    if (length != 0)
-        username = env.data();
-#else
-    if (getenv("USER") != NULL)          // Linux, Macs
-        username = getenv("USER");
-    else if (getenv("LOGNAME") != NULL)  // Linux, Macs
-        username = getenv("LOGNAME");
-#endif
-#endif
-
     // Set the name as the default name, but don't mark it as 'default'
     // yet, since not having a default player forces the player selection
     // screen to be shown.
-    m_all_players.push_back(new Online::OnlinePlayerProfile(username));
+    m_all_players.push_back(new Online::OnlinePlayerProfile("Player"));
 
 }   // addDefaultPlayer
 
