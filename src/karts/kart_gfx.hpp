@@ -108,6 +108,9 @@ private:
     /** The surface for which m_dust was last looked up. */
     const Material     *m_dust_material = nullptr;
 
+    /** If the ground was wet then. */
+    bool                m_dust_wet = false;
+
     /** Where the kart was when the dust was last updated. */
     Vec3                m_dust_position;
 

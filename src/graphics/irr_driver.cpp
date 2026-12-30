@@ -115,6 +115,7 @@
 
 #ifndef SERVER_ONLY
 #include <ge_main.hpp>
+#include <ge_material_manager.hpp>
 #include <ge_vulkan_driver.hpp>
 #include <ge_vulkan_texture_descriptor.hpp>
 #include <SDL_stdinc.h>
@@ -2031,6 +2032,16 @@ void IrrDriver::setAmbientLight(const video::SColorf &light)
     m_renderer->setAmbientLight(light);
 #endif
 }   // setAmbientLight
+
+// --------------------------------------------------------------------------------------------
+/** Call setAmbientLight afterwards, which takes the light of the sky into account. */
+void IrrDriver::setSkyBrightness(float brightness)
+{
+    m_sky_brightness = brightness;
+#ifndef SERVER_ONLY
+    GE::GEMaterialManager::setSkyBrightness(brightness);
+#endif
+}   // setSkyBrightness
 
 // --------------------------------------------------------------------------------------------
 video::SColorf IrrDriver::getAmbientLight() const

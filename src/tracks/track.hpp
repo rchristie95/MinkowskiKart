@@ -53,6 +53,7 @@ using namespace irr;
 
 #include "LinearMath/btTransform.h"
 
+#include "tracks/light_region.hpp"
 #include "utils/aligned_array.hpp"
 #include "utils/log.hpp"
 #include "utils/random_generator.hpp"
@@ -308,12 +309,20 @@ private:
     /** Particles emitted from the sky (wheather) */
     ParticleKind*            m_sky_particles;
 
+    /** They fall in a square with this side, around a point which is this far in
+     *  front of the kart. */
+    float                    m_sky_particles_area;
+    float                    m_sky_particles_ahead;
+
     /** Use a special built-in wheather */
     bool                     m_weather_lightning;
     std::string              m_weather_sound;
 
     /** If it rains, so that the ground is wet. */
     bool                     m_rain;
+
+    /** Parts of the track with another light and weather. */
+    std::vector<LightRegion> m_light_regions;
 
     /** A simple class to keep information about a track mode. */
     class TrackMode
@@ -654,9 +663,22 @@ public:
     // ------------------------------------------------------------------------
     const std::string& getWeatherSound() {return m_weather_sound;}
     // ------------------------------------------------------------------------
+    /** If it rains anywhere on this track. */
     bool isRaining() const                      { return m_rain; }
     // ------------------------------------------------------------------------
+    bool isRaining(const Vec3& position) const;
+    // ------------------------------------------------------------------------
+    bool hasLightRegions() const           { return !m_light_regions.empty(); }
+    // ------------------------------------------------------------------------
+    TrackLight getLight(const core::vector3df& position) const;
+    // ------------------------------------------------------------------------
+    void applyLight(const core::vector3df& camera_position);
+    // ------------------------------------------------------------------------
     ParticleKind* getSkyParticles         () { return m_sky_particles; }
+    // ------------------------------------------------------------------------
+    float getSkyParticlesArea() const          { return m_sky_particles_area; }
+    // ------------------------------------------------------------------------
+    float getSkyParticlesAhead() const        { return m_sky_particles_ahead; }
     // ------------------------------------------------------------------------
     /** Override track fog value to force disabled */
     void forceFogDisabled(bool v) { m_force_disable_fog = v; }

@@ -34,6 +34,7 @@ GrassConstants g_grass_constants =
                   0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1 } };
 
 float g_wetness = 0.0f;
+float g_sky_brightness = 1.0f;
 
 std::unordered_map<std::string, std::shared_ptr<const GEMaterial> > g_mat_map;
 
@@ -303,6 +304,18 @@ float GEMaterialManager::getWetness()
 {
     return g_wetness;
 }   // getWetness
+
+// ----------------------------------------------------------------------------
+void GEMaterialManager::setSkyBrightness(float brightness)
+{
+    g_sky_brightness = brightness;
+}   // setSkyBrightness
+
+// ----------------------------------------------------------------------------
+float GEMaterialManager::getSkyBrightness()
+{
+    return g_sky_brightness;
+}   // getSkyBrightness
 
 // ----------------------------------------------------------------------------
 irr::video::E_MATERIAL_TYPE

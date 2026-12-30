@@ -18,13 +18,17 @@
 
 #include "audio/sfx_base.hpp"
 #include "audio/sfx_manager.hpp"
+#include "graphics/camera/camera.hpp"
 #include "graphics/flash_scale.hpp"
 #include "graphics/weather.hpp"
 #include "modes/world.hpp"
 #include "tracks/track.hpp"
 #include "utils/random_generator.hpp"
 
+#include <ICameraSceneNode.h>
+
 #include <algorithm>
+#include <cmath>
 
 
 /**  The weather manager stores information about the weather.
@@ -34,6 +38,7 @@ Weather::Weather()
     m_thunder_sound = NULL;
     m_weather_sound = NULL;
     m_lightning = 0.0f;
+    m_volume = 1.0f;
     
     if (Track::getCurrentTrack()->getWeatherLightning())
     {
@@ -65,6 +70,7 @@ Weather::~Weather()
 
 void Weather::update(float dt)
 {
+    updateVolume();
     if (!Track::getCurrentTrack()->getWeatherLightning())
         return;
         
@@ -92,6 +98,27 @@ void Weather::update(float dt)
         m_lightning -= dt;
     }
 }   // update
+
+// ----------------------------------------------------------------------------
+/** Rain is only heard where a camera is in it, see LightRegion. */
+void Weather::updateVolume()
+{
+#ifndef SERVER_ONLY
+    const Track* track = Track::getCurrentTrack();
+    if (!m_weather_sound || !track->hasLightRegions())
+        return;
+    float volume = 0.0f;
+    for (unsigned i = 0; i < Camera::getNumCameras(); i++)
+    {
+        volume = std::max(volume, track->getLight(Camera::getCamera(i)
+            ->getCameraSceneNode()->getPosition()).m_rain);
+    }
+    if (std::abs(volume - m_volume) < 0.02f && (volume > 0.0f || m_volume == 0.0f))
+        return;
+    m_volume = volume;
+    m_weather_sound->setVolume(volume);
+#endif
+}   // updateVolume
 
 // ----------------------------------------------------------------------------
 

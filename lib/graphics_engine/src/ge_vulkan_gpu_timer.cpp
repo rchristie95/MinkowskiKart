@@ -188,7 +188,8 @@ void GEVulkanGPUTimer::logTimes()
     snprintf(buf, sizeof(buf), "longest %.2f, frames %u", m_log_longest,
         m_log_frames);
     line += buf;
-    os::Printer::log("GPU times in ms", line.c_str());
+    // IrrDriver leaves out what is less important than a warning
+    os::Printer::log("GPU times in ms", line.c_str(), ELL_WARNING);
 
     m_log_sum.fill(0.0);
     m_log_longest = 0.0f;

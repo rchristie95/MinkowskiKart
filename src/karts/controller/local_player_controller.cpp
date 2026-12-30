@@ -121,11 +121,13 @@ void LocalPlayerController::initParticleEmitter()
         UserConfigParams::m_particles_effects > 1 &&
         track->getSkyParticles() != NULL)
     {
-        track->getSkyParticles()->setBoxSizeXZ(150.0f, 150.0f);
+        track->getSkyParticles()->setBoxSizeXZ(track->getSkyParticlesArea(),
+                                                track->getSkyParticlesArea());
 
         m_sky_particles_emitter.reset(
             new ParticleEmitter(track->getSkyParticles(),
-                                core::vector3df(0.0f, 30.0f, 100.0f),
+                                core::vector3df(0.0f, 30.0f,
+                                                track->getSkyParticlesAhead()),
                                 m_kart->getNode(),
                                 true));
 
@@ -356,12 +358,13 @@ void LocalPlayerController::update(int ticks)
         if (m_sky_particles_emitter)
         {
             // Need to set it every frame to account for heading changes
+            const float ahead = Track::getCurrentTrack()->getSkyParticlesAhead();
             btTransform local_trans(btQuaternion(Vec3(0, 1, 0), 0),
-                Vec3(0, 30, 100));
+                Vec3(0, 30, ahead));
             if (camera->getMode() == Camera::CM_REVERSE)
             {
                 local_trans = btTransform (btQuaternion(Vec3(0, 1, 0),
-                    180.0 * DEGREE_TO_RAD), Vec3(0, 30, -100));
+                    180.0 * DEGREE_TO_RAD), Vec3(0, 30, -ahead));
             }
             setParticleEmitterPosition(local_trans);
         }

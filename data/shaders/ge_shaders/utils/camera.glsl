@@ -9,7 +9,7 @@ layout(std140, set = 1, binding = 0) uniform CameraBuffer
     vec4 m_viewport;
     vec2 m_screensize;
     float m_wetness;                // of the ground: 0 = dry, 1 = rain
-    float m_padding;
+    float m_sky_dimming;            // of the light of the sky box: 0 = none, 1 = dark
     // Relativistic visual parameters (match GEVulkanCameraUBO / buildRelativityUBOTail)
     vec4 m_relativity_params;       // [item_active, doppler_active, gamma, inv_gamma]
     vec4 m_relativity_beta;         // [bx, by, bz, c_light]

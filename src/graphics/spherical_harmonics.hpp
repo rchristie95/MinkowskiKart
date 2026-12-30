@@ -56,7 +56,8 @@ public:
     ~SphericalHarmonics();
     
     void setSky(const std::vector<irr::video::IImage *> &textures);
-    void setAmbientLight(const irr::video::SColor &ambient);
+    void setAmbientLight(const irr::video::SColor &ambient,
+                         float sky_brightness = 1.0f);
 
     inline const SHCoefficients* getCoefficients() const { return m_SH_coeff;  }
     

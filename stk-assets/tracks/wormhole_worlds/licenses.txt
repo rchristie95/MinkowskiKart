@@ -1,0 +1,17 @@
+Format: https://debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Wormhole track for Minkowski Kart
+
+Files: *
+Copyright: 2026 Robson Christie
+License: CC-BY-SA 4.0
+Comment: Made with BlenderConversionScripts/generate_wormhole_worlds.py, wormhole_mountains.py and wormhole_city.py
+
+Files: wormhole_worlds_m_*
+Copyright: Robson Christie; created with Meshy (https://www.meshy.ai)
+License: CC-BY 4.0, unless the Meshy plan of the owner gives him the rights (plan to be stated by the owner)
+Comment: Generated and textured with Meshy AI from descriptions in December 2026, changed by wormhole_models.py
+
+Files: wormhole_worlds_crowd.png wormhole_worlds_cat.spm wormhole_worlds_dancer.spm wormhole_worlds_koi.spm wormhole_worlds_koi2.spm
+Copyright: Robson Christie; created with Meshy (https://www.meshy.ai)
+License: CC-BY 4.0, unless the Meshy plan of the owner gives him the rights (plan to be stated by the owner)
+Comment: Pictures of two of these models, and three other models of Meshy AI (December 2026) turned into holograms by the scripts

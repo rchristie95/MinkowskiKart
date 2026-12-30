@@ -536,13 +536,16 @@ const ParticleKind* KartGFX::getDust(const Material *material)
 #ifndef SERVER_ONLY
     if (GUIEngine::isNoGraphics())
         return NULL;
-    if (material == m_dust_material)
+    const Track* track = Track::getCurrentTrack();
+    const bool wet_ground = track && track->isRaining(m_kart->getXYZ());
+    if (material == m_dust_material && wet_ground == m_dust_wet)
         return m_dust;
     m_dust_material = material;
+    m_dust_wet = wet_ground;
     m_dust = NULL;
 
     // Wet ground has no dust, the wheels throw up fine spray instead
-    if (Track::getCurrentTrack() && Track::getCurrentTrack()->isRaining())
+    if (wet_ground)
     {
         const std::string wet = StringUtils::toLowerCase(material->getTexFname());
         if (wet.find("ice") == std::string::npos &&

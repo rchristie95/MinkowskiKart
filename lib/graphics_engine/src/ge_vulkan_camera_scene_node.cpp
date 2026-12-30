@@ -90,14 +90,16 @@ void GEVulkanCameraSceneNode::render()
         m_ubo_data.m_screensize.UpperLeftCorner.X = vp.width;
         m_ubo_data.m_screensize.UpperLeftCorner.Y = vp.height;
         m_ubo_data.m_screensize.LowerRightCorner.X = GEMaterialManager::getWetness();
-        m_ubo_data.m_screensize.LowerRightCorner.Y = 0.0;
+        m_ubo_data.m_screensize.LowerRightCorner.Y =
+            1.0f - GEMaterialManager::getSkyBrightness();
     }
     else
     {
         m_ubo_data.m_screensize.UpperLeftCorner.X = vk->getRTTTexture()->getSize().Width;
         m_ubo_data.m_screensize.UpperLeftCorner.Y = vk->getRTTTexture()->getSize().Height;
         m_ubo_data.m_screensize.LowerRightCorner.X = GEMaterialManager::getWetness();
-        m_ubo_data.m_screensize.LowerRightCorner.Y = 0.0;
+        m_ubo_data.m_screensize.LowerRightCorner.Y =
+            1.0f - GEMaterialManager::getSkyBrightness();
     }
     projectWarpBubbles(m_ubo_data.m_view_matrix, m_ubo_data.m_projection_matrix,
         m_ubo_data.m_viewport, m_warp_bubbles.data(),

@@ -727,7 +727,8 @@ GLuint ShaderBasedRenderer::getDepthStencilTexture() const
 // ----------------------------------------------------------------------------
 void ShaderBasedRenderer::setAmbientLight(const video::SColorf &light)
 {
-    m_spherical_harmonics->setAmbientLight(light.toSColor());
+    m_spherical_harmonics->setAmbientLight(light.toSColor(),
+        irr_driver->getSkyBrightness());
 }
 
 // ----------------------------------------------------------------------------
@@ -772,6 +773,12 @@ void ShaderBasedRenderer::render(float dt, bool is_loading)
         camera->activate(!CVS->isDeferredEnabled());
         rg->preRenderCallback(camera);   // adjusts start referee
         irr_driver->getSceneManager()->setActiveCamera(camnode);
+        if (track->hasLightRegions())
+        {
+            track->applyLight(camnode->getPosition());
+            if (CVS->isARBUniformBufferObjectUsable())
+                uploadLightingData();
+        }
 
         computeMatrixesAndCameras(camnode, m_rtts->getWidth(), m_rtts->getHeight());
         if (CVS->isDeferredEnabled())

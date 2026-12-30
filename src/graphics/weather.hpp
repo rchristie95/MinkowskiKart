@@ -31,6 +31,10 @@ class Weather : public AbstractSingleton<Weather>
 
     SFXBase* m_thunder_sound;
     SFXBase* m_weather_sound;
+    /** Volume of m_weather_sound, if it doesn't rain everywhere. */
+    float m_volume;
+
+    void updateVolume();
 
 public:
              Weather();
