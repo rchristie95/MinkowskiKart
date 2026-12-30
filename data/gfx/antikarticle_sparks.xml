@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!-- A few blue sparks where the antikart of a slit appears. The big flash of
+     the power-up would fill the picture of the next kart in that slit. -->
+<particles emitter="sphere" radius="0.4">
+
+    <spreading angle="180"         />
+
+    <velocity  x="0.000"
+               y="0.0015"
+               z="0.000"           />
+
+    <material  file="nitro-particle.png" />
+
+    <!-- Amount of particles emitted per second (cut to 0 after the burst) -->
+    <rate      min="60"
+               max="90"           />
+
+    <!-- Minimal and maximal lifetime of a particle, in milliseconds. -->
+    <lifetime  min="250"
+               max="420"          />
+
+    <!-- They grow while they fade. -->
+    <size      min="0.35"
+               max="0.6"
+               x-increase-factor="1.6"
+               y-increase-factor="1.6"
+               />
+
+    <!-- Bright electric blue. -->
+    <color     min="50 100 150"
+               max="90 120 150"  />
+
+</particles>

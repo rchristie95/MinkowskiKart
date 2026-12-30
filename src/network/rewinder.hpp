@@ -39,7 +39,8 @@ enum RewinderName : char
     RN_WORMHOLE = 0x08,
     RN_PHYSICAL_OBJ = 0x09,
     RN_ANTI_KARTICLE = 0x0A,
-    RN_TIME_DILATION_WAVE = 0x0B
+    RN_TIME_DILATION_WAVE = 0x0B,
+    RN_SLIT_ANTI_KARTICLE = 0x0C
 };
 
 class Rewinder : public std::enable_shared_from_this<Rewinder>

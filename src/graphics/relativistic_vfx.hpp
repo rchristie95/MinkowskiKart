@@ -216,6 +216,7 @@ struct PairProductionVFX
     Vec3               axis;
     Vec3               normal;
     bool               flash_stopped;      // emission burst already cut off
+    bool               is_small;           // sparks instead of the flash
     const AbstractKart *owner;
     double             event_time;         // world time at which it happened
     bool               started;            // if its light has arrived
@@ -225,7 +226,8 @@ struct PairProductionVFX
 #endif
     PairProductionVFX() : age(0), lifetime(0.75f), wave_time(0),
                           origin(0, 0, 0), axis(1, 0, 0), normal(0, 1, 0),
-                          flash_stopped(false), owner(nullptr), event_time(0),
+                          flash_stopped(false), is_small(false),
+                          owner(nullptr), event_time(0),
                           started(false)
 #ifndef SERVER_ONLY
                           , flash_emitter(nullptr)
@@ -310,7 +312,8 @@ public:
     // Anti-karticle pair-production flash
     void triggerPairProduction(const AbstractKart *owner,
                                const Vec3 &origin, const Vec3 &forward,
-                               const Vec3 &normal, uint32_t seed);
+                               const Vec3 &normal, uint32_t seed,
+                               bool is_small = false);
 
     // The light of an explosion spreading over its surroundings
     void triggerLightEcho(const Vec3 &origin);

@@ -56,7 +56,9 @@ public:
     // ------------------------------------------------------------------------
     void setInvertColor(bool invert_color)   { m_invert_color = invert_color; }
     // ------------------------------------------------------------------------
-    float getHue() const                                     { return m_hue; }
+    /** Above 1.5 the shaders invert the colour. This is the only number that each
+     *  object has for itself: antikarts share their mesh with other karts. */
+    float getHue() const             { return m_invert_color ? 2.0f : m_hue; }
     // ------------------------------------------------------------------------
     bool isTransparent() const                       { return m_transparent; }
     // ------------------------------------------------------------------------

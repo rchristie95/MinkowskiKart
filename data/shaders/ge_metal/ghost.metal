@@ -96,7 +96,9 @@ fragment FragOut ghost_main(
         sampleMeshTexture0(f_mesh_texture_0, f_mesh_sampler_0, in.f_material_id, in.f_uv);
 #endif
 
-    if (in.f_hue_change > 0.0)
+    if (in.f_hue_change > 1.5) // antikart, see GERenderInfo
+        tex_color.xyz = float3(1.0) - tex_color.xyz;
+    else if (in.f_hue_change > 0.0)
     {
         float mask = tex_color.a;
         float3 old_hsv = rgbToHsv(tex_color.rgb);

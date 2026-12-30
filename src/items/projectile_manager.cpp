@@ -29,6 +29,7 @@
 #include "items/photon.hpp"
 #include "items/powerup_manager.hpp"
 #include "items/powerup.hpp"
+#include "items/slit_anti_karticle.hpp"
 #include "items/time_dilation_wave.hpp"
 #include "items/wormhole.hpp"
 #include "karts/abstract_kart.hpp"
@@ -258,6 +259,24 @@ std::shared_ptr<Flyable>
 }   // newProjectile
 
 // -----------------------------------------------------------------------------
+/** Creates the antikart of a kart that drives through a double slit. This is only
+ *  called by a server or without a network. A client gets it with the next state,
+ *  see addRewinderFromNetworkState.
+ *  \param slit Index of the check line that the kart crossed.
+ *  \param start Where the antikart starts, driving forwards. */
+std::shared_ptr<Flyable> ProjectileManager::newSlitAntiKarticle(
+    AbstractKart* kart, int slit, const btTransform& start)
+{
+    const std::string uid = getUniqueIdentity(kart, RN_SLIT_ANTI_KARTICLE);
+    auto f = std::make_shared<SlitAntiKarticle>(kart, slit, start);
+    f->onFireFlyable();
+    m_active_projectiles[uid] = f;
+    if (RewindManager::get()->isEnabled())
+        f->addForRewind(uid);
+    return f;
+}   // newSlitAntiKarticle
+
+// -----------------------------------------------------------------------------
 void ProjectileManager::newTimeDilationWave(AbstractKart* kart,
                                              const Vec3& origin,
                                              const Vec3& direction)
@@ -405,6 +424,19 @@ void ProjectileManager::getWormholeEndpoints(std::vector<Vec3>* entries,
 } // getWormholeEndpoints
 
 // ----------------------------------------------------------------------------
+/** Returns the antikarts that came out of a slit, for the minimap. */
+void ProjectileManager::getSlitAntiKarticles(
+    std::vector<const Flyable*>* antikarts) const
+{
+    for (auto& p : m_active_projectiles)
+    {
+        if (p.second->hasServerState() &&
+            dynamic_cast<const SlitAntiKarticle*>(p.second.get()))
+            antikarts->push_back(p.second.get());
+    }
+}   // getSlitAntiKarticles
+
+// ----------------------------------------------------------------------------
 /** Returns all wormholes that are open, in the same order on all computers. */
 void ProjectileManager::getWormholes(std::vector<Wormhole*>* wormholes) const
 {
@@ -460,6 +492,16 @@ std::string ProjectileManager::getUniqueIdentity(AbstractKart* kart,
 }   // getUniqueIdentity
 
 // -----------------------------------------------------------------------------
+std::string ProjectileManager::getUniqueIdentity(AbstractKart* kart,
+                                                 RewinderName name)
+{
+    BareNetworkString uid;
+    uid.addUInt8(name).addUInt8((uint8_t)kart->getWorldKartId())
+        .addUInt32(World::getWorld()->getTicksSinceStart());
+    return std::string((char*)uid.getBuffer().data(), uid.getBuffer().size());
+}   // getUniqueIdentity
+
+// -----------------------------------------------------------------------------
 /* If any flyable is not found in current game state, create it with respect to
  * its uid as below. */
 std::shared_ptr<Rewinder>
@@ -488,7 +530,8 @@ std::shared_ptr<Rewinder>
     }
 
     if (!(rn == RN_BLACK_HOLE || rn == RN_PHOTON ||
-        rn == RN_CAKE || rn == RN_WORMHOLE || rn == RN_ANTI_KARTICLE))
+        rn == RN_CAKE || rn == RN_WORMHOLE || rn == RN_ANTI_KARTICLE ||
+        rn == RN_SLIT_ANTI_KARTICLE))
         return nullptr;
 
     AbstractKart* kart = World::getWorld()->getKart(data.getUInt8());
@@ -519,6 +562,12 @@ std::shared_ptr<Rewinder>
         case RN_ANTI_KARTICLE:
         {
             f = std::make_shared<AntiKarticle>(kart);
+            break;
+        }
+        case RN_SLIT_ANTI_KARTICLE:
+        {
+            // Its slit and its place follow with the state
+            f = std::make_shared<SlitAntiKarticle>(kart, -1, kart->getTrans());
             break;
         }
         default:

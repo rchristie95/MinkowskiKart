@@ -53,6 +53,11 @@ The tracks Möbius Trip, Lorentz Ring, Spontaneous Breakdown and Karticle Kollid
 Some of them were made with AI tools:
 
 - 3D models of the karts and drivers, the planets, the asteroid, the cat, the starter, the rescue helicopter, the donkey, the Goldstone boson, and on Karticle Kollider the cow, the physicist, the control desk, the tunnel vehicle, the quadrupole magnet, the helium tank, the high voltage tower and the antimatter trap: created with Meshy (https://www.meshy.ai), CC BY 4.0 unless the owner's plan gives him the rights; plan to be stated by the owner
+The tracks Möbius Trip, Lorentz Ring, Spontaneous Breakdown and Double Slit, the black hole ring and the rocket boosters were computed by scripts of the project. The licence of the project's own pictures, models, music and sounds is still to be stated by the owner. Until then, the licence files say so.
+
+Some of them were made with AI tools:
+
+- 3D models of the karts and drivers, the planets, the asteroid, the cat, the starter, the rescue helicopter, the donkey, the Goldstone boson, and the seven laboratory objects of Double Slit (oscilloscope, microscope, lamp, duck, goggles, detector, mirror): created with Meshy (https://www.meshy.ai), CC BY 4.0 unless the owner's plan gives him the rights; plan to be stated by the owner
 - the menu background, the pictures and icons of the karts: made with a picture generator of OpenAI
 - for several icons, the picture of the track Möbius Trip and the portrait of Minkowski in the logo, the way they were made is not recorded; the licence files say so
 - the songs "Turbo Trophy Run", "Grid Burn", "Highway Gravel" and "Rennfieber": made with Suno (https://suno.com)

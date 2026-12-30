@@ -29,6 +29,7 @@
 #include "tracks/check_goal.hpp"
 #include "tracks/check_lap.hpp"
 #include "tracks/check_line.hpp"
+#include "tracks/check_slit.hpp"
 #include "tracks/check_sphere.hpp"
 #include "tracks/check_structure.hpp"
 #include "tracks/drive_graph.hpp"
@@ -45,7 +46,10 @@ void CheckManager::load(const XMLNode &node)
         const std::string &type = check_node->getName();
         if(type=="check-line")
         {
-            CheckLine *cl = new CheckLine(*check_node, i);
+            std::string kind;
+            check_node->get("kind", &kind);
+            CheckLine *cl = kind == "slit" ? new CheckSlit(*check_node, i)
+                                           : new CheckLine(*check_node, i);
             m_all_checks.push_back(cl);
         }   // checkline
         else if(type=="check-lap")
@@ -255,8 +259,10 @@ int CheckManager::getChecklineTriggering(const Vec3 &from,
         // FIXME: why is the lapline skipped?
         // CheckCannon is skipped because after using 3D check planes,
         // sometimes getChecklineTriggering will return true for CheckCannon
+        // CheckSlit is skipped because not all ways have one
         if (dynamic_cast<CheckLap*>(c) != NULL ||
-            dynamic_cast<CheckCannon*>(c) != NULL) continue;
+            dynamic_cast<CheckCannon*>(c) != NULL ||
+            c->getType() == CheckStructure::CT_SLIT) continue;
 
         if (c->isTriggered(from, to, -1 /* kart id */))
             return i;

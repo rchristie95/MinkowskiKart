@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<track name="Double Slit|05 double slit"
+       version="7"
+       groups="minkowski"
+       designer="Robson Christie"
+       music="SkyVibe-HighFrequency.music"
+       screenshot="screenshot.jpg"
+       smooth-normals="true"
+       default-number-of-laps="3"
+       reverse="N"
+       clouds="N"
+       is-during-day="Y"
+       shadows="Y">
+</track>

@@ -44,6 +44,7 @@ using namespace irr;
 #include "guiengine/scalable_font.hpp"
 #include "io/file_manager.hpp"
 #include "items/attachment.hpp"
+#include "items/flyable.hpp"
 #include "items/powerup_manager.hpp"
 #include "items/projectile_manager.hpp"
 #include "karts/abstract_kart.hpp"
@@ -1096,6 +1097,38 @@ void RaceGUI::drawGlobalMiniMap(float dt)
         draw2DImage(icon, position, source, NULL, NULL, true);
 
     }   // for i<getNumKarts
+
+    // Antikarts of a double slit: the pale icon of their kart in a frame with
+    // the inverted colour. Drivers can't see their own one, it is beside them.
+    std::vector<const Flyable*> antikarts;
+    ProjectileManager::get()->getSlitAntiKarticles(&antikarts);
+    for (const Flyable* antikart : antikarts)
+    {
+        const AbstractKart* kart = antikart->getOwner();
+        video::ITexture* icon = kart->getKartProperties()->getMinimapIcon();
+        if (!icon || !m_icons_frame)
+            continue;
+        Vec3 draw_at;
+        mapPointToScreenMap(antikart->getXYZ(), &draw_at);
+        const int half = (kart->getController()->isLocalPlayerController() ?
+            m_minimap_player_size : m_minimap_ai_size) >> 1;
+        const core::rect<s32> position(
+            m_map_left + (int)(draw_at.getX() - half),
+            lower_y    - (int)(draw_at.getY() + half),
+            m_map_left + (int)(draw_at.getX() + half),
+            lower_y    - (int)(draw_at.getY() - half));
+        const video::SColor& own = kart->getKartProperties()->getColor();
+        const video::SColor inverted(255, 255 - own.getRed(),
+            255 - own.getGreen(), 255 - own.getBlue());
+        const video::SColor frame[4] = {inverted, inverted, inverted, inverted};
+        const video::SColor pale(150, 255, 255, 255);
+        const video::SColor pales[4] = {pale, pale, pale, pale};
+        const core::position2di zero(0, 0);
+        draw2DImage(m_icons_frame, position,
+            core::rect<s32>(zero, m_icons_frame->getSize()), NULL, frame, true);
+        draw2DImage(icon, position, core::rect<s32>(zero, icon->getSize()),
+            NULL, pales, true);
+    }
 
     // Draw wormhole endpoints on the minimap.
     std::vector<Vec3> wormholes = ProjectileManager::get()->getWormholePositions();

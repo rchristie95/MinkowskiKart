@@ -20,7 +20,9 @@ void main(void)
         discard;
     }
 
-    if (hue_change > 0.0)
+    if (hue_change > 1.5) // antikart, see GERenderInfo
+        col.xyz = vec3(1.0) - col.xyz;
+    else if (hue_change > 0.0)
     {
         vec3 old_hsv = rgbToHsv(col.rgb);
         vec2 new_xy = vec2(hue_change, old_hsv.y);

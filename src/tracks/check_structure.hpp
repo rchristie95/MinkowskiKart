@@ -43,6 +43,7 @@ class XMLNode;
  *                inactive and vice versa.
  *  CT_CANNON:    A check line that 'shoots' the kart to a specified location.
  *  CT_GOAL:      A goal line in soccer mode.
+ *  CT_SLIT:      One of two slits that create antikarts, see CheckSlit.
  *  Each check structure can be active or inactive. Only lap counters are
  *  initialised to be active, all other check structures are inactive.
  *
@@ -60,13 +61,14 @@ public:
      *  GOAL:     Causes a point to be scored when a soccer ball crosses its line
      *  AMBIENT_SPHERE: Modifies the ambient color.
      *  TRIGGER:  Run custom trigger function
+     *  SLIT:     Creates the antikart of a kart in the other slit
      *  A combination of an activate and new_lap line are used to
      *  avoid shortcuts: a new_lap line is deactivated after crossing it, and
      *  you have to cross a corresponding activate structure to re-activate it,
      *  enabling you to count the lap again.
      */
     enum CheckType {CT_NEW_LAP, CT_ACTIVATE, CT_TOGGLE, CT_CANNON,
-                    CT_GOAL, CT_AMBIENT_SPHERE, CT_TRIGGER};
+                    CT_GOAL, CT_AMBIENT_SPHERE, CT_TRIGGER, CT_SLIT};
 
 protected:
     /** Stores the previous position of all karts. This is needed to detect
