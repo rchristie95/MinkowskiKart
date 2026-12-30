@@ -57,6 +57,11 @@ ADVERTS = (("時空銀行", "SPACETIME BANK\nbuy now, pay in your past", (0.05, 
            ("未來", "THE FUTURE · one second per second", (0.02, 0.22, 0.20), (0.50, 1.0, 0.72)))
 
 
+def weight(text, latin):
+    """Extra line width. Not for Chinese and Japanese, it would close the letters."""
+    return 0.0 if any(ord(c) > 0x2e00 for c in text) else latin
+
+
 def aged(c, seed):
     """Dirt and rain streaks on a sign, and a frame."""
     h, w = c.shape[:2]
@@ -74,19 +79,19 @@ def rim(c, ink, back, a, b):
     return c
 
 
-@kept(WIDE, TALL, ADVERTS, aged, rim)
+@kept(WIDE, TALL, ADVERTS, aged, rim, weight)
 def signs_picture():
     """2048 x 2048: 16 wide signs in 4 columns above, then 12 tall ones and arrows,
     and 4 large adverts below."""
     out = np.zeros((2048, 2048, 3))
     for k, (big, small, back, ink) in enumerate(WIDE):
         c = np.zeros((192, 512, 3))
-        c[:123] = tk.text_picture(big, 512, 123, ink, back, font="title", fill=0.80, bold=0.02)
+        c[:123] = tk.text_picture(big, 512, 123, ink, back, font="title", fill=0.80)
         c[123:] = tk.text_picture(small, 512, 69, ink, back, fill=0.84, bold=0.02)
         x, y = k % 4 * 512, k // 4 * 192
         out[y:y + 192, x:x + 512] = aged(rim(c, ink, back, 6, 10), k)
     for k, (text, back, ink) in enumerate(TALL):
-        c = tk.text_picture(text, 128, 512, ink, back, vertical=True, fill=0.86, bold=0.03, font="cjk")
+        c = tk.text_picture(text, 128, 512, ink, back, vertical=True, fill=0.86, font="cjk")
         out[768:1280, k * 128:(k + 1) * 128] = aged(rim(c, ink, back, 4, 7), k + 30)
     u, v = tk.grid(512)
     out[768:1280, 1536:] = np.where((((u - np.abs(v - 0.5)) * 4) % 1 < 0.5)[..., None], (1.0, 0.82, 0.10), (0.06, 0.06, 0.07))
@@ -94,7 +99,7 @@ def signs_picture():
     for k, (big, small, back, ink) in enumerate(ADVERTS):
         ground = np.array(back) * (0.7 + 0.9 * np.exp(-(((u - 0.5) * 1.6) ** 2 + ((v - 0.4) * 1.8) ** 2) * 2))[..., None]
         c = np.zeros((384, 1024, 3))
-        c[:240] = tk.text_picture(big, 1024, 240, ink, ground[:240], font="title", fill=0.86, bold=0.02, glow=0.35)
+        c[:240] = tk.text_picture(big, 1024, 240, ink, ground[:240], fill=0.86, bold=weight(big, 0.05), glow=0.35)
         c[240:] = tk.text_picture(small, 1024, 144, ink, ground[240:], fill=0.80, bold=0.02)
         x, y = k % 2 * 1024, 1280 + k // 2 * 384
         out[y:y + 384, x:x + 1024] = np.clip(c, 0, 1) * (0.88 + 0.12 * (np.arange(384) % 4 < 2))[:, None, None]
@@ -167,9 +172,9 @@ def neon_picture():
         line(name, [(f(150), 78), (f(102), 128), (f(150), 178)], 7)
     tubes = np.asarray(image, float).reshape(size, k, size, k).mean((1, 3)) / 255
     for name, words, more in (("quantum", "量子\nQUANTUM", dict(font="title", fill=0.84)), ("psi", "ψ", dict(fill=0.70, bold=0.04)),
-                              ("light", "光速", dict(font="cjk", fill=0.86, bold=0.03)), ("space", "時空", dict(font="cjk", fill=0.86, bold=0.03)),
+                              ("light", "光速", dict(font="cjk", fill=0.86, bold=0.01)), ("space", "時空", dict(font="cjk", fill=0.86, bold=0.01)),
                               ("open", "OPEN 24 h ± 1 h", dict(font="title", fill=0.88)), ("market", "NIGHT MARKET 夜市", dict(font="title", fill=0.9)),
-                              ("exit", "出口 EXIT", dict(font="title", fill=0.88)), ("past", "過去 ← → 未來", dict(font="cjk", fill=0.9, bold=0.03))):
+                              ("exit", "出口 EXIT", dict(font="title", fill=0.88)), ("past", "過去 ← → 未來", dict(font="cjk", fill=0.9))):
         x, y, w, h = (int(q * 256) for q in NEON[name])
         tubes[y:y + h, x:x + w] = np.maximum(tubes[y:y + h, x:x + w], tk.text_mask(words, w, h, **more))
 
@@ -225,7 +230,7 @@ def flats_picture(style, size=1024):
     return np.clip(wall, 0, 1), glow
 
 
-@kept()
+@kept(weight)
 def shops_picture():
     """Eight shop fronts of BAY x SHOP, in 4 columns and 2 rows, and what is lit."""
     w, h = 256, 336
@@ -255,7 +260,7 @@ def shops_picture():
             c = np.where(inside[..., None], np.where(bars[..., None], 0.10, room), c)
             g = np.where(inside & ~bars & ~somebody, 0.42, 0)
         a, b = int(h * 0.07), int(h * 0.27)
-        c[a:b] = tk.text_picture(name, w, b - a, ink, back, fill=0.74, bold=0.04)
+        c[a:b] = tk.text_picture(name, w, b - a, ink, back, fill=0.74, bold=weight(name, 0.04))
         g[a:b] = 0.38
         x, y = k % 4 * w, k // 4 * h
         out[y:y + h, x:x + w], glow[y:y + h, x:x + w] = c, g
@@ -267,7 +272,7 @@ def shops_picture():
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15
 
 
-@kept()
+@kept(weight)
 def kit_picture():
     """Parts of the walls in 4 x 4 cells of 256 pixels, and what shines."""
     n = 256
@@ -305,7 +310,7 @@ def kit_picture():
     cells[BASKET] = np.array((0.10, 0.30, 0.62)) * np.where((u * 9 % 1 < 0.3) | (v * 7 % 1 < 0.3), 1.15, 0.45)[..., None]
     for k, (text, back, ink) in enumerate((("NO\nFTL", (0.90, 0.86, 0.74), (0.70, 0.08, 0.08)), ("LOST\nCAT\n50 %", (0.86, 0.86, 0.80), (0.1, 0.1, 0.12)),
                                            ("時間\n空間", (0.75, 0.12, 0.10), CREAM))):
-        cells[POSTER + k] = tk.text_picture(text, n, n, ink, dirty(back, 0.75, 0.35), fill=0.78, bold=0.05)
+        cells[POSTER + k] = tk.text_picture(text, n, n, ink, dirty(back, 0.75, 0.35), fill=0.78, bold=weight(text, 0.05))
     cells[LAMP] = np.array((1.0, 0.93, 0.80)) * (1.25 - 1.2 * np.abs(u - 0.5) ** 2)[..., None]
     lit[LAMP] = np.full((n, n), 0.5)
     out, glow = np.zeros((n * 4, n * 4, 3)), np.zeros((n * 4, n * 4))
@@ -566,6 +571,10 @@ class City:
         self.rng = np.random.default_rng(21)
         self.p = road.p[road.p[:, 0] > 55]
 
+    def far(self, *meshes):
+        """Things of the skyline are put together in larger pieces: fewer objects."""
+        self.t.add(*meshes, chunk=280)
+
     def block(self, x0, x1, z0, z1, y0, floors, fronts, shop="", near="", signs="", first=SHOP, roof=True, low=0.2):
         """A building on x0..x1, z0..z1. fronts: sides that are seen, of n s e w.
         near: those with balconies and so on; shop, signs: those with these."""
@@ -605,13 +614,13 @@ class City:
         style = rng.integers(3)
         m = tk.box((w, top - y0, d), (x, y0, z), f"tower{style}", (22.0, 15.0, 26.0)[style], "lrfb", max_edge=34)
         tone = np.minimum(rng.uniform(0.7, 1.0) * rng.uniform(0.85, 1.1, 3), 1)
-        self.add(m.tinted(tone), tk.box((w, 0.1, d), (x, top - 0.1, z), "dark", 8, "t"))
+        self.far(m.tinted(tone), tk.box((w, 0.1, d), (x, top - 0.1, z), "dark", 8, "t"))
         if edge is not None:
             high = min(top - y0, 46)
             for a, b in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
-                self.add(tk.box((0.35, high, 0.35), (x + a * w / 2, top - high, z + b * d / 2), "lamp", faces="lrfb").tinted(edge))
+                self.far(tk.box((0.35, high, 0.35), (x + a * w / 2, top - high, z + b * d / 2), "lamp", faces="lrfb").tinted(edge))
         if rng.random() < 0.35 and top > 20:
-            self.add(tk.box((0.3, 9, 0.3), (x, top, z), "dark", 4, "lrfb"), tk.box((0.7, 0.7, 0.7), (x, top + 9, z), "lamp").tinted(RED))
+            self.far(tk.box((0.3, 9, 0.3), (x, top, z), "dark", 4, "lrfb"), tk.box((0.7, 0.7, 0.7), (x, top + 9, z), "lamp").tinted(RED))
 
     def cable(self, a, b, sag=1.2, thick=0.045):
         """A cable that hangs from a to b."""
@@ -729,7 +738,7 @@ def hull(long_=15.0, wide=5.4, deck=0.75):
     m.add(np.stack([q[:, 0] * 1.05, np.full(len(q), deck + 0.25), q[:, 1] * 1.02], 1), [0, 1, 0], q / 5, tk.triangulate(q)[:, ::-1], (0.35, 0.30, 0.26))
     for s in (-1, 1):
         for z in np.linspace(-5.5, 4.0, 5):             # tyres as fenders
-            kit.join(one_cell(tk.torus(0.42, 0.17, "kit", 10, 5), DARK).tinted((0.4, 0.4, 0.4)).moved(tk.matrix((s * wide / 2 * 1.08, 0.35, z), (1, 0, 0))))
+            kit.join(one_cell(tk.torus(0.42, 0.17, "kit", 8, 4), DARK).tinted((0.4, 0.4, 0.4)).moved(tk.matrix((s * wide / 2 * 1.08, 0.35, z), (1, 0, 0))))
         kit.join(bar((0.35, 0.35, 0.2), (s * 1.3, deck + 0.3, long_ / 2 - 0.3), "lrfbt", LAMP))
     return m, kit
 
@@ -775,7 +784,7 @@ def build(t, road, m, model):
     upright((222.4, north), (233, north), -2, 3)
     upright((EDGE[0], EDGE[1]), (EDGE[0], 330), DEEP, -0.12, 16)       # above the deep city
     upright((60, EDGE[1]), (EDGE[0], EDGE[1]), DEEP, -0.12, 16)
-    add(slab(EDGE[0], 530, -360, 330, DEEP, "streets", 110, 42), slab(60, EDGE[0], -360, EDGE[1], DEEP, "streets", 110, 42))
+    c.far(slab(EDGE[0], 530, -360, 330, DEEP, "streets", 110, 42), slab(60, EDGE[0], -360, EDGE[1], DEEP, "streets", 110, 42))
 
     # ---- canal street, left: shops with flats above, open where the ramp crosses ----
     def row(a, b, least=3, most=6):
@@ -843,7 +852,7 @@ def build(t, road, m, model):
         for _ in range(2):
             if rng.random() < 0.85:
                 q = at @ np.array([rng.uniform(-3.4, 3.4), 0, rng.uniform(1.4, 2.0), 1])
-                t.place(model("robot" if rng.random() < 0.18 else "walker"), q[:3], (0, rng.uniform(0, 360), 0), rng.uniform(0.82, 0.95))
+                t.place(model("robot" if rng.random() < 0.18 else ("walker", "walker2", "walker3")[rng.integers(3)]), q[:3], (0, rng.uniform(0, 360), 0), rng.uniform(0.82, 0.95))
         if rng.random() < 0.7:
             for j in range(3):
                 k = (BASKET, CRATE)[j % 2]
@@ -929,8 +938,8 @@ def build(t, road, m, model):
                                                 "RotY": [(0, 0), (period, -360)], "LocY": [(0, y), (6, y + 3), (12, y)]})
     t.place(t.model("cat", hologram(shape("cat", 19, "x"), AMBER * 0.9, PINK * 0.95)), (147, level + 2.4, -9), (0, 0, 0))
     add(bar((20, 2.4, 15), (147, level, -9), "lrfbt"))
-    c.tower(268, -174, 20, 20, DEEP, -19, CYAN)
-    t.animate(t.model("dancer", hologram(shape("dancer", 48, "y"), CYAN * 0.85, PINK)), (268, -19, -174), curves={"RotY": [(0, 0), (26, 360)]})
+    c.tower(268, -166, 20, 20, DEEP, -7, CYAN)
+    t.animate(t.model("dancer", hologram(shape("dancer", 58, "y"), CYAN, PINK)), (268, -7, -166), curves={"RotY": [(0, 0), (26, 360)]})
     koi = shape("koi", 24, "z")
     swim(t.model("koi", hologram(koi, RED * 0.95, AMBER)), 165, 20, -172, 46, 26, 40)
     swim(t.model("koi2", hologram(koi.moved(np.diag([0.55, 0.55, 0.55, 1])), CYAN * 0.9, VIOLET)), 84, 17, -112, 13, 11, 30)
@@ -989,10 +998,10 @@ def build(t, road, m, model):
         # Rings of light around it. They fit its shape
         for k, (h, w) in enumerate(((42, 9.6), (57, 8.4), (70, 6.9), (82, 4.4))):
             ring = tk.box((2 * w, 0.7, 2 * w), (0, h, 0), "lamp", faces="lrfb").tinted((PINK, CYAN)[(k + x) % 2])
-            add(ring.moved(tk.turned((x, DEEP, z), turn, s)))
+            c.far(ring.moved(tk.turned((x, DEEP, z), turn, s)))
     for x, z, s in ((148, 137, 1.3), (196, 138, 1.45), (86, 87, 1.35)):
         t.place(model("flats"), (x, -0.5, z), (0, 180, 0), s)
-    keep = ((352, 15, 32), (268, -174, 20), (165, -172, 50), (330, -92, 16), (352, -150, 26), (84, -112, 22),
+    keep = ((352, 15, 32), (268, -166, 22), (165, -172, 50), (330, -92, 16), (352, -150, 26), (84, -112, 22),
             (318, 58, 18), (322, -42, 16), (225, -200, 20), (118, -190, 17), (392, -28, 22), (302, -178, 15))
     count = 0
     for gx in np.arange(66, 520, 23.0):
@@ -1024,9 +1033,9 @@ def build(t, road, m, model):
             if y > 0:                   # in the air they are also seen from the side
                 q.quad(p0 + up, p1 + up, p1 - up, p0 - up, ((0, 0), (0, -1), (1, -1), (1, 0)))
             else:
-                add(tk.box(np.abs(p1 - p0) + np.abs(s) * 2 + [0, 1.2, 0], (p0 + p1) / 2 - [0, 1.4, 0], "dark", 8, "lrfbt"))
+                c.far(tk.box(np.abs(p1 - p0) + np.abs(s) * 2 + [0, 1.2, 0], (p0 + p1) / 2 - [0, 1.4, 0], "dark", 8, "lrfbt"))
         t.moving_picture(q, dy=0.10 if y < 0 else 0.16)
     for x, z, color in ((330, 60, CYAN), (300, -210, PINK), (120, -220, VIOLET), (420, -100, AMBER)):      # searchlights
         q = tk.Mesh("beam").quad((-22, 170, 40), (10, 170, 40), (4, 0, 0), (-4, 0, 0), cuts=(1, 4), color=color * 0.6)
-        add(q.moved(tk.turned((x, 0, z), 20)), q.moved(tk.turned((x, 0, z), 110)))
+        c.far(q.moved(tk.turned((x, 0, z), 20)), q.moved(tk.turned((x, 0, z), 110)))
     print(f"city: {count} towers in the distance")

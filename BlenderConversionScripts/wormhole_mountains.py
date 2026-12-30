@@ -606,8 +606,8 @@ def build(t, road, m, hills, model):
         d -= np.clip((36 - math.hypot(x - KNOLL[0], z - KNOLL[1])) / 8, 0, 1)
         return d
     near = [[], [], []]
-    far, crowns, trunks = [[], []], [[], [], []], []
-    tints = {k: [] for k in ("n0", "n1", "n2", "f0", "f1", "c0", "c1", "c2")}
+    far, crowns, trunks = [[], [], []], [[], [], []], []          # near, far, and very far
+    tints = {k: [] for k in ("n0", "n1", "n2", "f0", "f1", "f2", "c0", "c1", "c2")}
     grid = {}
     tries = 0
     while tries < 9000:
@@ -633,7 +633,7 @@ def build(t, road, m, hills, model):
                 tints[f"n{k}"].append(tone)
                 trunks.append(place)
             else:
-                k = rng.integers(2)
+                k = rng.integers(2) if r < 105 else 2
                 far[k].append(place)
                 tints[f"f{k}"].append(tone)
         else:
@@ -656,8 +656,8 @@ def build(t, road, m, hills, model):
     for k in range(3):
         t.add(tk.copies(spruce(5, 8, k), near[k], tints[f"n{k}"]))
         t.add(tk.copies(leafy(14, k), crowns[k], tints[f"c{k}"]))
-    for k in range(2):
-        t.add(tk.copies(spruce(3, 6, k + 5), far[k], tints[f"f{k}"]), chunk=160)
+    for k in range(3):
+        t.add(tk.copies(spruce(3 - k // 2, 6 - k // 2, k + 5), far[k], tints[f"f{k}"]), chunk=200)
     t.add(tk.copies(tk.cylinder(0.24, 5.2, "bark", 5, 0.12), trunks))
 
     # ---- bushes, grass and flowers near the road ----

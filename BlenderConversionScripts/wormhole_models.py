@@ -31,6 +31,8 @@ MODELS = {
     "walker": (2.1, "y", 256, 0, 0), "robot": (1.9, "y", 512, 0, 0.75), "sampan": (6.5, "z", 512, 90, 0.8)}
 
 
+# Those that stand there often, with this many triangles. Needs Blender
+FEWER = {"noodle": 1350, "fruit": 1300, "walker": 400, "robot": 1000, "sheep": 380, "fan1": 480, "fan2": 480}
 # Marks that look like letters or a logo: name, area of the picture (0 to 1)
 PAINT = (("noodle", 0.858, 0.596, 0.914, 0.656), ("fan1", 0.925, 0.29, 0.99, 0.37))
 
@@ -74,7 +76,7 @@ def main(source):
     people = []
     for name, (size, axis, pixels, turn, shine) in MODELS.items():
         mesh, picture, _ = tk.glb_to_mesh(Path(source) / f"{name}.glb", size=size, axis=axis, turn=turn,
-                                          picture_size=pixels, material=f"{IDENT}_m_{name}.jpg")
+                                          picture_size=pixels, polygons=FEWER.get(name), material=f"{IDENT}_m_{name}.jpg")
         c = picture / 255.0
         for who, a, b, x, y in PAINT:
             if who == name:
@@ -92,6 +94,11 @@ def main(source):
                 people.append(figure(mesh, hue(c, turned, 0.7) if k else c))
         tk.write_spm(FOLDER / f"{IDENT}_m_{name}.spm", tk.chunks(mesh, 0))
         tk.write_picture(FOLDER / f"{IDENT}_m_{name}.jpg", c, 88)
+        if name == "walker":            # more people with other coats and umbrellas
+            for k, turned in enumerate((0.38, 0.62)):
+                other = f"{IDENT}_m_walker{k + 2}"
+                tk.write_picture(FOLDER / f"{other}.jpg", hue(c, turned, 0.8), 88)
+                tk.write_spm(FOLDER / f"{other}.spm", tk.chunks(mesh.using(f"{other}.jpg"), 0))
         if shine:                       # blue channel of the gloss map
             warm = np.clip((c[..., 0] - shine) / 0.15, 0, 1) if name != "tower" else np.clip((c.max(-1) - shine) / 0.3, 0, 1)
             if name in ("flats", "noodle", "tram"):     # only lamps, no white or red paint

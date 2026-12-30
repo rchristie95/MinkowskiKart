@@ -470,7 +470,7 @@ class Hills:
 
     def __init__(self, road):
         i = np.flatnonzero((road.p[:, 0] < -PLANE + 40))
-        self.p = road.p[i]
+        self.p, self.side = road.p[i], road.side[i]
         self.reach = WIDTH / 2 + VERGE
 
     def __call__(self, x, z):
@@ -481,6 +481,8 @@ class Hills:
             d = np.hypot(q[a:a + 2000, None, 0] - self.p[None, :, 0],
                          q[a:a + 2000, None, 1] - self.p[None, :, 2])
             near = d.min(1)
+            i = d.argmin(1)
+            right = (q[a:a + 2000, 0] - self.p[i, 0]) * self.side[i, 0] + (q[a:a + 2000, 1] - self.p[i, 2]) * self.side[i, 2]
             w = 1 / (d + 0.5) ** 5
             base = (w * self.p[None, :, 1]).sum(1) / w.sum(1)
             far = np.clip(near - self.reach - 4, 0, None)
@@ -495,8 +497,9 @@ class Hills:
                 r = np.hypot(gx - x, gz - z)
                 w = tk.smoothstep((wide - r) / (wide * 0.55)) * tk.smoothstep(far / 18)
                 hill = hill * (1 - w) + (0.5 - 0.02 * (gx + 300) if high is None else high) * w
-            r = np.hypot(gx + 318, gz + 14)
-            hill += 7 * tk.smoothstep(far / 20) * tk.smoothstep((-298 - gx) / 14) * tk.smoothstep((66 - r) / 24)
+            # It is on the outside of the banked hairpin, whose edge is 2 m above its middle
+            w = tk.smoothstep((68 - np.hypot(gx + 312, gz + 14)) / 24)
+            hill += w * (2.6 * tk.smoothstep((right - 8.8) / 2.5) + 8 * tk.smoothstep((right - 10) / 20))
             # The mountain that the throats lead through
             hill += tk.smoothstep((gx + PLANE + 46) / 42) * tk.smoothstep(far / 17) * 25
             # Below the verge near the road, where the ground is only roughly right
@@ -642,7 +645,7 @@ def build(start=0.0, folder=None):
             bar = [(side, side * (gap + 0.12) + a, y + b) for a, b in ((-0.03, -0.03), (-0.03, 0.03), (0.03, 0.03), (0.03, -0.03), (-0.03, -0.03))]
             t.add(tk.sweep(road, bar, "barrier", v=4.0, smooth=1, mask=in_b))
         posts, more = [], []
-        for q in np.arange(0, road.length - 1, 2.0):
+        for q in np.arange(0, road.length - 1, 3.0):
             if in_b[road.index(q)]:
                 posts.append(road.matrix(q, side * (WIDTH / 2 + gap[road.index(q)] + 0.12)))
             elif in_a[road.index(q)] and has_verge[road.index(q)]:
@@ -696,7 +699,7 @@ def build(start=0.0, folder=None):
     drop = np.exp(-((u - 0.5) / 0.06) ** 2) * np.clip(np.minimum(v * 1.4, (1 - v) * 6), 0, 1)
     t.material("rain", np.dstack([np.broadcast_to((0.72, 0.80, 1.0), u.shape + (3,)), drop * 0.75]), kind="blend")
     t.scene.append(f'  <light-region from="{PLANE:.0f} -100 -500" to="600 500 500" fade="{2 * PLANE - 10:.0f}" '
-                   'sun-diffuse="0 0 0" ambient="205 195 235" sky="1.5"/>')
+                   'sun-diffuse="0 0 0" ambient="215 205 240" sky="2.3"/>')
     # The street by the canal is brighter than the skyway above it: lamps, shops, signs
     t.scene.append(f'  <light-region from="{PLANE + 6:.0f} -100 -500" to="600 2.5 500" fade="7" ambient="255 240 222" sky="4.4"/>')
     t.scene.append(f'  <light-region from="-600 -100 -500" to="{PLANE:.0f} 500 500" fade="20" rain="0" sky="1.5"/>')
@@ -706,7 +709,7 @@ def build(start=0.0, folder=None):
     reach = CENTER_A[0] - DOME
     gx = np.append(np.arange(reach, -PLANE - 3, 6.0), -PLANE)
     gz = np.arange(CENTER_A[2] - DOME, CENTER_A[2] + DOME + 1, 8.0)
-    t.add(height_field(gx, gz, hills, "grass"))
+    t.add(height_field(gx, gz, hills, "grass"), chunk=170)
     mountains.build(t, road, m, hills, model)
 
     # ---- world B ----

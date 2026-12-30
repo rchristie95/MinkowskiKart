@@ -77,6 +77,8 @@
   <material name="wormhole_worlds_m_walker.jpg" shader="solid" ignore="Y"/>
   <material name="wormhole_worlds_m_robot.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_robot_g.png"/>
   <material name="wormhole_worlds_m_fruit.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_fruit_g.png"/>
+  <material name="wormhole_worlds_m_walker3.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_walker2.jpg" shader="solid" ignore="Y"/>
   <material name="wormhole_worlds_m_tram.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_tram_g.png"/>
   <material name="wormhole_worlds_m_sampan.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_sampan_g.png"/>
   <material name="wormhole_worlds_m_tower.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_tower_g.png"/>

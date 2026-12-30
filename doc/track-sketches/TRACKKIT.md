@@ -144,6 +144,9 @@ or `python trackkit.py glb FILE.glb FOLDER NAME --size 4 --axis y --polygons 150
 - **Vulkan shows no fog.** OpenGL does, and only `fog_start` decides how thick it is (density 1/(40·start)); `fog_end` and `fog_max` only change transparent things. Don't rely on fog for the look.
 - The sun is one direction for the whole track. Only the 32 nearest lights are drawn, and they make no shadows. `energy` 0.4 with `distance` 12 is a lamp in a tunnel, 1.5 is glaring.
 - **Other light in a part of the track:** `t.scene.append('<light-region from="60 -100 -500" to="600 500 500" fade="110" sun-diffuse="0 0 0" ambient="104 100 140" sky="0.25" rain="0" fog-color="60 30 80" fog-start="20"/>')`. All attributes after `fade` are optional. What a camera sees has the light of its own place, so only a tunnel or the like can connect such parts. This fog is also seen in Vulkan, but much thinner than in OpenGL. See `src/tracks/light_region.hpp` and the track `wormhole_worlds`.
+- `sky` of a light region can be more than 1. In Vulkan `ambient` alone hardly lights anything, the light of the sky box does: the street of `wormhole_worlds` has 4.4.
+- Unlit scenery also throws shadows, so a sky dome shades the land behind it as seen from the sun.
+- A model of several parts with the same material must be one mesh: OpenGL only draws the last part. `t.model` joins them.
 - `<weather>` has `area` (150) and `ahead` (100): the side of the square in which rain falls, and how far its middle is in front of the kart. Smaller values bring the rain closer, but fast karts leave it behind.
 - `sh-texture` of a sky box is ignored. trackkit turns the top and bottom pictures as the engine needs them (checked in both renderers).
 - With rain, keep the track below y = 100: the game looks for the ground from there.

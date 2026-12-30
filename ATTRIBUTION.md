@@ -43,11 +43,12 @@ The shape of the circuit "Lorentz Ring" is from OpenStreetMap: © OpenStreetMap 
 
 ### Made for Minkowski Kart
 
-The tracks Möbius Trip, Lorentz Ring and Spontaneous Breakdown, the black hole ring and the rocket boosters were computed by scripts of the project. The licence of the project's own pictures, models, music and sounds is still to be stated by the owner. Until then, the licence files say so.
+The tracks Möbius Trip, Lorentz Ring, Spontaneous Breakdown and Wormhole, the black hole ring and the rocket boosters were computed by scripts of the project. The licence of the project's own pictures, models, music and sounds is still to be stated by the owner. Until then, the licence files say so.
 
 Some of them were made with AI tools:
 
 - 3D models of the karts and drivers, the planets, the asteroid, the cat, the starter, the rescue helicopter, the donkey and the Goldstone boson: created with Meshy (https://www.meshy.ai), CC BY 4.0 unless the owner's plan gives him the rights; plan to be stated by the owner
+- on the track Wormhole, the castle, houses, church, sheep, spectators, tram-boat, market stalls, walkers, robot cook, small boats, one tower, one block of flats, and the figures that became holograms (cat, dancer, koi): created with Meshy, under the same terms
 - the menu background, the pictures and icons of the karts: made with a picture generator of OpenAI
 - for several icons, the picture of the track Möbius Trip and the portrait of Minkowski in the logo, the way they were made is not recorded; the licence files say so
 - the songs "Turbo Trophy Run", "Grid Burn", "Highway Gravel" and "Rennfieber": made with Suno (https://suno.com)

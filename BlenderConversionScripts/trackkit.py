@@ -1625,7 +1625,11 @@ class Track:
     def model(self, name, *meshes):
         """A mesh file for place, animate and objects. Returns its file name."""
         file = f"{self.ident}_{name}.spm"
-        meshes = [c for m in meshes for c in chunks(m, 0)]
+        # One part per material: OpenGL only draws the last of several with the same
+        groups = {}
+        for m in meshes:
+            groups.setdefault(m.material, Mesh(m.material)).join(m)
+        meshes = [c for m in groups.values() for c in chunks(m, 0)]
         self.files[file] = lambda p: write_spm(p, meshes, self.textures)
         return file
 
