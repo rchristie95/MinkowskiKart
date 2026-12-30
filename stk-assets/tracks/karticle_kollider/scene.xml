@@ -1,267 +1,244 @@
 <?xml version="1.0"?>
 <scene>
-  <sun xyz="120.00 180.00 -90.00" sun-diffuse="170 176 205" sun-specular="255 255 255" ambient="125 130 152" fog="false"/>
+  <sun xyz="110.00 150.00 -90.00" sun-diffuse="255 226 198" sun-specular="255 255 255" ambient="178 174 204" fog="false"/>
   <sky-box texture="karticle_kollider_sky_top.jpg karticle_kollider_sky_bottom.jpg karticle_kollider_sky_east.jpg karticle_kollider_sky_west.jpg karticle_kollider_sky_south.jpg karticle_kollider_sky_north.jpg"/>
   <camera far="1000"/>
   <track model="karticle_kollider_main.spm" x="0" y="0" z="0">
-    <static-object model="karticle_kollider_v_road_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_road_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_concrete_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_warning_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_warning_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_warning_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_warning_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_warning_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_48.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_49.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_50.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_51.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_52.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_53.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_54.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_55.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_56.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_57.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_58.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_59.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_60.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_61.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_62.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ground_100_63.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_floor_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_steel_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_paint_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lamp_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_rack_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_rack_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_rack_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_rack_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_rack_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_rack_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_winding_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chamber_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_dipole_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_dipole_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_dipole_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_dipole_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_dipole_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_dipole_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chevron_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_chevron_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_sign2_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_sign5_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_sign8_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_sign1_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_sign3_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_sign7_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_sign4_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_sign6_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_linac_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_booster_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_ps_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_sps_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lhc_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_lhc_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="karticle_kollider_v_line_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_road_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_road_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_road_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_road_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_road_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_road_250_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_road_250_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_road_250_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_concrete_160_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_warning_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_warning_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_warning_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_warning_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_warning_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_grass_250_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_lamp_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_lamp_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_lamp_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_lamp_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_lamp_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_lamp_250_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_lamp_250_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_lamp_250_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_lamp_250_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_lamp_250_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_paint_160_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_steel_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_steel_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_steel_160_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_steel_160_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_steel_160_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_steel_160_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_steel_160_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_steel_160_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_steel_160_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_steel_160_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_steel_160_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_floor_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_floor_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_floor_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_floor_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_floor_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_floor_250_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_floor_250_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_floor_250_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_winding_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_winding_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_winding_160_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_winding_160_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_winding_160_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_winding_160_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_winding_160_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_winding_160_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_winding_160_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_winding_160_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_quadrupole_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_quadrupole_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_screens_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_glass_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_title_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_house_250_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_label_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_antimatter_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_web_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_web_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_webworld_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_water_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_water_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_water_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_water_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_water_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_helium_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_s_quench_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_s_quench_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_s_higgs_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_s_limit_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_s_holes_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_s_ramp_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_s_ramp_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_s_anti_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_s_coffee_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_crop_250_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_leaves_160_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_dipole_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_dipole_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_dipole_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_dipole_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_dipole_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_rack_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_rack_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_rack_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_chamber_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_chamber_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_chamber_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_chamber_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_chamber_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_chamber_250_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_chevron_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_chevron_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_sign2_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_sign5_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_sign8_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_sign1_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_sign3_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_sign7_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_sign4_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_sign6_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_booster_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_ps_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_sps_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_lhc_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_line_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="karticle_kollider_c_road_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="karticle_kollider_c_wall_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="karticle_kollider_c_stop_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
@@ -279,23 +256,94 @@
     <static-object model="karticle_kollider_pulse_move10.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
     <static-object model="karticle_kollider_pulse_move11.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
     <static-object model="karticle_kollider_pulse_move12.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move13.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move14.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move15.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_flash_move16.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
-    <static-object model="karticle_kollider_flash_move17.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
-    <static-object model="karticle_kollider_flash_move18.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
-    <static-object model="karticle_kollider_flash_move19.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
-    <static-object model="karticle_kollider_pulse_move20.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move21.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move22.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move23.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move24.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move25.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move26.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move27.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move28.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move29.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_desk.spm" xyz="31.411 26.800 -247.600" hpr="0.00 90.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_desk.spm" xyz="31.411 26.800 -240.000" hpr="0.00 90.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_desk.spm" xyz="31.411 26.800 -232.400" hpr="0.00 90.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_generator.spm" xyz="-17.800 9.000 -256.189" hpr="0.00 30.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_generator.spm" xyz="-17.800 9.000 -263.811" hpr="0.00 150.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_generator.spm" xyz="-24.400 9.000 -260.000" hpr="0.00 270.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_flash_move19.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.9091"/></static-object>
+    <static-object model="karticle_kollider_flash_move20.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.6803"/></static-object>
+    <static-object model="karticle_kollider_flash_move21.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.5435"/></static-object>
+    <static-object model="karticle_kollider_trap.spm" xyz="-90.000 4.000 -216.000" hpr="0.00 200.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_coldbox.spm" xyz="-15.879 -0.600 -142.174" hpr="0.00 20.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_coldbox.spm" xyz="-14.015 -0.600 -152.749" hpr="0.00 140.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_coldbox.spm" xyz="-24.106 -0.600 -149.077" hpr="0.00 260.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_coldbox.spm" xyz="-82.388 -3.200 65.431" hpr="0.00 160.00 0.00" scale="1.150 1.150 1.150"/>
+    <static-object model="karticle_kollider_coldbox.spm" xyz="100.676 -3.200 30.021" hpr="0.00 240.00 0.00" scale="1.150 1.150 1.150"/>
+    <static-object model="karticle_kollider_coldbox.spm" xyz="86.921 -3.200 -59.293" hpr="0.00 320.00 0.00" scale="1.150 1.150 1.150"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="66.062 -3.200 1.252" hpr="0.00 201.42 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="66.925 -3.200 10.706" hpr="0.00 256.08 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="64.530 -3.200 5.663" hpr="0.00 67.19 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="53.411 -3.200 5.121" hpr="0.00 333.45 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-63.715 -3.200 15.477" hpr="0.00 123.94 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-66.543 -3.200 20.156" hpr="0.00 273.85 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-58.365 -3.200 18.041" hpr="0.00 252.19 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-67.781 -3.200 26.565" hpr="0.00 43.96 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-30.792 -3.200 80.220" hpr="0.00 48.91 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-29.680 -3.200 75.507" hpr="0.00 43.72 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-48.160 -3.200 84.205" hpr="0.00 226.67 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-39.305 -3.200 72.750" hpr="0.00 311.48 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="56.615 -3.200 79.717" hpr="0.00 336.76 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="65.011 -3.200 60.360" hpr="0.00 301.99 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="48.266 -3.200 79.552" hpr="0.00 292.90 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="43.313 -3.200 73.992" hpr="0.00 18.39 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-162.036 -3.200 -55.818" hpr="0.00 83.20 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-141.676 -3.200 -51.855" hpr="0.00 322.11 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-167.424 -3.200 -71.570" hpr="0.00 125.21 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-152.518 -3.200 -54.626" hpr="0.00 135.91 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_cow.spm" xyz="-97.143 -3.200 -118.489" hpr="0.00 110.32 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="34.611 26.800 -250.600" hpr="0.00 80.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="34.711 26.800 -243.900" hpr="0.00 110.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="34.511 26.800 -236.400" hpr="0.00 75.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="34.711 26.800 -229.600" hpr="0.00 100.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-79.660 4.000 -214.177" hpr="0.00 80.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-96.023 4.000 -224.601" hpr="0.00 215.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-95.250 4.000 -206.907" hpr="0.00 330.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-84.595 3.508 -78.519" hpr="0.00 -171.85 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-110.706 6.689 -93.373" hpr="0.00 101.17 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-103.262 4.200 -48.193" hpr="0.00 -163.20 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="4.798 8.471 113.974" hpr="0.00 -40.70 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="10.480 10.938 143.487" hpr="0.00 -129.02 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="39.299 8.360 107.310" hpr="0.00 -28.04 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="77.384 4.096 -83.662" hpr="0.00 95.26 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="93.836 6.574 -108.821" hpr="0.00 6.94 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="49.303 3.965 -102.615" hpr="0.00 106.41 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="15.285 4.377 -113.224" hpr="0.00 136.35 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="10.931 5.795 -143.103" hpr="0.00 48.85 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-12.295 6.768 -113.509" hpr="0.00 133.86 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-31.429 20.668 -233.752" hpr="0.00 110.68 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-79.343 13.478 -180.717" hpr="0.00 134.86 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-66.776 6.609 -89.746" hpr="0.00 135.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-130.366 4.454 46.128" hpr="0.00 151.71 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-53.383 7.790 127.331" hpr="0.00 -159.91 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="130.217 2.145 -46.512" hpr="0.00 -27.85 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="20.023 19.530 -250.000" hpr="0.00 45.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="79.977 19.530 -250.000" hpr="0.00 45.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_tug.spm" xyz="-129.005 4.623 49.089" hpr="-174.92 -17.98 174.68" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_tug.spm" xyz="128.842 2.097 -49.473" hpr="0.86 18.58 5.39" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_pulse_move79.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move80.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move81.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move82.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move83.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move84.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move85.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move86.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move87.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move88.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move89.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_flash_move90.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
+    <static-object model="karticle_kollider_flash_move91.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
+    <static-object model="karticle_kollider_flash_move92.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
+    <static-object model="karticle_kollider_flash_move93.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
+    <static-object model="karticle_kollider_pulse_move94.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move95.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move96.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move97.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move98.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move99.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move100.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
   </track>
   <checks>
     <check-lap kind="lap" same-group="0" other-ids="1"/>
@@ -349,33 +397,183 @@
   <banana x="-114.970" y="5.880" z="67.009" surface-normal="0.048 0.993 -0.110" drop="true"/>
   <banana x="126.157" y="5.982" z="29.837" surface-normal="0.006 0.999 -0.047" drop="true"/>
   <banana x="70.817" y="10.046" z="-165.851" surface-normal="-0.103 0.995 -0.000" drop="true"/>
-  <light xyz="-96.844 9.000 -88.022" id="light_1" distance="28.0" energy="2.00" color="255 184 172"/>
-  <light xyz="-102.363 9.000 -79.597" id="light_2" distance="28.0" energy="2.00" color="255 184 172"/>
-  <light xyz="-107.574 9.000 -70.975" id="light_3" distance="28.0" energy="2.00" color="255 184 172"/>
-  <light xyz="-112.801 9.006 -62.384" id="light_4" distance="28.0" energy="2.00" color="255 184 172"/>
-  <light xyz="-117.694 9.077 -53.703" id="light_5" distance="28.0" energy="2.00" color="255 184 172"/>
-  <light xyz="5.271 13.595 129.389" id="light_6" distance="28.0" energy="2.00" color="255 235 216"/>
-  <light xyz="15.534 13.211 128.199" id="light_7" distance="28.0" energy="2.00" color="255 235 216"/>
-  <light xyz="25.635 13.051 126.354" id="light_8" distance="28.0" energy="2.00" color="255 235 216"/>
-  <light xyz="35.672 13.163 124.218" id="light_9" distance="28.0" energy="2.00" color="255 235 216"/>
-  <light xyz="45.635 13.503 121.456" id="light_10" distance="28.0" energy="2.00" color="255 235 216"/>
-  <light xyz="87.796 9.161 -95.028" id="light_11" distance="28.0" energy="2.00" color="210 223 255"/>
-  <light xyz="79.866 9.053 -101.150" id="light_12" distance="28.0" energy="2.00" color="210 223 255"/>
-  <light xyz="71.624 9.007 -106.854" id="light_13" distance="28.0" energy="2.00" color="210 223 255"/>
-  <light xyz="63.186 9.000 -112.329" id="light_14" distance="28.0" energy="2.00" color="210 223 255"/>
-  <light xyz="54.433 9.000 -117.311" id="light_15" distance="28.0" energy="2.00" color="210 223 255"/>
-  <light xyz="17.472 9.000 -128.480" id="light_16" distance="28.0" energy="2.00" color="255 223 191"/>
-  <light xyz="9.509 9.000 -128.162" id="light_17" distance="28.0" energy="2.00" color="255 223 191"/>
-  <light xyz="1.540 9.000 -127.869" id="light_18" distance="28.0" energy="2.00" color="255 223 191"/>
-  <light xyz="-6.436 9.000 -127.852" id="light_19" distance="28.0" energy="2.00" color="255 223 191"/>
-  <light xyz="-14.411 9.000 -127.946" id="light_20" distance="28.0" energy="2.00" color="255 223 191"/>
-  <light xyz="-85.543 16.455 95.929" id="light_21" distance="18.0" energy="1.30" color="255 170 110"/>
-  <light xyz="-75.965 16.477 103.047" id="light_22" distance="18.0" energy="1.30" color="255 170 110"/>
-  <light xyz="-65.867 16.483 109.481" id="light_23" distance="18.0" energy="1.30" color="255 170 110"/>
-  <light xyz="-55.475 16.469 115.410" id="light_24" distance="18.0" energy="1.30" color="255 170 110"/>
-  <light xyz="137.732 8.451 46.552" id="light_25" distance="13.0" energy="0.90" color="255 60 30"/>
-  <light xyz="148.232 5.363 37.959" id="light_26" distance="13.0" energy="0.90" color="255 60 30"/>
-  <light xyz="149.461 3.735 36.953" id="light_27" distance="14.0" energy="1.20" color="255 140 50"/>
+  <light xyz="-126.390 5.185 -37.917" id="light_1" distance="17.0" energy="1.20" color="218 229 237"/>
+  <light xyz="-131.239 6.348 -14.082" id="light_2" distance="17.0" energy="1.20" color="218 229 237"/>
+  <light xyz="-118.027 9.295 58.982" id="light_3" distance="17.0" energy="1.20" color="218 229 237"/>
+  <light xyz="-105.300 10.933 79.833" id="light_4" distance="17.0" energy="1.20" color="218 229 237"/>
+  <light xyz="-38.980 11.371 125.631" id="light_5" distance="17.0" energy="1.20" color="218 229 237"/>
+  <light xyz="-15.084 10.263 130.962" id="light_6" distance="17.0" energy="1.20" color="218 229 237"/>
+  <light xyz="59.627 9.735 118.020" id="light_7" distance="17.0" energy="1.20" color="218 229 237"/>
+  <light xyz="80.461 10.537 105.068" id="light_8" distance="17.0" energy="1.20" color="218 229 237"/>
+  <light xyz="118.379 5.705 -58.111" id="light_9" distance="17.0" energy="1.20" color="218 229 237"/>
+  <light xyz="105.819 5.197 -79.030" id="light_10" distance="17.0" energy="1.20" color="218 229 237"/>
+  <light xyz="40.541 4.600 -125.427" id="light_11" distance="17.0" energy="1.20" color="218 229 237"/>
+  <object id="karticle_kollider_train_11" type="animation" model="karticle_kollider_train.spm" xyz="54.910 13.092 115.340" hpr="0.00 114.02 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 54.910"/>
+      <p c="26.759 57.661"/>
+      <p c="52.518 60.379"/>
+      <p c="78.277 63.066"/>
+      <p c="104.036 65.717"/>
+      <p c="129.795 68.331"/>
+      <p c="155.553 70.904"/>
+      <p c="181.312 73.432"/>
+      <p c="207.071 75.912"/>
+      <p c="232.830 78.333"/>
+      <p c="258.589 80.697"/>
+      <p c="284.348 82.990"/>
+      <p c="334.348 82.990"/>
+      <p c="360.107 80.697"/>
+      <p c="385.866 78.333"/>
+      <p c="411.625 75.912"/>
+      <p c="437.384 73.432"/>
+      <p c="463.143 70.904"/>
+      <p c="488.902 68.331"/>
+      <p c="514.660 65.717"/>
+      <p c="540.419 63.066"/>
+      <p c="566.178 60.379"/>
+      <p c="591.937 57.661"/>
+      <p c="617.696 54.910"/>
+      <p c="667.696 54.910"/>
+    </curve>
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 13.092"/>
+      <p c="26.759 13.235"/>
+      <p c="52.518 13.376"/>
+      <p c="78.277 13.512"/>
+      <p c="104.036 13.638"/>
+      <p c="129.795 13.753"/>
+      <p c="155.553 13.854"/>
+      <p c="181.312 13.937"/>
+      <p c="207.071 14.001"/>
+      <p c="232.830 14.046"/>
+      <p c="258.589 14.074"/>
+      <p c="284.348 14.089"/>
+      <p c="334.348 14.089"/>
+      <p c="360.107 14.074"/>
+      <p c="385.866 14.046"/>
+      <p c="411.625 14.001"/>
+      <p c="437.384 13.937"/>
+      <p c="463.143 13.854"/>
+      <p c="488.902 13.753"/>
+      <p c="514.660 13.638"/>
+      <p c="540.419 13.512"/>
+      <p c="566.178 13.376"/>
+      <p c="591.937 13.235"/>
+      <p c="617.696 13.092"/>
+      <p c="667.696 13.092"/>
+    </curve>
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 115.340"/>
+      <p c="26.759 114.083"/>
+      <p c="52.518 112.737"/>
+      <p c="78.277 111.316"/>
+      <p c="104.036 109.811"/>
+      <p c="129.795 108.228"/>
+      <p c="155.553 106.566"/>
+      <p c="181.312 104.827"/>
+      <p c="207.071 103.016"/>
+      <p c="232.830 101.133"/>
+      <p c="258.589 99.190"/>
+      <p c="284.348 97.183"/>
+      <p c="334.348 97.183"/>
+      <p c="360.107 99.190"/>
+      <p c="385.866 101.133"/>
+      <p c="411.625 103.016"/>
+      <p c="437.384 104.827"/>
+      <p c="463.143 106.566"/>
+      <p c="488.902 108.228"/>
+      <p c="514.660 109.811"/>
+      <p c="540.419 111.316"/>
+      <p c="566.178 112.737"/>
+      <p c="591.937 114.083"/>
+      <p c="617.696 115.340"/>
+      <p c="667.696 115.340"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 114.017"/>
+      <p c="26.759 115.650"/>
+      <p c="52.518 117.284"/>
+      <p c="78.277 118.916"/>
+      <p c="104.036 120.547"/>
+      <p c="129.795 122.178"/>
+      <p c="155.553 123.811"/>
+      <p c="181.312 125.444"/>
+      <p c="207.071 127.076"/>
+      <p c="232.830 128.708"/>
+      <p c="258.589 130.342"/>
+      <p c="284.348 131.977"/>
+      <p c="334.348 131.977"/>
+      <p c="360.107 130.342"/>
+      <p c="385.866 128.708"/>
+      <p c="411.625 127.076"/>
+      <p c="437.384 125.444"/>
+      <p c="463.143 123.811"/>
+      <p c="488.902 122.178"/>
+      <p c="514.660 120.547"/>
+      <p c="540.419 118.916"/>
+      <p c="566.178 117.284"/>
+      <p c="591.937 115.650"/>
+      <p c="617.696 114.017"/>
+      <p c="667.696 114.017"/>
+    </curve>
+  </object>
+  <light xyz="-55.350 10.388 -53.725" id="light_12" distance="17.0" energy="1.20" color="255 211 199"/>
+  <light xyz="-37.023 9.516 -36.829" id="light_13" distance="17.0" energy="1.20" color="255 211 199"/>
+  <light xyz="-12.130 8.455 -36.218" id="light_14" distance="17.0" energy="1.20" color="255 211 199"/>
+  <light xyz="6.975 7.328 -52.149" id="light_15" distance="17.0" energy="1.20" color="255 211 199"/>
+  <light xyz="10.858 6.259 -76.696" id="light_16" distance="17.0" energy="1.20" color="255 211 199"/>
+  <light xyz="-97.206 17.164 -189.427" id="light_17" distance="17.0" energy="1.20" color="255 238 197"/>
+  <light xyz="-115.724 16.115 -206.214" id="light_18" distance="17.0" energy="1.20" color="255 238 197"/>
+  <light xyz="-113.048 14.714 -231.022" id="light_19" distance="17.0" energy="1.20" color="255 238 197"/>
+  <light xyz="-91.486 13.245 -243.468" id="light_20" distance="17.0" energy="1.20" color="255 238 197"/>
+  <light xyz="-68.740 11.991 -233.463" id="light_21" distance="17.0" energy="1.20" color="255 238 197"/>
+  <light xyz="33.011 30.600 -240.000" id="light_22" distance="16.0" energy="0.35" color="190 215 255"/>
+  <light xyz="97.000 14.800 -195.000" id="light_23" distance="30.0" energy="1.80" color="255 190 170"/>
+  <light xyz="115.000 16.800 -213.000" id="light_24" distance="30.0" energy="1.80" color="255 190 170"/>
+  <light xyz="-20.000 22.000 -260.000" id="light_25" distance="32.0" energy="1.80" color="150 185 255"/>
+  <light xyz="-20.000 12.000 -260.000" id="light_26" distance="20.0" energy="1.00" color="90 255 150"/>
+  <light xyz="-90.000 13.000 -216.000" id="light_27" distance="26.0" energy="1.70" color="225 150 255"/>
+  <light xyz="-90.000 23.000 -216.000" id="light_28" distance="30.0" energy="1.00" color="255 220 150"/>
+  <light xyz="-23.000 12.000 -70.000" id="light_29" distance="34.0" energy="1.60" color="110 190 255"/>
+  <object id="karticle_kollider_proton_139" type="animation" model="karticle_kollider_proton.spm" xyz="-41.000 34.000 42.000" hpr="0.00 0.00 0.00" scale="1.900 1.900 1.900" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="601.000 360.000"/>
+    </curve>
+  </object>
+  <light xyz="-41.000 14.000 42.000" id="light_30" distance="40.0" energy="1.60" color="200 215 255"/>
+  <light xyz="-37.000 36.000 20.000" id="light_31" distance="45.0" energy="2.00" color="255 230 200"/>
+  <light xyz="-18.000 8.000 -148.000" id="light_32" distance="24.0" energy="1.40" color="150 215 255"/>
+  <particle-emitter kind="karticle_kollider_steam.xml" id="particles_148" xyz="22.000 21.000 -205.000" h="0.0" clip_distance="260" auto_emit="true"/>
+  <particle-emitter kind="karticle_kollider_steam.xml" id="particles_149" xyz="56.000 21.000 -203.000" h="0.0" clip_distance="260" auto_emit="true"/>
+  <light xyz="-96.844 9.000 -88.022" id="light_33" distance="28.0" energy="2.00" color="255 184 172"/>
+  <light xyz="-102.363 9.000 -79.597" id="light_34" distance="28.0" energy="2.00" color="255 184 172"/>
+  <light xyz="-107.574 9.000 -70.975" id="light_35" distance="28.0" energy="2.00" color="255 184 172"/>
+  <light xyz="-112.801 9.006 -62.384" id="light_36" distance="28.0" energy="2.00" color="255 184 172"/>
+  <light xyz="-117.694 9.077 -53.703" id="light_37" distance="28.0" energy="2.00" color="255 184 172"/>
+  <light xyz="5.271 13.595 129.389" id="light_38" distance="28.0" energy="2.00" color="255 235 216"/>
+  <light xyz="15.534 13.211 128.199" id="light_39" distance="28.0" energy="2.00" color="255 235 216"/>
+  <light xyz="25.635 13.051 126.354" id="light_40" distance="28.0" energy="2.00" color="255 235 216"/>
+  <light xyz="35.672 13.163 124.218" id="light_41" distance="28.0" energy="2.00" color="255 235 216"/>
+  <light xyz="45.635 13.503 121.456" id="light_42" distance="28.0" energy="2.00" color="255 235 216"/>
+  <light xyz="87.796 9.161 -95.028" id="light_43" distance="28.0" energy="2.00" color="210 223 255"/>
+  <light xyz="79.866 9.053 -101.150" id="light_44" distance="28.0" energy="2.00" color="210 223 255"/>
+  <light xyz="71.624 9.007 -106.854" id="light_45" distance="28.0" energy="2.00" color="210 223 255"/>
+  <light xyz="63.186 9.000 -112.329" id="light_46" distance="28.0" energy="2.00" color="210 223 255"/>
+  <light xyz="54.433 9.000 -117.311" id="light_47" distance="28.0" energy="2.00" color="210 223 255"/>
+  <light xyz="17.472 9.000 -128.480" id="light_48" distance="28.0" energy="2.00" color="255 223 191"/>
+  <light xyz="9.509 9.000 -128.162" id="light_49" distance="28.0" energy="2.00" color="255 223 191"/>
+  <light xyz="1.540 9.000 -127.869" id="light_50" distance="28.0" energy="2.00" color="255 223 191"/>
+  <light xyz="-6.436 9.000 -127.852" id="light_51" distance="28.0" energy="2.00" color="255 223 191"/>
+  <light xyz="-14.411 9.000 -127.946" id="light_52" distance="28.0" energy="2.00" color="255 223 191"/>
+  <light xyz="-85.543 16.455 95.929" id="light_53" distance="18.0" energy="1.30" color="255 170 110"/>
+  <light xyz="-75.965 16.477 103.047" id="light_54" distance="18.0" energy="1.30" color="255 170 110"/>
+  <light xyz="-65.867 16.483 109.481" id="light_55" distance="18.0" energy="1.30" color="255 170 110"/>
+  <light xyz="-55.475 16.469 115.410" id="light_56" distance="18.0" energy="1.30" color="255 170 110"/>
+  <light xyz="137.732 8.451 46.552" id="light_57" distance="13.0" energy="0.90" color="255 60 30"/>
+  <light xyz="148.232 5.363 37.959" id="light_58" distance="13.0" energy="0.90" color="255 60 30"/>
+  <light xyz="149.461 3.735 36.953" id="light_59" distance="14.0" energy="1.20" color="255 140 50"/>
   <end-cameras>
     <camera type="static_follow_kart" xyz="30.016 24.500 -228.000" distance="1000.0"/>
   </end-cameras>

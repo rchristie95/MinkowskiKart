@@ -162,7 +162,7 @@ def turned_part(profile, material, color=None, segments=36, height=AXIS, x=0.0, 
 
 
 def bar(points, radius, material, color=None, sides=8, closed=False, tile=1.0, smooth=0.0):
-    path = tk.Path3.through(points, closed, spacing=0.7, smooth=smooth, curve=False, up="transport")
+    path = tk.Path3.through(points, closed, spacing=1.1, smooth=smooth, curve=False, up="transport")
     m = tk.tube(path, radius, material, sides, v=tile * 4, u=tile * 4, caps=not closed)
     return m.tinted(color) if color else m
 
@@ -254,11 +254,11 @@ def atlas():
         p = [(9.9, -9.0), (9.9, 9.0), (10.5, 10.4), (11.6, 11.0), (13.8, 11.0), (14.9, 10.4),
              (15.5, 9.0), (15.5, -9.0), (14.9, -10.4), (13.8, -11.0), (11.6, -11.0), (10.5, -10.4)]
         points = [d * r + (0, AXIS, z) for r, z in p]
-        parts.append(bar(points, 0.62, "steel", SILVER, 12, True, 1.0, 0.6))
+        parts.append(bar(points, 0.62, "steel", SILVER, 9, True, 1.0, 0.6))
         for z in np.arange(-8, 8.1, 3.2):       # orange belts and struts to the next coil
             for r in (9.9, 15.5):
                 q = d * r + (0, AXIS, z)
-                parts.append(bar([q - (0, 0, 0.35), q + (0, 0, 0.35)], 0.7, "paint", ORANGE, 12))
+                parts.append(bar([q - (0, 0, 0.35), q + (0, 0, 0.35)], 0.7, "paint", ORANGE, 8))
             parts.append(bar([d * 10.3 + (0, AXIS, z), d * 15.1 + (0, AXIS, z)], 0.22, "paint", ORANGE, 6))
         b = a + math.pi / 4
         e = np.array([math.sin(b), math.cos(b), 0])
@@ -318,7 +318,7 @@ def level(path):
     return tk.Path3(path.p, path.closed, path.width, 0.0)
 
 
-def arch(half, low, wall, top, segments=16):
+def arch(half, low, wall, top, segments=13):
     """Outline from the right foot over the top to the left foot."""
     a = np.linspace(0, math.pi, segments + 1)
     return [(half, low)] + [(half * math.cos(x), wall + (top - wall) * math.sin(x)) for x in a] + [(-half, low)]
@@ -339,7 +339,7 @@ def hall(t, road, metre, before, after, color):
         under = [(0, HALL, 5.0), (0, HALL - 2.2, 5.0)]
         t.add(tk.sweep(p, under if side > 0 else [(0, -x, y) for _, x, y in under[::-1]], "steel", u=4, v=4))
         for y in (5.7, 6.2):
-            t.add(tk.tube(p.beside(side * (HALL - 2.15), y), 0.05, "paint", 5).tinted(YELLOW))
+            t.add(tk.tube(p.beside(side * (HALL - 2.15), y).resampled(5), 0.05, "paint", 4).tinted(YELLOW))
     ribs = []
     for s in np.arange(0.4, p.length, 6.0):
         ribs.append(p.matrix(s))
@@ -438,15 +438,16 @@ class Beam:
         pieces = {}
         for line, color, way in zip(self.lines, (WITH_YOU, TOWARDS_YOU), (1, -1)):
             white, color = tk.blend(color, (1, 1, 1), 0.6), np.array(color)
-            for radius, c, sides in ((0.09, white, 6), (0.2, color * 0.7, 8), (0.42, color * 0.3, 10),
-                                     (0.8, color * 0.13, 10)):
-                for i, m in enumerate(running(line, radius, self.phases, way, c, sides)):
+            line = tk.Path3(line.p[::2], False, 1.0)
+            for radius, c, sides in ((0.09, white, 5), (0.2, color * 0.7, 5), (0.42, color * 0.3, 6),
+                                     (0.8, color * 0.13, 6)):
+                for i, m in enumerate(running(line, radius, self.phases[::2], way, c, sides)):
                     pieces.setdefault(i, tk.Mesh("pulse")).join(m)
         for m in pieces.values():
             t.moving_picture(m, dy=1 / PERIOD)
 
 
-def running(line, radius, phase, way=1, color=(1, 1, 1), sides=8, piece=8.0):
+def running(line, radius, phase, way=1, color=(1, 1, 1), sides=8, piece=12.0):
     """Tubes with light that runs forwards (way=1) or backwards. phase: pictures at each
     sample. One mesh for every eight pictures, so that the game can leave out some."""
     a = np.linspace(0, 2 * math.pi, sides + 1)
@@ -481,13 +482,13 @@ def collision(t, road, metre, seed, reach):
         muon = i % 9 == 0
         length = reach if muon else BORE - 0.15
         bend = rng.choice([-1, 1]) * rng.uniform(0.02, 0.25) * (0.3 if muon else 1)
-        r = np.linspace(0.1, length, 14)
+        r = np.linspace(0.1, length, 11)
         q = np.stack([r * np.sin(a + bend * r / BORE * 2), r * np.cos(a + bend * r / BORE * 2), r * z], 1)
         line = tk.Path3(q, False, 1.0, up="transport")
         color = np.array((0.4, 0.9, 1.0) if muon else colors[rng.integers(len(colors))])
         v = -far * r / BORE
         for radius, k in ((0.035, 1.0), (0.12, 0.35)):
-            for x in running(line, radius, -v + 0.001, 1, color * k, 5):
+            for x in running(line, radius, -v + 0.001, 1, color * k, 3 if k == 1.0 else 4):
                 m.join(x)
         if not muon:                                # a cell in the wall of the detector
             c = np.eye(4)
@@ -577,13 +578,18 @@ def at_hall(beam, k):
     return beam.at[k] - DETECTORS[k][2], beam.at[k] + DETECTORS[k][3]
 
 
-def gantries(t, road, beam, dump):
+def gantries(t, road, beam, dump, vaults=()):
     """Frames that carry the beam pipe where it runs above the road."""
     post, top = [], []
     for a, b in beam.over:
         for s in np.arange(a - 4, b + 5, 11.0):
             halls = any(at_hall(beam, k)[0] - 7 < s < at_hall(beam, k)[1] + 2 for k in DETECTORS)
             if halls or abs(s - beam.at[4]) < 27 or not beam.start < s < beam.end:
+                continue
+            if any(x < s < y for x, y in vaults):   # hangs from the roof of the tunnel
+                m = road.matrix(s, 0, AXIS)
+                t.add(ring("paint", 16, 0.5, 0.62, -0.5, 0.5, BLUE).moved(m @ tk.matrix((0, -AXIS, 0))),
+                      tk.box((0.2, 3.2, 0.3), (0, 0.6, 0), "steel").tinted(IRON).moved(m))
                 continue
             left = 6.4
             feet = road.at(s, -left)
@@ -611,16 +617,16 @@ def cavities(t, road, beam):
     outer = [(r + 0.25, z) for r, z in cell]
     waveguide = tk.Path3.through([(0, AXIS + 11.4, 0), (0, AXIS + 13.2, 0), (4, AXIS + 13.8, 0),
                                   (14.5, AXIS + 13.8, 0), (15.6, AXIS + 12.6, 0), (15.6, -3, 0)],
-                                 False, spacing=0.8, smooth=0.6, curve=False, up=[0.0, 0.0, 1.0])
+                                 False, spacing=1.6, smooth=0.8, curve=False, up=[0.0, 0.0, 1.0])
     k = [(0, -0.9, -0.45), (0, 0.9, -0.45), (0, 0.9, 0.45), (0, -0.9, 0.45), (0, -0.9, -0.45)]
     duct = tk.sweep(waveguide, k[::-1], "steel", u=2, v=2, smooth=1).tinted(SILVER)
     for x in (-18, -6, 6, 18):
         m = road.matrix(s4 + x)
         t.add(*(q.moved(m) for q in (
-            turned_part(cell[::-1], "winding", (0.95, 0.55, 0.3), 40, v=1.2),
-            turned_part(outer, "steel", (0.85, 0.6, 0.45), 40, u=6, v=3),
-            ring("steel", 40, BORE, BORE + 0.9, -5.2, -4.95, SILVER, tile=3),
-            ring("steel", 40, BORE, BORE + 0.9, 4.95, 5.2, SILVER, tile=3), duct)))
+            turned_part(cell[::-1], "winding", (0.95, 0.55, 0.3), 32, v=1.2),
+            turned_part(outer, "steel", (0.85, 0.6, 0.45), 32, u=6, v=3),
+            ring("steel", 32, BORE, BORE + 0.9, -5.2, -4.95, SILVER, tile=3),
+            ring("steel", 32, BORE, BORE + 0.9, 4.95, 5.2, SILVER, tile=3), duct)))
         # Klystron at the foot of the waveguide
         k = [(1.3, 0), (1.3, 2.4), (0.8, 2.6), (0.8, 5.2), (1.0, 5.4), (1.0, 6.6), (0, 6.6)]
         foot = m[:3, 3] + m[:3, 0] * 18.2
@@ -728,7 +734,7 @@ def beam_dump(t, road, beam, dump, apart):
     return begin
 
 
-def build(t, road, dump, apart, at, width):
+def build(t, road, dump, apart, at, width, vaults=()):
     beam = Beam(road, at)
     beam.draw(t)
     for k, (name, parts, before, after, color) in DETECTORS.items():
@@ -741,7 +747,7 @@ def build(t, road, dump, apart, at, width):
         collision(t, road, at[k], k, 14.5)
     shafts(t, beam)
     ring_magnets(t, road, beam, dump)
-    gantries(t, road, beam, dump)
+    gantries(t, road, beam, dump, vaults)
     cavities(t, road, beam)
     collimators(t, road, at, width)
     beam_dump(t, road, beam, dump, apart)

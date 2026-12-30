@@ -17,6 +17,7 @@ import math
 import numpy as np
 
 import karticle_kollider_machine as machine
+import karticle_kollider_scenery as land
 import trackkit as tk
 
 WIDTH = 11.0
@@ -24,8 +25,6 @@ NARROW = 7.5                # at the collimators of points 3 and 7
 DECK = 6.5                  # metres that each of the first three rings goes down
 SCALE = 130.0 / 4243.0
 SPS_INWARDS = 25.0
-
-GREY = (0.55, 0.56, 0.58)
 
 
 # --------------------------------------------------------------------------- #
@@ -210,32 +209,24 @@ def close_corner(t, road, dump):
 # --------------------------------------------------------------------------- #
 def materials(t):
     u, v = tk.grid(256)
-    n = tk.noise(256, 8, 5, 3)
-    road = tk.blend((0.36, 0.37, 0.39), (0.47, 0.48, 0.5), n)
-    road[(np.abs(u - 0.5) < 0.008) & (v < 0.4)] = (0.85, 0.85, 0.8)
-    road[(np.abs(u - 0.5) > 0.475) & (np.abs(u - 0.5) < 0.488)] = (0.85, 0.85, 0.8)
-    t.material("road", road, smooth=0.3, normal=tk.normal_map(n, 4))
-    t.material("concrete", tk.blend((0.6, 0.6, 0.6), (0.72, 0.72, 0.71), tk.noise(128, 4, 4, 5)))
-    line = (u % 0.25 < 0.01) | (v % 0.25 < 0.01)
-    t.material("ground", np.where(line[..., None], (0.36, 0.38, 0.41), (0.29, 0.31, 0.34)))
     stripes = ((u + v) * 4 % 1 < 0.5)[..., None]
     t.material("warning", np.where(stripes, (0.9, 0.7, 0.05), (0.1, 0.1, 0.1))[:128, :128])
     machine.materials(t)
+    land.materials(t)
 
 
-def sign(t, name, text, matrix, width=9.0, height=2.0):
+def sign(t, name, text, matrix, width=9.0, height=2.0, color=land.LHC):
     """A board that drivers read, with its back in concrete."""
-    t.material(name, tk.text_picture(text, 512, round(512 * height / width),
-                                     (0.95, 0.96, 1.0), (0.07, 0.1, 0.18), font="title"))
+    land.board(t, name, [(text, 0.84)], color, size=(512, round(512 * height / width)))
     t.add(tk.panel(width, height, name).moved(matrix))
     t.add(tk.box((width, height, 0.15), (0, 0, 0.1), "concrete", faces="all").moved(matrix))
 
 
 def scenery(t, road, dump, apart, at):
-    t.add(tk.ground(720, (0, -3.2, -60), "ground", 36, 20))
     # Decks and pillars of everything that is off the ground
     slab = [(1, 0.4, -0.02), (1, 0.4, -0.55), (-1, -0.4, -0.55), (-1, -0.4, -0.02)]
-    t.add(tk.sweep(road, slab[::-1], "concrete", u=4, v=4))
+    t.add(tk.sweep(road.part(at[1] - 26, at[2] + 27 + road.length), slab[::-1], "concrete", u=4, v=4))
+    t.add(tk.sweep(road.part(at[6] - 28, at[6] + 64), slab[::-1], "concrete", u=4, v=4))
     t.add(tk.sweep(dump, slab[::-1], "concrete", u=4, v=4))
     pillars = []
     for s in np.arange(6, road.length, 14):
@@ -244,22 +235,23 @@ def scenery(t, road, dump, apart, at):
             h = p[1] + 3.2
             # Not on another road below
             d = np.hypot(road.p[:, 0] - p[0], road.p[:, 2] - p[2])
-            if h > 1 and not np.any((d < 8.5) & (road.p[:, 1] < p[1] - 3)):
+            if h > 1 and not at[2] + 27 < s < at[1] - 26 and not np.any((d < 11.5) & (road.p[:, 1] < p[1] - 3)):
                 pillars.append(tk.matrix((p[0], -3.2, p[2]), scale=(1, h, 1)))
     t.add(tk.copies(tk.cylinder(0.55, 1, "concrete", 10), pillars))
-    machine.build(t, road, dump, apart, at, WIDTH)
+    vaults = land.build(t, road, dump, at)
+    machine.build(t, road, dump, apart, at, WIDTH, vaults)
     for k, (name, _, before, _, _) in machine.DETECTORS.items():
         sign(t, f"sign{k}", f"{name} · POINT {k}", road.matrix(at[k] - before - 0.4, 0, 19.6), 12, 2.6)
     for k in (3, 7):
         sign(t, f"sign{k}", f"COLLIMATOR · POINT {k}", road.matrix(at[k] - 24, 0, 6.6))
     sign(t, "sign4", "RF CAVITIES · POINT 4", road.matrix(at[4] - 26, 0, 8.6), 11, 2.2)
     sign(t, "sign6", "BEAM DUMP · POINT 6", dump.matrix(34, 0, 5.2), 7.5, 1.6)
-    for name, s, text in (("linac", 10, "LINAC"), ("booster", at["booster over"] + 14, "BOOSTER"),
-                          ("ps", at["ps over"] + 12, "PROTON SYNCHROTRON"),
-                          ("sps", at["sps over"] + 14, "SUPER PROTON SYNCHROTRON"),
-                          ("lhc", at["sps under"] + 14, "LHC")):
-        sign(t, name, text, road.matrix(s, 0, 6.0))
-    for s in [10, at["booster over"] + 14, at["ps over"] + 12, at["sps over"] + 14,
+    for name, s, text, color in (("booster", at["booster over"] + 14, "BOOSTER  2 GeV", land.BOOSTER),
+                                 ("ps", at["ps over"] + 12, "PS  26 GeV", land.PS),
+                                 ("sps", at["sps over"] + 14, "SPS  450 GeV", land.SPS),
+                                 ("lhc", at["sps under"] + 14, "LHC  6800 GeV", land.LHC)):
+        sign(t, name, text, road.matrix(s, 0, 6.4), 10.5, 1.9, color)
+    for s in [at["booster over"] + 14, at["ps over"] + 12, at["sps over"] + 14,
               at["sps under"] + 14, at[3] - 24, at[7] - 24]:
         for side in (-1, 1):
             t.add(tk.box((0.4, 7.2, 0.4), (side * 6.2, -0.2, 0.3), "concrete").moved(road.matrix(s)))
@@ -300,9 +292,15 @@ def main():
     materials(t)
     t.surface("road")
     t.surface("stop", reset="Y")                # rescues at once
-    wall = dict(surface="road", wall=1.0, wall_material="concrete", fence=2.5)
+    wall = dict(surface="road", wall=1.0, fence=2.5)
     t.road(road, [dump], "road", **wall)
-    t.road(dump, [road], "road", minor=True, **wall)
+    t.road(dump, [road], "road", minor=True, wall_material="concrete", **wall)
+    a, b = at[6] - 40, at[6] + 80
+    fork, rest = road.part(a, b).resampled(1.0), road.part(b, a + road.length)
+    for side in (-1, 1):
+        free = fork.clear_of([dump], side * fork.half, 0)
+        t.add(tk.sweep(fork, tk.wall_profile(side, 1.0), "concrete", v=4, u=4, mask=free, caps=True),
+              tk.sweep(rest, tk.wall_profile(side, 1.0), "concrete", v=4, u=4))
     close_corner(t, road, dump)
     # Whoever goes down the dump line, or gets over a wall, comes back
     end = dump.matrix(dump.length - 5)
@@ -311,12 +309,15 @@ def main():
     t.add(tk.box((9, 5, 5), (0, -0.7, 7), "warning").moved(end))
     scenery(t, road, dump, apart, at)
     racing(t, road, dump, at)
-    # Evening, so that the beams and lamps can be seen
-    t.sky(lambda d: tk.blend((0.42, 0.36, 0.5), (0.03, 0.05, 0.13), np.clip(d[..., 1] * 1.6, 0, 1) ** 0.6), 256)
-    t.sun((120, 180, -90), diffuse=(170, 176, 205), ambient=(125, 130, 152))
+    # Fewer pieces are drawn faster, above all of what has few triangles
+    wide = "grass", "crop", "water", "house", "lamp", "floor", "road", "warning", "rack", "chamber", "dipole"
+    t.visual = [(m, max(chunk, 250.0 if m.material in wide else 160.0)) for m, chunk in t.visual]
     t.end_cameras([(road.at(20, 12, 5), 1000)])
     t.license("*", "2026 Robson Christie", "CC-BY-SA 4.0",
               "Made with BlenderConversionScripts/generate_karticle_kollider.py")
+    t.license(", ".join(f"*_{x}*" for x in ("coldbox", "cow", "desk", "generator", "physicist", "quadrupole", "trap", "tug")),
+              "2026 Robson Christie", "CC BY 4.0, unless the owner's plan at Meshy gives him all rights (to be stated by the owner)",
+              "Created with Meshy AI (https://www.meshy.ai) from own descriptions, then reduced and placed by the script")
     t.license("quads.xml, *_road_*.spm", "2026 OpenStreetMap contributors, Robson Christie", "ODbL 1.0",
               "Shape of LHC and SPS from OpenStreetMap, https://www.openstreetmap.org/copyright")
     t.write()

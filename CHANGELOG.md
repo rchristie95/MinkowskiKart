@@ -4,6 +4,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 
 ## Unreleased
 
+- New track Karticle Kollider: one lap is the life of a proton, from a bottle of hydrogen through linac, Booster, PS and SPS into the LHC. The two large rings have the shape of the real tunnels. You drive through the middle of four detectors in which beams collide, get a push from radio cavities, squeeze through collimators, and should not miss the bend at the beam dump.
 - New key **C** (Options > Controls: "Change Camera") that switches between three cameras while driving: cockpit, standard and drone chase. The camera is remembered, and can also be chosen in Options > Display.
 - New view from the cockpit, through the eyes of the driver. It leans and skids with the kart.
 - The standard camera is fixed to the kart like on a stick, 2 m behind and 1 m above it. It turns with the kart at once. Before, it followed the steering with a delay of about a tenth of a second.
