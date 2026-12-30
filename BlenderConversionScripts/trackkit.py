@@ -685,8 +685,8 @@ def extrude(outline, depth, material="", tile=1.0):
     for i in range(n):
         a, b = p[i], p[(i + 1) % n]
         d = np.array([0, 0, z])
-        m.quad(b + d, b - d, a - d, a + d,
-               ((s[i + 1], 0), (s[i + 1], depth / tile), (s[i], depth / tile), (s[i], 0)))
+        m.quad(a + d, a - d, b - d, b + d,
+               ((s[i], 0), (s[i], depth / tile), (s[i + 1], depth / tile), (s[i + 1], 0)))
     return m
 
 

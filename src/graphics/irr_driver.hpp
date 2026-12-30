@@ -181,6 +181,7 @@ private:
     SP::SPDynamicDrawCall* m_sun_interposer;
     core::vector3df m_sun_direction;
     video::SColorf m_suncolor;
+    float m_sky_brightness = 1.0f;
 
 
     std::vector<LightNode *> m_lights;
@@ -346,6 +347,11 @@ public:
     {
         m_suncolor = col;
     }
+    // -----------------------------------------------------------------------
+    /** How bright the light from the sky box is, see TrackLight. */
+    float getSkyBrightness() const                { return m_sky_brightness; }
+    // -----------------------------------------------------------------------
+    void setSkyBrightness(float brightness);
     // ------------------------------------------------------------------------
     GLuint getRenderTargetTexture(TypeRTT which);
     GLuint getDepthStencilTexture();

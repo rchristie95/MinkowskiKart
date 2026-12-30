@@ -189,14 +189,14 @@ public:
 };
 
 // ============================================================================
-class IBLShader : public TextureShader<IBLShader, 7, int>
+class IBLShader : public TextureShader<IBLShader, 7, int, float>
 {
 public:
     IBLShader()
     {
         loadProgram(OBJECT, GL_VERTEX_SHADER, "screenquad.vert",
                             GL_FRAGMENT_SHADER, "IBL.frag");
-        assignUniforms("ssr");
+        assignUniforms("ssr", "sky_brightness");
         assignSamplerNames(0, "ntex",  ST_NEAREST_FILTERED,
                            1, "dtex",  ST_NEAREST_FILTERED,
                            2, "stex",  ST_SHADOW_SAMPLER,
@@ -415,7 +415,8 @@ void LightingPasses::renderEnvMap(GLuint normal_depth_texture,
             ssao_texture,
             diffuse_color_texture);
         IBLShader::getInstance()->setUniforms(int(
-            GE::getGEConfig()->m_screen_space_reflection_type != GE::GSSRT_DISABLED));
+            GE::getGEConfig()->m_screen_space_reflection_type != GE::GSSRT_DISABLED),
+            irr_driver->getSkyBrightness());
     }
 
     glDrawArrays(GL_TRIANGLES, 0, 3);

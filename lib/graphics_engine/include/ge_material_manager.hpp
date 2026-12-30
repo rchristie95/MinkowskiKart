@@ -74,6 +74,11 @@ void setWetness(float wetness);
 // ----------------------------------------------------------------------------
 float getWetness();
 // ----------------------------------------------------------------------------
+/** Brightness of the light that comes from the sky box, 1 is normal. */
+void setSkyBrightness(float brightness);
+// ----------------------------------------------------------------------------
+float getSkyBrightness();
+// ----------------------------------------------------------------------------
 irr::video::E_MATERIAL_TYPE getIrrMaterialType(const std::string& shader_name);
 // ----------------------------------------------------------------------------
 const std::string& getShader(irr::video::E_MATERIAL_TYPE mt);

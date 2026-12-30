@@ -122,6 +122,8 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
                                  0x00, 0x00);
         camera->activate();
         rg->preRenderCallback(camera);   // adjusts start referee
+        Track::getCurrentTrack()->applyLight(
+            camera->getCameraSceneNode()->getPosition());
 
         // Feed the relativistic observer parameters for this camera into
         // the GE Vulkan camera UBO (the SP pipeline does the equivalent in

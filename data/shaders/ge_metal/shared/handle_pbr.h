@@ -80,6 +80,9 @@ inline float3 handlePBRDeferred(float3 diffuse_color, float3 pbr, float3 world_n
         irradiance = u_diffuse.sample(u_diffuse_sampler, world_normal).rgb;
         radiance = u_specular.sample(u_specular_sampler, world_reflection,
             level(radiance_level)).rgb;
+        // m_padding.y is m_sky_dimming in camera.glsl
+        irradiance *= 1.0 - u_camera.m_padding.y;
+        radiance *= 1.0 - u_camera.m_padding.y;
     }
 
     float3 lightdir = ge_sunDirection(reflection,

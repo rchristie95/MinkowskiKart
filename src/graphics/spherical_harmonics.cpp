@@ -568,10 +568,13 @@ void SphericalHarmonics::setSky(const std::vector<video::IImage *> &textures)
 
 // ----------------------------------------------------------------------------
 /** Compute spherical harmonics coefficients from ambient light and the sky */
-void SphericalHarmonics::setAmbientLight(const video::SColor &ambient)
+void SphericalHarmonics::setAmbientLight(const video::SColor &ambient,
+                                         float sky_brightness)
 {
     m_ambient = ambient;
     *m_SH_coeff = m_sky_coeff;
+    if (sky_brightness != 1.0f)
+        scale(m_SH_coeff, sky_brightness);
     // The same from everywhere, so only the first coefficient is needed. IBL.frag
     // multiplies it by 0.25, and DiffuseIBL.frag by 0.886227. The ambient light
     // is 0.4 of the light, see PBRSunAmbientEmitLight.

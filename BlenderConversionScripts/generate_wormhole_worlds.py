@@ -11,7 +11,9 @@ For tests, the race can start at another place, e.g. just before the city:
 Two worlds, connected by two tunnels ("throats"): A is a mountain circuit in the
 morning (x < -PLANE), B a city at night (x > PLANE). Each has its own sky dome,
 which is cut off flat on the side of the other world and only seen from inside.
-So neither world is seen from the other, except through a throat.
+So neither world is seen from the other, except through a throat. The sun, the
+light of the sky, fog and rain also differ, see <light-region> in
+src/tracks/light_region.hpp. What a camera sees has the light of its own place.
 
 The needed tools and the pitfalls are described in doc/track-sketches/TRACKKIT.md.
 Coordinates: x right (east), y up, z forwards (north), in metres.
@@ -261,6 +263,21 @@ def _towards(p, tri, eye):
     return np.where(away[:, None], tri[:, ::-1], tri)
 
 
+# Denser and closer to the kart than data/gfx/rain.xml. Its name has to start with
+# rain, so that the ground is wet
+RAIN = f"""<?xml version="1.0"?>
+<particles emitter="box" randomize-initial-y="true">
+    <spreading angle="3"/>
+    <velocity x="0.0" y="-0.045" z="0.0"/>
+    <material file="{IDENT}_rain.png" clampu="Y" clampv="Y"/>
+    <rate min="1900" max="1900"/>
+    <lifetime min="2600" max="2600"/>
+    <size min="1.0" max="1.8"/>
+    <color min="255 255 255" max="255 255 255"/>
+</particles>
+"""
+
+
 # --------------------------------------------------------------------------- #
 # Throats
 # --------------------------------------------------------------------------- #
@@ -271,8 +288,91 @@ NARROW = (0.9, 6.4)     # and in its middle
 
 def throat_size(s, a, b):
     """Room beside the road and height of a throat from metre a to b."""
-    k = np.clip(np.abs((s - a) / (b - a) * 2 - 1), 0, 1) ** 2.4
+    k = np.clip(np.abs((s - a) / (b - a) * 2 - 1), 0, 1)
+    k = 0.6 * k ** 2 + 0.4 * k ** 9         # opens like a funnel
     return [n + (m - n) * k for n, m in zip(NARROW, MOUTH)]
+
+
+def bent_light(width=1024, height=2048):
+    """Picture of the walls of a throat: the light of world B (top) and of world A
+    (bottom), which goes around the throat more often the closer to its middle it
+    came. u: from +z over the top to -z."""
+    u, v = tk.grid(width, height)
+    t = np.abs(1 - 2 * v)                       # 0 in the middle, 1 at the ends
+    around = u * math.pi + 1.9 * (1 - t) ** 2 * np.sign(0.5 - v)
+    off = np.radians(75 + 95 * (1 / (t + 0.16) - 1 / 1.16))
+    up = np.sin(off) * np.sin(around)
+    side = np.sin(off) * np.cos(around)
+    axis = np.cos(off) * np.where(v < 0.5, 1, -1)
+    d = np.stack([axis, up, side], -1)
+    ground = up < 0
+    # The sky is only drawn above the horizon: below is the mirrored ground
+    a = np.where(ground[..., None], morning(d * [1, -1, 1]) * [0.45, 0.62, 0.30], morning(d))
+    b = np.where(ground[..., None], night(d * [1, -1, 1]) * [0.9, 1.3, 1.6], night(d))
+    # Lines of light in the city, along the way of the light
+    streak = tk.noise(1024, 32, 3, 21)[((around * 163) % 1024).astype(int), ((off * 40) % 1024).astype(int)]
+    neon = tk.blend((1.0, 0.12, 0.55), (0.05, 0.75, 1.0), (np.sin(around * 5 + off) > 0) * 1.0)
+    b = b * 1.6 + neon * (np.clip((streak - 0.56) * 6, 0, 1) * 0.8)[..., None]
+    c = np.where((v < 0.5)[..., None], b, a * 0.95)
+    # The curved space as a grid, denser towards the middle
+    rings = np.abs((off * 2.2) % 1 - 0.5) > 0.485
+    spokes = np.abs((around * 12 / math.pi) % 1 - 0.5) > 0.485
+    c = c + ((rings | spokes) * (0.10 + 0.25 * (1 - t)))[..., None] * np.array([0.8, 0.8, 1.0])
+    # All light that went round for long is at one place, a bright ring
+    glow = np.exp(-(t / 0.05) ** 2) + 0.45 * np.exp(-(t / 0.20) ** 2)
+    c = c * (0.35 + 0.65 * np.clip(t * 3, 0, 1))[..., None] + glow[..., None] * np.array([0.72, 0.62, 1.0])
+    return np.clip(c, 0, 1)
+
+
+def throat_wall(part, a, b, material, inside=0.0, repeat=None):
+    """The wall of a throat along part of the road. inside: distance from it, for
+    the light that runs over it. repeat: metres per picture for that."""
+    s = np.linspace(a, b, len(part))
+    room, top = throat_size(s, a, b)
+    k = 1 - np.abs((s - a) / (b - a) * 2 - 1)
+    x = part.p[:, 0]
+    q = np.linspace(0, math.pi, 29)
+    rows, uv = [], []
+    for angle in q:
+        # Bulges that wind around the road, only outwards: the road stays clear
+        bulge = 0.34 * k ** 0.7 * math.sin(angle) * (0.5 + 0.5 * np.sin(3 * angle + x * 0.085))
+        w = (part.half + room - inside) * (1 + bulge)
+        h = (top - 1.5 - inside) * (1 + bulge)
+        rows.append(part.offset(w * math.cos(angle), 1.5 + h * math.sin(angle) - (1.8 if angle in (0, q[-1]) else 0)))
+        # u is 0 at +z, which is on the right if the road leads to -x
+        right = 1 if x[-1] < x[0] else -1
+        u = angle / math.pi if right > 0 else 1 - angle / math.pi
+        # Whoever drives in sees the other world soon: its light fills three quarters
+        k1 = np.interp((s - a) / (b - a), (0, 0.20, 0.32, 1), (1, 0.62, 0.45, 0))
+        uv.append(np.stack([np.full(len(x), u), (k1 if right < 0 else 1 - k1) if repeat is None
+                            else (s - a) / repeat], 1))
+    p, uv = np.stack(rows, 1), np.stack(uv, 1)
+    n, m = p.shape[:2]
+    normal = tk.unit(np.cross(np.gradient(p, axis=0), np.gradient(p, axis=1)))
+    inward = tk.unit(part.p[:, None] + [0, 2.5, 0] - p)
+    normal = np.where(tk.dot(normal, inward)[..., None] < 0, -normal, normal)
+    out = tk.Mesh(material)
+    step = n - 1 if repeat is None else 6       # pictures are exact near 0 only
+    for i in range(0, n - 1, step):
+        j = min(i + step, n - 1) + 1
+        o = np.arange((j - i - 1) * m).reshape(-1, m)[:, :-1].ravel()
+        tri = np.concatenate([np.stack([o, o + m, o + m + 1], 1), np.stack([o, o + m + 1, o + 1], 1)])
+        f = p[i:j].reshape(-1, 3)
+        cross = np.cross(f[tri[:, 1]] - f[tri[:, 0]], f[tri[:, 2]] - f[tri[:, 0]])
+        away = tk.dot(cross, normal[i:j].reshape(-1, 3)[tri[:, 0]]) < 0
+        tri = np.where(away[:, None], tri[:, ::-1], tri)
+        t = uv[i:j].reshape(-1, 2)
+        out.add(f, normal[i:j].reshape(-1, 3), t - [0, math.floor(t[:, 1].min())], tri)
+    return out
+
+
+def ripples(size=256):
+    """Light that runs over the walls of a throat, black where there is none."""
+    u, v = tk.grid(size)
+    n = tk.noise(size, 4, 3, 12)
+    x = (v * 2 + 0.35 * n + 0.10 * np.sin(u * 2 * math.pi * 3)) % 1
+    line = np.exp(-((x - 0.5) / 0.045) ** 2) * (0.4 + 0.6 * tk.noise(size, 6, 2, 31))
+    return line[..., None] * np.array([0.30, 0.27, 0.42])
 
 
 def portal(material):
@@ -286,6 +386,15 @@ def portal(material):
              (HOLE[0] - 1, HOLE[1] + 2.5), (HOLE[0] + 2, 8), (HOLE[0] + 2, -3), (half, -3)]
     sill = tk.box((2 * half, 3, 1.2), (0, -3.06, 0), material, 8)   # below the road
     return tk.extrude(inner + outer, 1.2, material, 8.0).join(sill)
+
+
+def halo(material, wide=0.45):
+    """Shining edge of a portal, which stands in front of it."""
+    half, top = WIDTH / 2 + MOUTH[0] - 0.15, MOUTH[1] - 0.15
+    a = np.linspace(0, math.pi, 25)
+    arc = lambda e: [((half + e) * math.cos(x), 1.5 + math.sin(x) * (top - 1.5 + e)) for x in a]
+    inner, outer = [(half, -0.5)] + arc(0) + [(-half, -0.5)], [(half + wide, -0.5)] + arc(wide) + [(-half - wide, -0.5)]
+    return tk.extrude(inner + outer[::-1], 0.25, material, 20.0)
 
 
 # --------------------------------------------------------------------------- #
@@ -386,7 +495,18 @@ def build(start=0.0, folder=None):
         t.material(name, c, smooth=0.35, glow=dash * line_glow)
     asphalt("road_a", (0.47, 0.47, 0.48), (0.92, 0.92, 0.88))
     asphalt("road_t", (0.24, 0.22, 0.32), (0.75, 0.65, 1.00), 0.25)
-    asphalt("road_b", (0.30, 0.31, 0.36), (0.55, 0.85, 0.95), 0.12)
+    # Wet, with puddles in which the lamps are reflected. One picture for 24 m
+    p, q = tk.grid(512, 1024)
+    puddle = tk.smoothstep((tk.noise(1024, 5, 4, 17)[:, ::2] - 0.50) / 0.10)
+    grain = tk.noise(1024, 24, 3, 3)[:, ::2]
+    c = np.array([0.24, 0.25, 0.30]) * (0.8 + 0.4 * grain - 0.35 * puddle)[..., None]
+    dash = (np.abs(p - 0.5) < 0.010) & (q * 3 % 1 < 0.45) | (np.abs(np.abs(p - 0.5) - 0.475) < 0.007)
+    t.material("road_b", np.where(dash[..., None], (0.55, 0.85, 0.95), c),
+               smooth=np.where(dash, 0.5, 0.52 + 0.40 * puddle), glow=dash * 0.12)
+    # The light on the barriers, mirrored in the wet road next to them
+    p, q = tk.grid(64, 512)
+    t.material("spill", (((1 - p) ** 2.5 * 0.55 * (0.35 + 0.65 * tk.smoothstep(
+        (tk.noise(512, 24, 3, 9)[:, ::8] - 0.40) / 0.2)))[..., None] * np.ones(3)), kind="add")
     stripes = ((v * 4).astype(int) % 2)[..., None] == 0
     t.material("kerb", np.where(stripes, (0.78, 0.10, 0.08), (0.93, 0.93, 0.90))[:, :64])
     grey(t, "verge", (0.40, 0.55, 0.28))
@@ -396,10 +516,11 @@ def build(start=0.0, folder=None):
     grey(t, "barrier", (0.34, 0.34, 0.40))
     grey(t, "water", (0.05, 0.09, 0.12), smooth=0.8)
     grey(t, "rail", (0.70, 0.72, 0.75))
-    k = tk.noise(256, 4, 3, 8)
-    rings = (np.abs(v * 4 % 1 - 0.5) > 0.44)
-    t.material("throat", np.where(rings[..., None], (0.80, 0.70, 1.0),
-                                  tk.blend((0.13, 0.09, 0.27), (0.27, 0.18, 0.48), k)), kind="glow")
+    t.material("throat", bent_light(), kind="glow", jpeg=True)
+    t.material("ripples", ripples(), kind="add")
+    # At the edge of a portal the light of the other side is seen first
+    t.material("halo_a", (1.0, 0.86, 0.58), kind="glow")
+    t.material("halo_b", (0.86, 0.30, 1.0), kind="glow")
     lit = np.random.default_rng(5).random((32, 16)) < 0.30
     window = lit[(v * 32).astype(int), (u * 16).astype(int)] & ((v * 32) % 1 < 0.6) & ((u * 16) % 1 < 0.7)
     t.material("tower", np.where(window[..., None], (0.85, 0.70, 0.45), (0.10, 0.10, 0.14)), glow=window * 0.35)
@@ -410,7 +531,7 @@ def build(start=0.0, folder=None):
 
     # ---- road, verges and walls ----
     for name, mask in (("road_a", in_a), ("road_t", throat), ("road_b", in_b)):
-        t.add(tk.sweep(road, tk.across(6), name, mask=mask))
+        t.add(tk.sweep(road, tk.across(6), name, v=24.0 if name == "road_b" else 8.0, mask=mask))
     t.surface("road")
     t.surface("verge", max_speed=0.8, slowdown_time=1.0)
     t.surface("wall")
@@ -436,30 +557,50 @@ def build(start=0.0, folder=None):
         strip = tk.wall_profile(side, high * 0 + 0.10, 0.12, 0.0, gap + 0.09)
         strip = [(a, b, c + high) for a, b, c in strip]
         t.add(tk.sweep(road, strip, "pink" if side < 0 else "cyan", mask=~in_a))
+        glow = [(side, side * a, 0.025) for a in (0.75, -1.5, -4.0)]
+        t.add(tk.sweep(road, glow if side < 0 else glow[::-1], "spill", v=24.0, mask=in_b,
+                       u_range=(0.02, 0.95) if side < 0 else (0.95, 0.02),
+                       color=(1.0, 0.16, 0.55) if side < 0 else (0.10, 0.85, 1.0)))
         t.collide(tk.sweep(road, tk.wall_profile(side, high + 2.5, 0.4, gap=gap), "wall"))
 
     # ---- throats ----
     for a, b in ((a1, b1), (a2, b2)):
         part = road.part(a, b)
         room, top = throat_size(np.linspace(a, b, len(part)), a, b)
-        t.add(tk.sweep(part, tk.tunnel_profile(top, room, 16), "throat", u=8, v=12))
+        t.add(throat_wall(part, a, b, "throat"), chunk=0)
+        t.moving_picture(throat_wall(part, a, b, "ripples", 0.15, 24.0), dy=0.22)
         # Between the barrier and the wall of the tunnel
         for side in (-1, 1):
             t.add(tk.sweep(part, tk.verge_profile(side, np.maximum(room - 0.9, 0.05), 0.02, 0.9), "dark", u=8))
-        for q in np.linspace(a + 14, b - 14, 4):
-            t.light(road.at(q, 0, 5.0), (170, 140, 255), 18, 1.2)
-    for q, back, name in ((a1, False, "concrete"), (b2, True, "concrete"),
-                          (b1, True, "dark"), (a2, False, "dark")):
+        # Violet in the middle, and the colour of each world near it
+        for k, color, energy in ((0.10, 0, 1.6), (0.28, 1, 3.0), (0.55, 2, 2.0), (0.85, 2, 1.8)):
+            q = a + (b - a) * k
+            morning_side = (color == 0) == (b == b1)
+            color = (170, 140, 255) if color == 1 else (255, 214, 150) if morning_side else (225, 80, 220)
+            t.light(road.at(q, 0, 5.0), color, 24, energy)
+    for q, back, name, ring in ((a1, False, "concrete", "halo_b"), (b2, True, "concrete", "halo_b"),
+                                (b1, True, "dark", "halo_a"), (a2, False, "dark", "halo_a")):
         shift = 0.1 if back else -0.1
         t.add(portal(name).moved(road.matrix(q + shift, back=back)))
+        t.add(halo(ring).moved(road.matrix(q + shift * 9, back=back)))
+        t.light(road.at(q + shift * 40, 0, 6.5), (215, 110, 255) if ring == "halo_b" else (255, 220, 160), 16, 1.0)
 
     # ---- skies ----
     t.add(dome(CENTER_A, -1, "sky_a", -90, (-THROAT_Z, THROAT_Z)), chunk=0)
     t.add(dome(CENTER_B, 1, "sky_b", 90, (-THROAT_Z, THROAT_Z)), chunk=0)
-    # The domes hide the sky box. It only gives the light that comes from all sides,
-    # which is the same in both worlds
+    # The domes hide the sky box. It only gives the light that comes from all sides
     t.sky(ambient, 128, far=800)
     t.sun(SUN * 3, diffuse=(255, 226, 190), ambient=(92, 98, 116))
+    # The light changes while a camera goes through a throat, and the rain ends
+    # where the city ends
+    t.scene.append('  <weather particles="rain_city.xml" sound="rain" area="100" ahead="60"/>')
+    t.files["rain_city.xml"] = lambda path: Path(path).write_text(RAIN, encoding="utf-8")
+    u, v = tk.grid(32, 128)
+    drop = np.exp(-((u - 0.5) / 0.06) ** 2) * np.clip(np.minimum(v * 1.4, (1 - v) * 6), 0, 1)
+    t.material("rain", np.dstack([np.broadcast_to((0.72, 0.80, 1.0), u.shape + (3,)), drop * 0.75]), kind="blend")
+    t.scene.append(f'  <light-region from="{PLANE:.0f} -100 -500" to="600 500 500" fade="{2 * PLANE - 10:.0f}" '
+                   'sun-diffuse="0 0 0" ambient="104 100 140" sky="0.25"/>')
+    t.scene.append(f'  <light-region from="-600 -100 -500" to="{PLANE:.0f} 500 500" fade="20" rain="0"/>')
 
     # ---- world A ----
     hills = Hills(road)
@@ -507,7 +648,7 @@ def build(start=0.0, folder=None):
     # The game draws the 32 nearest lights, so these reach about 300 m
     city = (a2 - b1) % road.length
     for i, q in enumerate(b1 + np.arange(10, city - 8, 20.0)):
-        t.light(road.at(q, 0, 6.0), (255, 130, 195) if i // 2 % 2 else (110, 215, 255), 34, 2.4)
+        t.light(road.at(q, 0, 6.0), (255, 130, 195) if i // 2 % 2 else (110, 215, 255), 34, 3.0)
 
     # ---- racing ----
     t.driveline(road)

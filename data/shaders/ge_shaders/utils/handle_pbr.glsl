@@ -26,6 +26,8 @@ vec3 handlePBRDeferred(vec3 diffuse_color, vec3 pbr, vec3 world_normal,
             vec4(reflection, 0.0)).xyz;
         irradiance = texture(u_diffuse, world_normal).rgb;
         radiance = textureLod(u_specular, world_reflection, radiance_level).rgb;
+        irradiance *= 1.0 - u_camera.m_sky_dimming;
+        radiance *= 1.0 - u_camera.m_sky_dimming;
     }
 
     vec3 lightdir = sunDirection(reflection,

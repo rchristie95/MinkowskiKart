@@ -6,6 +6,8 @@ uniform sampler2D ssao;
 uniform sampler2D ctex;
 
 uniform int ssr;
+// Of the reflections. DiffuseIBL has it in its coefficients
+uniform float sky_brightness;
 
 #ifdef GL_ES
 layout (location = 0) out vec4 Diff;
@@ -57,7 +59,7 @@ void main(void)
     if (ssr == 0)
     {
         Diff = vec4(0.25 * DiffuseIBL(world_normal) * ao, 1.);
-        Spec = vec4(0.6 * SpecularIBL(normal, eyedir, specval) * ao_spec, 1.);
+        Spec = vec4(0.6 * sky_brightness * SpecularIBL(normal, eyedir, specval) * ao_spec, 1.);
         return;
     }
 
@@ -71,7 +73,7 @@ void main(void)
     vec3 outColor;
 
     // Fallback (if the ray can't find an intersection we display the sky)
-    vec3 fallback = 0.6 * SpecularIBL(normal, eyedir, specval);
+    vec3 fallback = 0.6 * sky_brightness * SpecularIBL(normal, eyedir, specval);
 
     // Reflection vector
     vec3 reflected              = reflect(-eyedir, normal);

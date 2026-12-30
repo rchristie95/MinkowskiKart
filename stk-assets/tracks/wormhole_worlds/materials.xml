@@ -3,6 +3,7 @@
   <material name="wormhole_worlds_road_a.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_a_g.png"/>
   <material name="wormhole_worlds_road_t.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_t_g.png"/>
   <material name="wormhole_worlds_road_b.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_b_g.png"/>
+  <material name="wormhole_worlds_spill.png" shader="additive" ignore="Y"/>
   <material name="wormhole_worlds_kerb.png" shader="solid" ignore="Y"/>
   <material name="wormhole_worlds_verge.png" shader="solid" ignore="Y"/>
   <material name="wormhole_worlds_grass.png" shader="solid" ignore="Y"/>
@@ -11,7 +12,10 @@
   <material name="wormhole_worlds_barrier.png" shader="solid" ignore="Y"/>
   <material name="wormhole_worlds_water.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_water_g.png"/>
   <material name="wormhole_worlds_rail.png" shader="solid" ignore="Y"/>
-  <material name="wormhole_worlds_throat.png" shader="unlit" ignore="Y"/>
+  <material name="wormhole_worlds_throat.jpg" shader="unlit" ignore="Y"/>
+  <material name="wormhole_worlds_ripples.png" shader="additive" ignore="Y"/>
+  <material name="wormhole_worlds_halo_a.png" shader="unlit" ignore="Y"/>
+  <material name="wormhole_worlds_halo_b.png" shader="unlit" ignore="Y"/>
   <material name="wormhole_worlds_tower.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_tower_g.png"/>
   <material name="wormhole_worlds_pink.png" shader="unlit" ignore="Y"/>
   <material name="wormhole_worlds_cyan.png" shader="unlit" ignore="Y"/>
@@ -20,6 +24,7 @@
   <material name="wormhole_worlds_c_road.png" high-adhesion="Y" backface-culling="N"/>
   <material name="wormhole_worlds_c_verge.png" high-adhesion="Y" backface-culling="N" max-speed="0.8" slowdown-time="1.0"/>
   <material name="wormhole_worlds_c_wall.png" high-adhesion="Y" backface-culling="N"/>
+  <material name="wormhole_worlds_rain.png" shader="alphablend" ignore="Y"/>
   <material name="wormhole_worlds_zipper.png" shader="alphablend" backface-culling="N">
     <zipper duration="2.5" max-speed-increase="12.0" fade-out-time="2.0" speed-gain="5.0" min-speed="0.0"/>
   </material>

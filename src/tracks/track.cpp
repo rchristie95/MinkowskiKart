@@ -34,6 +34,7 @@
 #include "graphics/central_settings.hpp"
 #include "graphics/cpu_particle_manager.hpp"
 #include "graphics/irr_driver.hpp"
+#include "graphics/light.hpp"
 #include "graphics/lod_node.hpp"
 #include "graphics/material.hpp"
 #include "graphics/material_manager.hpp"
@@ -108,6 +109,7 @@
 
 #ifndef SERVER_ONLY
 #include <ge_main.hpp>
+#include <ge_material_manager.hpp>
 #include <ge_occlusion_culling.hpp>
 #include <ge_texture.hpp>
 #endif
@@ -230,6 +232,8 @@ Track::Track(const std::string &filename)
     m_physical_object_uid   = 0;
     m_shadows               = true;
     m_sky_particles         = NULL;
+    m_sky_particles_area    = 150.0f;
+    m_sky_particles_ahead   = 100.0f;
     m_sky_dx                = 0.05f;
     m_sky_dy                = 0.0f;
     m_godrays_opacity       = 1.0f;
@@ -448,7 +452,10 @@ void Track::cleanup()
     irr_driver->removeNode(m_sun);
     if (CVS->isGLSL())
         m_sun->drop();
+    if (hasLightRegions())
+        irr_driver->setSkyBrightness(1.0f);
 #endif
+    m_light_regions.clear();
     delete m_track_mesh;
     m_track_mesh = NULL;
 
@@ -2217,6 +2224,10 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
         node->get("fog-start-height", &m_fog_height_start);
         node->get("fog-end-height",   &m_fog_height_end);
     }
+    std::vector<XMLNode*> light_regions;
+    root->getNodes("light-region", light_regions);
+    for (const XMLNode* node : light_regions)
+        m_light_regions.emplace_back(*node);
     main_loop->renderGUI(3500);
 
 #ifndef SERVER_ONLY
@@ -2648,6 +2659,8 @@ void Track::loadObjects(const XMLNode* root, const std::string& path,
             node->get("particles", &weather_particles);
             node->get("lightning", &m_weather_lightning);
             node->get("sound", &m_weather_sound);
+            node->get("area", &m_sky_particles_area);
+            node->get("ahead", &m_sky_particles_ahead);
 
             m_rain = weather_particles.compare(0, 4, "rain") == 0;
             if (weather_particles.size() > 0)
@@ -2656,7 +2669,7 @@ void Track::loadObjects(const XMLNode* root, const std::string& path,
                     ParticleKindManager::get()->getParticles(weather_particles);
             }
         }
-        else if (name == "sun")
+        else if (name == "sun" || name == "light-region")
         {
             // handled above
         }
@@ -3019,6 +3032,19 @@ std::vector< std::vector<float> > Track::buildHeightMap()
             btVector3 to = pos;
             to.setY(-100000.f);
 
+            if (hasLightRegions())
+            {
+                // Rain falls until this height: beside the road to below it, and
+                // not at all where the weather is dry
+                hitpoint = btVector3(x, isRaining(Vec3(pos)) ? -100.0f :
+                    100000.0f, z);
+                if (hitpoint.getY() > 0.0f)
+                {
+                    z += z_step;
+                    out[i][j] = hitpoint.getY();
+                    continue;
+                }
+            }
             m_height_map_mesh->castRay(pos, to, &hitpoint, &material, &normal);
             z += z_step;
 
@@ -3029,6 +3055,75 @@ std::vector< std::vector<float> > Track::buildHeightMap()
 
     return out;
 }   // buildHeightMap
+
+// ----------------------------------------------------------------------------
+/** The light and weather at a position, see LightRegion. */
+TrackLight Track::getLight(const core::vector3df& position) const
+{
+    TrackLight light;
+    light.m_sun = video::SColorf(m_sun_diffuse_color);
+    light.m_ambient = video::SColorf(m_default_ambient_color);
+    light.m_rain = m_rain ? 1.0f : 0.0f;
+    if (m_use_fog)
+    {
+        light.m_fog_color = video::SColorf(m_fog_color);
+        light.m_fog_density = TrackLight::getFogDensity(m_fog_start);
+    }
+    for (const LightRegion& region : m_light_regions)
+        region.apply(position, &light);
+    return light;
+}   // getLight
+
+// ----------------------------------------------------------------------------
+bool Track::isRaining(const Vec3& position) const
+{
+    return m_rain && (m_light_regions.empty() ||
+        getLight(position.toIrrVector()).m_rain > 0.02f);
+}   // isRaining
+
+// ----------------------------------------------------------------------------
+/** Sets the light for the next picture. Called before each camera is drawn, and
+ *  does nothing on tracks which have the same light everywhere. */
+void Track::applyLight(const core::vector3df& camera_position)
+{
+#ifndef SERVER_ONLY
+    if (m_light_regions.empty())
+        return;
+    const TrackLight light = getLight(camera_position);
+    irr_driver->setSkyBrightness(light.m_sky);
+    irr_driver->setAmbientLight(light.m_ambient);
+    GE::GEMaterialManager::setWetness(light.m_rain);
+
+    // The start of a fog with this density
+    const float fog_start = light.m_fog_density > 0.0f ?
+        1.0f / (40.0f * light.m_fog_density) : 0.0f;
+    if (CVS->isGLSL())
+    {
+        static_cast<LightNode*>(m_sun)->setColor(light.m_sun.r, light.m_sun.g,
+            light.m_sun.b);
+        irr_driver->setSunColor(light.m_sun);
+        // See SPFogData. The first three values are for transparent things
+        const float fog[8] = { 0.0f, std::max(fog_start * 40.0f, 1.0f),
+            light.m_fog_density > 0.0f ? 0.63f : 0.0f, -light.m_fog_density,
+            light.m_fog_color.r, light.m_fog_color.g, light.m_fog_color.b,
+            0.0f };
+        glBindBuffer(GL_UNIFORM_BUFFER, SP::sp_fog_ubo);
+        glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(fog), fog);
+        glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    }
+    else
+    {
+        video::SColorf& sun = static_cast<scene::ILightSceneNode*>(m_sun)
+            ->getLightData().DiffuseColor;
+        sun = video::SColorf(light.m_sun.r, light.m_sun.g, light.m_sun.b,
+            sun.a);
+        // Fog is off if its end is 0
+        irr_driver->getVideoDriver()->setFog(light.m_fog_color.toSColor(),
+            video::EFT_FOG_LINEAR, fog_start,
+            light.m_fog_density > 0.0f ? fog_start + 1.0f : 0.0f, 1.0f);
+    }
+#endif
+}   // applyLight
 
 // ----------------------------------------------------------------------------
 void Track::drawMiniMap(const core::rect<s32>& dest_rect) const
