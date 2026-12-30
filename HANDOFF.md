@@ -4,6 +4,49 @@ State of 30 December 2026, branch `steam-polish`: the work for a free release on
 The game is finished as far as it can be tested on one computer. What is new is in `CHANGELOG.md`, the way to the release
 is in `steam/CHECKLIST.md`. Delete this file when the points below are done.
 
+## Test it on another Windows computer
+
+Needs Git and about 10 GB of free space. In PowerShell:
+
+```powershell
+git clone --depth 1 -b steam-polish https://github.com/rchristie95/MinkowskiKart
+cd MinkowskiKart
+powershell -ExecutionPolicy Bypass -File setup_cmake.ps1
+powershell -ExecutionPolicy Bypass -File setup_dependencies.ps1
+
+$tc = "$PWD/.build-tools/llvm-mingw/llvm-mingw-20260407-msvcrt-x86_64".Replace('\','/')
+$cmake = "$PWD/.build-tools/cmake/cmake-4.3.1-windows-x86_64/bin/cmake.exe"
+$env:PATH = "$tc/bin;$env:PATH"
+& $cmake -S . -B build -G Ninja "-DCMAKE_MAKE_PROGRAM=$PWD/.build-tools/ninja/ninja.exe" -DLLVM_ARCH=x86_64 "-DLLVM_PREFIX=$tc" "-DCMAKE_TOOLCHAIN_FILE=$PWD/cmake/Toolchain-llvm-mingw.cmake" -DCHECK_ASSETS=OFF -DUSE_WIIUSE=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo
+& $cmake --build build --parallel --target supertuxkart
+
+$env:SUPERTUXKART_DATADIR = "$PWD"
+./build/bin/MinkowskiKart.exe
+```
+
+In an existing checkout: `git fetch`, `git switch steam-polish`, `git pull`, then build again. Old programs lack the new
+code, so build before you judge the tracks. In a new PowerShell window, set `SUPERTUXKART_DATADIR` again before the start.
+
+New since the last handoff, all in the tab "Featured":
+
+- **Karticle Kollider** (2 laps): the CERN accelerators up to the LHC. Look at: the detectors, the bend at the beam dump, the
+  frame rate in OpenGL.
+- **Double Slit** (3 laps): at the slits a mirror kart of you comes out of the other one, drives forward and knocks others
+  out. Is it clear what happens, and does it ever hit you?
+- **Wormhole** (2 laps): mountains and a rainy city at night, joined by two throats. Look at: the change of light, the rain
+  sound only in the city, the frame rate.
+- **Penrose Descent** (3 laps): stairs that always go down, then roads up the walls. Do the stairs look like stairs? Can you
+  get over the side walls?
+- **Calabi-Yau manifolds** (the hazard that folds up the view): new exact shape. Best seen on Nürburgring GP.
+
+Please drive each track once by hand, forwards and, except Double Slit, backwards, with sound, in Vulkan and OpenGL
+(Options > Display). Nobody has done that yet: only computer drivers and pictures were checked, on one RTX 4080. Also untested:
+online and LAN play on these tracks, macOS, weak computers. When something is wrong, note the track, the metres in the
+display, the renderer and the graphics card.
+
+Known: in Vulkan the road on the minimap is dark on dark, on all tracks. Wormhole is slower than Lighthouse (about 360 and 520
+frames per second in Vulkan here). With the default slow light, a race on Karticle Kollider takes about 17 minutes.
+
 ## Left to do
 
 1. **Only the owner:** the points marked "You" in `steam/CHECKLIST.md`, first of all the keys, the origin of the pictures,
@@ -48,7 +91,9 @@ is in `steam/CHECKLIST.md`. Delete this file when the points below are done.
   a heavy one is 1.45 m better off instead of 0.3 m worse. Heavy karts won 23 % of the races instead of 6 %, light ones 46 %
   instead of 60 %. These shares differ a lot from one measurement to the next. Light karts still win most, because they
   accelerate faster.
-- All 24 tracks with their default laps, 8 computer drivers, level 1: every race ends, the first kart after 2.4 to 4 minutes.
+- The four new tracks, 8 computer drivers, 2 laps, levels 1 and 3, also with wormholes all the time: at most 0.19 rescues per
+  kart and lap, no crash in Vulkan, OpenGL and split screen.
+- The older tracks with their default laps, 8 computer drivers, level 1: every race ends, the first kart after 2.4 to 4 minutes.
 
 ## Speed
 
