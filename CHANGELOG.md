@@ -19,12 +19,12 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - A kart that is hit by a black hole falls into it, and is no longer thrown into the air. The black hole stays there and evaporates 4 seconds after its first catch. Everybody outside sees the kart get slower, flat and red, until it is frozen at the horizon. Its driver notices nothing special there: the shadow grows until it is nearly half of the sky, the light from outside is squeezed into a bright band, and the clock of the track runs faster and faster. When the black hole evaporates, all karts in it are free at the same time, next to each other on the road and at rest. Then the clock shows the real time again. Online, clients and servers with and without this change can't play together.
 - Einstein starts the race for everyone. There is one of him, floating above the road ahead of the first row, and he is larger on a long grid so that the last row sees him too. Before, each player had a small one next to their own kart. In arenas he is still next to the kart.
 - The lights of Einstein are red, amber and green. Before, they were green, red and amber.
-- On Möbius Trip, the rescue helicopter brings karts back to the place and the face of the road where they were. Before, a rescue early in the race went back to the start, and a kart that lay on its roof or drove backwards could be put on the other face, half a lap away. Checkpoints now also count at the edges of the road.
+- On Möbius Trip, Hawking brings karts back to the place and the face of the road where they were. Before, a rescue early in the race went back to the start, and a kart that lay on its roof or drove backwards could be put on the other face, half a lap away. Checkpoints now also count at the edges of the road.
 - Computer drivers that were stuck are no longer rescued again and again at the same place.
 - 14 tracks are in the tab "Featured", which is shown first. The tab with the tracks from SuperTuxKart is now called "Classic".
 - Four new Grand Prix cups, which also use the tracks made for this game: Photon, Entropy, Geodesic and Event Horizon. Their races are shorter, most take about two to four minutes. High scores of the old cups don't count for them.
-- Some tracks have new names: Lorentz Ring, Generation Ship (before: STK Enterprise) and Volcano Island.
-- The Lorentz Ring has one lap by default instead of three, and Spontaneous Breakdown Sprint has six.
+- The default number of laps follows one rule on all tracks: a race is about 3.5 km long, and a race of a cup about 2 km. Nürburgring GP and Black Forest have one lap, Spontaneous Breakdown Sprint has twelve.
+- Heavy karts are stronger in collisions: they push lighter ones further away and take over some of their speed. Online, clients and servers with and without this change can't play together.
 - New tips for this game, after a lost race and while the game loads. The old ones described items that no longer exist.
 - The help pages are shorter and explain slow light and the keys for the camera, the headlights and the true redshift. The page about the story mode, which isn't part of this game, is gone.
 - Some achievements have new names and clearer descriptions. Their progress is kept.
@@ -37,10 +37,10 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - Controllers: menus work with the D-pad, the triggers can be used for gas and brakes, the right stick looks around, names can be typed on a keyboard on the screen, and the race pauses if a controller loses its connection. "Restore Defaults" works for every device.
 - Computer drivers use the items of this game better: they stop asteroids and black holes with a warp bubble, send waves of slow light when somebody is close, and don't shoot at karts that are already hit or protected.
 - New sounds for the power-ups, and an own engine sound for every kart. The loudness of all sounds is matched.
-- Races in Cocoa Temple and Generation Ship can be finished with slow light: the big jumps carry karts across, however slow the light is. The laps of Spontaneous Breakdown Sprint are always counted.
+- Races in Cocoa Temple and STK Enterprise can be finished with slow light: the big jumps carry karts across, however slow the light is. The laps of Spontaneous Breakdown Sprint are always counted.
 - A kart that falls far below the lowest road is always brought back.
 - New main menu picture and title, new icons for the power-ups, and real pictures of the tracks in the selection.
-- Trademarks and logos of others are gone from karts, tracks and pictures, and banners and signs show the name of this game.
+- Logos of other companies are gone from karts, tracks and pictures, and banners and signs show the name of this game.
 - The game also starts in folders with letters such as ü or 한. Before, it crashed there on Windows.
 - Two games in the local network with the same name are both shown.
 - New texts are translated into German, French, Spanish, Brazilian Portuguese, Italian, Russian, Polish, Turkish, Japanese, Korean and Chinese. An AI made these translations; corrections are welcome.
@@ -122,7 +122,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - After each demonstration the same scene starts again, and the player has full control: driving, steering and firing, for as long as wanted. A new power-up is given after each use.
 - The photon is demonstrated by two karts that drive at the same highest speed. The one behind can only overtake because of the photon.
 - The driving part of the tutorial takes one lap of Möbius Trip.
-- A rescue helicopter carries karts back to the road in one continuous flight, instead of dropping them there after a jump. It flies in from above while the kart comes to a stop, instead of appearing at once. The help screen explains when it comes.
+- Stephen Hawking carries karts back to the road in one continuous flight, instead of dropping them there after a jump. He flies in from above while the kart comes to a stop, instead of appearing at once. The help screen explains when he comes.
 - During a rescue, the camera stays above the road. Before, it dropped below it, so that the road hid the kart.
 - Looking back, the own kart no longer floats above the road or sinks into it on hills and banked curves.
 - A warp bubble isn't seen before its light arrives.

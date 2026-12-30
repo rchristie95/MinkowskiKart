@@ -17,8 +17,8 @@ is in `steam/CHECKLIST.md`. Delete this file when the points below are done.
    images at the horizon are missing there. The lens strength is ported, but not tried.
 6. **Sounds:** made by `tools/generate_sfx.py` and measured, but nobody has listened to all of them in a race.
 7. **Translations** of December 2026 are by an AI. Somebody who speaks the language should look through the menus.
-8. Slow light makes races long: a lap of Lorentz Ring takes about 195 s of track time. Check with players if the default
-   numbers of laps are right.
+8. The default laps make races of about 3.5 km, cups 2 km (`tools/set-default-laps.py`). Slow light makes some races longer
+   than others. Check with players if the lengths are right.
 
 ## Rules
 
@@ -44,6 +44,11 @@ is in `steam/CHECKLIST.md`. Delete this file when the points below are done.
 - Black hole: races, battle, soccer, follow the leader, split screen (OpenGL), Möbius Trip and the demo. All karts of
   one black hole get out in the same tick, never inside each other.
 - Einstein at the start in split screen and in an arena, and the rescue on Möbius Trip.
+- Collisions (`getCollisionForces` in `physics.cpp`), 48 races with the old and the new rule: 3 s after touching a light kart,
+  a heavy one is 1.45 m better off instead of 0.3 m worse. Heavy karts won 23 % of the races instead of 6 %, light ones 46 %
+  instead of 60 %. These shares differ a lot from one measurement to the next. Light karts still win most, because they
+  accelerate faster.
+- All 24 tracks with their default laps, 8 computer drivers, level 1: every race ends, the first kart after 2.4 to 4 minutes.
 
 ## Speed
 

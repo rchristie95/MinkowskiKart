@@ -103,7 +103,7 @@ libpng 1.6.38 (libpng16.dll)
   Text:      components/libpng.txt
   Source:    https://github.com/pnggroup/libpng
 
-zlib 1.2.12 (libzlib.dll)
+zlib 1.2.12 (libzlib.dll or libz.dll)
   Copyright: (C) 1995-2022 Jean-loup Gailly and Mark Adler
   Licence:   zlib
   Text:      components/zlib-README.txt
@@ -133,7 +133,7 @@ astcenc, the ASTC encoder of Arm (libastcenc.dll)
   Text:      components/astc-encoder.txt
   Source:    https://github.com/ARM-software/astc-encoder
 
-shaderc, with glslang and SPIRV-Tools inside (shaderc.dll)
+shaderc, with glslang and SPIRV-Tools inside (shaderc.dll or libshaderc_shared.dll)
   Copyright: Google Inc.; 3Dlabs Inc. Ltd., LunarG, Inc., The Khronos Group Inc., the
              ANGLE Project Authors and others, named in the texts
   Licence:   Apache License 2.0; glslang: BSD, MIT and Apache licences, and GPL 3 with
@@ -306,7 +306,7 @@ Thai dictionary (data/thaidict.txt)
   Licence:   Unicode and ICU licences
   Text:      Unicode-ICU.txt
 
-Map data of the track "Lorentz Ring"
+Map data of the track "Nürburgring GP"
   Copyright: (c) OpenStreetMap contributors
   Licence:   Open Database License (ODbL) 1.0
   Text:      https://opendatacommons.org/licenses/odbl/1-0/
@@ -317,7 +317,8 @@ Map data of the track "Lorentz Ring"
 -------------------------------------
 
 MojoAL (Apple)             (c) 2018-2023 Ryan C. Gordon, zlib: components/mojoal.txt
-libsamplerate (Apple)      (c) 2012-2016 Erik de Castro Lopo, BSD 2-Clause:
+libsamplerate (Apple; libsamplerate-0.dll in some versions for Windows)
+                           (c) 2012-2016 Erik de Castro Lopo, BSD 2-Clause:
                            components/libsamplerate.txt
 dnsc (Cygwin, Switch)      (c) 2008-2015 William Ahern, MIT: components/dnsc.txt
 ifaddrs (Android)          (c) 2011 The WebRTC project authors, BSD 3-Clause:

@@ -7,7 +7,7 @@
         music          = "valley.music"
         screenshot     = "sshot.jpg"
         smooth-normals = "false"
-        default-number-of-laps = "2"
+        default-number-of-laps = "1"
         reverse        = "Y"
         clouds         = "N"
         is-during-day  = "Y"

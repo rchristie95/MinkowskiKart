@@ -7,7 +7,7 @@
         music          = "cocoa_river.music"
         screenshot     = "test_track_postcard.png"
         smooth-normals = "true"
-        default-number-of-laps = "3"
+        default-number-of-laps = "2"
         jump-speed     = "38"
         reverse        = "Y"
         clouds         = "N"

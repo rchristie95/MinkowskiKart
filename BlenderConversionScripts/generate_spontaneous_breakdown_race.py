@@ -369,8 +369,8 @@ def write_track_xml():
         '        music          = "grid_burn.music"\n'
         '        screenshot     = "spontaneous_breakdown_screenshot.png"\n'
         '        smooth-normals = "false"\n'
-        '        default-number-of-laps = "6"\n'
-        '        reverse        = "Y">\n'
+        '        default-number-of-laps = "12"\n'
+        '        reverse        = "N">\n'
         '</track>\n',
         encoding="utf-8",
     )

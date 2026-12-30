@@ -43,7 +43,7 @@ Nine pictures are ready in `screenshots/`, taken from races of the computer driv
 - [ ] An asteroid that hits a kart ahead
 - [ ] A warp bubble, seen from behind
 - [ ] Split screen with two or more players
-- [ ] Generation Ship
+- [ ] STK Enterprise
 - [ ] A track from SuperTuxKart in the countryside, such as Around the Lighthouse
 - [ ] View from the cockpit
 - [ ] The photo finish, or the results
@@ -62,7 +62,7 @@ For a new one: 45 to 60 seconds, 1920 x 1080, 30 or 60 pictures per second, H.26
 | 3–10 s | Fast bends on Möbius Trip, the road bends with the speed | Race where light is slow |
 | 10–16 s | Slow, then fast on the same road | Your clock runs differently |
 | 16–28 s | Black hole, wormhole, asteroid, warp bubble, 3 s each | |
-| 28–36 s | Three other tracks | 23 tracks |
+| 28–36 s | Three other tracks | 24 tracks |
 | 36–44 s | Split screen, then two computers side by side | Split screen and local network |
 | 44–50 s | Finish in slow motion | |
 | 50–55 s | Name of the game | Free and open source |

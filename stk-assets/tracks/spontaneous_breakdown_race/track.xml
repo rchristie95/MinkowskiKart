@@ -6,6 +6,6 @@
         music          = "grid_burn.music"
         screenshot     = "spontaneous_breakdown_screenshot.png"
         smooth-normals = "false"
-        default-number-of-laps = "6"
+        default-number-of-laps = "12"
         reverse        = "N">
 </track>

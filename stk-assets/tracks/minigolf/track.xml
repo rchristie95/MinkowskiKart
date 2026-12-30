@@ -7,7 +7,7 @@
         music          = "bay.music"
         screenshot     = "minigolf.jpg"
         smooth-normals = "false"
-        default-number-of-laps = "4"
+        default-number-of-laps = "5"
         reverse        = "Y"
         clouds         = "N"
         is-during-day  = "Y"

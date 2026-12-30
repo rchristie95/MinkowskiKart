@@ -42,7 +42,7 @@ On these tracks, light is only a little faster than your kart. Step on the gas, 
 
 [h2]Tracks and modes[/h2]
 [list]
-[*]23 race tracks, from the endless one-sided road of Möbius Trip to the spaceship Generation Ship, the Lorentz Ring, volcanoes, forests and snow
+[*]24 race tracks, from the endless one-sided road of Möbius Trip to the spaceship STK Enterprise, the Nürburgring, volcanoes, forests and snow
 [*]Nine karts in three weight classes, each with its own driver
 [*]Races, cups, time trials, ghost races, follow the leader, battles and soccer
 [*]Four levels of difficulty, from Novice to Savant
@@ -128,6 +128,6 @@ The store uses the names of `data/powerup.xml`. The help in the game explains th
 | `time-dilation` | Time Dilation | Variable Speed of Light |
 | `maxwell-boltzmann` | Maxwell-Boltzmann | Maxwell-Boltzmann |
 
-Tracks: Möbius Trip (`mobius_track`), Lorentz Ring (`nurburgring_gp`), Generation Ship (`stk_enterprise`).
+Tracks: Möbius Trip (`mobius_track`), Nürburgring GP (`nurburgring_gp`), STK Enterprise (`stk_enterprise`).
 
 If a name, the number of tracks or a mode changes in the game, change it here too.

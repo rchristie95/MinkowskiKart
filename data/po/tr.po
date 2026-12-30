@@ -1631,8 +1631,8 @@ msgstr "Başlangıçta hız bonusu almak için 'Dikkat!' yazısını görür gö
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/gui/screens/help/help1.stkgui
 #. I18N: In the help menu
-msgid "A rescue helicopter comes if you fall off the track: it lifts your kart, carries it back and sets it down on the road. You can also call it with the rescue key or button if you are stuck, but this costs some time."
-msgstr "Pistten düşerseniz bir kurtarma helikopteri gelir: Aracınızı kaldırır, geri taşır ve yola bırakır. Sıkışırsanız onu kurtarma tuşuyla veya düğmesiyle siz de çağırabilirsiniz, ama bu biraz zaman kaybettirir."
+msgid "Stephen Hawking rescues you if you fall off the track: he lifts your kart, carries it back and sets it down on the road. You can also call him with the rescue key or button if you are stuck, but this costs some time."
+msgstr "Pistten düşerseniz Stephen Hawking sizi kurtarır: Aracınızı kaldırır, geri taşır ve yola bırakır. Sıkışırsanız onu kurtarma tuşuyla veya düğmesiyle siz de çağırabilirsiniz, ama bu biraz zaman kaybettirir."
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/gui/screens/help/help1.stkgui
@@ -3053,8 +3053,8 @@ msgstr "Hızlandırma bantları hareketli bantlardır. Kendi yönlerinde seni h�
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/tips.xml
-msgid "Stuck, or off the road? The rescue key calls the helicopter."
-msgstr "Sıkıştın mı, yoldan mı çıktın? Kurtarma tuşu helikopteri çağırır."
+msgid "Stuck, or off the road? The rescue key calls Stephen Hawking."
+msgstr "Sıkıştın mı, yoldan mı çıktın? Kurtarma tuşu Stephen Hawking'i çağırır."
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/tips.xml
@@ -3245,8 +3245,8 @@ msgstr "Möbius Trip|01 mobius trip"
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/nurburgring_gp/track.xml
-msgid "Lorentz Ring|03 lorentz ring"
-msgstr "Lorentz Ring|03 lorentz ring"
+msgid "Nürburgring GP|03 nurburgring gp"
+msgstr "Nürburgring GP|03 nurburgring gp"
 
 #. I18N: ./stk-assets/tracks/oasis/track.xml
 msgid "Oasis"
@@ -3298,19 +3298,17 @@ msgstr "Spontaneous Breakdown Sprint|02 spontaneous breakdown sprint"
 msgid "The Stadium"
 msgstr "Stadyum"
 
-# Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/stk_enterprise/track.xml
-msgid "Generation Ship"
-msgstr "Generation Ship"
+msgid "STK Enterprise"
+msgstr "STK Kurumsal"
 
 #. I18N: ./stk-assets/tracks/temple/track.xml
 msgid "Temple"
 msgstr "Tapınak"
 
-# Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/volcano_island/track.xml
-msgid "Volcano Island"
-msgstr "Volcano Island"
+msgid "Volcan Island"
+msgstr "Volkan Adası"
 
 #. I18N: ./stk-assets/tracks/xr591/track.xml
 msgid "XR591"
@@ -6654,8 +6652,8 @@ msgstr "Grand Prix'i tamamladınız!"
 # Translated by AI (Claude) in December 2026, please check
 #: src/states_screens/help/help_screen_1.cpp:101
 #, c-format
-msgid "A rescue helicopter comes if you fall off the track: it lifts your kart, carries it back and sets it down on the road. You can also call it with <%s> if you are stuck, but this costs some time."
-msgstr "Pistten düşerseniz bir kurtarma helikopteri gelir: Aracınızı kaldırır, geri taşır ve yola bırakır. Sıkışırsanız onu <%s> ile siz de çağırabilirsiniz, ama bu biraz zaman kaybettirir."
+msgid "Stephen Hawking rescues you if you fall off the track: he lifts your kart, carries it back and sets it down on the road. You can also call him with <%s> if you are stuck, but this costs some time."
+msgstr "Pistten düşerseniz Stephen Hawking sizi kurtarır: Aracınızı kaldırır, geri taşır ve yola bırakır. Sıkışırsanız onu <%s> ile siz de çağırabilirsiniz, ama bu biraz zaman kaybettirir."
 
 # Translated by AI (Claude) in December 2026, please check
 #: src/states_screens/help/help_screen_1.cpp:117
@@ -8245,13 +8243,13 @@ msgstr "Nitro şişelerini topla!"
 # Translated by AI (Claude) in December 2026, please check
 #: stk-assets/tracks/mobius_track/scripting.as:112
 #, c-format
-msgid "Oops! When you're in trouble, press <%s> and a helicopter rescues you."
-msgstr "Olamaz! Başın dertteyse <%s> tuşuna bas, bir helikopter seni kurtarır."
+msgid "Oops! When you're in trouble, press <%s> and Stephen Hawking rescues you."
+msgstr "Olamaz! Başın dertteyse <%s> tuşuna bas, Stephen Hawking seni kurtarır."
 
 # Translated by AI (Claude) in December 2026, please check
 #: stk-assets/tracks/mobius_track/scripting.as:118
-msgid "Oops! When you're in trouble, press the bird icon and a helicopter rescues you."
-msgstr "Olamaz! Başın dertteyse kuş simgesine bas, bir helikopter seni kurtarır."
+msgid "Oops! When you're in trouble, press the bird icon and Stephen Hawking rescues you."
+msgstr "Olamaz! Başın dertteyse kuş simgesine bas, Stephen Hawking seni kurtarır."
 
 #: stk-assets/tracks/mobius_track/scripting.as:128
 #: stk-assets/tracks/tutorial/scripting.as:137

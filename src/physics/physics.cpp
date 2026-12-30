@@ -439,6 +439,54 @@ void Physics::update(int ticks)
 }   // update
 
 //-----------------------------------------------------------------------------
+/** The heavier of two karts that touch takes over some speed of the lighter one:
+ *  25 % of it if a heavy kart meets a light one, and 11 to 14 % between
+ *  neighbouring classes.
+ *  \param light The lighter kart.
+ *  \param heavy The heavier kart.
+ *  \param difference Difference of their masses, as part of the mass of both.
+ *  \param force_light Returns the force along the lighter kart, which acts for
+ *         the time of the collision impulse.
+ *  \param force_heavy The same for the heavier kart.
+ */
+static void getCollisionForces(const AbstractKart *light,
+                               const AbstractKart *heavy, float difference,
+                               float *force_light, float *force_heavy)
+{
+    *force_light = *force_heavy = 0.0f;
+    const float duration =
+        heavy->getKartProperties()->getCollisionImpulseTime();
+    const float speed = light->getSpeed();
+    // A kart that is still being pushed ignores a new impulse
+    if (difference <= 0.0f || duration <= 0.0f || speed <= 0.0f ||
+        light->getVehicle()->getCentralImpulseTicks() > 0)
+        return;
+
+    // A kart that is pushed from behind doesn't get slower
+    const float distance = light->getTrans().inverse()(heavy->getXYZ()).getZ();
+    if (distance < -0.35f * (light->getKartLength() + heavy->getKartLength()))
+        return;
+
+    // Karts can touch for a long time, e.g. next to a wall, and this is called
+    // again and again. So the speed only drops to a part of that of the other.
+    const btVector3 forward_light = light->getTrans().getBasis().getColumn(2);
+    const btVector3 forward_heavy = heavy->getTrans().getBasis().getColumn(2);
+    const float speed_heavy = heavy->getVelocity().dot(forward_light);
+    const float loss = std::min(difference * speed,
+        speed - (1.0f - difference) * speed_heavy);
+    if (loss <= 0.0f)
+        return;
+    *force_light = -loss * light->getKartProperties()->getMass() / duration;
+
+    // Only a kart that drives in about the same direction gets faster
+    if (heavy->getSpeed() > 0.0f)
+    {
+        *force_heavy = -*force_light *
+            std::max(0.0f, (float)forward_light.dot(forward_heavy));
+    }
+}   // getCollisionForces
+
+//-----------------------------------------------------------------------------
 /** Handles the special case of two karts colliding with each other, which
  *  means that bombs must be passed on. If both karts have a bomb, they'll
  *  explode immediately. This function is called from physics::update() on the
@@ -510,10 +558,31 @@ void Physics::KartKartCollision(AbstractKart *kart_a,
         f_left  = f_left  * f_left;
         f_right = f_right * f_right;
 
+        // The heavier kart comes off better. This is after the limits above, so
+        // that a lighter kart can't make up for its weight with its speed.
+        // 0.25 for a heavy kart against a light one, 0 for the same weight.
+        const float mass_left  = left_kart->getKartProperties()->getMass();
+        const float mass_right = right_kart->getKartProperties()->getMass();
+        const float heavier = mass_left + mass_right > 0.0f ?
+            (mass_left - mass_right) / (mass_left + mass_right) : 0.0f;
+        f_left  *= 1.0f - 2.0f * heavier;
+        f_right *= 1.0f + 2.0f * heavier;
+        float force_left, force_right;
+        if (heavier > 0.0f)
+        {
+            getCollisionForces(right_kart, left_kart, heavier, &force_right,
+                               &force_left);
+        }
+        else
+        {
+            getCollisionForces(left_kart, right_kart, -heavier, &force_left,
+                               &force_right);
+        }
+
         if(right_kart->getVehicle()->getCentralImpulseTicks()<=0)
         {
             const KartProperties *kp = left_kart->getKartProperties();
-            Vec3 impulse(kp->getCollisionImpulse()*f_right, 0, 0);
+            Vec3 impulse(kp->getCollisionImpulse()*f_right, 0, force_right);
             impulse = right_kart->getTrans().getBasis() * impulse;
             right_kart->getVehicle()
                 ->setTimedCentralImpulse(
@@ -525,7 +594,7 @@ void Physics::KartKartCollision(AbstractKart *kart_a,
         if(left_kart->getVehicle()->getCentralImpulseTicks()<=0)
         {
             const KartProperties *kp = right_kart->getKartProperties();
-            Vec3 impulse = Vec3(-kp->getCollisionImpulse()*f_left, 0, 0);
+            Vec3 impulse = Vec3(-kp->getCollisionImpulse()*f_left, 0, force_left);
             impulse = left_kart->getTrans().getBasis() * impulse;
             left_kart->getVehicle()
                 ->setTimedCentralImpulse(

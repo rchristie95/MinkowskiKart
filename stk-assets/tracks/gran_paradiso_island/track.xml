@@ -7,7 +7,7 @@
         music          = "landing_in_gran_paradiso.music"
         screenshot     = "screenshot_paradiso.png"
         smooth-normals = "false"
-        default-number-of-laps = "3"
+        default-number-of-laps = "2"
         reverse        = "Y"
         clouds         = "N"
         is-during-day  = "Y"

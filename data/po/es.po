@@ -1631,8 +1631,8 @@ msgstr "Acelera en cuanto veas '¡Listos!' para obtener un impulso en la salida.
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/gui/screens/help/help1.stkgui
 #. I18N: In the help menu
-msgid "A rescue helicopter comes if you fall off the track: it lifts your kart, carries it back and sets it down on the road. You can also call it with the rescue key or button if you are stuck, but this costs some time."
-msgstr "Si te sales de la pista, viene un helicóptero de rescate: levanta tu kart, lo lleva de vuelta y lo deja sobre la pista. También puedes llamarlo con la tecla o el botón de rescate si te quedas atascado, pero eso cuesta algo de tiempo."
+msgid "Stephen Hawking rescues you if you fall off the track: he lifts your kart, carries it back and sets it down on the road. You can also call him with the rescue key or button if you are stuck, but this costs some time."
+msgstr "Si te sales de la pista, Stephen Hawking viene a rescatarte: levanta tu kart, lo lleva de vuelta y lo deja sobre la pista. También puedes llamarlo con la tecla o el botón de rescate si te quedas atascado, pero eso cuesta algo de tiempo."
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/gui/screens/help/help1.stkgui
@@ -3053,8 +3053,8 @@ msgstr "Las placas de aceleración son cintas transportadoras. Te impulsan en su
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/tips.xml
-msgid "Stuck, or off the road? The rescue key calls the helicopter."
-msgstr "¿Te has atascado o te has salido de la pista? La tecla de rescate llama al helicóptero."
+msgid "Stuck, or off the road? The rescue key calls Stephen Hawking."
+msgstr "¿Te has atascado o te has salido de la pista? La tecla de rescate llama a Stephen Hawking."
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/tips.xml
@@ -3245,8 +3245,8 @@ msgstr "Möbius Trip|01 mobius trip"
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/nurburgring_gp/track.xml
-msgid "Lorentz Ring|03 lorentz ring"
-msgstr "Lorentz Ring|03 lorentz ring"
+msgid "Nürburgring GP|03 nurburgring gp"
+msgstr "Nürburgring GP|03 nurburgring gp"
 
 #. I18N: ./stk-assets/tracks/oasis/track.xml
 msgid "Oasis"
@@ -3298,19 +3298,17 @@ msgstr "Spontaneous Breakdown Sprint|02 spontaneous breakdown sprint"
 msgid "The Stadium"
 msgstr "El estadio"
 
-# Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/stk_enterprise/track.xml
-msgid "Generation Ship"
-msgstr "Generation Ship"
+msgid "STK Enterprise"
+msgstr "STK Enterprise"
 
 #. I18N: ./stk-assets/tracks/temple/track.xml
 msgid "Temple"
 msgstr "Templo"
 
-# Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/volcano_island/track.xml
-msgid "Volcano Island"
-msgstr "Volcano Island"
+msgid "Volcan Island"
+msgstr "Isla volcánica"
 
 #. I18N: ./stk-assets/tracks/xr591/track.xml
 msgid "XR591"
@@ -6681,8 +6679,8 @@ msgstr "¡Has completado el campeonato!"
 # Translated by AI (Claude) in December 2026, please check
 #: src/states_screens/help/help_screen_1.cpp:101
 #, c-format
-msgid "A rescue helicopter comes if you fall off the track: it lifts your kart, carries it back and sets it down on the road. You can also call it with <%s> if you are stuck, but this costs some time."
-msgstr "Si te sales de la pista, viene un helicóptero de rescate: levanta tu kart, lo lleva de vuelta y lo deja sobre la pista. También puedes llamarlo con <%s> si te quedas atascado, pero eso cuesta algo de tiempo."
+msgid "Stephen Hawking rescues you if you fall off the track: he lifts your kart, carries it back and sets it down on the road. You can also call him with <%s> if you are stuck, but this costs some time."
+msgstr "Si te sales de la pista, Stephen Hawking viene a rescatarte: levanta tu kart, lo lleva de vuelta y lo deja sobre la pista. También puedes llamarlo con <%s> si te quedas atascado, pero eso cuesta algo de tiempo."
 
 # Translated by AI (Claude) in December 2026, please check
 #: src/states_screens/help/help_screen_1.cpp:117
@@ -8274,13 +8272,13 @@ msgstr "¡Recoge botellas de nitro!"
 # Translated by AI (Claude) in December 2026, please check
 #: stk-assets/tracks/mobius_track/scripting.as:112
 #, c-format
-msgid "Oops! When you're in trouble, press <%s> and a helicopter rescues you."
-msgstr "¡Ups! Cuando tengas problemas, pulsa <%s> y un helicóptero te rescatará."
+msgid "Oops! When you're in trouble, press <%s> and Stephen Hawking rescues you."
+msgstr "¡Ups! Cuando tengas problemas, pulsa <%s> y Stephen Hawking te rescatará."
 
 # Translated by AI (Claude) in December 2026, please check
 #: stk-assets/tracks/mobius_track/scripting.as:118
-msgid "Oops! When you're in trouble, press the bird icon and a helicopter rescues you."
-msgstr "¡Ups! Cuando tengas problemas, pulsa el icono del pájaro y un helicóptero te rescatará."
+msgid "Oops! When you're in trouble, press the bird icon and Stephen Hawking rescues you."
+msgstr "¡Ups! Cuando tengas problemas, pulsa el icono del pájaro y Stephen Hawking te rescatará."
 
 #: stk-assets/tracks/mobius_track/scripting.as:128
 #: stk-assets/tracks/tutorial/scripting.as:137

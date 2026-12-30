@@ -1637,8 +1637,8 @@ msgstr "'셋!'이 보이자마자 가속하면 출발할 때 부스트를 얻습
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/gui/screens/help/help1.stkgui
 #. I18N: In the help menu
-msgid "A rescue helicopter comes if you fall off the track: it lifts your kart, carries it back and sets it down on the road. You can also call it with the rescue key or button if you are stuck, but this costs some time."
-msgstr "트랙에서 떨어지면 구출 헬리콥터가 와서 카트를 들어 올려 도로 위에 다시 내려놓습니다. 어딘가에 끼었을 때 구출 키나 버튼으로 직접 부를 수도 있지만, 시간이 조금 걸립니다."
+msgid "Stephen Hawking rescues you if you fall off the track: he lifts your kart, carries it back and sets it down on the road. You can also call him with the rescue key or button if you are stuck, but this costs some time."
+msgstr "트랙에서 떨어지면 스티븐 호킹이 와서 카트를 들어 올려 도로 위에 다시 내려놓습니다. 어딘가에 끼었을 때 구출 키나 버튼으로 직접 부를 수도 있지만, 시간이 조금 걸립니다."
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/gui/screens/help/help1.stkgui
@@ -3061,8 +3061,8 @@ msgstr "가속 패드는 움직이는 벨트입니다. 벨트 방향으로 달�
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/tips.xml
-msgid "Stuck, or off the road? The rescue key calls the helicopter."
-msgstr "어딘가에 끼었거나 도로를 벗어났나요? 구출 키를 누르면 헬리콥터가 옵니다."
+msgid "Stuck, or off the road? The rescue key calls Stephen Hawking."
+msgstr "어딘가에 끼었거나 도로를 벗어났나요? 구출 키를 누르면 스티븐 호킹이 옵니다."
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/tips.xml
@@ -3254,8 +3254,8 @@ msgstr "Möbius Trip|01 mobius trip"
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/nurburgring_gp/track.xml
-msgid "Lorentz Ring|03 lorentz ring"
-msgstr "Lorentz Ring|03 lorentz ring"
+msgid "Nürburgring GP|03 nurburgring gp"
+msgstr "Nürburgring GP|03 nurburgring gp"
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/oasis/track.xml
@@ -3308,19 +3308,17 @@ msgstr "Spontaneous Breakdown Sprint|02 spontaneous breakdown sprint"
 msgid "The Stadium"
 msgstr "경기장"
 
-# Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/stk_enterprise/track.xml
-msgid "Generation Ship"
-msgstr "Generation Ship"
+msgid "STK Enterprise"
+msgstr "슈턱카 엔터프라이즈"
 
 #. I18N: ./stk-assets/tracks/temple/track.xml
 msgid "Temple"
 msgstr "사원"
 
-# Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/volcano_island/track.xml
-msgid "Volcano Island"
-msgstr "Volcano Island"
+msgid "Volcan Island"
+msgstr "화산섬"
 
 #. I18N: ./stk-assets/tracks/xr591/track.xml
 msgid "XR591"
@@ -6651,8 +6649,8 @@ msgstr "그랑프리를 완료했습니다!"
 # Translated by AI (Claude) in December 2026, please check
 #: src/states_screens/help/help_screen_1.cpp:101
 #, c-format
-msgid "A rescue helicopter comes if you fall off the track: it lifts your kart, carries it back and sets it down on the road. You can also call it with <%s> if you are stuck, but this costs some time."
-msgstr "트랙에서 떨어지면 구출 헬리콥터가 와서 카트를 들어 올려 도로 위에 다시 내려놓습니다. 어딘가에 끼었을 때 <%s>로 직접 부를 수도 있지만, 시간이 조금 걸립니다."
+msgid "Stephen Hawking rescues you if you fall off the track: he lifts your kart, carries it back and sets it down on the road. You can also call him with <%s> if you are stuck, but this costs some time."
+msgstr "트랙에서 떨어지면 스티븐 호킹이 와서 카트를 들어 올려 도로 위에 다시 내려놓습니다. 어딘가에 끼었을 때 <%s>로 직접 부를 수도 있지만, 시간이 조금 걸립니다."
 
 # Translated by AI (Claude) in December 2026, please check
 #: src/states_screens/help/help_screen_1.cpp:117
@@ -8245,13 +8243,13 @@ msgstr "니트로 병을 모으세요!"
 # Translated by AI (Claude) in December 2026, please check
 #: stk-assets/tracks/mobius_track/scripting.as:112
 #, c-format
-msgid "Oops! When you're in trouble, press <%s> and a helicopter rescues you."
-msgstr "이런! 곤란할 때 <%s>를 누르면 헬리콥터가 구출하러 옵니다."
+msgid "Oops! When you're in trouble, press <%s> and Stephen Hawking rescues you."
+msgstr "이런! 곤란할 때 <%s>를 누르면 스티븐 호킹이 구출하러 옵니다."
 
 # Translated by AI (Claude) in December 2026, please check
 #: stk-assets/tracks/mobius_track/scripting.as:118
-msgid "Oops! When you're in trouble, press the bird icon and a helicopter rescues you."
-msgstr "이런! 곤란할 때 새 아이콘을 누르면 헬리콥터가 구출하러 옵니다."
+msgid "Oops! When you're in trouble, press the bird icon and Stephen Hawking rescues you."
+msgstr "이런! 곤란할 때 새 아이콘을 누르면 스티븐 호킹이 구출하러 옵니다."
 
 #: stk-assets/tracks/mobius_track/scripting.as:128
 #: stk-assets/tracks/tutorial/scripting.as:137

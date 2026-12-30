@@ -8,7 +8,7 @@
         ctf            = "Y"
         screenshot     = "mathclass.jpg"
         smooth-normals = "false"
-        default-number-of-laps = "6"
+        default-number-of-laps = "7"
         reverse        = "Y"
         clouds         = "N"
         is-during-day  = "Y"
