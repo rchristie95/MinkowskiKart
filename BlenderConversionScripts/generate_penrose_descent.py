@@ -332,7 +332,8 @@ def statue(t, name, matrix, scale=1.0):
 
 def load_models(t):
     """The models which were made with Meshy. Their files are not in the repository."""
-    t.statues = {"tree": art.apple_tree(np.random.default_rng(1))}
+    t.statues = {"tree": art.apple_tree(np.random.default_rng(1)),
+                 "far_tree": art.apple_tree(np.random.default_rng(1), False)}
     for name, file, size, polygons, split in MODELS:
         glb = SOURCES / f"{file}.glb"
         if not glb.exists():
@@ -478,7 +479,7 @@ class Site:
                 ways = [x for x in np.concatenate([np.eye(3), -np.eye(3)]) if abs(x @ up) < .5]
                 front = np.asarray(looks, float) if looks is not None else ways[rng.integers(4)]
                 place = self.point(face, a, b)
-                near = np.linalg.norm(self.path.p - place, axis=1).min() < 38
+                near = np.linalg.norm(self.path.p - place, axis=1).min() < 28
                 parts = art.house(rng, w, d, h, accent, roof, near)
                 if self.add(parts, self.stand(face, a, b, front)):
                     self.reserve(face, a, b, r)
@@ -620,12 +621,22 @@ def scenery(t, path, at):
             for v in np.arange(box[1], box[3], step):
                 a, b = u + rng.uniform(-3, 3), v + rng.uniform(-3, 3)
                 m = site.stand(face, a, b, X if face != "west" else Z)
+                away = np.linalg.norm(site.path.p - m[:3, 3], axis=1).min()
+                # The road is high above the floor, so trees beside it stand on pillars
+                pillar = face == "floor" and away < 26
+                ground, m = m, m @ tk.matrix((0, 11.4 if pillar else 0, 0))
                 if any(f == face and math.hypot(a - p, b - q) < r + 2 for f, p, q, r in site.used):
                     continue
                 if site.free([tk.box((5, 7, 5)).moved(m)]):
                     size = rng.uniform(1.0, 1.5)
-                    statue(t, "tree", m, size)
-                    if np.linalg.norm(site.path.p - m[:3, 3], axis=1).min() < 15:
+                    if pillar:
+                        t.add(*art.place_all([
+                            tk.box((3.2, 11, 3.2), tile=4, faces="lrfb", max_edge=6).using("stone"),
+                            tk.box((4.2, .7, 4.2), (0, 10.3, 0), "plain", 2),
+                            tk.box((5.2, .5, 5.2), (0, 10.9, 0), "plain", 2)], ground))
+                    away = np.linalg.norm(site.path.p - m[:3, 3], axis=1).min()
+                    statue(t, "tree" if away < 24 else "far_tree", m, size)
+                    if away < 15:
                         near.append((face, m, size))
                     site.reserve(face, a, b, 3)
                     count += 1

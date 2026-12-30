@@ -64,10 +64,6 @@
     <static-object model="penrose_descent_v_dark_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_dark_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_dark_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_dark_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_dark_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_dark_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_dark_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_glass_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_glass_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_glass_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -259,12 +255,9 @@
     <static-object model="penrose_descent_v_leaves_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_leaves_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_leaves_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_leaves_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_leaves_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_apple_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_apple_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_apple_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_apple_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_line_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_board_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_c_floor_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
@@ -317,160 +310,199 @@
       <p c="1001.000 360.000"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_6" type="animation" model="penrose_descent_apple.spm" xyz="-28.928 -7.577 41.296" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+  <object id="penrose_descent_apple_6" type="animation" model="penrose_descent_apple.spm" xyz="-24.126 3.427 89.916" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
     <curve channel="LocY" interpolation="linear" extend="cyclic">
-      <p c="1.000 -7.577"/>
-      <p c="31.000 -7.577"/>
-      <p c="36.670 -7.829"/>
-      <p c="42.339 -8.586"/>
-      <p c="48.009 -9.846"/>
-      <p c="53.679 -11.610"/>
-      <p c="106.000 -11.610"/>
-      <p c="107.000 -7.577"/>
-      <p c="176.000 -7.577"/>
+      <p c="1.000 3.427"/>
+      <p c="31.000 3.427"/>
+      <p c="36.410 3.198"/>
+      <p c="41.821 2.509"/>
+      <p c="47.231 1.362"/>
+      <p c="52.642 -0.245"/>
+      <p c="106.000 -0.245"/>
+      <p c="107.000 3.427"/>
+      <p c="176.000 3.427"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_19" type="animation" model="penrose_descent_apple.spm" xyz="-29.103 -6.988 63.253" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+  <object id="penrose_descent_apple_19" type="animation" model="penrose_descent_apple.spm" xyz="-12.609 4.468 41.785" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
     <curve channel="LocY" interpolation="linear" extend="cyclic">
-      <p c="1.000 -6.988"/>
-      <p c="48.500 -6.988"/>
-      <p c="54.536 -7.273"/>
-      <p c="60.572 -8.130"/>
-      <p c="66.607 -9.558"/>
-      <p c="72.643 -11.558"/>
-      <p c="123.500 -11.558"/>
-      <p c="124.500 -6.988"/>
-      <p c="176.000 -6.988"/>
+      <p c="1.000 4.468"/>
+      <p c="48.500 4.468"/>
+      <p c="54.569 4.179"/>
+      <p c="60.638 3.312"/>
+      <p c="66.707 1.869"/>
+      <p c="72.776 -0.153"/>
+      <p c="123.500 -0.153"/>
+      <p c="124.500 4.468"/>
+      <p c="176.000 4.468"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_32" type="animation" model="penrose_descent_apple.spm" xyz="-25.954 -8.365 87.721" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+  <object id="penrose_descent_apple_32" type="animation" model="penrose_descent_apple.spm" xyz="-12.550 3.051 100.654" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
     <curve channel="LocY" interpolation="linear" extend="cyclic">
-      <p c="1.000 -8.365"/>
-      <p c="66.000 -8.365"/>
-      <p c="71.140 -8.573"/>
-      <p c="76.280 -9.194"/>
-      <p c="81.419 -10.229"/>
-      <p c="86.559 -11.679"/>
-      <p c="141.000 -11.679"/>
-      <p c="142.000 -8.365"/>
-      <p c="176.000 -8.365"/>
+      <p c="1.000 3.051"/>
+      <p c="66.000 3.051"/>
+      <p c="71.152 2.843"/>
+      <p c="76.303 2.219"/>
+      <p c="81.455 1.179"/>
+      <p c="86.606 -0.278"/>
+      <p c="141.000 -0.278"/>
+      <p c="142.000 3.051"/>
+      <p c="176.000 3.051"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_45" type="animation" model="penrose_descent_apple.spm" xyz="9.991 -8.306 53.622" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+  <object id="penrose_descent_apple_45" type="animation" model="penrose_descent_apple.spm" xyz="12.193 2.829 25.044" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
     <curve channel="LocY" interpolation="linear" extend="cyclic">
-      <p c="1.000 -8.306"/>
-      <p c="83.500 -8.306"/>
-      <p c="88.681 -8.517"/>
-      <p c="93.863 -9.148"/>
-      <p c="99.044 -10.201"/>
-      <p c="104.225 -11.674"/>
-      <p c="158.500 -11.674"/>
-      <p c="159.500 -8.306"/>
-      <p c="176.000 -8.306"/>
+      <p c="1.000 2.829"/>
+      <p c="83.500 2.829"/>
+      <p c="88.492 2.633"/>
+      <p c="93.484 2.047"/>
+      <p c="98.476 1.070"/>
+      <p c="103.469 -0.297"/>
+      <p c="158.500 -0.297"/>
+      <p c="159.500 2.829"/>
+      <p c="176.000 2.829"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_58" type="animation" model="penrose_descent_apple.spm" xyz="8.861 -8.267 87.533" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+  <object id="penrose_descent_apple_58" type="animation" model="penrose_descent_apple.spm" xyz="11.686 3.340 85.011" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
     <curve channel="LocY" interpolation="linear" extend="cyclic">
-      <p c="1.000 -8.267"/>
-      <p c="101.000 -8.267"/>
-      <p c="106.209 -8.480"/>
-      <p c="111.417 -9.118"/>
-      <p c="116.626 -10.182"/>
-      <p c="121.835 -11.671"/>
-      <p c="176.000 -11.671"/>
-      <p c="176.000 -8.267"/>
-      <p c="177.000 -8.267"/>
+      <p c="1.000 3.340"/>
+      <p c="101.000 3.340"/>
+      <p c="106.351 3.115"/>
+      <p c="111.702 2.442"/>
+      <p c="117.053 1.319"/>
+      <p c="122.405 -0.252"/>
+      <p c="176.000 -0.252"/>
+      <p c="176.000 3.340"/>
+      <p c="177.000 3.340"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_71" type="animation" model="penrose_descent_apple.spm" xyz="59.115 -8.185 8.986" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+  <object id="penrose_descent_apple_71" type="animation" model="penrose_descent_apple.spm" xyz="24.432 3.239 100.020" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
     <curve channel="LocY" interpolation="linear" extend="cyclic">
-      <p c="1.000 -8.185"/>
-      <p c="118.500 -8.185"/>
-      <p c="123.766 -8.402"/>
-      <p c="129.032 -9.054"/>
-      <p c="134.298 -10.141"/>
-      <p c="139.564 -11.663"/>
-      <p c="176.000 -8.185"/>
-      <p c="193.500 -11.663"/>
-      <p c="194.500 -8.185"/>
+      <p c="1.000 3.239"/>
+      <p c="118.500 3.239"/>
+      <p c="123.782 3.020"/>
+      <p c="129.065 2.364"/>
+      <p c="134.347 1.270"/>
+      <p c="139.629 -0.261"/>
+      <p c="176.000 3.239"/>
+      <p c="193.500 -0.261"/>
+      <p c="194.500 3.239"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_84" type="animation" model="penrose_descent_apple.spm" xyz="-76.249 30.422 12.748" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+  <object id="penrose_descent_apple_84" type="animation" model="penrose_descent_apple.spm" xyz="-76.117 31.114 13.021" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
     <curve channel="LocX" interpolation="linear" extend="cyclic">
-      <p c="1.000 -76.249"/>
-      <p c="31.000 -76.249"/>
-      <p c="36.624 -76.497"/>
-      <p c="42.248 -77.241"/>
-      <p c="47.872 -78.480"/>
-      <p c="53.495 -80.216"/>
-      <p c="106.000 -80.216"/>
-      <p c="107.000 -76.249"/>
-      <p c="176.000 -76.249"/>
+      <p c="1.000 -76.117"/>
+      <p c="31.000 -76.117"/>
+      <p c="36.708 -76.373"/>
+      <p c="42.416 -77.139"/>
+      <p c="48.125 -78.416"/>
+      <p c="53.833 -80.204"/>
+      <p c="106.000 -80.204"/>
+      <p c="107.000 -76.117"/>
+      <p c="176.000 -76.117"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_97" type="animation" model="penrose_descent_apple.spm" xyz="-75.946 41.986 49.802" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+  <object id="penrose_descent_apple_97" type="animation" model="penrose_descent_apple.spm" xyz="-77.125 41.781 39.869" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
     <curve channel="LocX" interpolation="linear" extend="cyclic">
-      <p c="1.000 -75.946"/>
-      <p c="48.500 -75.946"/>
-      <p c="54.316 -76.211"/>
-      <p c="60.132 -77.007"/>
-      <p c="65.948 -78.333"/>
-      <p c="71.764 -80.189"/>
-      <p c="123.500 -80.189"/>
-      <p c="124.500 -75.946"/>
-      <p c="176.000 -75.946"/>
+      <p c="1.000 -77.125"/>
+      <p c="48.500 -77.125"/>
+      <p c="53.526 -77.323"/>
+      <p c="58.552 -77.917"/>
+      <p c="63.578 -78.907"/>
+      <p c="68.604 -80.293"/>
+      <p c="123.500 -80.293"/>
+      <p c="124.500 -77.125"/>
+      <p c="176.000 -77.125"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_110" type="animation" model="penrose_descent_apple.spm" xyz="-46.158 7.993 185.809" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
-    <curve channel="LocZ" interpolation="linear" extend="cyclic">
-      <p c="1.000 185.809"/>
-      <p c="31.000 185.809"/>
-      <p c="36.901 186.082"/>
-      <p c="42.802 186.901"/>
-      <p c="48.703 188.266"/>
-      <p c="54.603 190.177"/>
-      <p c="106.000 190.177"/>
-      <p c="107.000 185.809"/>
-      <p c="176.000 185.809"/>
+  <object id="penrose_descent_apple_110" type="animation" model="penrose_descent_apple.spm" xyz="-76.190 67.289 22.307" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 -76.190"/>
+      <p c="66.000 -76.190"/>
+      <p c="71.662 -76.441"/>
+      <p c="77.323 -77.195"/>
+      <p c="82.985 -78.452"/>
+      <p c="88.647 -80.211"/>
+      <p c="141.000 -80.211"/>
+      <p c="142.000 -76.190"/>
+      <p c="176.000 -76.190"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_123" type="animation" model="penrose_descent_apple.spm" xyz="-47.872 79.099 185.937" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
-    <curve channel="LocZ" interpolation="linear" extend="cyclic">
-      <p c="1.000 185.937"/>
-      <p c="48.500 185.937"/>
-      <p c="54.322 186.203"/>
-      <p c="60.144 187.000"/>
-      <p c="65.966 188.328"/>
-      <p c="71.788 190.189"/>
-      <p c="123.500 190.189"/>
-      <p c="124.500 185.937"/>
-      <p c="176.000 185.937"/>
+  <object id="penrose_descent_apple_123" type="animation" model="penrose_descent_apple.spm" xyz="-77.114 79.929 88.350" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 -77.114"/>
+      <p c="83.500 -77.114"/>
+      <p c="88.534 -77.312"/>
+      <p c="93.568 -77.908"/>
+      <p c="98.602 -78.902"/>
+      <p c="103.636 -80.292"/>
+      <p c="158.500 -80.292"/>
+      <p c="159.500 -77.114"/>
+      <p c="176.000 -77.114"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_136" type="animation" model="penrose_descent_apple.spm" xyz="-22.750 79.477 186.191" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
-    <curve channel="LocZ" interpolation="linear" extend="cyclic">
-      <p c="1.000 186.191"/>
-      <p c="66.000 186.191"/>
-      <p c="71.661 186.442"/>
-      <p c="77.322 187.196"/>
-      <p c="82.983 188.452"/>
-      <p c="88.645 190.211"/>
-      <p c="141.000 190.211"/>
-      <p c="142.000 186.191"/>
-      <p c="176.000 186.191"/>
+  <object id="penrose_descent_apple_136" type="animation" model="penrose_descent_apple.spm" xyz="-76.222 106.599 140.347" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 -76.222"/>
+      <p c="101.000 -76.222"/>
+      <p c="106.641 -76.471"/>
+      <p c="112.282 -77.220"/>
+      <p c="117.924 -78.467"/>
+      <p c="123.565 -80.214"/>
+      <p c="176.000 -80.214"/>
+      <p c="176.000 -76.222"/>
+      <p c="177.000 -76.222"/>
     </curve>
   </object>
-  <object id="penrose_descent_apple_149" type="animation" model="penrose_descent_apple.spm" xyz="34.158 94.325 186.916" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+  <object id="penrose_descent_apple_149" type="animation" model="penrose_descent_apple.spm" xyz="-46.067 10.919 186.234" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
     <curve channel="LocZ" interpolation="linear" extend="cyclic">
-      <p c="1.000 186.916"/>
-      <p c="83.500 186.916"/>
-      <p c="88.675 187.126"/>
-      <p c="93.850 187.755"/>
-      <p c="99.025 188.805"/>
-      <p c="104.200 190.275"/>
-      <p c="158.500 190.275"/>
-      <p c="159.500 186.916"/>
-      <p c="176.000 186.916"/>
+      <p c="1.000 186.234"/>
+      <p c="31.000 186.234"/>
+      <p c="36.633 186.483"/>
+      <p c="42.266 187.229"/>
+      <p c="47.899 188.473"/>
+      <p c="53.532 190.215"/>
+      <p c="106.000 190.215"/>
+      <p c="107.000 186.234"/>
+      <p c="176.000 186.234"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_162" type="animation" model="penrose_descent_apple.spm" xyz="-48.182 35.382 187.164" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 187.164"/>
+      <p c="48.500 187.164"/>
+      <p c="53.498 187.360"/>
+      <p c="58.495 187.947"/>
+      <p c="63.493 188.926"/>
+      <p c="68.491 190.297"/>
+      <p c="123.500 190.297"/>
+      <p c="124.500 187.164"/>
+      <p c="176.000 187.164"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_175" type="animation" model="penrose_descent_apple.spm" xyz="-18.221 35.715 186.318" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 186.318"/>
+      <p c="66.000 186.318"/>
+      <p c="71.579 186.562"/>
+      <p c="77.158 187.294"/>
+      <p c="82.737 188.514"/>
+      <p c="88.316 190.222"/>
+      <p c="141.000 190.222"/>
+      <p c="142.000 186.318"/>
+      <p c="176.000 186.318"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_188" type="animation" model="penrose_descent_apple.spm" xyz="32.473 94.662 186.856" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 186.856"/>
+      <p c="83.500 186.856"/>
+      <p c="88.717 187.069"/>
+      <p c="93.933 187.709"/>
+      <p c="99.150 188.776"/>
+      <p c="104.367 190.270"/>
+      <p c="158.500 190.270"/>
+      <p c="159.500 186.856"/>
+      <p c="176.000 186.856"/>
     </curve>
   </object>
   <object id="storey0" type="animation" model="penrose_descent_storey0.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25" if="false">

@@ -69,7 +69,6 @@ penrose_descent_tri_red.jpg
 penrose_descent_v_apple_200_0.spm
 penrose_descent_v_apple_200_1.spm
 penrose_descent_v_apple_200_2.spm
-penrose_descent_v_apple_200_3.spm
 penrose_descent_v_arcade_100_0.spm
 penrose_descent_v_arcade_100_1.spm
 penrose_descent_v_arcade_100_10.spm
@@ -91,10 +90,6 @@ penrose_descent_v_dark_100_12.spm
 penrose_descent_v_dark_100_13.spm
 penrose_descent_v_dark_100_14.spm
 penrose_descent_v_dark_100_15.spm
-penrose_descent_v_dark_100_16.spm
-penrose_descent_v_dark_100_17.spm
-penrose_descent_v_dark_100_18.spm
-penrose_descent_v_dark_100_19.spm
 penrose_descent_v_dark_100_2.spm
 penrose_descent_v_dark_100_3.spm
 penrose_descent_v_dark_100_4.spm
@@ -184,8 +179,6 @@ penrose_descent_v_gold_200_3.spm
 penrose_descent_v_leaves_100_0.spm
 penrose_descent_v_leaves_100_1.spm
 penrose_descent_v_leaves_100_10.spm
-penrose_descent_v_leaves_100_11.spm
-penrose_descent_v_leaves_100_12.spm
 penrose_descent_v_leaves_100_2.spm
 penrose_descent_v_leaves_100_3.spm
 penrose_descent_v_leaves_100_4.spm

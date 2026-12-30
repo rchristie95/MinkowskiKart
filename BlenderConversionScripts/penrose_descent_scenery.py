@@ -447,8 +447,8 @@ def materials(t, numbers):
     y = y + .5 * (np.floor(x) % 2)
     d = np.hypot(x % 1 - .5, (y % 1 - .1) * .9)
     tone = np.clip(.95 - d * .95 - .3 * n4 - .5 * (np.abs(d - .52) < .06), 0, 1)
-    t.material("leaves", engrave(tone, 8, (.36, .50, .22), (.06, .13, .09), .85), jpeg=True)
-    t.material("apple", (.80, .10, .06), smooth=.6)
+    t.material("leaves", engrave(tone, 8, (.52, .68, .34), (.08, .17, .11), .75), jpeg=True)
+    t.material("apple", (.80, .10, .06), smooth=.25)
     b = border(u, v)
     a = engrave(.95 - .25 * n4 - .25 * (u + v > 1.2), 14, (.97, .70, .22), (.42, .20, .04), .5, ((1, 0), (1, 1), (0, 1)))
     a[b < .035] = (.33, .15, .04)
@@ -710,7 +710,7 @@ def opening(index, width, height, frame=0.25):
     parts = [tk.panel(width, height, "facade", cell(index), (1, 1)).moved(tk.matrix((0, 0, -.04)))]
     if frame:
         spring = height - width / 2
-        parts.append(arch_band(width * .97, spring, frame, frame * .9, segments=6))
+        parts.append(arch_band(width * .97, spring, frame, frame * .9, segments=6 if width > 1.8 else 4))
     return parts
 
 
@@ -843,19 +843,20 @@ def quasicrystal(radius):
     return m
 
 
-def apple_tree(rng):
+def apple_tree(rng, near=True):
     """A round tree in a box, 5 m high."""
     parts = [tk.box((2.0, 1.2, 2.0), tile=2, faces="lrfb").using("plain"),
              tk.box((2.3, .25, 2.3), (0, 1.1, 0), tile=2).using("plain"),
              tk.cylinder(.16, 2.0, "dark", 6).moved(tk.matrix((0, 1.3, 0)))]
-    crown = tk.sphere(1.55, "leaves", 12, 8)
+    crown = tk.sphere(1.55, "leaves", *((12, 8) if near else (9, 6)))
     p, n, uv, tri, c = crown.data
     bump = 1 + .10 * np.sin(p[:, 0] * 3.1 + 1) * np.sin(p[:, 1] * 2.7) + .08 * np.sin(p[:, 2] * 4.3 + p[:, 1] * 2)
     shade = .66 + .34 * np.clip(p[:, 1] / 1.55 * .5 + .6, 0, 1)
     parts.append(tk.Mesh("leaves").add(p * bump[:, None] + [0, 4.2, 0], n, uv * [3, 1.5], tri, np.outer(shade, np.ones(3))))
-    apple = tk.sphere(.23, "apple", 6, 4)
-    for k in range(13):
-        y = 1 - 2 * (k + .5) / 13
+    apple = tk.sphere(.23, "apple", 6, 4) if near else tk.sphere(.26, "apple", 4, 2)
+    count = 13 if near else 9
+    for k in range(count):
+        y = 1 - 2 * (k + .5) / count
         a = k * math.pi * (3 - math.sqrt(5)) + rng.random() * .4
         r = math.sqrt(1 - y * y)
         parts.append(apple.moved(tk.matrix(np.array([math.sin(a) * r, y, math.cos(a) * r]) * 1.58 + [0, 4.2, 0])))
