@@ -111,7 +111,7 @@ void SlitAntiKarticle::updateGraphics(float dt)
         if (RelativisticVFXManager::get())
         {
             RelativisticVFXManager::get()->triggerPairProduction(
-                m_owner, getXYZ(), forward, up, seed);
+                m_owner, getXYZ(), forward, up, seed, /*is_small*/true);
         }
         playDelayedSound("antikarticle_fire", getXYZ(), m_owner);
     }

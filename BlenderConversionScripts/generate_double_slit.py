@@ -233,7 +233,7 @@ def roads(t, trunk, sides, scenery):
     t.add(tk.Mesh("fringes").quad((x[end], h, a), (x[end], h, b), (WALL, h, b), (WALL, h, a),
                                   uv=((0, 0), (1, 0), (1, 1), (0, 1)), cuts=(22, 34)))
     p, n, _, tri, _ = tk.sweep(trunk.part(end * d, after * d), tk.across(20)).data
-    uv = np.stack([(p[:, 2] - a) / (2 * HALL), (p[:, 0] - MERGE) / (NARROW - MERGE)], 1)
+    uv = np.stack([(p[:, 2] - a) / (2 * HALL), np.clip((p[:, 0] - MERGE) / (NARROW - MERGE), .01, .99)], 1)
     t.add(tk.Mesh("floor").add(p, n, uv, tri))
     t.add(tk.sweep(trunk.part(after * d, trunk.length), tk.across(), "road"))
 

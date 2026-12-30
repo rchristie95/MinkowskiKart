@@ -50,6 +50,8 @@ namespace
     // based so it renders on both the GL (SP) and Vulkan (GE) backends -- the
     // photon wave above is SP-only and is invisible under Vulkan.
     const char *kPairFlashParticles = "antikarticle_flash.xml";
+    // For a crowd: many karts drive right through it
+    const char *kPairSparksParticles = "antikarticle_sparks.xml";
     constexpr float kPairFlashEmitTime = 0.08f;  // burst window, then cut off
 }
 
@@ -380,7 +382,8 @@ void RelativisticVFXManager::triggerPairProduction(const AbstractKart *owner,
                                                    const Vec3 &origin,
                                                    const Vec3 &forward,
                                                    const Vec3 &normal,
-                                                   uint32_t seed)
+                                                   uint32_t seed,
+                                                   bool is_small)
 {
     Vec3 up = normal;
     if (up.length2() < 0.0001f)
@@ -412,6 +415,7 @@ void RelativisticVFXManager::triggerPairProduction(const AbstractKart *owner,
     vfx.age = 0.0f;
     vfx.wave_time = 0.0f;
     vfx.owner = owner;
+    vfx.is_small = is_small;
     vfx.event_time =
         stk_config->ticks2Time(World::getWorld()->getTicksSinceStart());
     m_pair_productions.push_back(vfx);
@@ -445,7 +449,8 @@ void RelativisticVFXManager::startPairProduction(PairProductionVFX &vfx)
         !UserConfigParams::m_reduce_flashing)
     {
         ParticleKind *flash =
-            ParticleKindManager::get()->getParticles(kPairFlashParticles);
+            ParticleKindManager::get()->getParticles(
+                vfx.is_small ? kPairSparksParticles : kPairFlashParticles);
         if (flash)
             vfx.flash_emitter = new ParticleEmitter(flash, vfx.origin, NULL);
     }

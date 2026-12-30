@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <scene>
-  <sun xyz="45.00 160.00 -70.00" sun-diffuse="255 250 240" sun-specular="255 255 255" ambient="140 150 170" fog="false"/>
+  <sun xyz="22.00 160.00 -70.00" sun-diffuse="255 250 240" sun-specular="255 255 255" ambient="140 150 170" fog="false"/>
   <sky-box texture="double_slit_sky_top.jpg double_slit_sky_bottom.jpg double_slit_sky_east.jpg double_slit_sky_west.jpg double_slit_sky_south.jpg double_slit_sky_north.jpg"/>
   <camera far="1000"/>
   <track model="double_slit_main.spm" x="0" y="0" z="0">
@@ -202,20 +202,21 @@
   <small-nitro x="-172.475" y="1.401" z="-35.970" surface-normal="0.032 0.999 -0.008" drop="true"/>
   <banana x="-112.665" y="0.300" z="-32.919" surface-normal="0.000 1.000 -0.000" drop="true"/>
   <small-nitro x="-48.161" y="0.300" z="-76.404" surface-normal="0.000 1.000 0.000" drop="true"/>
-  <light xyz="51.000 14.000 66.000" id="light_1" distance="26.0" energy="0.90" color="51 204 255"/>
-  <light xyz="35.000 14.000 66.000" id="light_2" distance="30.0" energy="0.90" color="76 255 114"/>
-  <light xyz="51.000 14.000 114.000" id="light_3" distance="26.0" energy="0.90" color="255 127 30"/>
-  <light xyz="35.000 14.000 114.000" id="light_4" distance="30.0" energy="0.90" color="76 255 114"/>
-  <light xyz="12.000 15.000 76.000" id="light_5" distance="38.0" energy="0.60" color="76 255 114"/>
-  <light xyz="12.000 15.000 104.000" id="light_6" distance="38.0" energy="0.60" color="76 255 114"/>
-  <light xyz="-30.000 15.000 76.000" id="light_7" distance="38.0" energy="0.60" color="76 255 114"/>
-  <light xyz="-30.000 15.000 104.000" id="light_8" distance="38.0" energy="0.60" color="76 255 114"/>
-  <light xyz="-113.000 20.000 90.000" id="light_9" distance="45.0" energy="0.80" color="76 255 114"/>
-  <light xyz="-139.000 15.000 90.000" id="light_10" distance="30.0" energy="0.80" color="200 255 215"/>
-  <light xyz="-158.800 6.000 -30.200" id="light_11" distance="26.0" energy="0.70" color="46 102 255"/>
-  <light xyz="-149.500 6.000 -32.000" id="light_12" distance="26.0" energy="0.70" color="38 255 63"/>
-  <light xyz="-140.200 6.000 -33.800" id="light_13" distance="26.0" energy="0.70" color="255 147 15"/>
-  <light xyz="62.010 5.000 -95.042" id="light_14" distance="22.0" energy="0.70" color="200 235 255"/>
-  <light xyz="61.990 5.000 -105.042" id="light_15" distance="22.0" energy="0.70" color="200 235 255"/>
-  <light xyz="-215.000 45.000 -150.000" id="light_16" distance="90.0" energy="1.00" color="255 190 110"/>
+  <light xyz="128.000 14.000 90.000" id="light_1" distance="30.0" energy="3.00" color="190 255 210"/>
+  <light xyz="51.000 14.000 66.000" id="light_2" distance="26.0" energy="2.00" color="51 204 255"/>
+  <light xyz="31.000 14.000 66.000" id="light_3" distance="40.0" energy="4.00" color="150 255 180"/>
+  <light xyz="51.000 14.000 114.000" id="light_4" distance="26.0" energy="2.00" color="255 127 30"/>
+  <light xyz="31.000 14.000 114.000" id="light_5" distance="40.0" energy="4.00" color="150 255 180"/>
+  <light xyz="12.000 15.000 76.000" id="light_6" distance="38.0" energy="1.80" color="76 255 114"/>
+  <light xyz="12.000 15.000 104.000" id="light_7" distance="38.0" energy="1.80" color="76 255 114"/>
+  <light xyz="-30.000 15.000 76.000" id="light_8" distance="38.0" energy="1.80" color="76 255 114"/>
+  <light xyz="-30.000 15.000 104.000" id="light_9" distance="38.0" energy="1.80" color="76 255 114"/>
+  <light xyz="-113.000 20.000 90.000" id="light_10" distance="45.0" energy="0.80" color="76 255 114"/>
+  <light xyz="-135.000 14.000 90.000" id="light_11" distance="30.0" energy="3.00" color="200 255 215"/>
+  <light xyz="-158.800 6.000 -30.200" id="light_12" distance="26.0" energy="0.70" color="46 102 255"/>
+  <light xyz="-149.500 6.000 -32.000" id="light_13" distance="26.0" energy="0.70" color="38 255 63"/>
+  <light xyz="-140.200 6.000 -33.800" id="light_14" distance="26.0" energy="0.70" color="255 147 15"/>
+  <light xyz="62.010 5.000 -95.042" id="light_15" distance="22.0" energy="1.60" color="200 235 255"/>
+  <light xyz="61.990 5.000 -105.042" id="light_16" distance="22.0" energy="1.60" color="200 235 255"/>
+  <light xyz="-215.000 45.000 -150.000" id="light_17" distance="90.0" energy="1.00" color="255 190 110"/>
 </scene>

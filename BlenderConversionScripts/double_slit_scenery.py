@@ -68,7 +68,7 @@ def table_picture(size=1024):
 def road_picture(size=512):
     u, v = tk.grid(size)
     n = tk.noise(size, 16)
-    c = tk.blend((.27, .285, .32), (.36, .375, .41), n)
+    c = tk.blend((.29, .305, .34), (.355, .37, .405), n)
     line = np.abs(np.abs(u - .5) - .462) < .008
     dash = (np.abs(u - .5) < .010) & (v % .5 < .25)
     c[line] = (.8, .84, .86)
@@ -196,7 +196,7 @@ def room(d):
     c += np.where(east[..., None], (pane * (.45 + .55 * blinds))[..., None] * [.09, .19, .36], 0)
     # The door, light comes through its gap
     gap = soft(z, -640, -200, 12) * soft(y, -330, 620, 12) - soft(z, -615, -225, 14) * soft(y, -330, 595, 14)
-    c += np.where(west[..., None], np.clip(gap, 0, 1)[..., None] * [1., .72, .38], 0)
+    c += np.where(west[..., None], np.clip(gap, 0, 1)[..., None] * [.55, .38, .2], 0)
     c += np.where(west[..., None], (soft(z, -540, -300, 14) * soft(y, 670, 750, 14))[..., None] * [1., .1, .07], 0)
     c += np.where((west & (z > -100))[..., None], shelves * .5, 0)
     # Ceiling with two lamps
@@ -284,7 +284,7 @@ class Scenery:
         streaks = tk.gaussian(np.random.default_rng(9).random((size, size)).T, 20, True).T
         streaks = np.clip((streaks - .5) * 7 + .5, 0, 1)
         t.material("brass", tk.blend((.60, .47, .25), (.82, .68, .40), .8 * streaks + .2 * tk.noise(size, 4)),
-                   smooth=.55, metal=.2, glow=.02)
+                   smooth=.55, metal=.2, glow=.05)
         t.material("led", (1., 1., 1.), "glow")
         t.material("hazard", striped((.98, .75, .08), (.05, .05, .06)), "glow")
         u, v = tk.grid(64)
@@ -435,6 +435,7 @@ class Scenery:
                     "anodized", c, axis, 56),
               lying(0, [(r - .35, 2.45), (r + .5, 2.45)][::-1], "brass", c, axis, 56),
               lying(0, [(r + .55, 2.5), (r + .95, 2.5)][::-1], "led", c, axis, 56).tinted(GREEN * .8))
+        t.light((LENS - 9, g.HEIGHT + 7, g.AXIS), (190, 255, 210), 30, 3.0)     # in its shadow
         t.add(tk.box((8, 4, 26), (LENS, g.GROUND - 1.5, g.AXIS), "anodized"))
         for side in (-1, 1):
             t.add(standing(tk.cylinder(1.0, BEAM + 1, "steel", 12), (LENS, g.GROUND, g.AXIS + side * (r + 3.2))),
@@ -476,8 +477,8 @@ class Scenery:
             for q in (x - 2, x + 2):
                 t.add(tk.Mesh("sheet").quad((q, mouth, z + gap), (q, mouth, z - gap), (q, g.HEIGHT - 3, z - gap),
                                             (q, g.HEIGHT - 3, z + gap), cuts=(4, 8), color=GREEN * .16))
-            t.light((x + 6, g.HEIGHT + 7, z), color * 255, 26, .9)
-            t.light((x - 10, g.HEIGHT + 7, z), GREEN * 255, 30, .9)
+            t.light((x + 6, g.HEIGHT + 7, z), color * 255, 26, 2.0)
+            t.light((x - 14, g.HEIGHT + 7, z), (150, 255, 180), 40, 4.0)      # in the shadow of the wall
         face = tk.matrix((x + d / 2 + .3, 0, g.AXIS), (-1, 0, 0))
         ask = self.sign("s_which", "WHICH SLIT?", 30, 6, (1., .95, .85), (.03, .03, .035), font="title", glow=.6)
         both = self.sign("s_both", "BOTH.", 15, 5, (.4, 1., .55), (.03, .03, .035), font="title", glow=.8)
@@ -549,9 +550,9 @@ class Scenery:
                 t.add(standing(post, q), standing(head, q), standing(eye, (q[0], q[1] + 3.85, q[2] - side * .8)).tinted(GREEN))
         for x in (12, -30):
             for side in (-1, 1):
-                t.light((x, g.HEIGHT + 8, g.AXIS + side * 14), GREEN * 255, 38, .6)
+                t.light((x, g.HEIGHT + 8, g.AXIS + side * 14), GREEN * 255, 38, 1.8)
         t.light((SCREEN + 14, 20, g.AXIS), GREEN * 255, 45, .8)
-        t.light((SCREEN - 12, 15, g.AXIS), (200, 255, 215), 30, .8)      # in its shadow
+        t.light((SCREEN - 8, 14, g.AXIS), (200, 255, 215), 30, 3.0)      # in its shadow
 
     def spectrum(self):
         """White light, a prism and its rainbow across the road of the esses."""
@@ -630,7 +631,7 @@ class Scenery:
         t.add(name.moved(self.lap.matrix(0, 0, 17.2, scale=1.0)),
               tk.box((19.4, 4.4, .5), (0, 17, .35), "anodized").moved(m))
         for side in (-1, 1):
-            t.light(tuple(self.lap.at(2, side * 5, 5)), (200, 235, 255), 22, .7)
+            t.light(tuple(self.lap.at(2, side * 5, 5)), (200, 235, 255), 22, 1.6)
 
     # ---- on the table ----
     def prop(self, name, size, axis, polygons, **options):
@@ -795,6 +796,7 @@ class Scenery:
             q, h = (p[0], g, p[2]), tk.heading(w.frame(s)[1][:, 2]) + side * rng.uniform(5, 40)
             kind, k = kinds[k % len(kinds)], k + 1
             low = (3.0, 3.4, 1.8, 1.4)[kind] * scale
+            y = max(y, g + 3.2 + low)
             m = tk.turned((p[0], y, p[2]), h, scale)
             t.add(standing(tk.cylinder(.55, y - g - low, "steel", 10), q),
                   standing(tk.cylinder(1.1, 3, "anodized", 10), q), tk.box((5, .5, 5), q, "anodized"))
@@ -909,4 +911,4 @@ class Scenery:
         self.notes()
         self.merge()
         self.t.sky(room, 768)
-        self.t.sun((45, 160, -70), diffuse=(255, 250, 240), ambient=(140, 150, 170))
+        self.t.sun((22, 160, -70), diffuse=(255, 250, 240), ambient=(140, 150, 170))
