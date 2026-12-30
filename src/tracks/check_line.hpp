@@ -69,6 +69,9 @@ private:
 
     /** The planes that are tested for being crossed. */
     irr::core::triangle3df m_check_plane[4];
+protected:
+    /** A clone for a server in the same process doesn't draw anything. */
+    void dropDebugLine()                           { m_debug_dy_dc = nullptr; }
 public:
                  CheckLine(const XMLNode &node, unsigned int index);
     virtual     ~CheckLine();

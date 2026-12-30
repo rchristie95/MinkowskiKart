@@ -15,7 +15,9 @@ void main()
 {
     vec4 tex_color = sampleMeshTexture0(f_material_id, f_uv);
 
-    if (f_hue_change > 0.0)
+    if (f_hue_change > 1.5) // antikart, see GERenderInfo
+        tex_color.xyz = vec3(1.0) - tex_color.xyz;
+    else if (f_hue_change > 0.0)
     {
         float mask = tex_color.a;
         vec3 old_hsv = rgbToHsv(tex_color.rgb);

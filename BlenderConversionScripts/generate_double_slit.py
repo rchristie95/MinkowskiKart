@@ -33,6 +33,9 @@ SLIT = 24.0             # from the axis to the middle of a slit
 GAP = WIDTH / 2 + 0.4   # half the width of a slit, the walls of the road fit in
 HALL = 32.0             # half the width of the hall
 WAVE = 5.2              # wavelength in metres, so that a bright fringe fits a kart
+DARK = 1 / 6            # half the width of the slow ground, in wavelengths
+SLOW = 14.0             # x where the slow ground begins, it ends at NARROW
+END = -100.0            # x where antikarts vanish
 
 # The centre line, without the fork
 POINTS = [(60, -100), (110, -100), (160, -94), (205, -58), (215, 5), (196, 55),
@@ -56,17 +59,23 @@ def brightness(x, z):
     return np.cos(np.pi * paths(x, z)) ** 2
 
 
-def fringe(order, x0, x1):
-    """The line along the middle of a bright fringe, order 0 is on the axis."""
-    x, side = np.linspace(x0, x1, 20), np.full(20, math.copysign(1.0, order))
-    low, high = np.zeros(20), np.full(20, 200.0)
+def place_of(order, x):
+    """z where paths() has this value. Whole numbers are bright, halves dark."""
+    x = np.asarray(x, float)
+    side = math.copysign(1.0, order)
+    low, high = np.zeros(len(x)), np.full(len(x), 400.0)
     for _ in range(50):                     # paths() grows with the distance
         z = (low + high) / 2
         far = np.abs(paths(x, AXIS + side * z)) > abs(order)
         low, high = np.where(far, low, z), np.where(far, z, high)
-    z = AXIS + side * low * (order != 0)
-    return tk.Path3.through(np.stack([x, np.full(20, HEIGHT), z], 1), closed=False,
-                            spacing=1.0, curve=False)
+    return AXIS + side * low * (order != 0)
+
+
+def fringe(order, x0, x1):
+    """The line along the middle of a bright fringe, order 0 is on the axis."""
+    x = np.linspace(x0, x1, 20)
+    return tk.Path3.through(np.stack([x, np.full(20, HEIGHT), place_of(order, x)], 1),
+                            closed=False, spacing=1.0, curve=False)
 
 
 # --------------------------------------------------------------------------- #
@@ -182,6 +191,7 @@ def materials(t):
     t.material("arrows", tk.blend((.12, .12, .14), (1., .78, .2), arrow))
     t.material("fringes", floor_picture())
     t.surface("road")
+    t.surface("fringe", max_speed=0.85, slowdown_time=0.6)
     t.surface("wall")
     t.surface("abyss", reset="Y")
 
@@ -209,18 +219,59 @@ def roads(t, trunk, sides):
         t.add(tk.sweep(way, tk.wall_profile(side, 1.0, foot=.6), "concrete", u=4, v=4,
                        mask=mask, caps=True))
         t.collide(tk.sweep(way, tk.wall_profile(side, 2.2), "wall", mask=mask, caps=True))
-    t.collide(tk.sweep(trunk, tk.across(8), "road"))
     t.add(tk.sweep(trunk, slab, "dark"))
     # The floor of the hall has a picture of its own
     x = trunk.p[:, 0]
     end = next(i for i in range(len(x)) if x[i] <= NARROW)
     after = next(i for i in range(len(x)) if x[i] <= MERGE)
     d = trunk.spacing
+    begin = next(i for i in range(len(x)) if x[i] <= SLOW)
+    t.collide(tk.sweep(trunk.part(0, begin * d), tk.across(8), "road"),
+              tk.sweep(trunk.part(end * d, trunk.length), tk.across(8), "road"),
+              *fringe_floor(x[begin:end + 1]))
     h, a, b = HEIGHT, AXIS - HALL, AXIS + HALL
     t.add(tk.Mesh("fringes").quad((x[end], h, a), (x[end], h, b), (WALL, h, b), (WALL, h, a),
                                   uv=((0, 0), (1, 0), (1, 1), (0, 1)), cuts=(22, 34)))
     t.add(tk.sweep(trunk.part(end * d, after * d), tk.across(20), "floor", planar=8))
     t.add(tk.sweep(trunk.part(after * d, trunk.length), tk.across(), "road"))
+
+
+def fringe_floor(x):
+    """What karts touch in the hall. The dark fringes are slow, and nothing is
+    higher or lower than the rest. x: its rows."""
+    edges = sorted(k + s * (0.5 - DARK) for k in range(-9, 10) for s in (-1, 1))
+    z = np.array([place_of(k, x) for k in edges])
+    z = np.clip(np.vstack([np.full(len(x), -1e3), z, np.full(len(x), 1e3)]),
+                AXIS - HALL, AXIS + HALL)
+    floor = tk.Mesh("road"), tk.Mesh("fringe")
+    for j in range(len(z) - 1):
+        # The first and the last edge are those of a bright fringe
+        mesh = floor[0 if j % 2 or j in (0, len(z) - 2) else 1]
+        for i in range(len(x) - 1):
+            a, b, c, d = ((x[m], HEIGHT, z[n, m]) for m, n in
+                          ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)))
+            corners = [a, b, c, d]
+            if abs(a[2] - b[2]) < 1e-6:
+                corners.remove(b)
+            if abs(c[2] - d[2]) < 1e-6:
+                corners.remove(d)
+            if len(corners) > 2:
+                mesh.add(corners, (0, 1, 0), (0, 0),
+                         [(0, k + 2, k + 1) for k in range(len(corners) - 2)])
+    return floor
+
+
+def slits(t):
+    """The check lines that create an antikart in the other slit. The lap line makes
+    them ready again. They are no part of the lap, see src/tracks/check_slit.hpp."""
+    first, x = len(t.checks), WALL + THICK / 2
+    t.checks[0] = t.checks[0].replace('other-ids="1"', f'other-ids="1 {first} {first + 1}"')
+    end = f'end-p1="{tk.fmt((END, HEIGHT, AXIS - HALL))}" end-p2="{tk.fmt((END, HEIGHT, AXIS + HALL))}"'
+    for i, side in enumerate((-1, 1)):
+        a, b = ((x, HEIGHT, AXIS + side * SLIT + k * GAP) for k in (-1, 1))
+        t.checks.append(
+            f'    <check-line kind="slit" active="true" same-group="{first} {first + 1}" '
+            f'mirror-id="{first + 1 - i}" p1="{tk.fmt(a)}" p2="{tk.fmt(b)}" {end}/>')
 
 
 def slit_wall(t):
@@ -276,6 +327,7 @@ def main():
     s = lambda x, z: float(lap.nearest([(x, HEIGHT if z > 60 else 0, z)])[0][0])
     # None between fork and hall, where each lap crosses only one of two ways
     t.check_lines([s(205, -58), s(150, AXIS), s(-150, 86), s(-172, -34)])
+    slits(t)
     t.start_grid()
 
     hall = tk.Path3.through([(WALL, HEIGHT, AXIS), (NARROW, HEIGHT, AXIS)], closed=False,
@@ -283,9 +335,9 @@ def main():
     t.item("item", s(130, -99), (-3.5, 0, 3.5))
     t.item("small-nitro", s(212, -20), (-2, 2))
     t.item("item", s(165, 84), (-3, 3))
-    for way in sides:
+    for side, way in zip((-1, 1), sides):
         t.item("small-nitro", way.length - 45, (-2, 2), path=way)
-        t.item("banana", 45, 0, path=way)
+        t.item("banana", 45, 3.2 * side, path=way)
         t.item("item", way.length - 14, 0, path=way)
     t.item("big-nitro", 22, 0, path=hall)
     t.item("item", 82, (-9, 9), path=hall)

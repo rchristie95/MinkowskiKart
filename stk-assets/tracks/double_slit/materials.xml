@@ -9,6 +9,7 @@
   <material name="double_slit_arrows.png" shader="solid" ignore="Y"/>
   <material name="double_slit_fringes.png" shader="solid" ignore="Y"/>
   <material name="double_slit_c_road.png" high-adhesion="Y" backface-culling="N"/>
+  <material name="double_slit_c_fringe.png" high-adhesion="Y" backface-culling="N" max-speed="0.85" slowdown-time="0.6"/>
   <material name="double_slit_c_wall.png" high-adhesion="Y" backface-culling="N"/>
   <material name="double_slit_c_abyss.png" high-adhesion="Y" backface-culling="N" reset="Y"/>
   <material name="double_slit_zipper.png" shader="alphablend" backface-culling="N">

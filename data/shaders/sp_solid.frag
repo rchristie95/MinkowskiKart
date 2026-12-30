@@ -15,7 +15,9 @@ layout(location = 1) out vec4 o_normal_color;
 void main(void)
 {
     vec4 col = sampleTextureLayer0(uv);
-    if (hue_change > 0.0)
+    if (hue_change > 1.5) // antikart, see GERenderInfo
+        col.xyz = vec3(1.0) - col.xyz;
+    else if (hue_change > 0.0)
     {
         float mask = col.a;
         vec3 old_hsv = rgbToHsv(col.rgb);

@@ -147,15 +147,18 @@
     <static-object model="double_slit_v_arrows_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="double_slit_c_road_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="double_slit_c_wall_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
+    <static-object model="double_slit_c_fringe_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="double_slit_c_abyss_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="double_slit_zippers.spm" xyz="0 0 0" hpr="0 0 0" interaction="ghost-texture"/>
   </track>
   <checks>
-    <check-lap kind="lap" same-group="0" other-ids="1"/>
+    <check-lap kind="lap" same-group="0" other-ids="1 5 6"/>
     <check-line kind="activate" same-group="1" other-ids="2" p1="199.475 1.420 -54.689" p2="210.031 1.419 -60.805"/>
     <check-line kind="activate" same-group="2" other-ids="3" p1="150.013 7.000 81.250" p2="153.378 7.000 92.977"/>
     <check-line kind="activate" same-group="3" other-ids="4" p1="-149.414 6.999 79.738" p2="-152.487 6.999 91.544"/>
     <check-line kind="activate" same-group="4" other-ids="0" p1="-169.667 1.077 -27.805" p2="-172.575 1.077 -39.653"/>
+    <check-line kind="slit" active="true" same-group="5 6" mirror-id="6" p1="45.000 7.000 60.100" p2="45.000 7.000 71.900" end-p1="-100.000 7.000 58.000" end-p2="-100.000 7.000 122.000"/>
+    <check-line kind="slit" active="true" same-group="5 6" mirror-id="5" p1="45.000 7.000 108.100" p2="45.000 7.000 119.900" end-p1="-100.000 7.000 58.000" end-p2="-100.000 7.000 122.000"/>
   </checks>
   <default-start karts-per-row="3" forwards-distance="1.500" sidewards-distance="3.000" upwards-distance="0.300"/>
   <item x="129.847" y="0.300" z="-95.766" surface-normal="0.000 1.000 0.000" drop="true"/>
@@ -167,11 +170,11 @@
   <item x="165.426" y="7.300" z="84.811" surface-normal="0.000 1.000 0.000" drop="true"/>
   <small-nitro x="85.597" y="7.300" z="71.668" surface-normal="0.000 1.000 0.000" drop="true"/>
   <small-nitro x="83.907" y="7.300" z="75.294" surface-normal="0.000 1.000 0.000" drop="true"/>
-  <banana x="87.989" y="7.300" z="75.025" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <banana x="89.388" y="7.300" z="72.147" surface-normal="0.000 1.000 0.000" drop="true"/>
   <item x="55.000" y="7.300" z="66.000" surface-normal="0.000 1.000 0.000" drop="true"/>
   <small-nitro x="83.907" y="7.300" z="104.706" surface-normal="0.000 1.000 0.000" drop="true"/>
   <small-nitro x="85.597" y="7.300" z="108.332" surface-normal="0.000 1.000 0.000" drop="true"/>
-  <banana x="87.989" y="7.300" z="104.975" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <banana x="89.388" y="7.300" z="107.853" surface-normal="0.000 1.000 0.000" drop="true"/>
   <item x="55.000" y="7.300" z="114.000" surface-normal="0.000 1.000 0.000" drop="true"/>
   <big-nitro x="19.000" y="7.300" z="90.000" surface-normal="0.000 1.000 0.000" drop="true"/>
   <item x="-41.000" y="7.300" z="81.000" surface-normal="0.000 1.000 0.000" drop="true"/>

@@ -36,6 +36,11 @@ class AntiKarticle : public Flyable
 {
 private:
     float m_visual_distance;
+
+    /** How far the middle of its body is above the ground. */
+    float m_half_height;
+
+protected:
     float m_last_speed;
     float m_last_steer;
 
@@ -45,17 +50,18 @@ private:
         Vec3  m_xyz;
         float m_speed;
         float m_steer;
+        Vec3  m_forward;
         bool  m_known = false;
     };
     /** One for each tick since this was fired. A rewind goes back to an older
      *  tick, and then overwrites all that follow. */
     std::vector<OwnerControls> m_owner_history;
 
+private:
     /** Where it was at the end of the last step. */
     Vec3 m_last_position;
     bool m_has_last_position;
 
-    void copyDelayedControls();
     void limitStep(int ticks);
 #ifndef SERVER_ONLY
     std::unique_ptr<KartModel> m_clone_model;
@@ -63,6 +69,15 @@ private:
 
     void updateMirroredMotion(int ticks);
     void createCloneVisual();
+
+protected:
+    void recordOwner();
+    size_t findSeenControls(float* c_light, float* lapse) const;
+    void launch(const btTransform* place);
+    virtual void copyDelayedControls();
+    virtual void steer(Vec3* forward, const Vec3& up, float dt) const;
+
+private:
     static float& lifetime()
     {
         static float value = 10.0f;
@@ -86,6 +101,7 @@ public:
 inline AntiKarticle::AntiKarticle(AbstractKart *kart)
         : Flyable(kart, PowerupManager::POWERUP_ANTI_KARTICLE, 50.0f),
           m_visual_distance(0.0f),
+          m_half_height(0.0f),
           m_last_speed(0.0f),
           m_last_steer(0.0f),
           m_has_last_position(false)
@@ -148,7 +164,9 @@ inline void AntiKarticle::createCloneVisual()
 }   // createCloneVisual
 
 // ----------------------------------------------------------------------------
-inline void AntiKarticle::onFireFlyable()
+/** \param place Where it starts, driving forwards. NULL if it starts behind its
+ *         owner, driving backwards. */
+inline void AntiKarticle::launch(const btTransform* place)
 {
     Flyable::onFireFlyable();
 
@@ -170,17 +188,24 @@ inline void AntiKarticle::onFireFlyable()
     m_min_height = 0.05f;
     m_average_height = m_owner->getKartHeight() * 0.35f;
 
-    const float half_width = std::max(0.35f, m_owner->getKartWidth() * 0.45f);
+    // One that drives forwards is hardly faster than the karts next to it, so it
+    // reaches a bit further
+    const float reach = place ? 0.35f : 0.0f;
+    const float half_width =
+        std::max(0.35f, m_owner->getKartWidth() * 0.45f) + reach;
     const float half_height = std::max(0.25f, m_owner->getKartHeight() * 0.35f);
-    const float half_length = std::max(0.45f, m_owner->getKartLength() * 0.45f);
-    const float spawn_offset = m_owner->getKartLength() * 0.5f + half_length;
+    m_half_height = half_height;
+    const float half_length =
+        std::max(0.45f, m_owner->getKartLength() * 0.45f) + reach;
+    const float spawn_offset =
+        place ? 0.0f : m_owner->getKartLength() * 0.5f + half_length;
 
     createPhysics(spawn_offset, btVector3(0.0f, 0.0f, m_last_speed),
                   new btBoxShape(btVector3(half_width, half_height, half_length)),
                   0.4f /*restitution*/,
                   -70.0f * m_owner->getNormal() /*gravity*/,
                   false /*rotates*/,
-                  true /*turn around*/);
+                  !place /*turn around*/, place);
 
     setAdjustUpVelocity(false);
     m_body->setActivationState(DISABLE_DEACTIVATION);
@@ -188,6 +213,12 @@ inline void AntiKarticle::onFireFlyable()
     m_body->clearForces();
 
     m_max_lifespan = stk_config->time2Ticks(lifetime());
+}   // launch
+
+// ----------------------------------------------------------------------------
+inline void AntiKarticle::onFireFlyable()
+{
+    launch(NULL);
 
     if (RelativisticVFXManager::get())
     {
@@ -202,8 +233,8 @@ inline void AntiKarticle::onFireFlyable()
 }   // onFireFlyable
 
 // ----------------------------------------------------------------------------
-/** What the owner does is only known here when its light arrives. */
-inline void AntiKarticle::copyDelayedControls()
+/** Notes where the owner is and how it drives in this step. */
+inline void AntiKarticle::recordOwner()
 {
     const size_t now = m_ticks_since_thrown;
     if (m_owner_history.size() <= now)
@@ -213,27 +244,60 @@ inline void AntiKarticle::copyDelayedControls()
     // Relative to the light there
     latest.m_speed = std::fabs(m_owner->getSpeed()) / m_owner->getLapse();
     latest.m_steer = m_owner->getControls().getSteer();
+    latest.m_forward = m_owner->getTrans().getBasis().getColumn(2);
     latest.m_known = true;
+}   // recordOwner
 
+// ----------------------------------------------------------------------------
+/** What the owner does is only known here when its light arrives.
+ *  \param c_light Speed of light here, or 0 without relativistic effects.
+ *  \param lapse How fast time goes here.
+ *  \return The latest step of the owner that can be seen, or the first that is
+ *          known. */
+inline size_t AntiKarticle::findSeenControls(float* c_light, float* lapse) const
+{
+    const size_t now = m_ticks_since_thrown;
     size_t seen = now;
-    float c_light = 0.0f, lapse = 1.0f;
+    *c_light = 0.0f;
+    *lapse = 1.0f;
     if (Relativity::isEnabled())
     {
         const float time =
             stk_config->ticks2Time(World::getWorld()->getTicksSinceStart());
-        c_light = Spacetime::getLocalCLight(getXYZ(), time);
-        lapse = Spacetime::getLapse(getXYZ(), time);
+        *c_light = Spacetime::getLocalCLight(getXYZ(), time);
+        *lapse = Spacetime::getLapse(getXYZ(), time);
         // A client that joined later doesn't know what was before that
         while (seen > 0 && m_owner_history[seen - 1].m_known &&
                (m_owner_history[seen].m_xyz - getXYZ()).length() >
-               c_light * stk_config->ticks2Time((int)(now - seen)))
+               *c_light * stk_config->ticks2Time((int)(now - seen)))
             seen--;
     }
+    return seen;
+}   // findSeenControls
+
+// ----------------------------------------------------------------------------
+inline void AntiKarticle::copyDelayedControls()
+{
+    recordOwner();
+    float c_light, lapse;
+    const size_t seen = findSeenControls(&c_light, &lapse);
     m_last_speed = m_owner_history[seen].m_speed * lapse;
     m_last_steer = -m_owner_history[seen].m_steer;
     if (c_light > 0.0f)
         m_last_speed = std::min(m_last_speed, 0.99f * c_light);
 }   // copyDelayedControls
+
+// ----------------------------------------------------------------------------
+/** Turns its direction in one step. */
+inline void AntiKarticle::steer(Vec3* forward, const Vec3& up, float dt) const
+{
+    const float wheel_base = std::max(1.0f, m_owner->getKartLength());
+    const float max_steer = m_owner->getMaxSteerAngle();
+    const float yaw_delta =
+        (m_last_speed / wheel_base) * std::tan(m_last_steer * max_steer) * dt;
+    if (std::isfinite((double)yaw_delta) && std::fabs(yaw_delta) > 0.00001f)
+        *forward = forward->rotate(up, yaw_delta);
+}   // steer
 
 // ----------------------------------------------------------------------------
 inline void AntiKarticle::updateMirroredMotion(int ticks)
@@ -255,12 +319,7 @@ inline void AntiKarticle::updateMirroredMotion(int ticks)
         up = m_owner->getNormal();
     up.normalize();
 
-    const float wheel_base = std::max(1.0f, m_owner->getKartLength());
-    const float max_steer = m_owner->getMaxSteerAngle();
-    const float yaw_delta =
-        (m_last_speed / wheel_base) * std::tan(m_last_steer * max_steer) * dt;
-    if (std::isfinite((double)yaw_delta) && std::fabs(yaw_delta) > 0.00001f)
-        forward = forward.rotate(up, yaw_delta);
+    steer(&forward, up, dt);
     forward.normalize();
 
     Vec3 right = up.cross(forward);
@@ -340,6 +399,15 @@ inline void AntiKarticle::updateGraphics(float dt)
     Flyable::updateGraphics(dt);
 
 #ifndef SERVER_ONLY
+    // The origin of a kart model is on the ground, not in the middle of the body
+    if (getNode())
+    {
+        const Vec3 up = getTrans().getBasis().getColumn(1);
+        getNode()->setPosition(getNode()->getPosition() -
+            Vec3(up * m_half_height).toIrrVector());
+        getNode()->updateAbsolutePosition();
+    }
+
     // The clone model is bound to (but not owned by) the firing kart and can
     // outlive it (the projectile lives up to lifetime() seconds, easily past
     // an owner that finishes, is eliminated, or is rescued). Driving the clone

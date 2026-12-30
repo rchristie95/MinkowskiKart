@@ -24,6 +24,8 @@
 #include <unordered_set>
 #include <vector>
 
+class btTransform;
+
 namespace irr
 {
     namespace scene { class IMesh; class ISceneNode; }
@@ -32,6 +34,7 @@ namespace irr
 #include "items/powerup_manager.hpp"
 #include "utils/no_copy.hpp"
 
+enum RewinderName : char;
 class AbstractKart;
 class Flyable;
 class HitEffect;
@@ -63,6 +66,7 @@ private:
 
     std::string      getUniqueIdentity(AbstractKart* kart,
                                        PowerupManager::PowerupType type);
+    std::string      getUniqueIdentity(AbstractKart* kart, RewinderName name);
     void             updateServer(int ticks);
     void             updateTimeDilationWaves(int ticks);
 public:
@@ -100,6 +104,8 @@ public:
     // ------------------------------------------------------------------------
     std::shared_ptr<Flyable> newProjectile(AbstractKart *kart,
                                            PowerupManager::PowerupType type);
+    std::shared_ptr<Flyable> newSlitAntiKarticle(AbstractKart* kart, int slit,
+                                                 const btTransform& start);
     void             newTimeDilationWave(AbstractKart* kart,
                                           const Vec3& origin,
                                           const Vec3& direction);
@@ -112,6 +118,9 @@ public:
     // ------------------------------------------------------------------------
     void              getWormholeEndpoints(std::vector<Vec3>* entries,
                                            std::vector<Vec3>* exits);
+    // ------------------------------------------------------------------------
+    void              getSlitAntiKarticles(
+                               std::vector<const Flyable*>* antikarts) const;
     // ------------------------------------------------------------------------
     void              getWormholes(std::vector<Wormhole*>* wormholes) const;
     // ------------------------------------------------------------------------

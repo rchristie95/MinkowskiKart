@@ -123,7 +123,9 @@ void SPMeshNode::setMesh(irr::scene::IAnimatedMesh* mesh)
             {
                 SP::SPMeshBuffer* spmb = m_mesh->getSPMeshBuffer(i);
                 const std::vector<Material*>& m = spmb->getAllSTKMaterials();
-                bool keep_render_info_for_mb = false;
+                // Antikarts change all of their colours
+                bool keep_render_info_for_mb =
+                    m_first_render_info->shouldInvertColor();
                 for (unsigned j = 0; j < m.size(); j++)
                 {
                     Material* mat = m[j];
@@ -239,15 +241,10 @@ SPShader* SPMeshNode::getShader(unsigned mesh_buffer_id) const
             // Use real transparent shader first
             return shader;
         }
-        if (m_first_render_info && m_first_render_info->shouldInvertColor())
-        {
-            std::shared_ptr<SPShader> anti_shader =
-                SPShaderManager::get()->getSPShader(std::string("anti_karticle")
-                    + (m_animated ? "_skinned" : ""));
-            if (anti_shader)
-                return anti_shader.get();
-        }
-        if (m_first_render_info && m_first_render_info->isTransparent())
+        // An antikart is solid. With a shader of its own, all karts with the same
+        // mesh would be drawn with it, too, so its colour is changed by its hue.
+        if (m_first_render_info && m_first_render_info->isTransparent() &&
+            !m_first_render_info->shouldInvertColor())
         {
             return SPShaderManager::get()->getSPShader
                 (std::string("ghost") + (m_animated ? "_skinned" : "")).get();

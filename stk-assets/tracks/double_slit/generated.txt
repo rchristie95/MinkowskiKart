@@ -3,6 +3,8 @@ double_slit_brass.png
 double_slit_brass_g.png
 double_slit_c_abyss.png
 double_slit_c_abyss_0.spm
+double_slit_c_fringe.png
+double_slit_c_fringe_0.spm
 double_slit_c_road.png
 double_slit_c_road_0.spm
 double_slit_c_wall.png

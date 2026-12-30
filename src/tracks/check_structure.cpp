@@ -52,6 +52,8 @@ CheckStructure::CheckStructure(const XMLNode &node, unsigned int index)
         m_check_type = CT_TOGGLE;
     else if(kind=="ambient-light")
         m_check_type = CT_AMBIENT_SPHERE;
+    else if(kind=="slit")
+        m_check_type = CT_SLIT;
     // Cannons don't have a kind specified, so test for the name in this case
     else if(node.getName()=="cannon")
         m_check_type = CT_CANNON;
@@ -69,8 +71,9 @@ CheckStructure::CheckStructure(const XMLNode &node, unsigned int index)
             == m_same_group.end())
         m_same_group.push_back(m_index);
 
-    // As a default, only lap lines, cannons and goals are activated
-    m_active_at_reset= m_check_type==CT_NEW_LAP || m_check_type==CT_CANNON || m_check_type==CT_GOAL;
+    // As a default, only lap lines, cannons, goals and slits are activated
+    m_active_at_reset= m_check_type==CT_NEW_LAP || m_check_type==CT_CANNON ||
+                       m_check_type==CT_GOAL    || m_check_type==CT_SLIT;
     node.get("active", &m_active_at_reset);
 }   // CheckStructure
 
