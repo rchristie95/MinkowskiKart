@@ -920,6 +920,13 @@ bool Flyable::updateAndDelete(int ticks)
                 getBody()->setGravity(TerrainInfo::getNormal() * -FLYABLE_GRAVITY);
             else
                 getBody()->setGravity(Vec3(0, 1, 0) * -FLYABLE_GRAVITY);
+            // Only the pull onto the road is stronger than that of karts
+            const Vec3 tilt = TerrainInfo::getGravityTilt();
+            if (tilt.length2() > 0.0f)
+            {
+                getBody()->setGravity(getBody()->getGravity() +
+                    tilt * Track::getCurrentTrack()->getGravity());
+            }
         }
         m_compressed_gravity_vector = MiniGLM::compressVector3(
             Vec3(m_body->getGravity().normalized()).toIrrVector());

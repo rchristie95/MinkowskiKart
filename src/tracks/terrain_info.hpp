@@ -81,6 +81,8 @@ public:
     /** Returns the pitch of the terrain depending on the heading. */
     float getTerrainPitch(float heading) const;
     // ------------------------------------------------------------------------
+    Vec3  getGravityTilt() const;
+    // ------------------------------------------------------------------------
     /** Returns the hit point of the raycast. */
     const btVector3& getHitPoint() const { return m_hit_point; }
     const Vec3& getOrigin() const { return m_origin_ray;  }

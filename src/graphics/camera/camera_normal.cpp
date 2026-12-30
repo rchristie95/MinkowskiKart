@@ -42,6 +42,7 @@
 #include "race/race_manager.hpp"
 #include "graphics/relativistic_vfx.hpp"
 #include "relativity/relativity_math.hpp"
+#include "tracks/terrain_info.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_object_manager.hpp"
 #include "utils/test_env.hpp"
@@ -77,6 +78,8 @@ const float RC_TELEPORT       = 10.0f;   // no smoothing if the kart moves this 
 const float RC_MIN_UP_OFFSET      = 0.95f;
 // With the option for a steady camera: how long the view needs to follow a bump (s)
 const float RC_STEADY_TIME        = 0.15f;
+// Where gravity is tilted along the road: how long the view needs to follow (s)
+const float GRAVITY_TILT_TIME         = 0.35f;
 // If the player doesn't want to fall into black holes, the camera keeps this distance
 // from their centre (m), and needs this time to get there (s)
 const float BLACK_HOLE_DISTANCE   = 6.0f;
@@ -441,6 +444,16 @@ void CameraNormal::updateRelativityCamera(float dt)
     if (!m_rc_initialized)
         m_rc_motion = btVector3(0.0f, 0.0f, 0.0f);
     m_rc_initialized = true;
+    if (!m_gravity_tilt.isZero())
+    {
+        const btMatrix3x3 tilted = getTiltedBasis(btMatrix3x3(
+            support_right.getX(), support_up.getX(), support_forward.getX(),
+            support_right.getY(), support_up.getY(), support_forward.getY(),
+            support_right.getZ(), support_up.getZ(), support_forward.getZ()));
+        support_right   = tilted.getColumn(0);
+        support_up      = tilted.getColumn(1);
+        support_forward = tilted.getColumn(2);
+    }
     m_rc_forward = support_forward;
     m_rc_up = support_up;
 
@@ -600,6 +613,34 @@ void CameraNormal::addRescueView()
 }   // addRescueView
 
 // ----------------------------------------------------------------------------
+/** Where gravity is tilted along the road, the view is tilted with it: what the
+ *  driver feels as level also looks level, and a level road goes down. */
+void CameraNormal::updateGravityTilt()
+{
+    const btVector3 tilt = m_kart->getTerrainInfo()->getGravityTilt();
+    if (tilt.isZero() && m_gravity_tilt.isZero())
+        return;
+    // After a jump of the camera there is nothing to follow
+    m_gravity_tilt = m_rc_initialized || !useRelativityCloseChase(getMode()) ?
+        m_gravity_tilt.lerp(tilt, getSmoothAlpha(Relativity::getFrameTime(),
+                                                 GRAVITY_TILT_TIME)) : tilt;
+    if (tilt.isZero() && m_gravity_tilt.length2() < 1.0e-8f)
+        m_gravity_tilt.setZero();
+}   // updateGravityTilt
+
+// ----------------------------------------------------------------------------
+/** \param basis The directions of the kart.
+ *  \return The same, but its up is against the tilted gravity. */
+btMatrix3x3 CameraNormal::getTiltedBasis(const btMatrix3x3& basis) const
+{
+    const btVector3 axis = m_gravity_tilt.cross(basis.getColumn(1));
+    const btScalar sine = axis.length();
+    if (sine < btScalar(1.0e-4f))
+        return basis;
+    return btMatrix3x3(btQuaternion(axis / sine, btAsin(sine))) * basis;
+}   // getTiltedBasis
+
+// ----------------------------------------------------------------------------
 /** The shake fades out in all modes of the camera. */
 void CameraNormal::updateShake()
 {
@@ -738,6 +779,7 @@ CameraNormal::CameraNormal(Camera::CameraType type,  int camera_index,
     m_rc_pos         = btVector3(0, 0, 0);
     m_rc_kart_pos    = btVector3(0, 0, 0);
     m_rc_motion      = btVector3(0, 0, 0);
+    m_gravity_tilt   = btVector3(0, 0, 0);
     m_rc_target      = btVector3(0, 0, 0);
     m_rc_heading     = 0.0f;
     m_rc_forward     = btVector3(0, 0, 1);
@@ -1086,6 +1128,7 @@ void CameraNormal::update(float dt)
 
     m_camera->setNearValue(1.0f);
     updateShake();
+    updateGravityTilt();
     if (updateInBlackHole())
         return;
     RescueAnimation* rescue_animation = m_kart->isInRescueAnimation()
@@ -1354,6 +1397,8 @@ void CameraNormal::positionCamera(float dt, float above_kart, float cam_angle,
         btQuaternion q(m_kart->getSkidding()->getVisualSkidRotation(), 0, 0);
         t.setBasis(t.getBasis() * btMatrix3x3(q));
     }
+    if (!m_gravity_tilt.isZero())
+        t.setBasis(getTiltedBasis(t.getBasis()));
     wanted_position = t(relative_position);
 #ifndef SERVER_ONLY
     Kart* relativistic_kart = dynamic_cast<Kart*>(m_kart);
@@ -1393,7 +1438,9 @@ void CameraNormal::positionCamera(float dt, float above_kart, float cam_angle,
     Kart *kart = dynamic_cast<Kart*>(m_kart);
 
     // Rotate the up vector (0,1,0) by the rotation ... which is just column 1
-    const Vec3& up = m_kart->getSmoothedTrans().getBasis().getColumn(1);
+    const Vec3 up = m_gravity_tilt.isZero() ?
+        m_kart->getSmoothedTrans().getBasis().getColumn(1) :
+        getTiltedBasis(m_kart->getSmoothedTrans().getBasis()).getColumn(1);
     const irr::core::vector3df straight_up = irr::core::vector3df(0, 1, 0);
 
     if (kart && !kart->isFlying())

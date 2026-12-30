@@ -21,6 +21,7 @@
 #include "graphics/material.hpp"
 #include "physics/triangle_mesh.hpp"
 #include "race/race_manager.hpp"
+#include "tracks/drive_graph.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_manager.hpp"
 #include "tracks/track_object_manager.hpp"
@@ -247,3 +248,26 @@ float TerrainInfo::getTerrainPitch(float heading) const {
     pitch = -acosf(pitch) + NINETY_DEGREE_RAD;
     return pitch;
 }   // getTerrainPitch
+
+// -----------------------------------------------------------------------------
+/** Some roads tilt gravity along the road (see Material::getGravityTilt), so that
+ *  a level road feels like a slope.
+ *  \return The part of gravity along the road, for a gravity of length 1. It is 0
+ *          for all other materials. */
+Vec3 TerrainInfo::getGravityTilt() const
+{
+    if (!m_material || m_material->getGravityTilt() == 0.0f)
+        return Vec3(0.0f, 0.0f, 0.0f);
+    const DriveGraph* graph = DriveGraph::get();
+    if (!graph)
+        return Vec3(0.0f, 0.0f, 0.0f);
+    Vec3 ahead = graph->getRoadDirection(m_hit_point);
+    // It belongs to the track, so it is uphill for those who drive the other way
+    if (graph->isReverse())
+        ahead = -ahead;
+    ahead = ahead - m_normal * m_normal.dot(ahead);
+    if (ahead.length2() < 0.0001f)
+        return Vec3(0.0f, 0.0f, 0.0f);
+    return ahead.normalized() *
+        sinf(m_material->getGravityTilt() * DEGREE_TO_RAD);
+}   // getGravityTilt

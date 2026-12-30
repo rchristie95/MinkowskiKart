@@ -402,6 +402,10 @@ private:
 
     bool m_minimap_invert_x_z;
 
+    /** By how much a point is moved on the minimap to the right and up for each
+     *  metre of height, for tracks with roads on walls. */
+    core::vector2df m_minimap_tilt;
+
     /** The levels for color correction
      * m_color_inlevel(black, gamma, white)
      * m_color_outlevel(black, white)*/
@@ -564,6 +568,8 @@ public:
     // ------------------------------------------------------------------------
     /** Returns if invert minimap */
     const bool getMinimapInvert () const {return m_minimap_invert_x_z;               }
+    // ------------------------------------------------------------------------
+    const core::vector2df& getMinimapTilt () const   {return m_minimap_tilt; }
     // ------------------------------------------------------------------------
     /** Returns the start coordinates for a kart with a given index.
      *  \param index Index of kart ranging from 0 to kart_num-1. */

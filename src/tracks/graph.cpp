@@ -485,7 +485,24 @@ Vec3 Graph::mapMobiusPointToInfinityMiniMap(const Vec3 &xyz) const
 }
 
 // -----------------------------------------------------------------------------
-void Graph::remapMobiusMiniMapMesh()
+/** Where a point is drawn on the minimap. A track with roads on walls can be
+ *  seen at an angle, since they would only be lines from above.
+ */
+Vec3 Graph::mapPointForMiniMap(const Vec3 &xyz) const
+{
+    if (isMobiusMiniMap())
+        return mapMobiusPointToInfinityMiniMap(xyz);
+    const core::vector2df &tilt = Track::getCurrentTrack()->getMinimapTilt();
+    if (tilt.X == 0.0f && tilt.Y == 0.0f)
+        return xyz;
+    // Nearly flat, see createMesh, but the lap line stays above the road
+    const float y = xyz.getY();
+    return Vec3(xyz.getX() + tilt.X * y, 0.1f + 0.002f * y,
+                xyz.getZ() + tilt.Y * y);
+}   // mapPointForMiniMap
+
+// -----------------------------------------------------------------------------
+void Graph::remapMiniMapMesh()
 {
 #ifndef SERVER_ONLY
     if (!m_mesh_buffer)
@@ -498,7 +515,7 @@ void Graph::remapMobiusMiniMapMesh()
             sp_buffer->getVerticesRef();
         for (unsigned int i = 0; i < vertices.size(); i++)
             vertices[i].m_position =
-                mapMobiusPointToInfinityMiniMap(Vec3(vertices[i].m_position)).toIrrVector();
+                mapPointForMiniMap(Vec3(vertices[i].m_position)).toIrrVector();
     }
     else if (m_mesh_buffer->getVertexType() == video::EVT_STANDARD)
     {
@@ -506,7 +523,7 @@ void Graph::remapMobiusMiniMapMesh()
             static_cast<video::S3DVertex*>(m_mesh_buffer->getVertices());
         for (unsigned int i = 0; i < m_mesh_buffer->getVertexCount(); i++)
             vertices[i].Pos =
-                mapMobiusPointToInfinityMiniMap(Vec3(vertices[i].Pos)).toIrrVector();
+                mapPointForMiniMap(Vec3(vertices[i].Pos)).toIrrVector();
     }
     else
         return;
@@ -544,6 +561,8 @@ RenderTarget* Graph::makeMiniMap(const core::dimension2du &dimension,
         ->setAmbientLight(video::SColor(255, 255, 255, 255));
 
 #ifndef SERVER_ONLY
+    const core::vector2df &tilt = Track::getCurrentTrack()->getMinimapTilt();
+    const bool tilted = tilt.X != 0.0f || tilt.Y != 0.0f;
     if (CVS->isGLSL())
     {
         // The only light on the map. The track sets its own light later.
@@ -556,10 +575,10 @@ RenderTarget* Graph::makeMiniMap(const core::dimension2du &dimension,
     {
         createMesh(/*show_invisible part of the track*/ false,
             /*enable_transparency*/ false, /*track_color*/&fill_color,
-            invert_x_z, true/*flatten*/);
+            invert_x_z, !tilted/*flatten*/);
     }
-    if (isMobiusMiniMap())
-        remapMobiusMiniMapMesh();
+    if (isMobiusMiniMap() || tilted)
+        remapMiniMapMesh();
 #endif
 
     // Adjust bounding boxes for flags in CTF
@@ -693,9 +712,7 @@ RenderTarget* Graph::makeMiniMap(const core::dimension2du &dimension,
  */
 void Graph::mapPoint2MiniMap(const Vec3 &xyz,Vec3 *draw_at) const
 {
-    Vec3 map_xyz = isMobiusMiniMap()
-        ? mapMobiusPointToInfinityMiniMap(xyz)
-        : xyz;
+    Vec3 map_xyz = mapPointForMiniMap(xyz);
     draw_at->setX((map_xyz.getX()-m_bb_min.getX())*m_scaling);
     draw_at->setY((map_xyz.getZ()-m_bb_min.getZ())*m_scaling);
 

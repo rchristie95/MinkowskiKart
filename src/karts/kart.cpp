@@ -1865,6 +1865,10 @@ void Kart::update(int ticks)
         if (getVehicle()->getMobiusGravityNormal(&mobius_normal))
             gravity = Vec3(mobius_normal) * -g;
 
+        const Vec3 tilt = m_terrain_info->getGravityTilt();
+        if (tilt.length2() > 0.0f)
+            gravity = gravity * sqrtf(1.0f - tilt.length2()) + tilt * g;
+
         body->setGravity(gravity);
     }
     updatePhysics(ticks);

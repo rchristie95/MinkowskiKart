@@ -4,6 +4,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 
 ## Unreleased
 
+- New track **Penrose Descent**: a staircase that goes down all the way round and ends where it began. The road then climbs a wall and crosses to the next one, so there are three directions of gravity, each with its own town and its own colour. The floors are Penrose tilings, an impossible triangle is only whole for those who wait at the start, and a sign counts how many storeys you have gone down. It can also be driven the other way round, always up.
 - New key **C** (Options > Controls: "Change Camera") that switches between three cameras while driving: cockpit, standard and drone chase. The camera is remembered, and can also be chosen in Options > Display.
 - New view from the cockpit, through the eyes of the driver. It leans and skids with the kart.
 - The standard camera is fixed to the kart like on a stick, 2 m behind and 1 m above it. It turns with the kart at once. Before, it followed the steering with a delay of about a tenth of a second.
@@ -70,6 +71,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - The game no longer freezes when a race starts after the last kart was chosen in the tab of favorites.
 - Items that were changed by Super Position change back after five seconds in all races. Before, online they stayed changed, and a second use offline changed them for good.
 - The flash of a photon starts when it hits, also if it arrives blueshifted or redshifted.
+- A wormhole puts karts back onto the road also in corners and where the road climbs a wall. Before, they could fall through the road or beside it, on Möbius Trip after one use in twenty. Under a bridge it no longer opens on the bridge.
 - A wormhole no longer stops projectiles halfway between its mouths, where nothing is seen.
 - Wheels no longer lose the road below a black hole or an asteroid.
 - Water and reflections are right after the size of the window has changed, and a race can be loaded while the window is minimized.

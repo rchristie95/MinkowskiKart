@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<materials>
+  <material name="penrose_descent_floor.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_west.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_north.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_stone.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_plain.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_dark.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_road.jpg" shader="solid" ignore="Y" gloss-map="penrose_descent_road_g.png"/>
+  <material name="penrose_descent_tread.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_riser.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_edge_red.png" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_edge_red_bend.png" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_edge_teal.png" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_edge_teal_bend.png" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_edge_ochre.png" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_edge_ochre_bend.png" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_arcade.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_facade.png" shader="alphatest" ignore="Y"/>
+  <material name="penrose_descent_skies.jpg" shader="unlit" ignore="Y"/>
+  <material name="penrose_descent_night.jpg" shader="unlit" ignore="Y"/>
+  <material name="penrose_descent_tri_light.jpg" shader="unlit" ignore="Y"/>
+  <material name="penrose_descent_tri_red.jpg" shader="unlit" ignore="Y"/>
+  <material name="penrose_descent_tri_dark.jpg" shader="unlit" ignore="Y"/>
+  <material name="penrose_descent_frieze.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_leaves.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_apple.png" shader="solid" ignore="Y" gloss-map="penrose_descent_apple_g.png"/>
+  <material name="penrose_descent_gold.png" shader="solid" ignore="Y" gloss-map="penrose_descent_gold_g.png"/>
+  <material name="penrose_descent_dome.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_glass.png" shader="unlit" ignore="Y"/>
+  <material name="penrose_descent_rail.png" shader="alphatest" ignore="Y" backface-culling="N"/>
+  <material name="penrose_descent_flags.png" shader="alphatest" ignore="Y" backface-culling="N"/>
+  <material name="penrose_descent_storeys.png" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_board.png" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_line.png" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_c_floor.png" high-adhesion="Y" backface-culling="N"/>
+  <material name="penrose_descent_c_stairs.png" high-adhesion="Y" backface-culling="N" gravity-tilt="4.0"/>
+  <material name="penrose_descent_c_walls.png" high-adhesion="Y" backface-culling="N" has-gravity="Y"/>
+  <material name="penrose_descent_c_wall.png" high-adhesion="Y" backface-culling="N"/>
+  <material has-gravity="Y" name="penrose_descent_zipper.png" shader="alphablend" backface-culling="N">
+    <zipper duration="2.5" max-speed-increase="12.0" fade-out-time="2.0" speed-gain="5.0" min-speed="0.0"/>
+  </material>
+  <material gravity-tilt="4.0" name="penrose_descent_zipper_stairs.png" shader="alphablend" backface-culling="N">
+    <zipper duration="2.5" max-speed-increase="12.0" fade-out-time="2.0" speed-gain="5.0" min-speed="0.0"/>
+  </material>
+  <material name="penrose_descent_corner.png" ignore="Y"/>
+</materials>
