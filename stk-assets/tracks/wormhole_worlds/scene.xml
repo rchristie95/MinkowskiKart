@@ -159,6 +159,7 @@
     <static-object model="wormhole_worlds_v_dark_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_dark_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_dark_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_halo_b_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_halo_b_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_halo_b_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -197,6 +198,14 @@
     <static-object model="wormhole_worlds_v_grass_170_19.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_grass_170_20.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_grass_170_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_grass_170_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_grass_170_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_170_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_170_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_170_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_170_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_170_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_170_5.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_chequer_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_boards_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_boards_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -204,6 +213,8 @@
     <static-object model="wormhole_worlds_v_boards_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_boards_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_boards_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_boards_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_boards_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_wood_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_wood_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_wood_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -225,6 +236,10 @@
     <static-object model="wormhole_worlds_v_wood_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_wood_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_wood_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_roof_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_crowd_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_crowd_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -291,6 +306,8 @@
     <static-object model="wormhole_worlds_v_leaves_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_leaves_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_leaves_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_spruce_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_spruce_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_spruce_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -331,6 +348,8 @@
     <static-object model="wormhole_worlds_v_tufts_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_tufts_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_tufts_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_pave_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_pave_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_pave_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -491,64 +510,64 @@
     <static-object model="wormhole_worlds_zippers.spm" xyz="0 0 0" hpr="0 0 0" interaction="ghost-texture"/>
     <static-object model="wormhole_worlds_ripples_move0.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_ripples.png" dx="0.0000" dy="0.2200"/></static-object>
     <static-object model="wormhole_worlds_ripples_move1.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_ripples.png" dx="0.0000" dy="0.2200"/></static-object>
-    <static-object model="wormhole_worlds_m_castle.spm" xyz="-424.000 34.011 124.000" hpr="0.00 122.00 0.00" scale="1.300 1.300 1.300"/>
-    <static-object model="wormhole_worlds_m_church.spm" xyz="-190.000 18.710 36.000" hpr="0.00 200.00 0.00" scale="0.720 0.720 0.720"/>
-    <static-object model="wormhole_worlds_m_church.spm" xyz="-328.000 11.364 148.000" hpr="0.00 128.00 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="wormhole_worlds_m_inn.spm" xyz="-354.000 12.633 120.000" hpr="0.00 118.00 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="wormhole_worlds_m_house.spm" xyz="-326.000 10.849 123.000" hpr="0.00 140.00 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="wormhole_worlds_m_house.spm" xyz="-348.000 11.146 169.000" hpr="0.00 130.00 0.00" scale="1.050 1.050 1.050"/>
-    <static-object model="wormhole_worlds_m_house.spm" xyz="-314.000 11.705 164.000" hpr="0.00 122.00 0.00" scale="0.950 0.950 0.950"/>
-    <static-object model="wormhole_worlds_m_inn.spm" xyz="-374.000 24.076 154.000" hpr="0.00 126.00 0.00" scale="0.950 0.950 0.950"/>
-    <static-object model="wormhole_worlds_m_house.spm" xyz="-368.000 13.673 180.000" hpr="0.00 146.00 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="wormhole_worlds_m_house.spm" xyz="-308.000 11.758 146.000" hpr="0.00 118.00 0.00" scale="0.900 0.900 0.900"/>
-    <static-object model="wormhole_worlds_m_house.spm" xyz="-376.000 31.934 112.000" hpr="0.00 112.00 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="wormhole_worlds_m_house.spm" xyz="-336.000 12.737 188.000" hpr="0.00 148.00 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="wormhole_worlds_m_house.spm" xyz="-310.000 10.777 106.000" hpr="0.00 116.00 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="wormhole_worlds_m_house.spm" xyz="-334.000 9.536 98.000" hpr="0.00 124.00 0.00" scale="1.050 1.050 1.050"/>
-    <static-object model="wormhole_worlds_m_house.spm" xyz="-122.000 8.643 128.000" hpr="0.00 200.00 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="wormhole_worlds_m_inn.spm" xyz="-105.000 12.623 137.000" hpr="0.00 225.00 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-288.485 4.424 42.207" hpr="180.00 23.06 180.00" scale="0.909 0.909 0.909"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-292.836 4.551 40.478" hpr="180.00 20.34 180.00" scale="0.879 0.879 0.879"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-297.611 4.547 38.625" hpr="180.00 19.94 180.00" scale="0.919 0.919 0.919"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-302.548 4.136 36.657" hpr="180.00 20.59 180.00" scale="0.900 0.900 0.900"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-307.803 3.776 34.511" hpr="180.00 23.26 180.00" scale="0.952 0.952 0.952"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-313.572 3.582 31.753" hpr="180.00 29.98 180.00" scale="0.943 0.943 0.943"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-319.396 3.286 27.746" hpr="180.00 40.51 180.00" scale="0.975 0.975 0.975"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-324.499 3.131 22.509" hpr="180.00 52.42 180.00" scale="0.976 0.976 0.976"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-328.398 2.858 16.275" hpr="180.00 64.55 180.00" scale="0.929 0.929 0.929"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-330.908 2.655 9.363" hpr="180.00 76.70 180.00" scale="0.891 0.891 0.891"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-331.917 2.436 2.093" hpr="180.00 88.75 180.00" scale="0.928 0.928 0.928"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-331.422 2.158 -5.066" hpr="0.00 80.13 0.00" scale="0.896 0.896 0.896"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-329.862 2.025 -11.513" hpr="0.00 72.07 0.00" scale="0.922 0.922 0.922"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-327.928 1.850 -16.983" hpr="0.00 68.68 0.00" scale="0.951 0.951 0.951"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-325.990 1.749 -21.942" hpr="0.00 67.96 0.00" scale="0.947 0.947 0.947"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-323.987 1.673 -26.889" hpr="0.00 67.17 0.00" scale="0.915 0.915 0.915"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-321.565 1.626 -32.245" hpr="0.00 63.35 0.00" scale="0.897 0.897 0.897"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-318.177 1.664 -38.006" hpr="0.00 55.01 0.00" scale="0.864 0.864 0.864"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-313.468 1.683 -43.469" hpr="0.00 43.69 0.00" scale="0.963 0.963 0.963"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-307.653 1.752 -47.937" hpr="0.00 31.66 0.00" scale="0.960 0.960 0.960"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-301.030 1.873 -51.093" hpr="0.00 19.63 0.00" scale="0.933 0.933 0.933"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-293.961 1.959 -52.771" hpr="0.00 7.98 0.00" scale="0.957 0.957 0.957"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-286.988 2.420 -53.135" hpr="0.00 -2.02 0.00" scale="0.883 0.883 0.883"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-154.927 8.797 129.422" hpr="-180.00 -24.96 180.00" scale="0.939 0.939 0.939"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-162.044 9.057 132.100" hpr="-180.00 -16.37 180.00" scale="0.895 0.895 0.895"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-169.232 9.241 133.698" hpr="-180.00 -9.08 180.00" scale="0.959 0.959 0.959"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-175.920 9.374 134.491" hpr="-180.00 -5.15 180.00" scale="0.908 0.908 0.908"/>
-    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-182.079 9.485 134.974" hpr="180.00 -4.17 180.00" scale="0.918 0.918 0.918"/>
-    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-188.075 9.596 135.404" hpr="180.00 -4.09 180.00" scale="0.904 0.904 0.904"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-137.666 1.904 -44.449" hpr="0.00 89.20 0.00" scale="1.045 1.045 1.045"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-142.666 2.547 -41.664" hpr="0.00 89.22 0.00" scale="0.952 0.952 0.952"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-141.763 5.074 71.990" hpr="0.00 154.75 0.00" scale="0.910 0.910 0.910"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-150.069 6.364 56.525" hpr="0.00 63.78 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-155.656 10.900 51.048" hpr="0.00 189.37 0.00" scale="0.937 0.937 0.937"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-138.849 4.257 53.455" hpr="0.00 33.96 0.00" scale="1.047 1.047 1.047"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-139.293 4.660 68.185" hpr="0.00 310.22 0.00" scale="1.016 1.016 1.016"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-151.529 8.035 51.538" hpr="0.00 339.48 0.00" scale="1.047 1.047 1.047"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-236.447 8.044 5.833" hpr="0.00 61.52 0.00" scale="1.125 1.125 1.125"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-232.223 7.759 -0.513" hpr="0.00 157.63 0.00" scale="1.024 1.024 1.024"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-238.467 6.822 -7.351" hpr="0.00 341.80 0.00" scale="0.988 0.988 0.988"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-250.190 7.205 2.170" hpr="0.00 51.67 0.00" scale="1.150 1.150 1.150"/>
-    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-230.554 8.270 5.605" hpr="0.00 24.03 0.00" scale="1.111 1.111 1.111"/>
+    <static-object model="wormhole_worlds_m_castle.spm" xyz="-424.000 33.802 124.000" hpr="0.00 122.00 0.00" scale="1.300 1.300 1.300"/>
+    <static-object model="wormhole_worlds_m_church.spm" xyz="-190.000 18.494 36.000" hpr="0.00 200.00 0.00" scale="0.720 0.720 0.720"/>
+    <static-object model="wormhole_worlds_m_church.spm" xyz="-328.000 11.272 148.000" hpr="0.00 128.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_inn.spm" xyz="-354.000 12.657 120.000" hpr="0.00 118.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-326.000 10.742 123.000" hpr="0.00 140.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-348.000 11.008 169.000" hpr="0.00 130.00 0.00" scale="1.050 1.050 1.050"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-314.000 11.643 164.000" hpr="0.00 122.00 0.00" scale="0.950 0.950 0.950"/>
+    <static-object model="wormhole_worlds_m_inn.spm" xyz="-374.000 23.863 154.000" hpr="0.00 126.00 0.00" scale="0.950 0.950 0.950"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-368.000 13.945 180.000" hpr="0.00 146.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-308.000 11.709 146.000" hpr="0.00 118.00 0.00" scale="0.900 0.900 0.900"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-376.000 31.541 112.000" hpr="0.00 112.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-336.000 12.945 188.000" hpr="0.00 148.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-310.000 10.716 106.000" hpr="0.00 116.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-334.000 9.424 98.000" hpr="0.00 124.00 0.00" scale="1.050 1.050 1.050"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-122.000 8.665 128.000" hpr="0.00 200.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_inn.spm" xyz="-105.000 12.550 137.000" hpr="0.00 225.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-288.485 3.994 42.207" hpr="180.00 23.06 180.00" scale="0.909 0.909 0.909"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-292.836 3.993 40.478" hpr="180.00 20.34 180.00" scale="0.879 0.879 0.879"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-297.611 4.076 38.625" hpr="180.00 19.94 180.00" scale="0.919 0.919 0.919"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-302.548 4.648 36.657" hpr="180.00 20.59 180.00" scale="0.900 0.900 0.900"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-307.803 4.207 34.511" hpr="180.00 23.26 180.00" scale="0.952 0.952 0.952"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-313.572 3.287 31.753" hpr="180.00 29.98 180.00" scale="0.943 0.943 0.943"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-319.396 3.805 27.746" hpr="180.00 40.51 180.00" scale="0.975 0.975 0.975"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-324.499 4.023 22.509" hpr="180.00 52.42 180.00" scale="0.976 0.976 0.976"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-328.398 3.520 16.275" hpr="180.00 64.55 180.00" scale="0.929 0.929 0.929"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-330.908 3.538 9.363" hpr="180.00 76.70 180.00" scale="0.891 0.891 0.891"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-331.917 3.635 2.093" hpr="180.00 88.75 180.00" scale="0.928 0.928 0.928"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-331.422 3.320 -5.066" hpr="0.00 80.13 0.00" scale="0.896 0.896 0.896"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-329.862 2.719 -11.513" hpr="0.00 72.07 0.00" scale="0.922 0.922 0.922"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-327.928 1.782 -16.983" hpr="0.00 68.68 0.00" scale="0.951 0.951 0.951"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-325.990 2.365 -21.942" hpr="0.00 67.96 0.00" scale="0.947 0.947 0.947"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-323.987 2.371 -26.889" hpr="0.00 67.17 0.00" scale="0.915 0.915 0.915"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-321.565 2.069 -32.245" hpr="0.00 63.35 0.00" scale="0.897 0.897 0.897"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-318.177 2.676 -38.006" hpr="0.00 55.01 0.00" scale="0.864 0.864 0.864"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-313.468 2.181 -43.469" hpr="0.00 43.69 0.00" scale="0.963 0.963 0.963"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-307.653 3.032 -47.937" hpr="0.00 31.66 0.00" scale="0.960 0.960 0.960"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-301.030 1.975 -51.093" hpr="0.00 19.63 0.00" scale="0.933 0.933 0.933"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-293.961 2.599 -52.771" hpr="0.00 7.98 0.00" scale="0.957 0.957 0.957"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-286.988 2.725 -53.135" hpr="0.00 -2.02 0.00" scale="0.883 0.883 0.883"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-154.927 8.927 129.422" hpr="-180.00 -24.96 180.00" scale="0.939 0.939 0.939"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-162.044 9.060 132.100" hpr="-180.00 -16.37 180.00" scale="0.895 0.895 0.895"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-169.232 9.237 133.698" hpr="-180.00 -9.08 180.00" scale="0.959 0.959 0.959"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-175.920 9.409 134.491" hpr="-180.00 -5.15 180.00" scale="0.908 0.908 0.908"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-182.079 9.554 134.974" hpr="180.00 -4.17 180.00" scale="0.918 0.918 0.918"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-188.075 9.690 135.404" hpr="180.00 -4.09 180.00" scale="0.904 0.904 0.904"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-137.666 1.854 -44.449" hpr="0.00 89.20 0.00" scale="1.045 1.045 1.045"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-142.666 2.495 -41.664" hpr="0.00 89.22 0.00" scale="0.952 0.952 0.952"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-141.763 5.037 71.990" hpr="0.00 154.75 0.00" scale="0.910 0.910 0.910"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-150.069 6.838 56.525" hpr="0.00 63.78 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-155.656 10.809 51.048" hpr="0.00 189.37 0.00" scale="0.937 0.937 0.937"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-138.849 4.242 53.455" hpr="0.00 33.96 0.00" scale="1.047 1.047 1.047"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-139.293 4.693 68.185" hpr="0.00 310.22 0.00" scale="1.016 1.016 1.016"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-151.529 8.130 51.538" hpr="0.00 339.48 0.00" scale="1.047 1.047 1.047"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-236.447 7.766 5.833" hpr="0.00 61.52 0.00" scale="1.125 1.125 1.125"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-232.223 7.593 -0.513" hpr="0.00 157.63 0.00" scale="1.024 1.024 1.024"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-238.467 6.712 -7.351" hpr="0.00 341.80 0.00" scale="0.988 0.988 0.988"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-250.190 6.734 2.170" hpr="0.00 51.67 0.00" scale="1.150 1.150 1.150"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-230.554 8.088 5.605" hpr="0.00 24.03 0.00" scale="1.111 1.111 1.111"/>
     <static-object model="wormhole_worlds_canal_move60.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_canal.png" dx="0.0120" dy="0.0060"/></static-object>
     <static-object model="wormhole_worlds_canal_move61.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_canal.png" dx="0.0120" dy="0.0060"/></static-object>
     <static-object model="wormhole_worlds_m_noodle.spm" xyz="72.499 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
@@ -644,23 +663,23 @@
   </track>
   <checks>
     <check-lap kind="lap" same-group="0" other-ids="1"/>
-    <check-line kind="activate" same-group="1" other-ids="2" p1="-272.326 5.215 31.458" p2="-280.296 5.143 41.980"/>
-    <check-line kind="activate" same-group="2" other-ids="3" p1="-190.639 6.662 -58.875" p2="-200.964 6.548 -67.098"/>
-    <check-line kind="activate" same-group="3" other-ids="4" p1="0.754 0.000 -38.400" p2="0.754 0.000 -51.600"/>
-    <check-line kind="activate" same-group="4" other-ids="5" p1="208.400 0.140 37.556" p2="221.600 0.140 37.556"/>
-    <check-line kind="activate" same-group="5" other-ids="6" p1="159.367 7.359 25.631" p2="150.419 7.359 15.927"/>
-    <check-line kind="activate" same-group="6" other-ids="7" p1="190.257 9.000 -111.600" p2="190.257 9.000 -98.400"/>
-    <check-line kind="activate" same-group="7" other-ids="8" p1="4.080 0.000 38.400" p2="4.080 0.000 51.600"/>
-    <check-line kind="activate" same-group="8" other-ids="0" p1="-129.040 5.169 68.627" p2="-117.741 4.531 75.422"/>
+    <check-line kind="activate" same-group="1" other-ids="2" p1="-270.515 5.231 29.066" p2="-282.107 5.126 44.372"/>
+    <check-line kind="activate" same-group="2" other-ids="3" p1="-188.292 6.688 -57.006" p2="-203.311 6.522 -68.967"/>
+    <check-line kind="activate" same-group="3" other-ids="4" p1="0.754 0.000 -37.600" p2="0.754 0.000 -52.400"/>
+    <check-line kind="activate" same-group="4" other-ids="5" p1="207.600 0.140 37.556" p2="222.400 0.140 37.556"/>
+    <check-line kind="activate" same-group="5" other-ids="6" p1="159.909 7.359 26.219" p2="149.876 7.359 15.339"/>
+    <check-line kind="activate" same-group="6" other-ids="7" p1="190.257 9.000 -112.400" p2="190.257 9.000 -97.600"/>
+    <check-line kind="activate" same-group="7" other-ids="8" p1="4.080 0.000 37.600" p2="4.080 0.000 52.400"/>
+    <check-line kind="activate" same-group="8" other-ids="0" p1="-131.608 5.314 67.083" p2="-115.173 4.386 76.966"/>
   </checks>
   <default-start karts-per-row="3" forwards-distance="1.500" sidewards-distance="3.000" upwards-distance="0.300"/>
   <item x="-271.703" y="5.653" z="35.880" surface-normal="-0.043 0.999 -0.022" drop="true"/>
   <item x="-274.149" y="5.608" z="38.520" surface-normal="-0.043 0.999 -0.022" drop="true"/>
   <item x="-276.596" y="5.562" z="41.160" surface-normal="-0.043 0.999 -0.022" drop="true"/>
-  <item x="-85.546" y="0.485" z="-41.401" surface-normal="0.025 1.000 0.000" drop="true"/>
-  <item x="-85.544" y="0.485" z="-43.801" surface-normal="0.025 1.000 0.000" drop="true"/>
-  <item x="-85.542" y="0.485" z="-46.201" surface-normal="0.025 1.000 0.000" drop="true"/>
-  <item x="-85.541" y="0.485" z="-48.601" surface-normal="0.025 1.000 0.000" drop="true"/>
+  <item x="-84.972" y="0.470" z="-41.400" surface-normal="0.024 1.000 0.000" drop="true"/>
+  <item x="-84.971" y="0.470" z="-43.800" surface-normal="0.024 1.000 0.000" drop="true"/>
+  <item x="-84.970" y="0.470" z="-46.200" surface-normal="0.024 1.000 0.000" drop="true"/>
+  <item x="-84.969" y="0.470" z="-48.600" surface-normal="0.024 1.000 0.000" drop="true"/>
   <item x="211.399" y="0.300" z="-12.458" surface-normal="0.000 1.000 0.000" drop="true"/>
   <item x="214.999" y="0.300" z="-12.460" surface-normal="0.000 1.000 0.000" drop="true"/>
   <item x="218.599" y="0.300" z="-12.463" surface-normal="0.000 1.000 0.000" drop="true"/>
@@ -688,20 +707,20 @@
   <banana x="98.261" y="0.300" z="-48.000" surface-normal="0.000 1.000 0.000" drop="true"/>
   <banana x="156.615" y="7.661" z="22.592" surface-normal="-0.033 0.999 0.030" drop="true"/>
   <banana x="25.345" y="0.300" z="47.500" surface-normal="0.000 1.000 0.000" drop="true"/>
-  <light xyz="-49.385 5.000 -45.000" id="light_1" distance="24.0" energy="1.60" color="255 214 150"/>
-  <light xyz="-27.447 5.000 -45.000" id="light_2" distance="24.0" energy="3.00" color="170 140 255"/>
-  <light xyz="-3.073 5.000 -45.000" id="light_3" distance="24.0" energy="2.00" color="170 140 255"/>
-  <light xyz="21.302 5.000 -45.000" id="light_4" distance="24.0" energy="2.20" color="225 80 220"/>
-  <light xyz="45.677 5.000 -45.000" id="light_5" distance="24.0" energy="1.80" color="225 80 220"/>
-  <light xyz="49.316 5.000 45.000" id="light_6" distance="24.0" energy="1.60" color="225 80 220"/>
-  <light xyz="27.739 5.000 45.000" id="light_7" distance="24.0" energy="3.00" color="170 140 255"/>
-  <light xyz="3.764 5.000 45.000" id="light_8" distance="24.0" energy="2.00" color="170 140 255"/>
-  <light xyz="-20.211 5.000 45.000" id="light_9" distance="24.0" energy="2.20" color="255 214 150"/>
-  <light xyz="-44.187 5.000 45.000" id="light_10" distance="24.0" energy="1.80" color="255 214 150"/>
-  <light xyz="-65.564 6.502 -45.000" id="light_11" distance="16.0" energy="1.00" color="215 110 255"/>
-  <light xyz="-62.534 6.519 45.006" id="light_12" distance="16.0" energy="1.00" color="215 110 255"/>
-  <light xyz="64.298 6.500 -45.000" id="light_13" distance="16.0" energy="1.00" color="255 220 160"/>
-  <light xyz="65.222 6.552 45.000" id="light_14" distance="16.0" energy="1.00" color="255 220 160"/>
+  <light xyz="-48.800 5.000 -45.000" id="light_1" distance="24.0" energy="1.60" color="255 214 150"/>
+  <light xyz="-26.843 5.000 -45.000" id="light_2" distance="24.0" energy="3.00" color="170 140 255"/>
+  <light xyz="-2.447 5.000 -45.000" id="light_3" distance="24.0" energy="2.00" color="170 140 255"/>
+  <light xyz="21.950 5.000 -45.000" id="light_4" distance="24.0" energy="2.20" color="225 80 220"/>
+  <light xyz="46.347 5.000 -45.000" id="light_5" distance="24.0" energy="1.80" color="225 80 220"/>
+  <light xyz="49.395 5.000 45.000" id="light_6" distance="24.0" energy="1.60" color="225 80 220"/>
+  <light xyz="27.439 5.000 45.000" id="light_7" distance="24.0" energy="3.00" color="170 140 255"/>
+  <light xyz="3.042 5.000 45.000" id="light_8" distance="24.0" energy="2.00" color="170 140 255"/>
+  <light xyz="-21.355 5.000 45.000" id="light_9" distance="24.0" energy="2.20" color="255 214 150"/>
+  <light xyz="-45.752 5.000 45.000" id="light_10" distance="24.0" energy="1.80" color="255 214 150"/>
+  <light xyz="-64.991 6.502 -45.000" id="light_11" distance="16.0" energy="1.00" color="215 110 255"/>
+  <light xyz="-64.336 6.530 45.006" id="light_12" distance="16.0" energy="1.00" color="215 110 255"/>
+  <light xyz="64.982 6.500 -45.000" id="light_13" distance="16.0" energy="1.00" color="255 220 160"/>
+  <light xyz="65.507 6.555 45.000" id="light_14" distance="16.0" energy="1.00" color="255 220 160"/>
   <weather particles="rain_city.xml" sound="rain" area="100" ahead="60"/>
   <light-region from="60 -100 -500" to="600 500 500" fade="110" sun-diffuse="0 0 0" ambient="215 205 240" sky="2.3"/>
   <light-region from="66 -100 -500" to="600 2.5 500" fade="7" ambient="255 240 222" sky="4.4"/>
@@ -1161,51 +1180,51 @@
       <p c="851.000 360.000"/>
     </curve>
   </object>
-  <light xyz="68.295 5.600 -42.000" id="light_15" distance="30.0" energy="3.40" color="255 196 130"/>
-  <light xyz="88.277 5.600 -48.000" id="light_16" distance="30.0" energy="3.40" color="255 120 170"/>
-  <light xyz="108.259 5.600 -42.000" id="light_17" distance="30.0" energy="3.40" color="255 214 160"/>
-  <light xyz="128.241 5.600 -48.000" id="light_18" distance="30.0" energy="3.40" color="110 220 235"/>
-  <light xyz="148.223 5.600 -42.000" id="light_19" distance="30.0" energy="3.40" color="255 196 130"/>
-  <light xyz="168.205 5.600 -48.000" id="light_20" distance="30.0" energy="3.40" color="255 120 170"/>
-  <light xyz="188.152 5.600 -41.979" id="light_21" distance="30.0" energy="3.40" color="255 214 160"/>
-  <light xyz="208.997 5.600 -42.426" id="light_22" distance="30.0" energy="3.40" color="110 220 235"/>
-  <light xyz="211.865 5.600 -22.244" id="light_23" distance="30.0" energy="3.40" color="255 196 130"/>
-  <light xyz="218.000 5.600 -2.424" id="light_24" distance="30.0" energy="3.40" color="255 120 170"/>
-  <light xyz="212.000 5.601 17.555" id="light_25" distance="30.0" energy="3.40" color="255 214 160"/>
-  <light xyz="218.000 5.739 37.426" id="light_26" distance="30.0" energy="3.40" color="110 220 235"/>
-  <light xyz="211.997 6.441 57.272" id="light_27" distance="30.0" energy="3.40" color="255 196 130"/>
-  <light xyz="214.854 7.320 78.255" id="light_28" distance="30.0" energy="3.40" color="255 120 170"/>
-  <light xyz="196.315 8.601 87.511" id="light_29" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="176.354 9.483 87.990" id="light_30" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="157.115 10.365 84.013" id="light_31" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="148.236 11.246 66.941" id="light_32" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="148.001 12.128 46.965" id="light_33" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="150.257 13.010 27.274" id="light_34" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="165.480 13.891 15.687" id="light_35" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="185.501 14.705 15.000" id="light_36" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="205.658 14.992 15.000" id="light_37" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="225.653 15.000 15.000" id="light_38" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="245.632 15.000 14.852" id="light_39" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="263.239 15.000 6.943" id="light_40" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="267.980 15.000 -12.042" id="light_41" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="268.000 15.000 -32.024" id="light_42" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="268.000 15.000 -52.006" id="light_43" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="267.999 15.000 -71.988" id="light_44" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="266.142 15.000 -91.761" id="light_45" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="251.545 15.000 -104.102" id="light_46" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="231.623 15.000 -105.000" id="light_47" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="211.641 15.000 -105.000" id="light_48" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="191.659 15.000 -105.000" id="light_49" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="171.677 15.000 -105.000" id="light_50" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="151.695 15.000 -105.000" id="light_51" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="131.726 15.000 -104.639" id="light_52" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="115.272 15.000 -94.755" id="light_53" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="112.005 15.000 -75.307" id="light_54" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="112.000 15.000 -55.325" id="light_55" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="112.000 14.974 -35.302" id="light_56" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="112.000 14.232 -14.920" id="light_57" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="112.000 12.421 5.193" id="light_58" distance="34.0" energy="3.40" color="255 130 195"/>
-  <light xyz="111.658 10.507 25.165" id="light_59" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="101.844 8.594 41.664" id="light_60" distance="34.0" energy="3.40" color="110 215 255"/>
-  <light xyz="82.552 6.391 41.995" id="light_61" distance="30.0" energy="3.40" color="255 214 160"/>
+  <light xyz="68.978 5.600 -42.000" id="light_15" distance="30.0" energy="3.40" color="255 196 130"/>
+  <light xyz="88.960 5.600 -48.000" id="light_16" distance="30.0" energy="3.40" color="255 120 170"/>
+  <light xyz="108.942 5.600 -42.000" id="light_17" distance="30.0" energy="3.40" color="255 214 160"/>
+  <light xyz="128.924 5.600 -48.000" id="light_18" distance="30.0" energy="3.40" color="110 220 235"/>
+  <light xyz="148.906 5.600 -42.000" id="light_19" distance="30.0" energy="3.40" color="255 196 130"/>
+  <light xyz="168.888 5.600 -48.000" id="light_20" distance="30.0" energy="3.40" color="255 120 170"/>
+  <light xyz="188.826 5.600 -41.973" id="light_21" distance="30.0" energy="3.40" color="255 214 160"/>
+  <light xyz="209.614 5.600 -41.936" id="light_22" distance="30.0" energy="3.40" color="110 220 235"/>
+  <light xyz="211.900 5.600 -21.595" id="light_23" distance="30.0" energy="3.40" color="255 196 130"/>
+  <light xyz="218.000 5.600 -1.741" id="light_24" distance="30.0" energy="3.40" color="255 120 170"/>
+  <light xyz="212.000 5.601 18.238" id="light_25" distance="30.0" energy="3.40" color="255 214 160"/>
+  <light xyz="218.000 5.752 38.101" id="light_26" distance="30.0" energy="3.40" color="110 220 235"/>
+  <light xyz="211.996 6.470 57.952" id="light_27" distance="30.0" energy="3.40" color="255 196 130"/>
+  <light xyz="214.494 7.350 78.952" id="light_28" distance="30.0" energy="3.40" color="255 120 170"/>
+  <light xyz="195.639 8.631 87.608" id="light_29" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="175.670 9.513 87.987" id="light_30" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="156.549 10.395 83.630" id="light_31" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="148.182 11.277 66.260" id="light_32" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="148.002 12.159 46.281" id="light_33" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="150.533 13.040 26.649" id="light_34" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="166.152 13.921 15.565" id="light_35" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="186.191 14.726 15.000" id="light_36" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="206.343 14.994 15.000" id="light_37" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="226.336 15.000 15.000" id="light_38" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="246.314 15.000 14.815" id="light_39" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="263.657 15.000 6.404" id="light_40" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="267.986 15.000 -12.725" id="light_41" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="268.000 15.000 -32.707" id="light_42" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="268.000 15.000 -52.689" id="light_43" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="267.999 15.000 -72.671" id="light_44" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="265.893 15.000 -92.396" id="light_45" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="250.878 15.000 -104.246" id="light_46" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="230.940 15.000 -105.000" id="light_47" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="210.958 15.000 -105.000" id="light_48" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="190.976 15.000 -105.000" id="light_49" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="170.994 15.000 -105.000" id="light_50" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="151.012 15.000 -105.000" id="light_51" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="131.047 15.000 -104.560" id="light_52" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="114.935 15.000 -94.161" id="light_53" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="112.003 15.000 -74.623" id="light_54" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="112.000 15.000 -54.641" id="light_55" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="112.000 14.970 -34.613" id="light_56" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="112.000 14.180 -14.224" id="light_57" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="112.000 12.355 5.876" id="light_58" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="111.579 10.441 25.844" id="light_59" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="101.250 8.529 42.000" id="light_60" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="81.884 6.340 41.996" id="light_61" distance="30.0" energy="3.40" color="255 214 160"/>
 </scene>

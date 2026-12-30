@@ -193,6 +193,10 @@ def spruce(rings=5, sides=8, seed=0):
         m.add(np.concatenate([upper, lower]), np.concatenate([tk.unit(out + [0, 1.2, 0]), tk.unit(out + [0, 0.5, 0])]),
               np.concatenate([np.stack([u, 0 * u], 1), np.stack([u, 0 * u + 1], 1)]), tri,
               np.concatenate([np.full((n, 3), 0.75 + 0.25 * f), np.full((n, 3), 0.95 + 0.25 * f)]))
+    if rings > 3:       # inside of the lowest skirt, or a near tree on a hill is a bare trunk from below
+        p, n, uv, tri, c = m.data
+        k = 2 * (sides + 1)
+        m.join(tk.Mesh("spruce").add(p[:k], n[:k], uv[:k], tri[:2 * sides], 0.55 * c[:k]).flipped())
     return m
 
 
@@ -447,7 +451,7 @@ def build(t, road, m, hills, model):
         board(q, -1, (i + 3) % 7)
     for q, side, kind in ((m["right"] - 26, -1, 1), (m["right"] - 14, -1, 5), (m["hairpin out"] + 26, 1, 3), (m["hairpin out"] + 38, 1, 2),
                           (m["esses 1"] + 24, -1, 6), (m["esses 2"] - 4, 1, 4), (m["esses 2"] + 8, 1, 1), (m["throat 1 in"] - 40, -1, 7),
-                          (m["throat 2 out"] + 40, -1, 5), (m["climb"] + 24, -1, 0), (m["straight"] - 40, 1, 2)):
+                          (m["throat 2 out"] + 30, -1, 5), (m["climb"] + 24, -1, 0), (m["straight"] - 40, 1, 2)):
         board(q, side, kind)
     tyre = tk.cylinder(0.42, 1.05, "tyres", 8)
     stacks = []
@@ -581,12 +585,16 @@ def build(t, road, m, hills, model):
                 if flat[0][0] > 0:
                     q, flat = q[[0, 2, 1, 3, 5, 4]], -flat
                 moss = tk.blend((1.0, 1.0, 1.0), (0.85, 1.0, 0.60), np.clip((q[:, 1] - 14) / 6, 0, 1))
-                cliff.add(q, np.repeat(tk.unit(flat), 3, 0), q[:, [2, 1]] / 7 % 8, np.arange(6).reshape(2, 3), moss)
+                cliff.add(q, np.repeat(tk.unit(flat), 3, 0), q[:, [2, 1]] / 7 - np.floor(q[:, [2, 1]].min(0) / 7), np.arange(6).reshape(2, 3), moss)
         t.add(cliff)
         for i in range(18):         # and what stands on it
-            z = rng.uniform(-42, 42)
-            high = 13.2 + 8.8 * (0.35 + math.cos(z / 46 * 1.35))
-            spots[i % 3].append(tk.turned((px - rng.uniform(1.0, 3.0), high - rng.uniform(0.5, 6), pz + z), rng.uniform(0, 360), rng.uniform(1.2, 2.6)))
+            a, b = rng.integers(4, len(gy) - 1), rng.integers(1, len(gz) - 2)
+            u, v, size = rng.random(), rng.random(), rng.uniform(1.2, 2.6)
+            q = (p[a, b] * (1 - u) + p[a + 1, b] * u) * (1 - v) + (p[a, b + 1] * (1 - u) + p[a + 1, b + 1] * u) * v
+            # A third of it is in the cliff
+            into = tk.unit(np.cross(p[a, b + 1] - p[a, b], p[a + 1, b] - p[a, b]))
+            q = q + into * np.sign(into[0]) * size * 0.3
+            spots[i % 3].append(tk.turned(q, rng.uniform(0, 360), size))
     for k, places in zip(kinds, spots):
         t.add(tk.copies(k, places, [np.full(3, rng.uniform(0.8, 1.1)) for _ in places]))
 
@@ -674,7 +682,7 @@ def build(t, road, m, hills, model):
                 p, _ = beside(q + rng.uniform(-0.5, 0.5), side * lateral)
                 if lateral < 24 and clear(p[0], p[2], 9.6, 0):
                     # The bank next to the rail lies above the ground
-                    bank = road.at(q)[1] - (lateral - 9.6) * 0.48
+                    bank = road.at(q, side * lateral, (9.6 - lateral) * 0.48)[1]
                     p[1] = max(p[1], bank if lateral < 14.5 else -99)
                     k = kind if rng.random() < 0.42 else 0
                     spots[k].append(tk.turned(p, rng.uniform(0, 180), rng.uniform(0.7, 1.3)))

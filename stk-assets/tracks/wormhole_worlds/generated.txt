@@ -183,6 +183,8 @@ wormhole_worlds_v_boards_100_2.spm
 wormhole_worlds_v_boards_100_3.spm
 wormhole_worlds_v_boards_100_4.spm
 wormhole_worlds_v_boards_100_5.spm
+wormhole_worlds_v_boards_100_6.spm
+wormhole_worlds_v_boards_100_7.spm
 wormhole_worlds_v_chequer_100_0.spm
 wormhole_worlds_v_cloth_100_0.spm
 wormhole_worlds_v_cloth_100_1.spm
@@ -206,6 +208,7 @@ wormhole_worlds_v_cyan_100_6.spm
 wormhole_worlds_v_cyan_100_7.spm
 wormhole_worlds_v_dark_100_0.spm
 wormhole_worlds_v_dark_100_1.spm
+wormhole_worlds_v_dark_100_10.spm
 wormhole_worlds_v_dark_100_2.spm
 wormhole_worlds_v_dark_100_3.spm
 wormhole_worlds_v_dark_100_4.spm
@@ -279,6 +282,8 @@ wormhole_worlds_v_grass_170_19.spm
 wormhole_worlds_v_grass_170_2.spm
 wormhole_worlds_v_grass_170_20.spm
 wormhole_worlds_v_grass_170_21.spm
+wormhole_worlds_v_grass_170_22.spm
+wormhole_worlds_v_grass_170_23.spm
 wormhole_worlds_v_grass_170_3.spm
 wormhole_worlds_v_grass_170_4.spm
 wormhole_worlds_v_grass_170_5.spm
@@ -361,6 +366,8 @@ wormhole_worlds_v_leaves_100_18.spm
 wormhole_worlds_v_leaves_100_19.spm
 wormhole_worlds_v_leaves_100_2.spm
 wormhole_worlds_v_leaves_100_20.spm
+wormhole_worlds_v_leaves_100_21.spm
+wormhole_worlds_v_leaves_100_22.spm
 wormhole_worlds_v_leaves_100_3.spm
 wormhole_worlds_v_leaves_100_4.spm
 wormhole_worlds_v_leaves_100_5.spm
@@ -436,6 +443,12 @@ wormhole_worlds_v_rock_100_4.spm
 wormhole_worlds_v_rock_100_5.spm
 wormhole_worlds_v_rock_100_6.spm
 wormhole_worlds_v_rock_100_7.spm
+wormhole_worlds_v_rock_170_0.spm
+wormhole_worlds_v_rock_170_1.spm
+wormhole_worlds_v_rock_170_2.spm
+wormhole_worlds_v_rock_170_3.spm
+wormhole_worlds_v_rock_170_4.spm
+wormhole_worlds_v_rock_170_5.spm
 wormhole_worlds_v_roof_100_0.spm
 wormhole_worlds_v_shops_100_0.spm
 wormhole_worlds_v_shops_100_1.spm
@@ -558,6 +571,8 @@ wormhole_worlds_v_tufts_100_10.spm
 wormhole_worlds_v_tufts_100_11.spm
 wormhole_worlds_v_tufts_100_12.spm
 wormhole_worlds_v_tufts_100_13.spm
+wormhole_worlds_v_tufts_100_14.spm
+wormhole_worlds_v_tufts_100_15.spm
 wormhole_worlds_v_tufts_100_2.spm
 wormhole_worlds_v_tufts_100_3.spm
 wormhole_worlds_v_tufts_100_4.spm
@@ -599,6 +614,10 @@ wormhole_worlds_v_wood_100_18.spm
 wormhole_worlds_v_wood_100_19.spm
 wormhole_worlds_v_wood_100_2.spm
 wormhole_worlds_v_wood_100_20.spm
+wormhole_worlds_v_wood_100_21.spm
+wormhole_worlds_v_wood_100_22.spm
+wormhole_worlds_v_wood_100_23.spm
+wormhole_worlds_v_wood_100_24.spm
 wormhole_worlds_v_wood_100_3.spm
 wormhole_worlds_v_wood_100_4.spm
 wormhole_worlds_v_wood_100_5.spm

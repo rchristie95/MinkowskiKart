@@ -135,7 +135,7 @@ or `python trackkit.py glb FILE.glb FOLDER NAME --size 4 --axis y --polygons 150
 - The order of a quad is left, right, right ahead, left ahead. trackkit does this.
 - Quads of 6 m are a good length: computer drivers take less than 0.1 rad of turn per quad as straight, and don't brake. With 2 m a 17 m corner is only just seen as a corner.
 - Quads that lean more than 28.6° are "3D": karts belong to them from 1 m below to 5 m above. Level quads use `heights` of `t.driveline`; the default of −1.5 to 4.5 m needs 5.5 m to the road above.
-- A check line reaches from 1 m below to 4 m above its ends, so it works below a bridge and on walls. All ways have to cross all lines in the same order: put none beside a branch. `validate` drives every way three laps, in the middle and at both edges, also backwards.
+- A check line reaches from 1 m below to 4 m above its ends, so it works below a bridge and on walls. All ways have to cross all lines in the same order: put none beside a branch. `validate` drives every way three laps, in the middle and at both edges, also backwards. Karts also drive beside the road up to the walls, and a kart that misses one line loses the lap without a message: with a verge, give `check_lines` a `margin` that reaches the wall. `validate` reports lines that karts can pass.
 - `reverse="Y"` only works with `<default-start>`, which `t.start_grid()` writes. With `<start>` elements the karts stand the wrong way round, and each needs a rescue.
 - Computer drivers choose a way at random at each fork, again in each lap. With the main road blocked, 3 of 8 karts (1 of 8 in a second race) got through the first lap on the branch.
 - The longer way decides the lap length.
@@ -154,5 +154,5 @@ or `python trackkit.py glb FILE.glb FOLDER NAME --size 4 --axis y --polygons 150
 
 **Limits of the tool**
 - `sweep` warns if a profile reaches further to the inside than the radius of a bend, where it folds.
-- `validate` can't see whether a wall is missing or whether scenery hides the road. It samples the road about every 0.8 m, so smaller holes are not found.
+- `validate` can't see whether a wall is missing. It reports scenery that lies up to 3 m above the road or the verge, but not leaves, glass or moving things. It samples the road about every 0.8 m, so smaller holes are not found.
 - Not tried in the game: `sound` (tests run without it), `clamp`, `rail` in a curve, surfaces other than a road with gravity and a wall.

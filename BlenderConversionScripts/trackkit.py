@@ -1801,15 +1801,17 @@ class Track:
     def check_lines(self, places, margin=0.6, path=None):
         """places: metres on the main road, in driving order. Every way has to
         cross them all, so don't put one beside a branch. The lap line is the
-        start of the main road. margin: how far a line reaches over the edges."""
+        start of the main road. margin: how far a line reaches over the edges, one
+        number or one per place. It has to reach the walls, or karts get past it."""
         path = path or self.main
+        margin = np.broadcast_to(margin, (len(places),))
         n = len(places)
         self.checks = ['    <check-lap kind="lap" same-group="0" other-ids="1"/>']
         for i, s in enumerate(places):
             # In the middle of a quad, whose normal is up for the line
             count = max(1, round(path.length / QUAD_LENGTH))
             s = (math.floor(s / path.length * count) + 0.5) * path.length / count
-            half = path.half[path.index(s)] + margin
+            half = path.half[path.index(s)] + margin[i]
             a, b = path.at(s, -half), path.at(s, half)
             self.checks.append(
                 f'    <check-line kind="activate" same-group="{i + 1}" '
@@ -2055,8 +2057,10 @@ class Collision:
         self.a, self.e1, self.e2 = a, b - a, c - a
         self.n = unit(np.cross(self.e1, self.e2))
         self.cell = cell
-        low = np.floor(np.minimum(np.minimum(a, b), c) / cell).astype(int)
-        high = np.floor(np.maximum(np.maximum(a, b), c) / cell).astype(int)
+        # Larger by the largest distance between a hit and the next sample of cast,
+        # or rays near the corner of a cell miss
+        low = np.floor(np.minimum(np.minimum(a, b), c) / cell - 0.25).astype(int)
+        high = np.floor(np.maximum(np.maximum(a, b), c) / cell + 0.25).astype(int)
         size = np.prod(high - low + 1, axis=1)
         self.cells, self.big = {}, np.flatnonzero(size > 400)
         for i in np.flatnonzero(size <= 400):
@@ -2177,6 +2181,31 @@ def load_collision(folder, scene):
             tri.append((p @ r.T + xyz)[t])
             names += [texture.lower()] * len(t)
     return np.concatenate(tri) if tri else np.zeros((0, 3, 3)), np.array(names), materials
+
+
+def _visible(folder, scene, materials, points, reach=14.0):
+    """Triangles near the points of all scenery that doesn't move and can't be
+    seen through, with their pictures."""
+    near = {tuple(k) for k in np.unique(np.floor(points / reach).astype(int), axis=0)}
+    near |= {(a + i, b + j, c + k) for a, b, c in near for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)}
+    tri, names, files = [], [], {}
+    for e in list(scene.find("track")) + [x for x in scene.findall("object") if x.get("model")]:
+        path = Path(folder) / e.get("model", "")
+        if e.get("interaction") == "physics-only" or e.get("type") == "animation" or not path.is_file():
+            continue
+        r, xyz = _placed(e)
+        if path not in files:
+            files[path] = read_spm(path)
+        for texture, p, _, _, t in files[path]:
+            if materials.get(texture.lower(), {}).get("shader", "solid") not in ("solid", "unlit", "normalmap"):
+                continue
+            q = (p @ r.T + xyz)[t]
+            cell = np.floor(q.mean(1) / reach).astype(int)
+            large = np.ptp(q, axis=1).max(1) > reach
+            keep = large | np.array([tuple(x) in near for x in cell], bool)
+            tri.append(q[keep])
+            names += [texture.lower()] * int(keep.sum())
+    return np.concatenate(tri) if tri else np.zeros((0, 3, 3)), names
 
 
 class _Line:
@@ -2363,6 +2392,30 @@ def validate(folder, quiet=False):
             errors.append(f"less than {MIN_CLEARANCE} m clear height: {len(low)} points, lowest {room[low].min():.1f} m "
                           f"at {fmt(q[low[int(np.argmin(room[low]))]], 0)} ({names[what[low[0]]]})")
 
+    # ---- scenery on the road, and beside it up to the walls ----
+    side = unit(quads[:, 1] - quads[:, 0])
+    beside = []
+    for s in (-1, 1):
+        half = width / 2
+        wall = solid_.cast(c + normal * 0.6, c + normal * 0.6 + s * side * 15)[0] * 15
+        reach = np.where(np.isfinite(wall), wall - 0.3, half)
+        for f in np.linspace(0.25, 1, 4):
+            beside.append((c + s * side * (half + (np.maximum(reach, half) - half) * f)[:, None], normal))
+    x = np.concatenate([q] + [a for a, _ in beside])
+    u = np.concatenate([up] + [b for _, b in beside])
+    seen_, kinds = _visible(folder, scene, materials, x)
+    if len(seen_):
+        cover, which_ = Collision(seen_[:, 0], seen_[:, 1], seen_[:, 2]).cast(x + u * 3.0, x + u * -0.5)
+        # Above the surface that karts drive on, which can differ from the driveline
+        floor = solid_.cast(x + u * 1.0, x - u * 1.5)[0]
+        cover, floor = (np.where(np.isfinite(a), a, np.nan) for a in (cover, floor))
+        lift = (3.0 - cover * 3.5) - (1.0 - floor * 2.5)
+        bad = np.flatnonzero(np.nan_to_num(lift) > 0.10)
+        if len(bad):
+            k = bad[int(np.argmax(lift[bad]))]
+            errors.append(f"scenery hides the road at {len(bad)} of {len(x)} points, worst {lift[k]:.2f} m above it at "
+                          f"{fmt(x[k], 0)} ({', '.join(sorted({kinds[which_[i]] for i in bad})[:5])})")
+
     # ---- crossings ----
     flat = np.flatnonzero(~steep)
     crossing = {}
@@ -2452,6 +2505,18 @@ def validate(folder, quiet=False):
                     errors.append(f"way {number % len(routes)}{' backwards' if number >= len(routes) else ''}, "
                                   f"{lateral:+.2f} of half the width: {laps - 1} of 3 laps counted")
         facts.append(f"{len(lines)} check lines, {len(ways)} ways tested")
+        # Karts also drive beside the road, up to the walls
+        for k, line in lines.items():
+            half, to = np.linalg.norm(line.d) / 2, unit(line.d)
+            foot = line.middle + unit(line.up) * 0.6
+            for name, way_ in (("left", -to), ("right", to)):
+                wall = float(solid_.cast(foot, foot + way_ * 40)[0][0]) * 40
+                beside = foot + way_ * (half + 0.7)
+                ground_, i = solid_.cast(beside, beside - unit(line.up) * 2.5)
+                free = np.isfinite(ground_[0]) and "reset" not in materials.get(names[i[0]], {})
+                if wall > half + 0.5 and free:
+                    errors.append(f"karts can pass on the {name} of check line {k}, which ends {half:.1f} m from the middle "
+                                  f"at {fmt(line.middle, 0)}" + (f", the wall is at {wall:.1f} m" if np.isfinite(wall) else ""))
 
     # ---- things on the road ----
     starts = sorted((int(e.get("position", 0)), [float(e.get(k)) for k in "xyz"], float(e.get("h", 0)))

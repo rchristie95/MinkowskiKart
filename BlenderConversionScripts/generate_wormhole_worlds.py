@@ -141,7 +141,12 @@ def make_road():
         (m["throat 2 in"] - 16, 0.0), (m["throat 2 out"] + 16, 0.0),
         (m["straight"], 10.0)], smooth=False)
     road.p[:, 1] = tk.gaussian(road.p[:, 1], 9.0 / road.spacing, True)
-    road.update()
+    road.update()       # it is a bit longer now
+    # The portals stand in front of the flat sides of the domes, which else hide them:
+    # at the first sample of the road that is clearly outside
+    for k, x, z in (("throat 1 in", -1, -1), ("throat 1 out", 1, -1), ("throat 2 in", 1, 1), ("throat 2 out", -1, 1)):
+        i = np.flatnonzero((np.abs(road.p[:, 2] - z * THROAT_Z) < 1) & (road.p[:, 0] * x > PLANE + 0.3))
+        m[k] = float(i[np.argmin(np.abs(road.p[i, 0]))] * road.spacing)
     # Bends lean inwards: > 0 is to the right. The lap line and zippers are level
     road.set(bank=[
         (0, 0), (m["crest"] - 45, 0), (m["crest"], -5), (m["crest"] + 40, 0),
@@ -443,9 +448,11 @@ def halo(material, wide=0.45):
 # --------------------------------------------------------------------------- #
 # Ground
 # --------------------------------------------------------------------------- #
-def height_field(x, z, height, material, tile=8.0):
-    """Ground over the grid lines x and z, in pieces with exact pictures."""
-    m = tk.Mesh(material)
+def height_field(x, z, height, material, tile=8.0, steep=None):
+    """Ground over the grid lines x and z, in pieces with exact pictures. steep:
+    material where it is too steep for grass, with its picture from the side.
+    Returns the meshes."""
+    m, cliff = tk.Mesh(material), tk.Mesh(steep)
     gx, gz = np.meshgrid(x, z)
     gy = height(gx, gz)
     e = 0.5
@@ -460,9 +467,35 @@ def height_field(x, z, height, material, tile=8.0):
             rows, k = q.shape[:2]
             uv = q.reshape(-1, 3)[:, [0, 2]] / tile * [1, -1]
             i = (np.arange(rows - 1)[:, None] * k + np.arange(k - 1)).ravel()
-            tri = np.stack([i, i + k, i + k + 1, i, i + k + 1, i + 1], 1)
-            m.add(q, n[part].reshape(-1, 3), uv - np.round(uv.mean(0)), tri)
-    return m
+            tri = np.stack([i, i + k, i + k + 1, i, i + k + 1, i + 1], 1).reshape(-1, 3)
+            q, normal = q.reshape(-1, 3), n[part].reshape(-1, 3)
+            flat = tk.unit(np.cross(q[tri[:, 1]] - q[tri[:, 0]], q[tri[:, 2]] - q[tri[:, 0]]))
+            wall = np.abs(flat[:, 1]) < (0.66 if steep else 0)
+            if (~wall).any():
+                m.add(q, normal, uv - np.round(uv.mean(0)), tri[~wall])
+            for side in (0, 2):         # looking along x or z
+                here = wall & ((np.abs(flat[:, 0]) >= np.abs(flat[:, 2])) == (side == 0))
+                if here.any():
+                    t = tri[here]
+                    e = q[:, [2 - side, 1]] / tile
+                    cliff.add(q[t].reshape(-1, 3), np.repeat(flat[here], 3, 0),
+                              (e - np.floor(e[t].reshape(-1, 2).min(0)))[t].reshape(-1, 2), np.arange(len(t) * 3).reshape(-1, 3))
+    return [m, cliff] if steep else [m]
+
+
+def on_mesh(x, z, height):
+    """Height on the triangles of height_field. On a hilltop they are up to 2 m
+    lower than height, and trees would stand in the air."""
+    grid = height(*np.meshgrid(x, z))
+
+    def surface(px, pz):
+        i = np.clip(np.searchsorted(x, px, "right") - 1, 0, len(x) - 2)
+        j = np.clip(np.searchsorted(z, pz, "right") - 1, 0, len(z) - 2)
+        u = np.clip((px - x[i]) / (x[i + 1] - x[i]), 0, 1)
+        v = np.clip((pz - z[j]) / (z[j + 1] - z[j]), 0, 1)
+        a, b, c, d = grid[j, i], grid[j, i + 1], grid[j + 1, i], grid[j + 1, i + 1]
+        return np.where(v >= u, a + v * (c - a) + u * (d - c), a + u * (b - a) + v * (d - b))
+    return surface
 
 
 class Hills:
@@ -482,9 +515,15 @@ class Hills:
                          q[a:a + 2000, None, 1] - self.p[None, :, 2])
             near = d.min(1)
             i = d.argmin(1)
-            right = (q[a:a + 2000, 0] - self.p[i, 0]) * self.side[i, 0] + (q[a:a + 2000, 1] - self.p[i, 2]) * self.side[i, 2]
+            # Where the road leans, the ground goes down with its lower edge. right:
+            # metres to the right of the road, for each place on it
+            right = (q[a:a + 2000, None, 0] - self.p[None, :, 0]) * self.side[None, :, 0] + \
+                (q[a:a + 2000, None, 1] - self.p[None, :, 2]) * self.side[None, :, 2]
+            lean = self.side[None, :, 1]
+            level = self.p[None, :, 1] + np.minimum(np.clip(right / (1 - lean ** 2), -self.reach - 1, self.reach + 1) * lean, 0)
+            right = right[np.arange(len(i)), i]
             w = 1 / (d + 0.5) ** 5
-            base = (w * self.p[None, :, 1]).sum(1) / w.sum(1)
+            base = (w * level).sum(1) / w.sum(1)
             far = np.clip(near - self.reach - 4, 0, None)
             gx, gz = q[a:a + 2000].T
             waves = np.sin(gx * 0.031 + 1.3) * np.cos(gz * 0.027) + \
@@ -709,8 +748,8 @@ def build(start=0.0, folder=None):
     reach = CENTER_A[0] - DOME
     gx = np.append(np.arange(reach, -PLANE - 3, 6.0), -PLANE)
     gz = np.arange(CENTER_A[2] - DOME, CENTER_A[2] + DOME + 1, 8.0)
-    t.add(height_field(gx, gz, hills, "grass"), chunk=170)
-    mountains.build(t, road, m, hills, model)
+    t.add(*height_field(gx, gz, hills, "grass", steep="rock"), chunk=170)
+    mountains.build(t, road, m, on_mesh(gx, gz, hills), model)
 
     # ---- world B ----
     low = road.p[in_b & (road.p[:, 1] < 1.5)]
@@ -736,7 +775,9 @@ def build(start=0.0, folder=None):
     t.driveline(road)
     lines = [m["right"] + 25, m["esses 1"] + 35, m["throat 1"], m["canal end"] - 45,
              m["canal end"] + 120, m["expressway"], m["throat 2"], m["climb"] + 25]
-    t.check_lines(sorted(lines))
+    lines = sorted(lines)
+    # Up to the walls: who drives on the grass must not lose the lap
+    t.check_lines(lines, [gap[road.index(q)] + 0.6 for q in lines])
     t.start_grid()
     boxes = [(m["right"] + 24, (-3.6, 0, 3.6)), (m["throat 1 in"] - 24, (-3.6, -1.2, 1.2, 3.6)),
              (m["under 2"] - 26, (-3.6, 0, 3.6)), (m["expressway"] + 10, (-3.6, -1.2, 1.2, 3.6)),
