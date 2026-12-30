@@ -16,7 +16,7 @@ powershell -ExecutionPolicy Bypass -File setup_dependencies.ps1
 
 $tc = "$PWD/.build-tools/llvm-mingw/llvm-mingw-20260407-msvcrt-x86_64".Replace('\','/')
 $cmake = "$PWD/.build-tools/cmake/cmake-4.3.1-windows-x86_64/bin/cmake.exe"
-$env:PATH = "$tc/bin;$env:PATH"
+$env:PATH = "$tc/bin;$tc/python/bin;$env:PATH"
 & $cmake -S . -B build -G Ninja "-DCMAKE_MAKE_PROGRAM=$PWD/.build-tools/ninja/ninja.exe" -DLLVM_ARCH=x86_64 "-DLLVM_PREFIX=$tc" "-DCMAKE_TOOLCHAIN_FILE=$PWD/cmake/Toolchain-llvm-mingw.cmake" -DCHECK_ASSETS=OFF -DUSE_WIIUSE=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo
 & $cmake --build build --parallel --target supertuxkart
 
