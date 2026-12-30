@@ -4,13 +4,19 @@
   <material name="penrose_descent_west.jpg" shader="solid" ignore="Y"/>
   <material name="penrose_descent_north.jpg" shader="solid" ignore="Y"/>
   <material name="penrose_descent_road.jpg" shader="solid" ignore="Y"/>
-  <material name="penrose_descent_stairs.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_tread.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_riser.jpg" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_storeys.png" shader="solid" ignore="Y"/>
+  <material name="penrose_descent_board.png" shader="solid" ignore="Y"/>
   <material name="penrose_descent_stone.jpg" shader="solid" ignore="Y"/>
   <material name="penrose_descent_c_floor.png" high-adhesion="Y" backface-culling="N"/>
-  <material name="penrose_descent_c_stairs.png" high-adhesion="Y" backface-culling="N"/>
+  <material name="penrose_descent_c_stairs.png" high-adhesion="Y" backface-culling="N" gravity-tilt="4.0"/>
   <material name="penrose_descent_c_walls.png" high-adhesion="Y" backface-culling="N" has-gravity="Y"/>
   <material name="penrose_descent_c_wall.png" high-adhesion="Y" backface-culling="N"/>
-  <material name="penrose_descent_zipper.png" shader="alphablend" backface-culling="N">
+  <material has-gravity="Y" name="penrose_descent_zipper.png" shader="alphablend" backface-culling="N">
+    <zipper duration="2.5" max-speed-increase="12.0" fade-out-time="2.0" speed-gain="5.0" min-speed="0.0"/>
+  </material>
+  <material gravity-tilt="4.0" name="penrose_descent_zipper_stairs.png" shader="alphablend" backface-culling="N">
     <zipper duration="2.5" max-speed-increase="12.0" fade-out-time="2.0" speed-gain="5.0" min-speed="0.0"/>
   </material>
   <material name="penrose_descent_corner.png" ignore="Y"/>

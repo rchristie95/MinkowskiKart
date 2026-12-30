@@ -808,3 +808,29 @@ bool DriveGraph::hasLapLine() const
         return false;
     return true;
 }   // hasLapLine
+
+// -----------------------------------------------------------------------------
+/** Direction in which the road is driven, without a jump between two nodes. It
+ *  only depends on the position, so it is the same after a rewind.
+ *  \param xyz A position on the road or near to it.
+ *  \return A unit vector. */
+Vec3 DriveGraph::getRoadDirection(const Vec3 &xyz) const
+{
+    int sector = UNKNOWN_SECTOR;
+    findRoadSector(xyz, &sector);
+    if (sector == UNKNOWN_SECTOR)
+        sector = findOutOfRoadSector(xyz);
+    const DriveNode* node = getNode(sector);
+    const Vec3 along = node->getUpperCenter() - node->getLowerCenter();
+    const float position = std::max(0.0f, std::min(1.0f,
+        Vec3(xyz - node->getLowerCenter()).dot(along) / along.length2()));
+    // In the middle only this node counts, at its ends the next one just as much
+    const int next = position < 0.5f ?
+        (node->getNumberOfPredecessors() > 0 ? node->getPredecessor(0) : sector) :
+        (node->getNumberOfSuccessors() > 0 ? node->getSuccessor(0) : sector);
+    const DriveNode* other = getNode(next);
+    const Vec3 other_along = other->getUpperCenter() - other->getLowerCenter();
+    const float weight = std::fabs(position - 0.5f);
+    return Vec3(along.normalized() * (1.0f - weight) +
+                other_along.normalized() * weight).normalized();
+}   // getRoadDirection

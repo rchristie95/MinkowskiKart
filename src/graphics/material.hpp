@@ -115,6 +115,10 @@ private:
      *  upside down. */
     bool             m_has_gravity;
 
+    /** By how many degrees gravity is tilted towards the usual driving direction
+     *  of the road. A level road then feels as if it went down. */
+    float            m_gravity_tilt;
+
     /** If the property should be ignored in the physics. Example would be
      *  plants that a kart can just drive through. */
     bool             m_ignore;
@@ -354,6 +358,9 @@ public:
      *  to be parallel to the normal of the triangle - which allows karts to
      *  e.g. drive upside down. */
     bool hasGravity() const { return m_has_gravity; }
+    // ------------------------------------------------------------------------
+    /** Returns by how many degrees gravity is tilted along the road, usually 0. */
+    float getGravityTilt() const { return m_gravity_tilt; }
     // ------------------------------------------------------------------------
     /** Returns the zipper parametersfor the current material. */
     void getZipperParameter(float *zipper_max_speed_increase,

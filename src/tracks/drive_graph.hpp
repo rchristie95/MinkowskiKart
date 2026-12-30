@@ -116,6 +116,8 @@ public:
     // ------------------------------------------------------------------------
     int getNodesBetween(int a, int b) const;
     // ------------------------------------------------------------------------
+    Vec3 getRoadDirection(const Vec3 &xyz) const;
+    // ------------------------------------------------------------------------
     /** Returns the distance from the start to the beginning of a quad. */
     float getDistanceFromStart(int j) const;
     // ------------------------------------------------------------------------

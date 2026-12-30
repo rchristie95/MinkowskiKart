@@ -58,6 +58,7 @@ private:
     btVector3       m_rc_pos;           // world-space camera position
     btVector3       m_rc_kart_pos;      // where the kart was in the last frame
     btVector3       m_rc_motion;        // smoothed direction of travel, or 0
+    btVector3       m_gravity_tilt;     // smoothed, see TerrainInfo::getGravityTilt
     btVector3       m_rc_target;        // world-space look-at target
     float           m_rc_heading;       // smoothed heading to prevent turn-snap
     btVector3       m_rc_forward;       // forward direction of the kart
@@ -84,6 +85,8 @@ private:
 
     void updateRelativityCamera(float dt);
     void updateShake();
+    void updateGravityTilt();
+    btMatrix3x3 getTiltedBasis(const btMatrix3x3& basis) const;
     btVector3 getShake() const;
     void addRescueView();
     bool updateInBlackHole();

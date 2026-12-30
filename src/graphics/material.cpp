@@ -192,6 +192,7 @@ Material::Material(const XMLNode *node, bool deprecated)
     node->get("gloss-map",           &gloss_map            );
     node->get("jump",                &m_is_jump_texture    );
     node->get("has-gravity",         &m_has_gravity        );
+    node->get("gravity-tilt",        &m_gravity_tilt       );
     node->get("uv-two-tex",          &m_uv_two_tex         );
 
     if (!m_uv_two_tex.empty())
@@ -552,6 +553,7 @@ void Material::init()
     m_zipper_min_speed          = -1.0f;
     m_is_jump_texture           = false;
     m_has_gravity               = false;
+    m_gravity_tilt              = 0.0f;
     m_complain_if_not_found     = true;
     for (int n=0; n<EMIT_KINDS_COUNT; n++)
     {
