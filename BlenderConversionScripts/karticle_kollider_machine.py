@@ -162,7 +162,8 @@ def turned_part(profile, material, color=None, segments=36, height=AXIS, x=0.0, 
 
 
 def bar(points, radius, material, color=None, sides=8, closed=False, tile=1.0, smooth=0.0):
-    path = tk.Path3.through(points, closed, spacing=1.1, smooth=smooth, curve=False, up="transport")
+    path = tk.Path3.through(points, closed, spacing=1.6 if closed or smooth else 2.6, smooth=smooth, curve=False,
+                            up="transport")
     m = tk.tube(path, radius, material, sides, v=tile * 4, u=tile * 4, caps=not closed)
     return m.tinted(color) if color else m
 
@@ -235,7 +236,7 @@ def cms():
             a = i * math.pi / 6
             d = np.array([math.sin(a), math.cos(a), 0])
             for y in (z - 0.05, z + 6.05):
-                parts.append(bar([d * 10.8 + (0, AXIS, y), d * 15.4 + (0, AXIS, y)], 0.16, "paint", DARK_RED, 6))
+                parts.append(bar([d * 10.8 + (0, AXIS, y), d * 15.4 + (0, AXIS, y)], 0.16, "paint", DARK_RED, 4))
     # End cap: petals, one over the other
     for k, color in enumerate((GOLD, SILVER)):
         z = -18.0 + 0.18 * k
@@ -254,16 +255,16 @@ def atlas():
         p = [(9.9, -9.0), (9.9, 9.0), (10.5, 10.4), (11.6, 11.0), (13.8, 11.0), (14.9, 10.4),
              (15.5, 9.0), (15.5, -9.0), (14.9, -10.4), (13.8, -11.0), (11.6, -11.0), (10.5, -10.4)]
         points = [d * r + (0, AXIS, z) for r, z in p]
-        parts.append(bar(points, 0.62, "steel", SILVER, 9, True, 1.0, 0.6))
+        parts.append(bar(points, 0.62, "steel", SILVER, 8, True, 1.0, 0.6))
         for z in np.arange(-8, 8.1, 3.2):       # orange belts and struts to the next coil
             for r in (9.9, 15.5):
                 q = d * r + (0, AXIS, z)
-                parts.append(bar([q - (0, 0, 0.35), q + (0, 0, 0.35)], 0.7, "paint", ORANGE, 8))
-            parts.append(bar([d * 10.3 + (0, AXIS, z), d * 15.1 + (0, AXIS, z)], 0.22, "paint", ORANGE, 6))
+                parts.append(bar([q - (0, 0, 0.35), q + (0, 0, 0.35)], 0.7, "paint", ORANGE, 6))
+            parts.append(bar([d * 10.3 + (0, AXIS, z), d * 15.1 + (0, AXIS, z)], 0.22, "paint", ORANGE, 4))
         b = a + math.pi / 4
         e = np.array([math.sin(b), math.cos(b), 0])
         for z in (-8, -1.6, 4.8):
-            parts.append(bar([d * 14.6 + (0, AXIS, z), e * 14.6 + (0, AXIS, z)], 0.28, "steel", IRON, 6))
+            parts.append(bar([d * 14.6 + (0, AXIS, z), e * 14.6 + (0, AXIS, z)], 0.28, "steel", IRON, 4))
         # Chambers between the coils
         parts.append(ring("chamber", 8, 12.4, 12.8, -8.5, 8.5, turn=1.0, only=[i], tile=2.6))
     # Calorimeter
@@ -325,7 +326,7 @@ def arch(half, low, wall, top, segments=13):
 
 
 def hall(t, road, metre, before, after, color):
-    p = level(road.part(metre - before, metre + after))
+    p = level(road.part(metre - before, metre + after)).resampled(4)
     low = -3.6 - p.p[:, 1].max()            # the walls stand on the ground
     inside, outside = arch(HALL, -0.5, 11.0, 22.6), arch(HALL + 0.6, low, 11.3, 23.2)
     line = lambda q: [(0, x, y) for x, y in q]
@@ -373,8 +374,7 @@ def hall(t, road, metre, before, after, color):
     for s in (0.0, p.length):
         t.add(rim.moved(p.matrix(s)), border.tinted(color).moved(p.matrix(s)))
     # Each hall has the light of its lamps
-    for s in (p.length * 0.24, p.length * 0.76):
-        t.light(p.at(s, 0, 8.0), [int(255 * (0.5 + 0.5 * c)) for c in color], 27, 3.0)
+    t.light(p.at(p.length / 2, 0, 9.0), [int(255 * (0.5 + 0.5 * c)) for c in color], 34, 3.6)
     return p
 
 
@@ -435,20 +435,27 @@ class Beam:
         return all(not a - 17 - margin < s < b + 17 + margin for a, b in self.over)
 
     def draw(self, t):
-        pieces = {}
         for line, color, way in zip(self.lines, (WITH_YOU, TOWARDS_YOU), (1, -1)):
             white, color = tk.blend(color, (1, 1, 1), 0.6), np.array(color)
-            line, phases = tk.Path3(line.p[::3], False, 1.0), self.phases[::3]
-            for radius, c, sides in ((0.09, white, 4), (0.22, color * 0.7, 5), (0.6, color * 0.28, 6)):
-                for i, m in enumerate(running(line, radius, phases, way, c, sides)):
-                    pieces.setdefault(i, tk.Mesh("pulse")).join(m)
-        for m in pieces.values():
-            t.moving_picture(m, dy=1 / PERIOD)
+            line, phases = tk.Path3(line.p[::4], False, 1.0), self.phases[::4]
+            for radius, c, sides in ((0.13, white, 4), (0.5, color * 0.42, 5)):
+                flow(t, *running(line, radius, phases, way, c, sides))
+
+
+def flow(t, *meshes):
+    """Light that moves in step with the bunches. Everything becomes one mesh, see flows."""
+    t.__dict__.setdefault("moving", {}).setdefault(meshes[0].material, []).extend(meshes)
+
+
+def flows(t):
+    """At the end: a mesh for each speed. OpenGL draws few large ones faster than many."""
+    for material, meshes in t.moving.items():
+        t.moving_picture(tk.Mesh(material).join(*meshes), dy=1 / {"pulse": PERIOD, "flash": EVENT}[material])
 
 
 def running(line, radius, phase, way=1, color=(1, 1, 1), sides=8, piece=12.0):
     """Tubes with light that runs forwards (way=1) or backwards. phase: pictures at each
-    sample. One mesh for every eight pictures, so that the game can leave out some."""
+    sample. A mesh for every twelve pictures, since their coordinates have to stay small."""
     a = np.linspace(0, 2 * math.pi, sides + 1)
     ring = lambda i: np.stack([np.sin(a), np.cos(a)], 1) @ np.stack([line.side[i], line.up[i]])
     out, i = [], 0
@@ -475,19 +482,19 @@ def collision(t, road, metre, seed, reach):
     m, place = tk.Mesh("flash"), road.matrix(metre, 0, AXIS)
     colors = [(1.0, 0.75, 0.2), (0.3, 1.0, 0.5), (0.3, 0.7, 1.0), (1.0, 0.3, 0.5), (0.9, 0.9, 1.0)]
     far = 0.43                                      # pictures to the wall: also 4.9 m/s
-    for i in range(36):
+    for i in range(27):
         a = math.radians(rng.uniform(-118, 118))    # none goes down to the road
         z = rng.uniform(-0.8, 0.8) if reach < 14 else rng.uniform(-0.9, 1.1)
         muon = i % 9 == 0
         length = reach if muon else BORE - 0.15
         bend = rng.choice([-1, 1]) * rng.uniform(0.02, 0.25) * (0.3 if muon else 1)
-        r = np.linspace(0.1, length, 9)
+        r = np.linspace(0.1, length, 6)
         q = np.stack([r * np.sin(a + bend * r / BORE * 2), r * np.cos(a + bend * r / BORE * 2), r * z], 1)
         line = tk.Path3(q, False, 1.0, up="transport")
         color = np.array((0.4, 0.9, 1.0) if muon else colors[rng.integers(len(colors))])
         v = -far * r / BORE
         for radius, k in ((0.035, 1.0), (0.12, 0.35)):
-            for x in running(line, radius, -v + 0.001, 1, color * k, 3 if k == 1.0 else 4):
+            for x in running(line, radius, -v + 0.001, 1, color * k, 3):
                 m.join(x)
         if not muon:                                # a cell in the wall of the detector
             c = np.eye(4)
@@ -496,12 +503,12 @@ def collision(t, road, metre, seed, reach):
             size = rng.uniform(0.35, 1.1)
             cell = tk.panel(size, size, "flash", ((0.5, v[-1]),) * 4, (1, 1)).tinted(color)
             m.join(cell.moved(c).two_sided())
-    star = tk.sphere(0.9, "flash", 16, 8)
+    star = tk.sphere(0.9, "flash", 12, 6)
     p, n, uv, tri, c = star.data
     m.add(p, n, uv * 0 + (0.5, -0.004), tri, (0.9, 0.95, 1.0))
-    p, n, uv, tri, c = tk.sphere(2.0, "flash", 16, 8).data
+    p, n, uv, tri, c = tk.sphere(2.0, "flash", 12, 6).data
     m.add(p, n, uv * 0 + (0.5, -0.004), tri, (0.2, 0.25, 0.4))
-    t.moving_picture(m.moved(place), dy=1 / EVENT)
+    flow(t, m.moved(place))
 
 
 # --------------------------------------------------------------------------- #
@@ -511,7 +518,7 @@ def dipole():
     """Blue magnet of 7.6 m, open towards the road so that the beams are seen. Origin on
     the beam."""
     r, parts = 1.12, []
-    whole = lambda z0, z1: turned_part([(r, z0), (r, z1)], "paint", BLUE, 18, 0, u=2, v=0.5)
+    whole = lambda z0, z1: turned_part([(r, z0), (r, z1)], "paint", BLUE, 14, 0, u=2, v=0.5)
     parts += [whole(-3.8, -2.0), whole(2.0, 3.8)]
     a = np.radians(np.linspace(145, 395, 12))       # the road is at 90 degrees
     shell = tk.Path3([(0, 0, -2.0), (0, 0, 0), (0, 0, 2.0)], False)
@@ -524,16 +531,16 @@ def dipole():
                                                 (-0.1, -0.25), (-0.1, -0.72))]
     parts.append(tk.sweep(shell, back[::-1], "winding", u=1.5, v=1.5, smooth=1).tinted(GOLD))
     hole = tk.Mesh("dipole")                        # round, without the corners of the panel
-    b = np.linspace(0, 2 * math.pi, 19)
+    b = np.linspace(0, 2 * math.pi, 15)
     p = np.r_[[(0, 0, 0)], np.stack([np.sin(b) * r, np.cos(b) * r, 0 * b], 1)]
     uv = np.stack([0.5 + p[:, 0] / (2 * r), 0.5 - p[:, 1] / (2 * r)], 1)
-    i = np.arange(1, 19)
+    i = np.arange(1, 15)
     hole.add(p, (0, 0, -1), uv, np.stack([i * 0, i, i + 1], 1))
     for z, back_ in ((2.0, False), (-2.0, True), (-3.8, False), (3.8, True)):
         m = hole.flipped() if back_ else hole
         parts.append(m.moved(tk.matrix((0, 0, z))))
     for z in (-3.55, 3.55, -2.12, 2.12):            # white belts
-        parts.append(turned_part([(r + 0.025, z - 0.12), (r + 0.025, z + 0.12)], "paint", WHITE, 18, 0))
+        parts.append(turned_part([(r + 0.025, z - 0.12), (r + 0.025, z + 0.12)], "paint", WHITE, 14, 0))
     bellows = [(0.55 + 0.1 * (k % 2), 3.8 + 1.4 * k / 6) for k in range(7)]
     parts.append(turned_part(bellows, "steel", SILVER, 10, 0))
     for z in (-2.7, 2.7):                           # feet
@@ -613,7 +620,7 @@ def gantries(t, road, beam, dump, vaults=()):
 def cavities(t, road, beam):
     """Point 4: four hollow cells to drive through. Their light runs with the bunches."""
     s4 = beam.at[4]
-    a = np.linspace(-1, 1, 13)
+    a = np.linspace(-1, 1, 11)
     cell = [(BORE + 2.6 * math.cos(x * math.pi / 2) ** 0.8, 5.0 * x) for x in a]
     outer = [(r + 0.25, z) for r, z in cell]
     waveguide = tk.Path3.through([(0, AXIS + 11.4, 0), (0, AXIS + 13.2, 0), (4, AXIS + 13.8, 0),
@@ -624,10 +631,10 @@ def cavities(t, road, beam):
     for x in (-18, -6, 6, 18):
         m = road.matrix(s4 + x)
         t.add(*(q.moved(m) for q in (
-            turned_part(cell[::-1], "winding", (0.95, 0.55, 0.3), 32, v=1.2),
-            turned_part(outer, "steel", (0.85, 0.6, 0.45), 32, u=6, v=3),
-            ring("steel", 32, BORE, BORE + 0.9, -5.2, -4.95, SILVER, tile=3),
-            ring("steel", 32, BORE, BORE + 0.9, 4.95, 5.2, SILVER, tile=3), duct)))
+            turned_part(cell[::-1], "winding", (0.95, 0.55, 0.3), 26, v=1.2),
+            turned_part(outer, "steel", (0.85, 0.6, 0.45), 20, u=6, v=3),
+            ring("steel", 26, BORE, BORE + 0.9, -5.2, -4.95, SILVER, tile=3),
+            ring("steel", 26, BORE, BORE + 0.9, 4.95, 5.2, SILVER, tile=3), duct)))
         # Klystron at the foot of the waveguide
         k = [(1.3, 0), (1.3, 2.4), (0.8, 2.6), (0.8, 5.2), (1.0, 5.4), (1.0, 6.6), (0, 6.6)]
         foot = m[:3, 3] + m[:3, 0] * 18.2
@@ -638,10 +645,10 @@ def cavities(t, road, beam):
             for way, color in ((1, WITH_YOU), (-1, TOWARDS_YOU)):
                 w = -way * (i % 1)
                 for r, d, c in ((BORE - 0.1, 0.14, 1.0), (BORE - 0.25, 0.5, 0.35)):
-                    q = ring("pulse", 40, r, r + 0.12, z - d, z + d, np.array(color) * c, faces="if")
+                    q = ring("pulse", 26, r, r + 0.12, z - d, z + d, np.array(color) * c, faces="if")
                     p, n, uv, tri, col = q.data
                     lights.add(p, n, uv * 0 + (0.5, w), tri, col)
-        t.moving_picture(lights.moved(m), dy=1 / PERIOD)
+        flow(t, lights.moved(m))
         if x == 6:
             t.light(road.at(s4, 0, 8.5), (255, 170, 110), 24, 2.0)
 
@@ -729,8 +736,7 @@ def beam_dump(t, road, beam, dump, apart):
     path = tk.Path3(line, False, 1.0)
     phase = beam.phases[beam.index(j[0])] + path.s / BUNCHES
     for radius, c, sides in ((0.09, (1.0, 0.8, 0.6), 6), (0.22, (0.8, 0.2, 0.08), 8), (0.5, (0.3, 0.07, 0.03), 10)):
-        for m in running(path, radius, phase, 1, c, sides):
-            t.moving_picture(m, dy=1 / PERIOD)
+        flow(t, *running(path, radius, phase, 1, c, sides))
     return begin
 
 

@@ -25,6 +25,7 @@ HAZE = np.array((0.42, 0.42, 0.5))         # of the land far away
 PROTON = np.array((-41.0, 34.0, 42.0))       # the sculpture in the middle of the LHC
 BOTTLE = np.array((106.0, GROUND, -204.0))
 TOWERS = ((22.0, -205.0), (56.0, -203.0))   # for cooling
+JET = np.array((238.0, GROUND, -172.0))      # the fountain in the lake
 LAKE = np.array([(178, 160), (190, 60), (172, -20), (184, -110), (230, -190), (330, -230), (470, -240),
                  (470, 210), (330, 230)], float)
 
@@ -58,13 +59,13 @@ def materials(t):
     tone = 0.46 + 0.08 * n + 0.04 * fine
     lane = np.exp(-((np.abs(u - 0.5) - 0.2) / 0.07) ** 2)
     tone *= 1 - 0.16 * lane * (0.6 + 0.4 * n)
-    joint = np.minimum(v, 1 - v) < 0.004
-    tone[joint] = 0.25
+    joint = np.minimum(v, 1 - v) < 0.003        # slow light bends them, so they must not stand out
+    tone[joint] = 0.37
     road = np.stack([tone * 0.96, tone, tone * 1.06], -1)
     worn = 0.8 + 0.2 * tk.smoothstep((n + fine - 0.7) / 0.4)
     for line in ((np.abs(u - 0.5) < 0.009) & (v < 0.42), np.abs(np.abs(u - 0.5) - 0.47) < 0.007):
         road[line] = (np.array((0.86, 0.86, 0.8)) * worn[..., None])[line]
-    t.material("road", road, smooth=0.28 + 0.12 * lane, normal=tk.normal_map(0.5 * fine + 0.5 * n - 2 * joint, 1.2))
+    t.material("road", road, smooth=0.28 + 0.12 * lane, normal=tk.normal_map(0.5 * fine + 0.5 * n - 0.8 * joint, 1.2))
     # Land. The colour comes from the field, the picture is only light and dark
     n = tk.noise(256, 24, 4, 41)
     clump = tk.noise(256, 4, 3, 42)
@@ -164,7 +165,7 @@ def vault_line(a0, a1, grow=0.0, segments=14):
 def vault(t, road, s0, s1, color, open_=True, side=1, turf=True, inner="vault"):
     """Tunnel over the road. The magnets stand at its closed left side (side=1; -1: right).
     open_: the other side has only ribs, so that the rest of the machine can be seen."""
-    p = machine.level(road.part(s0, s1))
+    p = machine.level(road.part(s0, s1)).resampled(4)
     turn = (lambda q: q) if side > 0 else mirrored
     line = lambda q: turn([(0, x, y) for x, y in q])
     low = min(-1.4, GROUND - 0.4 - p.p[:, 1].min()) if turf else -1.4
@@ -182,7 +183,7 @@ def vault(t, road, s0, s1, color, open_=True, side=1, turf=True, inner="vault"):
         t.add(tk.sweep(p, line([(x - 0.32, y - 0.25), (x - 0.32, y - 0.45)]), "lamp").tinted(color))
     # Ribs go all the way round
     rib, glow = tk.Mesh("concrete"), tk.Mesh("lamp")
-    a, b = ([(q[0][0], -0.8)] + q + [(q[-1][0], -1.4)] for q in (vault_line(0, 180, 0.05, 15), vault_line(0, 180, -0.45, 15)))
+    a, b = ([(q[0][0], -0.8)] + q + [(q[-1][0], -1.4)] for q in (vault_line(0, 180, 0.05, 12), vault_line(0, 180, -0.45, 12)))
     k = [side, 1]
     for q0, q1, r1, r0 in zip(a, a[1:], b[1:], b):
         q0, q1, r0, r1 = (np.array(x) * k for x in (q0, q1, r0, r1))
@@ -201,8 +202,8 @@ def vault(t, road, s0, s1, color, open_=True, side=1, turf=True, inner="vault"):
     # Lamps, between the ribs
     lamps = [p.matrix(s, side * x, y) for s in np.arange(0.4 + every / 2, p.length, every) for x, y in ((-3.6, 8.75),)]
     t.add(tk.copies(tk.box((0.5, 0.16, 3.2), (0, 0, 0), "lamp"), lamps).tinted((1.0, 0.93, 0.8)))
-    for s in np.linspace(0, p.length, max(1, round(p.length / 45)) * 2 + 1)[1::2]:
-        t.light(p.at(s, side * -2.0, 4.6), [int(255 * (0.55 + 0.45 * c)) for c in tk.blend(color, (1, 0.9, 0.75), 0.6)], 24, 1.9)
+    for s in np.linspace(0, p.length, max(1, round(p.length / 65)) * 2 + 1)[1::2]:
+        t.light(p.at(s, side * -2.0, 4.6), [int(255 * (0.55 + 0.45 * c)) for c in tk.blend(color, (1, 0.9, 0.75), 0.6)], 28, 2.1)
     installations(t, p, color, side, line)
     return p
 
@@ -225,7 +226,8 @@ def installations(t, p, color, side, line):
         t.add(tk.sweep(p, line(q), "steel", u=2, v=2, smooth=1).two_sided().tinted((0.62, 0.65, 0.7)))
         for j, c in enumerate([(0.05, 0.05, 0.06), ORANGE, (0.75, 0.12, 0.1), (0.1, 0.35, 0.8), (0.08, 0.5, 0.25)]):
             if (j + k) % 4:
-                t.add(tk.tube(p.beside(side * (x - 0.33 + 0.16 * j), y - 0.05).resampled(4), 0.1, "paint", 4).tinted(c))
+                a = x - 0.33 + 0.16 * j         # only the lower half is seen
+                t.add(tk.sweep(p, line([(a + 0.1, y - 0.02), (a, y - 0.14), (a - 0.1, y - 0.02)]), "paint", u=4, v=4).tinted(c))
 
 
 def monorail(t, road, s0, s1):
@@ -310,7 +312,7 @@ def embankment(t, road, dump, at, vaults):
 def injectors(t, road, at, quadrupole):
     length = road.length
     a, b = at["linac"] - length + 4, at["sps under"] + 40
-    s = np.arange(a, b, 2.5)
+    s = np.arange(a, b, 3.2)
     side = tk.keys(s, [(a, -8.2), (44, -8.2), (66, 8.2), (at["ps under"] + 16, 8.2), (at["ps under"] + 46, -8.0), (b, -8.0)])
     middle = 1 - np.clip(np.abs(side) / 8.0, 0, 1) ** 2
     lift = 2.1 + 4.4 * middle
@@ -321,10 +323,8 @@ def injectors(t, road, at, quadrupole):
         path = tk.Path3(points, False, 1.0, up="transport")
         phase = path.s / machine.BUNCHES + shift
         white, color = tk.blend(color, (1, 1, 1), 0.6), np.array(color)
-        for radius, c, n in ((0.08, white, 4), (0.18, color * 0.7, 4), (0.42 * wide, color * 0.3, 5)):
-            for i, m in enumerate(machine.running(path, radius, phase, 1, c, n, 16.0)):
-                pieces.setdefault((len(points), i), tk.Mesh("pulse")).join(m)
-    pieces = {}
+        for radius, c, n in ((0.11, white, 3), (0.38 * wide, color * 0.42, 5)):
+            machine.flow(t, *machine.running(path, radius, phase, 1, c, n))
     # From the bottle into the linac, and at the other end into the ground
     first = point(side[:1], lift[:1])[0]
     top = BOTTLE + (0, 37.0, 0)
@@ -343,9 +343,6 @@ def injectors(t, road, at, quadrupole):
     x = np.clip((s[ring] - s[ring][0]) / 12, 0, 1) * np.clip((s[ring][-1] - s[ring]) / 12, 0, 1)
     for k, y in enumerate((0.75, 2.85, 3.9)):
         light(point(side[ring], lift[ring] + (y - lift[ring]) * tk.smoothstep(x)), shift=0.25 * k + 0.2, wide=0.7)
-    for m in pieces.values():
-        t.moving_picture(m, dy=1 / machine.PERIOD)
-
     # Floors for the magnets
     for x0, x1, k in ((a + 2, 47, -1), (at["booster over"] + 22, at["booster under"] - 8, 1),
                       (at["ps over"] + 12, at["ps under"] - 6, 1), (at["sps over"] + 12, at["sps under"] - 6, -1)):
@@ -390,7 +387,7 @@ def tank():
             q = [(r + 0.22, zz), (r - 0.1, zz)]
             parts.append(machine.turned_part(q if k < 0 else q[::-1], "paint", ORANGE, 14, y))
     drift = [(0.12, -0.36), (0.38, -0.3), (0.42, 0.0), (0.38, 0.3), (0.12, 0.36)]
-    for z in np.arange(-3.6, 3.7, 1.2):
+    for z in np.arange(-3.4, 3.5, 1.7):
         parts.append(machine.turned_part([(q, z + k) for q, k in drift], "steel", COPPER, 8, y))
         parts.append(tk.lathe([(0.07, 0), (0.07, 1.4)], "steel", 4).tinted(COPPER).moved(tk.matrix((0, y + 0.35, z))))
         parts.append(tk.cylinder(0.16, 0.35, "steel", 8).tinted(SILVER).moved(tk.matrix((0, y + r, z))))
@@ -488,7 +485,6 @@ def control_room(t, road, desk, people):
     for x, z, a in ((-10.6, 1.4, 170), (-3.9, 1.3, 200), (3.6, 1.5, 165), (10.4, 1.3, 190)):
         q = m @ tk.turned((x, 0.7, z), a)
         people.append((q[:3, 3], a + tk.heading(m[:3, 2])))
-    t.light((m @ [0, 4.5, 3, 1])[:3], (190, 215, 255), 16, 0.35)
 
 
 def bottle(t):
@@ -525,7 +521,11 @@ def generator(t, mesh):
           tk.lathe([(7.9, y - 0.9), (7.9, y)], "paint", 28, 6, 0.3).tinted(YELLOW).moved(tk.matrix((x, 0, z))),
           tk.lathe([(7.9, y), (0, y)], "floor", 28, 6, 2).moved(tk.matrix((x, 0, z))))
     t.add(tk.torus(7.0, 0.14, "lamp", 32, 6).tinted(BOOSTER).moved(tk.matrix((x, y + 0.1, z), (0, 1, 0.001))))
-    model = t.model("generator", mesh)
+    # The insulators are darker between their plates, or they look like stacked paper
+    p, n, uv, tri, _ = mesh.data
+    r = np.hypot(p[:, 0], p[:, 2])
+    dark = np.where((p[:, 1] > 3.0) & (r < 1.1), 0.3 + 0.7 * np.clip((r - 0.55) / 0.42, 0, 1), 1.0)
+    model = t.model("generator", tk.Mesh(mesh.material).add(p, n, uv, tri, np.repeat(dark[:, None], 3, 1)))
     for k, a in enumerate((30, 150, 270)):
         q = tk.turned((x, y, z), a) @ tk.matrix((0, 0, 4.4))
         t.place(model, q[:3, 3], (0, a, 0))
@@ -544,7 +544,7 @@ def generator(t, mesh):
                 p, n, uv, tri, _ = m.data
                 sparks.add(p, n, uv * 0 + (0.5, -(0.01 + 0.33 * j)), tri, np.array((0.65, 0.75, 1.0)) * c)
         t.moving_picture(sparks, dy=1 / (1.1 + 0.37 * k))
-    t.light((x, y + 12, z), (150, 200, 255), 27, 1.9)
+    t.light((x, y + 12, z), (150, 200, 255), 24, 1.0)
 
 
 def antimatter(t, mesh, people):
@@ -599,7 +599,6 @@ def computer_centre(t, people):
     for a in range(0, 360, 90):
         q = m @ tk.turned((0, 11.3, 0), a) @ tk.matrix((0, 0, 10.6), (0, 0, -1))
         t.add(tk.panel(15, 3.1, "webworld").moved(q), tk.box((15.4, 3.4, 0.3), (0, -0.15, 0.2), "paint", 4).tinted(NAVY).moved(q))
-    t.light((x, 12, z), (110, 190, 255), 28, 1.6)
 
 
 def proton(t):
@@ -616,12 +615,12 @@ def proton(t):
                            "quark_" + letter, 28).tinted(color).moved(tk.matrix(c))]
     for i in range(3):                              # springs
         a, b = corner[i], corner[(i + 1) % 3]
-        w = np.linspace(0, 1, 150)
+        w = np.linspace(0, 1, 118)
         f = tk.basis(b - a)
         turns = w * 2 * np.pi * 9
         swell = 0.55 + 0.5 * np.sin(w * np.pi)
         q = a + (b - a) * w[:, None] + (f[:, :1] * (np.cos(turns) * swell) + f[:, 1:2] * (np.sin(turns) * swell)).T
-        m = tk.tube(tk.Path3(q, False, 1.0, up="transport"), 0.2, "lamp", 6)
+        m = tk.tube(tk.Path3(q, False, 1.0, up="transport"), 0.2, "lamp", 4)
         p, n, uv, tri, _ = m.data
         k = np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
         parts.append(tk.Mesh("lamp").add(p, n, uv, tri, tk.blend(colors[i], colors[(i + 1) % 3], k) * 0.8 + 0.2))
@@ -631,7 +630,7 @@ def proton(t):
     # A shell of thin rings stands still round it
     for h, tilt in ((0, 0), (60, 1), (120, 1), (0, 1)):
         up = (math.sin(math.radians(h)), 0, math.cos(math.radians(h))) if tilt else (0, 1, 0.001)
-        t.add(tk.torus(11.5, 0.17, "lamp", 64, 6).tinted((1.0, 0.72, 0.3)).moved(tk.matrix(PROTON, up, scale=k)))
+        t.add(tk.torus(11.5, 0.17, "lamp", 48, 4).tinted((1.0, 0.72, 0.3)).moved(tk.matrix(PROTON, up, scale=k)))
     base = tk.matrix((PROTON[0], GROUND, PROTON[2]))
     t.add(tk.lathe([(13.5, 0), (13.5, 1.0), (12.7, 1.0), (12.7, 0.4)], "concrete", 40, 20, 1, smooth=False).moved(base),
           tk.lathe([(12.7, 0.45), (0, 0.45)], "water", 40).moved(base),
@@ -655,7 +654,6 @@ def cold_store(t, road, at, coldbox):
         t.add(tk.panel(7.5, 2.1, "helium").moved(q))
     t.add(tk.box((6.6, 2.5, 6.6), (0, 0, 0), "paint", 4).tinted(NAVY).moved(tk.turned((x, 9.2, z), 10)),
           tk.cylinder(0.5, 9.9, "steel", 8).tinted(IRON).moved(tk.matrix((x, -0.6, z))))
-    t.light((x, 8, z), (150, 215, 255), 24, 1.4)
     # Other tanks near the points of the LHC, inside of the ring
     for k, s in ((4, at[4] - 40), (6, at[6] + 40), (8, at[8] - 48)):
         p = road.at(s, 25)
@@ -669,10 +667,79 @@ def cooling_towers(t):
         t.add(tk.lathe(q, "concrete", 32, 12, 6).moved(m), tk.lathe([(r - 0.4, y) for r, y in q[::-1][:4]], "concrete", 32, 12, 4).moved(m),
               tk.lathe([(8.8, 23.6), (8.95, 24.8)], "paint", 32, 12, 0.3).tinted(RED).moved(m),
               tk.lathe([(8.5, 21.2), (8.7, 22.4)], "paint", 32, 12, 0.3).tinted(WHITE).moved(m))
-        t.particles("karticle_kollider_steam.xml", (x, 21, z), clip=260)
+        t.particles("karticle_kollider_steam.xml", (x, 21, z), clip=180)
         for a in range(0, 360, 90):
             p = m @ tk.turned(h=a) @ tk.matrix((0, 25.2, 8.7))
             t.add(tk.sphere(0.28, "lamp", 8, 5).tinted((1, 0.1, 0.08)).moved(p))
+
+
+def fountain(t):
+    """Outside of the bend after the ramp: a jet of water as high as the one in Lake
+    Geneva, some sailing boats, and the masts that bring the power."""
+    high, rng = 74.0, np.random.default_rng(21)
+    m = tk.matrix(JET)
+    grey = (0.62, 0.66, 0.72)
+    rod = lambda radius, *p: tk.tube(tk.Path3(p, False, 1.0, up="transport"), radius, "steel", 4, u=2, v=4).tinted(grey)
+    t.add(tk.cylinder(4.5, 0.9, "concrete", 16, tile=4).moved(m), tk.cylinder(0.7, 1.8, "steel", 8).tinted(SILVER).moved(m),
+          tk.lathe([(4.56, 0.5), (4.56, 0.8)], "lamp", 16).tinted((0.5, 0.8, 1.0)).moved(m))
+    size = 128
+    streak = tk.noise(size, 16, 4, 51)[:1] * 0.6 + tk.noise(size, 8, 5, 52) * 0.7
+    t.material("spray", np.repeat(np.clip(streak * 1.5 - 0.45, 0, 1)[..., None], 3, 2), "add")
+    up, down = tk.Mesh("spray"), tk.Mesh("spray")
+
+    def skin(mesh, line, half, level, repeat):
+        """Two crossed bands along a line, brightest in the middle of their width."""
+        d = tk.unit(np.gradient(line, axis=0))
+        for side in (np.cross(d, (0.0, 0, 1)), np.cross(d, (1.0, 0, 0))):
+            side = tk.unit(side)
+            p = np.concatenate([line + side * (half * x)[:, None] for x in (-1, 0, 1)])
+            k = len(line)
+            c = np.concatenate([level * 0, level, level * 0])[:, None] * (0.86, 0.94, 1.0)
+            v = np.linspace(0, repeat, k)
+            uv = np.stack([np.repeat((0, 0.5, 1.0), k), np.tile(v, 3)], 1)
+            i = np.arange(k - 1)
+            tri = np.concatenate([np.stack([i + a, i + a + 1, i + a + k + 1, i + a, i + a + k + 1, i + a + k], 1).reshape(-1, 3)
+                                  for a in (0, k)])
+            mesh.join(tk.Mesh("spray").add(p, (0, 1, 0), uv, tri, c).two_sided())
+    w = np.linspace(0, 1, 12)
+    skin(up, JET + (0, 1.5, 0) + np.stack([w ** 3 * 3, w * high, w * 0], 1), 1.0 + 3.4 * w ** 1.5, 1.0 - 0.35 * w ** 4, 3)
+    # The wind takes the water to the south
+    for k, (wide, level) in enumerate(((4.5, 0.75), (8.0, 0.4), (11.0, 0.22))):
+        line = JET + (0, 1.5, 0) + np.stack([3 + w * (2 + 3 * k), high * (1 - w ** 1.8) + 1.5 * np.sin(w * 3.1), -w * (9 + 8 * k)], 1)
+        skin(down, line, 3.0 + wide * w ** 0.7, level * np.sin(np.clip(w * 0.9 + 0.1, 0, 1) * math.pi) ** 0.7, 3)
+    t.moving_picture(up, dy=0.5)
+    t.moving_picture(down, dy=-0.3)
+    # Boats with a lamp in the mast
+    for x, z, h in ((206, -128, 30), (214, -96, 60), (252, -128, 10), (236, -62, 80), (204, -52, 35), (262, -198, 50)):
+        q = tk.turned((x, GROUND + 0.1, z), h, rng.uniform(0.9, 1.3))
+        sail = tk.Mesh("paint")
+        for a, b, c in (((0, 1.6, -3.2), (0, 1.6, 0.3), (0, 10.5, 0.3)), ((0, 1.2, 0.8), (0, 1.0, 4.2), (0, 9.0, 0.8))):
+            sail.add([a, b, c], (1, 0, 0), ((0, 0), (1, 0), (1, 2)), [[0, 2, 1]], (1.0, 0.95, 0.88))
+        hull = tk.lathe([(0.2, 0.0), (1.0, 0.4), (1.25, 1.1), (0, 1.1)], "paint", 8, 2, 1).tinted(rng.choice([RED, NAVY, WHITE]))
+        t.add(sail.two_sided().moved(q), hull.moved(q @ np.diag((1, 1, 3.6, 1))),
+              tk.box((0.12, 9.8, 0.12), (0, 1, 0.5), "steel", faces="lrfb").moved(q),
+              tk.box((0.35, 0.35, 0.35), (0, 10.8, 0.5), "lamp").tinted((1, 0.85, 0.5)).moved(q))
+    # Masts from the south-east to the linac
+    places = [(196, -292, 40), (150, -290, 85), (98, -287, 92), (46, -286, 92)]
+    tips = []
+    for x, z, h in places:
+        q = tk.turned((x, GROUND, z), h)
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                t.add(rod(0.22, (sx * 3.2, 0, sz * 3.2), (sx * 1.95, 12, sz * 1.95), (sx * 0.7, 24, sz * 0.7), (0, 38, 0)).moved(q))
+            for low, a, b in ((0, 3.2, 2.36), (8, 2.36, 1.53), (16, 1.53, 0.7)):
+                for k in (-1, 1):
+                    t.add(rod(0.12, (k * a, low, sx * a), (0, low + 4, sx * (a + b) / 2), (-k * b, low + 8, sx * b)).moved(q))
+        for y, wide in ((24, 9.0), (30, 6.5)):
+            t.add(tk.box((2 * wide, 0.5, 0.5), (0, y, 0), "steel", 4).tinted(grey).moved(q))
+        t.add(tk.sphere(0.6, "lamp", 6, 4).tinted((1, 0.12, 0.08)).moved(q @ tk.matrix((0, 38.2, 0))))
+        tips.append([(q @ [sx * wide * 0.95, y - 1.6, 0, 1])[:3] for y, wide in ((24, 9.0), (30, 6.5)) for sx in (-1, 1)])
+        for tip in tips[-1]:
+            t.add(tk.cylinder(0.28, 1.7, "paint", 5).tinted((0.5, 0.25, 0.15)).moved(tk.matrix(tip)))
+    for a, b in zip(tips, tips[1:]):
+        for p, q in zip(a, b):
+            w = np.linspace(0, 1, 9)[:, None]
+            t.add(tk.tube(tk.Path3(p + (q - p) * w - tk.Y * 14 * w * (1 - w), False, 1.0, up="transport"), 0.09, "paint", 3).tinted((0.1, 0.1, 0.12)))
 
 
 def ramp(t, road, at):
@@ -700,7 +767,9 @@ def signs(t, road, at):
     for name, place, more, side, lines, color in SIGNS:
         board(t, "s_" + name, lines, color, size=(512, 144))
         m = road.matrix(at[place] + more, side * 9.4, 2.4) @ tk.turned(h=side * 20)
-        t.add(tk.panel(8.0, 2.25, "s_" + name).moved(m), tk.box((8.2, 2.45, 0.2), (0, -0.1, 0.14), "paint", 4).tinted(NAVY).moved(m))
+        face = tk.panel(8.0, 2.25, "s_" + name)
+        t.add(face.moved(m), face.moved(m @ tk.turned((0, 0, 0.34), 180)),      # for both directions
+              tk.box((8.2, 2.45, 0.2), (0, -0.1, 0.14), "paint", 4).tinted(NAVY).moved(m))
         for x in (-3.2, 3.2):
             y = m[1, 3] - GROUND
             t.add(tk.box((0.22, y, 0.22), (x, -y, 0.2), "steel").tinted(IRON).moved(m))
@@ -744,21 +813,21 @@ def tree(seed):
     rng = np.random.default_rng(seed)
     crown = tk.Mesh("leaves")
     for x, y, z, r in ((0, 4.2, 0, 2.6),):
-        p, n, uv, tri, _ = tk.sphere(r, "leaves", 8, 5).data
+        p, n, uv, tri, _ = tk.sphere(r, "leaves", 7, 4).data
         shift = np.sin(p @ rng.normal(0, 1.6, (3, 3)) + rng.random(3) * 6).sum(1, keepdims=True)
         p = p * (1 + 0.07 * shift)
         shade = 0.55 + 0.45 * np.clip((p[:, 1:2] / r + 1) / 2, 0, 1)
         crown.add(p + (x, y, z), n, uv * (3, 2), tri, np.repeat(shade, 3, 1))
-    trunk = tk.lathe([(0.3, 0), (0.18, 3.0)], "leaves", 4).tinted((0.42, 0.3, 0.22))
+    trunk = tk.lathe([(0.3, 0), (0.18, 3.0)], "leaves", 3).tinted((0.42, 0.3, 0.22))
     return [crown, trunk]
 
 
 def fir(seed):
     crown = tk.Mesh("leaves")
     for y, r, h in ((1.2, 2.3, 3.6), (3.2, 1.8, 3.4), (5.2, 1.25, 3.4)):
-        p, n, uv, tri, _ = tk.lathe([(r, y), (0, y + h)], "leaves", 8, 4, 2).data
+        p, n, uv, tri, _ = tk.lathe([(r, y), (0, y + h)], "leaves", 6, 4, 2).data
         crown.add(p, n, uv, tri, np.where(p[:, 1:2] < y + 0.1, 0.5, 1.0) * np.ones(3))
-    return [crown, tk.lathe([(0.25, 0), (0.25, 1.6)], "leaves", 4).tinted((0.4, 0.28, 0.2))]
+    return [crown, tk.lathe([(0.25, 0), (0.25, 1.6)], "leaves", 3).tinted((0.4, 0.28, 0.2))]
 
 
 def houses(t, places):
@@ -871,8 +940,8 @@ def land(t, road, dump, cow):
     model = t.model("cow", cow)
     count = 0
     for c in ((66, 8), (-70, 20), (-30, 78), (52, 74), (-150, -60), (-84, -120)):
-        for _ in range(4):
-            p = c + rng.normal(0, 8, 2)
+        for _ in range(3):
+            p = c + rng.normal(0, 7, 2)
             if free(p, -4):
                 t.place(model, (p[0], GROUND, p[1]), (0, rng.uniform(0, 360), 0))
                 count += 1
@@ -971,6 +1040,9 @@ def build(t, road, dump, at):
             if polygons:
                 p, n, uv, tri, _ = m.data
                 np.savez_compressed(kept, p=p, n=n, uv=uv, tri=tri, picture=picture)
+        if name == "generator":                 # its white burnt out in the evening sun
+            white = picture.min(-1, keepdims=True) > 0.55 * picture.max()
+            picture = np.where(white, picture * (0.6, 0.61, 0.65), picture).astype(picture.dtype)
         t.material(name, picture, smooth=0.25)
         return m
     people = []
@@ -983,18 +1055,19 @@ def build(t, road, dump, at):
     vault(t, road, at["ps over"] + 24, at["ps under"] - 24, PS, side=-1, turf=False)
     edges(t, road, dump, at)
     embankment(t, road, dump, at, vaults)
-    injectors(t, road, at, model("quadrupole", 3.0, "z", 800))
-    control_room(t, road, model("desk", 6.2, "x", 1500), people)
+    injectors(t, road, at, model("quadrupole", 3.0, "z", 560))
+    control_room(t, road, model("desk", 6.2, "x", 1000), people)
     bottle(t)
     generator(t, model("generator", 17.0, "y", 1800))
-    antimatter(t, model("trap", 9.0, "x", 3400), people)
+    antimatter(t, model("trap", 9.0, "x", 2400), people)
     computer_centre(t, people)
     proton(t)
     cold_store(t, road, at, model("coldbox", 8.0, "y", 900))
     cooling_towers(t)
+    fountain(t)
     ramp(t, road, at)
     signs(t, road, at)
-    land(t, road, dump, model("cow", 3.4, "z", 450))
+    land(t, road, dump, model("cow", 3.4, "z", 320))
     # The crew: on the gangways of the halls, and beside the magnets
     for k, (_, _, before, after, _) in machine.DETECTORS.items():
         for s, side in ((-before + 5, 1), (-before + 8, -1)):
@@ -1003,10 +1076,10 @@ def build(t, road, dump, at):
     for s, x in ((at["booster over"] + 28, 9.4), (at["ps over"] + 15, 9.3), (at["sps over"] + 15, -9.3), (at[3] + 21, -9.9),
                  (at[4] + 27, -9.6), (at[7] + 21, -9.9), (30, -10.0), (-30, -10.0)):
         people.append((road.at(s, x, 0.03), tk.heading(road.frame(s)[1][:, 0] * -np.sign(x) - road.frame(s)[1][:, 2])))
-    crew = t.model("physicist", model("physicist", 2.3, "y", 550))
+    crew = t.model("physicist", model("physicist", 2.3, "y", 420))
     for p, h in people:
         t.place(crew, p, (0, h, 0))
-    tug = t.model("tug", model("tug", 6.5, "z", 1700))
+    tug = t.model("tug", model("tug", 6.5, "z", 1300))
     for s, x in ((at[4] + 41, -8.3), (at[8] - 37, -8.3)):   # where the beam is above the road
         q = road.matrix(s, x, 0.03, back=True)
         t.place(tug, q[:3, 3], tk.hpr(q[:3, 2], q[:3, 1]))

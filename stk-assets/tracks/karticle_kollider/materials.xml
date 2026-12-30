@@ -38,6 +38,7 @@
   <material name="karticle_kollider_quark_d.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_quark_d_g.png"/>
   <material name="karticle_kollider_coldbox.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_coldbox_g.png"/>
   <material name="karticle_kollider_helium.png" shader="unlit" ignore="Y"/>
+  <material name="karticle_kollider_spray.png" shader="additive" ignore="Y"/>
   <material name="karticle_kollider_s_quench.png" shader="unlit" ignore="Y"/>
   <material name="karticle_kollider_s_higgs.png" shader="unlit" ignore="Y"/>
   <material name="karticle_kollider_s_limit.png" shader="unlit" ignore="Y"/>

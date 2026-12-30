@@ -193,6 +193,9 @@ def close_corner(t, road, dump):
     line = tk.Path3.through([a[i - 1], a[i], b[k + 2], b[k + 3]], False, spacing=0.5, width=0.0)
     t.add(tk.sweep(line, tk.wall_profile(-1, 1.0), "concrete", u=4, v=4, caps=True))
     t.collide(tk.sweep(line, tk.wall_profile(-1, 3.5), "wall", caps=True))
+    # The road goes on below it, or a gap of some centimetres would remain
+    for add in t.add, t.collide:
+        add(tk.sweep(line, [(0, -0.3, -0.015), (0, 0.4, -0.015)], "road", u=11, v=8))
     # A round cushion where the walls between the two roads begin
     ends = []
     for path, other, side in ((road, dump, -1), (dump, road, 1)):
@@ -215,11 +218,12 @@ def materials(t):
     land.materials(t)
 
 
-def sign(t, name, text, matrix, width=9.0, height=2.0, color=land.LHC):
-    """A board that drivers read, with its back in concrete."""
+def sign(t, name, text, matrix, width=9.0, height=2.0, color=land.LHC, depth=0.15):
+    """A board that drivers read in both directions."""
     land.board(t, name, [(text, 0.84)], color, size=(512, round(512 * height / width)))
-    t.add(tk.panel(width, height, name).moved(matrix))
-    t.add(tk.box((width, height, 0.15), (0, 0, 0.1), "concrete", faces="all").moved(matrix))
+    face = tk.panel(width, height, name)
+    t.add(face.moved(matrix), face.moved(matrix @ tk.turned((0, 0, depth + 0.05), 180)))
+    t.add(tk.box((width, height, depth), (0, 0, 0.025 + depth / 2), "concrete", faces="all").moved(matrix))
 
 
 def scenery(t, road, dump, apart, at):
@@ -237,18 +241,21 @@ def scenery(t, road, dump, apart, at):
             d = np.hypot(road.p[:, 0] - p[0], road.p[:, 2] - p[2])
             if h > 1 and not at[2] + 27 < s < at[1] - 26 and not np.any((d < 11.5) & (road.p[:, 1] < p[1] - 3)):
                 pillars.append(tk.matrix((p[0], -3.2, p[2]), scale=(1, h, 1)))
-    t.add(tk.copies(tk.cylinder(0.55, 1, "concrete", 10), pillars))
+    t.add(tk.copies(tk.cylinder(0.55, 1, "concrete", 8), pillars))
     vaults = land.build(t, road, dump, at)
     machine.build(t, road, dump, apart, at, WIDTH, vaults)
-    for k, (name, _, before, _, _) in machine.DETECTORS.items():
+    for k, (name, _, before, after, _) in machine.DETECTORS.items():
         sign(t, f"sign{k}", f"{name} · POINT {k}", road.matrix(at[k] - before - 0.4, 0, 19.6), 12, 2.6)
+        # At the other end for those who drive backwards
+        t.add(tk.panel(12, 2.6, f"sign{k}").moved(road.matrix(at[k] + after + 0.55, 0, 19.6, back=True)))
         # The same on both long sides of the hall, for the roads next to it
         for side in (-1, 1):
             m = machine.level(road).matrix(at[k], side * (machine.HALL + 0.95), 6.5) @ tk.turned(h=-90 * side)
             t.add(tk.panel(20, 20 * 2.6 / 12, f"sign{k}").moved(m))
     for k in (3, 7):
         sign(t, f"sign{k}", f"COLLIMATOR · POINT {k}", road.matrix(at[k] - 24, 0, 6.6))
-    sign(t, "sign4", "RF CAVITIES · POINT 4", road.matrix(at[4] - 26, 0, 8.6), 11, 2.2)
+    # Round the beam of a gantry, which would hide it anywhere else
+    sign(t, "sign4", "RF CAVITIES · POINT 4", road.matrix(at[4] - 30.4, 0, 6.45), 10.5, 2.1, depth=0.75)
     sign(t, "sign6", "BEAM DUMP · POINT 6", dump.matrix(34, 0, 5.2), 7.5, 1.6)
     for name, s, text, color in (("booster", at["booster over"] + 14, "BOOSTER  2 GeV", land.BOOSTER),
                                  ("ps", at["ps over"] + 12, "PS  26 GeV", land.PS),
@@ -281,8 +288,7 @@ def racing(t, road, dump, at):
                  (at[7] + 2, 0), (at["booster over"] + 60, (-3, -1)), (top + 40, (2, 3.6)),
                  (at["ramp end"] + 50, (1.5, 3.5))):
         t.item("small-nitro", s, x)
-    for s, x in ((at["ps under"] + 26, 2.5), (at[3] + 45, -3.0), (at[6] + 48, 0.5), (at["ramp"] + 90, -2.0)):
-        t.item("banana", s, x)
+    # No bananas: their model has 113,000 triangles, and OpenGL always draws every one of them
     for x in (-18, -6, 6, 18):                  # between the cavities
         t.zipper(at[4] + x - 3, 0.0, 3.6, 6.0)
     t.zipper(at["ramp"] + 12, 0.0, 3.6, 6.0)
@@ -313,9 +319,10 @@ def main():
     t.add(tk.box((9, 5, 5), (0, -0.7, 7), "warning").moved(end))
     scenery(t, road, dump, apart, at)
     racing(t, road, dump, at)
-    # Fewer pieces are drawn faster, above all of what has few triangles
-    wide = "grass", "crop", "water", "house", "lamp", "floor", "road", "warning", "rack", "chamber", "dipole"
-    t.visual = [(m, max(chunk, 250.0 if m.material in wide else 160.0)) for m, chunk in t.visual]
+    # One piece for each material. The game leaves out nothing behind the camera while light
+    # is slow, so that small pieces only cost time
+    t.visual = [(m, 0) for m, _ in t.visual]
+    machine.flows(t)
     t.end_cameras([(road.at(20, 12, 5), 1000)])
     t.license("*", "2026 Robson Christie", "CC-BY-SA 4.0",
               "Made with BlenderConversionScripts/generate_karticle_kollider.py")
