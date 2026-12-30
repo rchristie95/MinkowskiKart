@@ -1,0 +1,12 @@
+Format: https://debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Karticle Kollider track for Minkowski Kart
+
+Files: *
+Copyright: 2026 Robson Christie
+License: CC-BY-SA 4.0
+Comment: Made with BlenderConversionScripts/generate_karticle_kollider.py
+
+Files: quads.xml, *_road_*.spm
+Copyright: 2026 OpenStreetMap contributors, Robson Christie
+License: ODbL 1.0
+Comment: Shape of LHC and SPS from OpenStreetMap, https://www.openstreetmap.org/copyright

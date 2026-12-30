@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<materials>
+  <material name="karticle_kollider_road.png" ignore="Y" normal-map="karticle_kollider_road_n.png" gloss-map="karticle_kollider_road_g.png"/>
+  <material name="karticle_kollider_concrete.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_ground.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_warning.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_blue.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_blue_g.png"/>
+  <material name="karticle_kollider_detector.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_detector_g.png" backface-culling="N"/>
+  <material name="karticle_kollider_copper.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_copper_g.png" backface-culling="N"/>
+  <material name="karticle_kollider_c_road.png" high-adhesion="Y" backface-culling="N"/>
+  <material name="karticle_kollider_c_stop.png" high-adhesion="Y" backface-culling="N" reset="Y"/>
+  <material name="karticle_kollider_c_wall.png" high-adhesion="Y" backface-culling="N"/>
+  <material name="karticle_kollider_sign1.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_sign2.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_sign5.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_sign8.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_sign3.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_sign7.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_sign4.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_sign6.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_linac.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_booster.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_ps.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_sps.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_lhc.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_line.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_zipper.png" shader="alphablend" backface-culling="N">
+    <zipper duration="2.5" max-speed-increase="12.0" fade-out-time="2.0" speed-gain="5.0" min-speed="0.0"/>
+  </material>
+  <material name="karticle_kollider_corner.png" ignore="Y"/>
+</materials>

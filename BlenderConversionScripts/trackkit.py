@@ -2051,8 +2051,10 @@ class Collision:
         self.a, self.e1, self.e2 = a, b - a, c - a
         self.n = unit(np.cross(self.e1, self.e2))
         self.cell = cell
-        low = np.floor(np.minimum(np.minimum(a, b), c) / cell).astype(int)
-        high = np.floor(np.maximum(np.maximum(a, b), c) / cell).astype(int)
+        # Larger by the largest distance between a hit and the next sample of cast,
+        # or rays near the corner of a cell miss
+        low = np.floor(np.minimum(np.minimum(a, b), c) / cell - 0.25).astype(int)
+        high = np.floor(np.maximum(np.maximum(a, b), c) / cell + 0.25).astype(int)
         size = np.prod(high - low + 1, axis=1)
         self.cells, self.big = {}, np.flatnonzero(size > 400)
         for i in np.flatnonzero(size <= 400):
