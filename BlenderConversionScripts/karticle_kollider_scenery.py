@@ -48,8 +48,11 @@ def materials(t):
     streak = tk.noise(size, 16, 3, 23)[0][None] ** 3 * np.clip(1 - v, 0, 1)
     tone *= 1 - 0.18 * streak
     tone[hole] = 0.3
-    t.material("concrete", np.stack([tone, tone * 0.985, tone * 0.95], -1), smooth=0.12,
-               normal=tk.normal_map(0.4 * n + 0.3 * fine - np.exp(-(seam / 0.003) ** 2), 3))
+    concrete = np.stack([tone, tone * 0.985, tone * 0.95], -1)
+    normal = tk.normal_map(0.4 * n + 0.3 * fine - np.exp(-(seam / 0.003) ** 2), 3)
+    t.material("concrete", concrete, smooth=0.12, normal=normal)
+    # Tunnels shine a little by themselves, which saves many lights
+    t.material("vault", concrete * (1.0, 0.97, 0.9), smooth=0.12, normal=normal, glow=np.full((8, 8), 0.07))
     # Road: slabs of 8 m, worn in two lanes, with lines
     n, fine = tk.noise(size, 5, 6, 31), tk.noise(size, 96, 2, 32)
     tone = 0.46 + 0.08 * n + 0.04 * fine
@@ -82,15 +85,8 @@ def materials(t):
     house[window & on] = (1.0, 0.75, 0.35)
     t.material("house", house, glow=(window & on) * 0.55)
     t.material("glass", np.ones((8, 8, 4)) * (0.55, 0.75, 0.95, 0.09), "blend")
-    t.material("halo", halo(), "add")
     t.material("screens", screens(), "glow")
     t.material("web", web(), "glow")
-
-
-def halo(size=128):
-    u, v = tk.grid(size)
-    r = np.hypot(u - 0.5, v - 0.5) * 2
-    return np.repeat((np.clip(1 - r, 0, 1) ** 2)[..., None], 3, 2)
 
 
 def screens():
@@ -165,7 +161,7 @@ def vault_line(a0, a1, grow=0.0, segments=14):
     return [(MIDDLE + (WIDE + grow) * math.cos(x), SPRING + (RISE + grow) * math.sin(x)) for x in a]
 
 
-def vault(t, road, s0, s1, color, open_=True, side=1, turf=True, inner="concrete"):
+def vault(t, road, s0, s1, color, open_=True, side=1, turf=True, inner="vault"):
     """Tunnel over the road. The magnets stand at its closed left side (side=1; -1: right).
     open_: the other side has only ribs, so that the rest of the machine can be seen."""
     p = machine.level(road.part(s0, s1))
@@ -205,8 +201,8 @@ def vault(t, road, s0, s1, color, open_=True, side=1, turf=True, inner="concrete
     # Lamps, between the ribs
     lamps = [p.matrix(s, side * x, y) for s in np.arange(0.4 + every / 2, p.length, every) for x, y in ((-3.6, 8.75),)]
     t.add(tk.copies(tk.box((0.5, 0.16, 3.2), (0, 0, 0), "lamp"), lamps).tinted((1.0, 0.93, 0.8)))
-    for s in np.arange(every, p.length, every * 3):
-        t.light(p.at(s, side * -2.0, 4.6), [int(255 * (0.55 + 0.45 * c)) for c in tk.blend(color, (1, 0.9, 0.75), 0.6)], 17, 1.2)
+    for s in np.linspace(0, p.length, max(1, round(p.length / 45)) * 2 + 1)[1::2]:
+        t.light(p.at(s, side * -2.0, 4.6), [int(255 * (0.55 + 0.45 * c)) for c in tk.blend(color, (1, 0.9, 0.75), 0.6)], 24, 1.9)
     installations(t, p, color, side, line)
     return p
 
@@ -224,7 +220,7 @@ def installations(t, p, color, side, line):
     hooks = [p.matrix(s, side * (wall + 0.55), 3.0) for s in np.arange(2, p.length, 7)]
     t.add(tk.copies(tk.box((0.9, 0.12, 0.2), (0, 0, 0), "steel"), hooks).tinted(IRON))
     # Three trays with bundles of cables under the vault
-    for k, (x, y) in enumerate(((wall + 0.75, 5.35), (wall + 1.15, 6.1), (wall + 1.75, 6.85))):
+    for k, (x, y) in enumerate(((wall + 0.8, 5.45), (wall + 1.45, 6.45))):
         q = [(x - 0.45, y + 0.16), (x - 0.45, y), (x + 0.45, y), (x + 0.45, y + 0.16)]
         t.add(tk.sweep(p, line(q), "steel", u=2, v=2, smooth=1).two_sided().tinted((0.62, 0.65, 0.7)))
         for j, c in enumerate([(0.05, 0.05, 0.06), ORANGE, (0.75, 0.12, 0.1), (0.1, 0.35, 0.8), (0.08, 0.5, 0.25)]):
@@ -325,7 +321,7 @@ def injectors(t, road, at, quadrupole):
         path = tk.Path3(points, False, 1.0, up="transport")
         phase = path.s / machine.BUNCHES + shift
         white, color = tk.blend(color, (1, 1, 1), 0.6), np.array(color)
-        for radius, c, n in ((0.08, white, 5), (0.18, color * 0.7, 5), (0.42 * wide, color * 0.3, 6)):
+        for radius, c, n in ((0.08, white, 4), (0.18, color * 0.7, 4), (0.42 * wide, color * 0.3, 5)):
             for i, m in enumerate(machine.running(path, radius, phase, 1, c, n, 16.0)):
                 pieces.setdefault((len(points), i), tk.Mesh("pulse")).join(m)
     pieces = {}
@@ -340,8 +336,8 @@ def injectors(t, road, at, quadrupole):
     p = point(side, lift)
     last = p[-1] + tk.unit((p[-1] - p[-4]) * (1, 0, 1)) * way[:, None] - tk.Y * 6.0 * tk.smoothstep((way - 6) / 24)[:, None]
     light(np.concatenate([feed[:-1], p, last]))
-    steel = tk.Path3.through(feed, False, 1.0, curve=False, up="transport")
-    t.add(tk.tube(steel.part(0, steel.length - 6), 0.5, "steel", 12, v=3, u=2).tinted(COPPER))
+    steel = tk.Path3.through(np.concatenate([feed, p[1:2]]), False, 1.0, curve=False, up="transport")
+    t.add(tk.tube(steel, 0.5, "steel", 12, v=3, u=2).tinted(COPPER))
     # The Booster has four rings on top of each other
     ring = (s > at["booster over"] + 18) & (s < at["booster under"] + 14)
     x = np.clip((s[ring] - s[ring][0]) / 12, 0, 1) * np.clip((s[ring][-1] - s[ring]) / 12, 0, 1)
@@ -519,8 +515,7 @@ def bottle(t):
     for a in range(0, 360, 60):                     # lamps on the ground light it up
         q = m @ tk.turned(h=a) @ tk.matrix((0, 0.2, 11))
         t.add(tk.box((1.4, 0.9, 0.8), (0, 0, 0), "lamp").tinted((1, 0.85, 0.7)).moved(q))
-    t.light(BOTTLE + (-9, 18, 9), (255, 190, 170), 30, 1.8)
-    t.light(BOTTLE + (9, 20, -9), (255, 190, 170), 30, 1.8)
+    t.light(BOTTLE + (-9, 19, 9), (255, 190, 170), 26, 2.2)
 
 
 def generator(t, mesh):
@@ -549,8 +544,7 @@ def generator(t, mesh):
                 p, n, uv, tri, _ = m.data
                 sparks.add(p, n, uv * 0 + (0.5, -(0.01 + 0.33 * j)), tri, np.array((0.65, 0.75, 1.0)) * c)
         t.moving_picture(sparks, dy=1 / (1.1 + 0.37 * k))
-    t.light((x, y + 13, z), (150, 185, 255), 32, 1.8)
-    t.light((x, y + 3, z), (90, 255, 150), 20, 1.0)
+    t.light((x, y + 12, z), (150, 200, 255), 27, 1.9)
 
 
 def antimatter(t, mesh, people):
@@ -583,8 +577,7 @@ def antimatter(t, mesh, people):
     for a in (80, 215, 330):
         q = tk.turned((x, y, z), a) @ tk.matrix((0, 0, 10.5))
         people.append((q[:3, 3], a))
-    t.light((x, y + 9, z), (225, 150, 255), 26, 1.7)
-    t.light((x, top, z), (255, 220, 150), 30, 1.0)
+    t.light((x, y + 9, z), (230, 170, 255), 25, 1.9)
 
 
 def computer_centre(t, people):
@@ -606,7 +599,7 @@ def computer_centre(t, people):
     for a in range(0, 360, 90):
         q = m @ tk.turned((0, 11.3, 0), a) @ tk.matrix((0, 0, 10.6), (0, 0, -1))
         t.add(tk.panel(15, 3.1, "webworld").moved(q), tk.box((15.4, 3.4, 0.3), (0, -0.15, 0.2), "paint", 4).tinted(NAVY).moved(q))
-    t.light((x, 12, z), (110, 190, 255), 34, 1.6)
+    t.light((x, 12, z), (110, 190, 255), 28, 1.6)
 
 
 def proton(t):
@@ -644,8 +637,7 @@ def proton(t):
           tk.lathe([(12.7, 0.45), (0, 0.45)], "water", 40).moved(base),
           tk.lathe([(12.68, 0.8), (12.68, 0.55)], "lamp", 40).tinted((0.4, 0.7, 1.0)).moved(base),
           tk.cylinder(2.4, PROTON[1] - GROUND - 11.4 * k, "concrete", 16, 1.0, tile=4).moved(base))
-    t.light(PROTON + (0, -20, 0), (200, 215, 255), 40, 1.6)
-    t.light(PROTON + (4, 2, -22), (255, 230, 200), 45, 2.0)
+    t.light(PROTON + (4, 2, -22), (255, 230, 200), 34, 2.0)
 
 
 def cold_store(t, road, at, coldbox):
@@ -751,7 +743,7 @@ def tree(seed):
     """A round tree, 7 m high."""
     rng = np.random.default_rng(seed)
     crown = tk.Mesh("leaves")
-    for x, y, z, r in ((0, 4.4, 0, 2.4), (1.0, 3.3, 0.4, 1.7)):
+    for x, y, z, r in ((0, 4.2, 0, 2.6),):
         p, n, uv, tri, _ = tk.sphere(r, "leaves", 8, 5).data
         shift = np.sin(p @ rng.normal(0, 1.6, (3, 3)) + rng.random(3) * 6).sum(1, keepdims=True)
         p = p * (1 + 0.07 * shift)
@@ -991,35 +983,35 @@ def build(t, road, dump, at):
     vault(t, road, at["ps over"] + 24, at["ps under"] - 24, PS, side=-1, turf=False)
     edges(t, road, dump, at)
     embankment(t, road, dump, at, vaults)
-    injectors(t, road, at, model("quadrupole", 3.0, "z", 1000))
-    control_room(t, road, model("desk", 6.2, "x"), people)
+    injectors(t, road, at, model("quadrupole", 3.0, "z", 800))
+    control_room(t, road, model("desk", 6.2, "x", 1500), people)
     bottle(t)
-    generator(t, model("generator", 17.0, "y", 2400))
-    antimatter(t, model("trap", 9.0, "x"), people)
+    generator(t, model("generator", 17.0, "y", 1800))
+    antimatter(t, model("trap", 9.0, "x", 3400), people)
     computer_centre(t, people)
     proton(t)
-    cold_store(t, road, at, model("coldbox", 8.0, "y", 1200))
+    cold_store(t, road, at, model("coldbox", 8.0, "y", 900))
     cooling_towers(t)
     ramp(t, road, at)
     signs(t, road, at)
-    land(t, road, dump, model("cow", 3.4, "z", 600))
+    land(t, road, dump, model("cow", 3.4, "z", 450))
     # The crew: on the gangways of the halls, and beside the magnets
     for k, (_, _, before, after, _) in machine.DETECTORS.items():
-        for s, side in ((-before + 5, 1), (-before + 8, -1), (after - 6, 1)):
+        for s, side in ((-before + 5, 1), (-before + 8, -1)):
             people.append((road.at(at[k] + s, side * 15.0, 5.25), tk.heading(road.frame(at[k] + s)[1][:, 0] * -side
                                                                               - road.frame(at[k] + s)[1][:, 2])))
-    for s, x in ((at["booster over"] + 28, 9.4), (at["ps over"] + 15, 9.3), (at["sps over"] + 15, -9.3), (at[3] + 21, -9.0),
-                 (at[4] + 25, -9.0), (at[7] + 21, -9.0), (30, -10.0), (-30, -10.0)):
+    for s, x in ((at["booster over"] + 28, 9.4), (at["ps over"] + 15, 9.3), (at["sps over"] + 15, -9.3), (at[3] + 21, -9.9),
+                 (at[4] + 27, -9.6), (at[7] + 21, -9.9), (30, -10.0), (-30, -10.0)):
         people.append((road.at(s, x, 0.03), tk.heading(road.frame(s)[1][:, 0] * -np.sign(x) - road.frame(s)[1][:, 2])))
-    crew = t.model("physicist", model("physicist", 2.3, "y", 750))
+    crew = t.model("physicist", model("physicist", 2.3, "y", 550))
     for p, h in people:
         t.place(crew, p, (0, h, 0))
-    tug = t.model("tug", model("tug", 6.5, "z"))
-    for s, x in ((at[3] + 24, -8.6), (at[7] + 24, -8.6)):
+    tug = t.model("tug", model("tug", 6.5, "z", 1700))
+    for s, x in ((at[4] + 41, -8.3), (at[8] - 37, -8.3)):   # where the beam is above the road
         q = road.matrix(s, x, 0.03, back=True)
         t.place(tug, q[:3, 3], tk.hpr(q[:3, 2], q[:3, 1]))
     t.files["karticle_kollider_steam.xml"] = lambda p: p.write_text(STEAM, encoding="utf-8", newline="\n")
     t.sky(sky, 1024)
-    t.sun((110, 150, -90), diffuse=(255, 226, 198), ambient=(178, 174, 204))
+    t.sun((110, 150, -90), diffuse=(255, 226, 198), ambient=(192, 186, 208))
     print(len(people), "people")
     return vaults

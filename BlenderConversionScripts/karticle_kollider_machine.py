@@ -113,7 +113,7 @@ def dipole_picture(size=512):
 # --------------------------------------------------------------------------- #
 # Shapes round the beam
 # --------------------------------------------------------------------------- #
-def quad(mesh, a, b, c, d, out, uv, color=None, edge=3.0):
+def quad(mesh, a, b, c, d, out, uv, color=None, edge=4.0):
     """A face that looks to the direction out, with pieces of about edge metres."""
     a, b, c, d = (np.asarray(x, float) for x in (a, b, c, d))
     n = np.cross(b - a, d - a) + np.cross(d - c, b - c)
@@ -373,8 +373,8 @@ def hall(t, road, metre, before, after, color):
     for s in (0.0, p.length):
         t.add(rim.moved(p.matrix(s)), border.tinted(color).moved(p.matrix(s)))
     # Each hall has the light of its lamps
-    for s in np.linspace(p.length * 0.08, p.length * 0.92, 5):
-        t.light(p.at(s, 0, 9.0), [int(255 * (0.5 + 0.5 * c)) for c in color], 28, 2.0)
+    for s in (p.length * 0.24, p.length * 0.76):
+        t.light(p.at(s, 0, 8.0), [int(255 * (0.5 + 0.5 * c)) for c in color], 27, 3.0)
     return p
 
 
@@ -438,10 +438,9 @@ class Beam:
         pieces = {}
         for line, color, way in zip(self.lines, (WITH_YOU, TOWARDS_YOU), (1, -1)):
             white, color = tk.blend(color, (1, 1, 1), 0.6), np.array(color)
-            line = tk.Path3(line.p[::2], False, 1.0)
-            for radius, c, sides in ((0.09, white, 5), (0.2, color * 0.7, 5), (0.42, color * 0.3, 6),
-                                     (0.8, color * 0.13, 6)):
-                for i, m in enumerate(running(line, radius, self.phases[::2], way, c, sides)):
+            line, phases = tk.Path3(line.p[::3], False, 1.0), self.phases[::3]
+            for radius, c, sides in ((0.09, white, 4), (0.22, color * 0.7, 5), (0.6, color * 0.28, 6)):
+                for i, m in enumerate(running(line, radius, phases, way, c, sides)):
                     pieces.setdefault(i, tk.Mesh("pulse")).join(m)
         for m in pieces.values():
             t.moving_picture(m, dy=1 / PERIOD)
@@ -476,13 +475,13 @@ def collision(t, road, metre, seed, reach):
     m, place = tk.Mesh("flash"), road.matrix(metre, 0, AXIS)
     colors = [(1.0, 0.75, 0.2), (0.3, 1.0, 0.5), (0.3, 0.7, 1.0), (1.0, 0.3, 0.5), (0.9, 0.9, 1.0)]
     far = 0.43                                      # pictures to the wall: also 4.9 m/s
-    for i in range(46):
+    for i in range(36):
         a = math.radians(rng.uniform(-118, 118))    # none goes down to the road
         z = rng.uniform(-0.8, 0.8) if reach < 14 else rng.uniform(-0.9, 1.1)
         muon = i % 9 == 0
         length = reach if muon else BORE - 0.15
         bend = rng.choice([-1, 1]) * rng.uniform(0.02, 0.25) * (0.3 if muon else 1)
-        r = np.linspace(0.1, length, 11)
+        r = np.linspace(0.1, length, 9)
         q = np.stack([r * np.sin(a + bend * r / BORE * 2), r * np.cos(a + bend * r / BORE * 2), r * z], 1)
         line = tk.Path3(q, False, 1.0, up="transport")
         color = np.array((0.4, 0.9, 1.0) if muon else colors[rng.integers(len(colors))])
@@ -512,9 +511,9 @@ def dipole():
     """Blue magnet of 7.6 m, open towards the road so that the beams are seen. Origin on
     the beam."""
     r, parts = 1.12, []
-    whole = lambda z0, z1: turned_part([(r, z0), (r, z1)], "paint", BLUE, 24, 0, u=2, v=0.5)
+    whole = lambda z0, z1: turned_part([(r, z0), (r, z1)], "paint", BLUE, 18, 0, u=2, v=0.5)
     parts += [whole(-3.8, -2.0), whole(2.0, 3.8)]
-    a = np.radians(np.linspace(145, 395, 15))       # the road is at 90 degrees
+    a = np.radians(np.linspace(145, 395, 12))       # the road is at 90 degrees
     shell = tk.Path3([(0, 0, -2.0), (0, 0, 0), (0, 0, 2.0)], False)
     for radius, material, color in ((r, "paint", BLUE), (r - 0.07, "steel", SILVER)):
         q = [(0, radius * math.sin(x), radius * math.cos(x)) for x in a]
@@ -525,18 +524,18 @@ def dipole():
                                                 (-0.1, -0.25), (-0.1, -0.72))]
     parts.append(tk.sweep(shell, back[::-1], "winding", u=1.5, v=1.5, smooth=1).tinted(GOLD))
     hole = tk.Mesh("dipole")                        # round, without the corners of the panel
-    b = np.linspace(0, 2 * math.pi, 25)
+    b = np.linspace(0, 2 * math.pi, 19)
     p = np.r_[[(0, 0, 0)], np.stack([np.sin(b) * r, np.cos(b) * r, 0 * b], 1)]
     uv = np.stack([0.5 + p[:, 0] / (2 * r), 0.5 - p[:, 1] / (2 * r)], 1)
-    i = np.arange(1, 25)
+    i = np.arange(1, 19)
     hole.add(p, (0, 0, -1), uv, np.stack([i * 0, i, i + 1], 1))
     for z, back_ in ((2.0, False), (-2.0, True), (-3.8, False), (3.8, True)):
         m = hole.flipped() if back_ else hole
         parts.append(m.moved(tk.matrix((0, 0, z))))
     for z in (-3.55, 3.55, -2.12, 2.12):            # white belts
-        parts.append(turned_part([(r + 0.025, z - 0.12), (r + 0.025, z + 0.12)], "paint", WHITE, 24, 0))
-    bellows = [(0.55 + 0.1 * (k % 2), 3.8 + 1.4 * k / 10) for k in range(11)]
-    parts.append(turned_part(bellows, "steel", SILVER, 14, 0))
+        parts.append(turned_part([(r + 0.025, z - 0.12), (r + 0.025, z + 0.12)], "paint", WHITE, 18, 0))
+    bellows = [(0.55 + 0.1 * (k % 2), 3.8 + 1.4 * k / 6) for k in range(7)]
+    parts.append(turned_part(bellows, "steel", SILVER, 10, 0))
     for z in (-2.7, 2.7):                           # feet
         parts.append(tk.box((1.5, 1.05, 0.5), (0, -2.1, z), "paint", 4).tinted(YELLOW))
     return parts
@@ -599,9 +598,11 @@ def gantries(t, road, beam, dump, vaults=()):
             for x in (-left, 6.4):
                 post.append(road.matrix(s, x, -0.6))
             top.append((road.matrix(s, (6.4 - left) / 2, 7.4), left + 6.9))
-    t.add(tk.copies(tk.box((0.35, 8.2, 0.35), (0, 0, 0), "steel", 4), post).tinted(IRON))
+    grey = (0.55, 0.58, 0.64)
+    t.add(tk.copies(tk.box((0.35, 8.2, 0.35), (0, 0, 0), "steel", 4), post).tinted(grey))
     for m, w in top:
-        t.add(tk.box((w, 0.4, 0.5), (0, 0, 0), "steel", 4).tinted(IRON).moved(m))
+        t.add(tk.box((w, 0.4, 0.5), (0, 0, 0), "steel", 4).tinted(grey).moved(m),
+              tk.box((w - 0.4, 0.12, 0.06), (0, 0.14, -0.28), "lamp", faces="fbd").tinted((0.2, 0.6, 1.0)).moved(m))
         shift = tk.matrix((w / 2 - 6.9 + 0.25, 0, 0))
         t.add(turned_part([(0.62, -0.5), (0.62, 0.5)], "paint", BLUE, 16, AXIS - 7.4).moved(m @ shift),
               turned_part([(0.5, 0.5), (0.5, -0.5)], "steel", SILVER, 16, AXIS - 7.4).moved(m @ shift),
@@ -641,7 +642,8 @@ def cavities(t, road, beam):
                     p, n, uv, tri, col = q.data
                     lights.add(p, n, uv * 0 + (0.5, w), tri, col)
         t.moving_picture(lights.moved(m), dy=1 / PERIOD)
-        t.light(road.at(s4 + x, 0, 9.5), (255, 170, 110), 18, 1.3)
+        if x == 6:
+            t.light(road.at(s4, 0, 8.5), (255, 170, 110), 24, 2.0)
 
 
 def collimators(t, road, at, width, wall_height=2.1):
@@ -705,9 +707,7 @@ def beam_dump(t, road, beam, dump, apart):
     for s in np.arange(3, p.length - 6, 4.0):       # red lamps, closer and closer together
         for x in (-1, 1):
             t.add(tk.box((0.15, 0.25, 1.6), (x * (half + 0.45), 2.4, 0), "lamp").tinted((1, 0.12, 0.05)).moved(p.matrix(s)))
-    for s in (6, 20, 33):
-        if s < p.length:
-            t.light(p.at(s, 0, 3.8), (255, 60, 30), 13, 0.9)
+    t.light(p.at(16, 0, 3.8), (255, 60, 30), 18, 1.2)
     # The block stands behind the surface that rescues
     end = dump.matrix(dump.length - 2.4)
     glow = [(0.0, (1.0, 0.95, 0.7)), (0.7, (1.0, 0.6, 0.15)), (1.5, (0.8, 0.16, 0.03)), (2.4, (0.12, 0.05, 0.04))]

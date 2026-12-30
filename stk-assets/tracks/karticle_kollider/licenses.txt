@@ -6,6 +6,11 @@ Copyright: 2026 Robson Christie
 License: CC-BY-SA 4.0
 Comment: Made with BlenderConversionScripts/generate_karticle_kollider.py
 
+Files: screenshot.jpg
+Copyright: 2026 Robson Christie
+License: CC-BY-SA 4.0
+Comment: Picture of the game
+
 Files: *_coldbox*, *_cow*, *_desk*, *_generator*, *_physicist*, *_quadrupole*, *_trap*, *_tug*
 Copyright: 2026 Robson Christie
 License: CC BY 4.0, unless the owner's plan at Meshy gives him all rights (to be stated by the owner)

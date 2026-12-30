@@ -13,6 +13,7 @@
   <material name="karticle_kollider_pulse.png" shader="additive" ignore="Y"/>
   <material name="karticle_kollider_flash.png" shader="additive" ignore="Y"/>
   <material name="karticle_kollider_concrete.png" ignore="Y" normal-map="karticle_kollider_concrete_n.png" gloss-map="karticle_kollider_concrete_g.png"/>
+  <material name="karticle_kollider_vault.png" ignore="Y" normal-map="karticle_kollider_vault_n.png" gloss-map="karticle_kollider_vault_g.png"/>
   <material name="karticle_kollider_road.png" ignore="Y" normal-map="karticle_kollider_road_n.png" gloss-map="karticle_kollider_road_g.png"/>
   <material name="karticle_kollider_grass.png" shader="solid" ignore="Y"/>
   <material name="karticle_kollider_crop.png" shader="solid" ignore="Y"/>
@@ -20,7 +21,6 @@
   <material name="karticle_kollider_water.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_water_g.png"/>
   <material name="karticle_kollider_house.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_house_g.png"/>
   <material name="karticle_kollider_glass.png" shader="alphablend" ignore="Y"/>
-  <material name="karticle_kollider_halo.png" shader="additive" ignore="Y"/>
   <material name="karticle_kollider_screens.png" shader="unlit" ignore="Y"/>
   <material name="karticle_kollider_web.png" shader="unlit" ignore="Y"/>
   <material name="karticle_kollider_c_road.png" high-adhesion="Y" backface-culling="N"/>

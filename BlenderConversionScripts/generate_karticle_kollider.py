@@ -242,6 +242,10 @@ def scenery(t, road, dump, apart, at):
     machine.build(t, road, dump, apart, at, WIDTH, vaults)
     for k, (name, _, before, _, _) in machine.DETECTORS.items():
         sign(t, f"sign{k}", f"{name} · POINT {k}", road.matrix(at[k] - before - 0.4, 0, 19.6), 12, 2.6)
+        # The same on both long sides of the hall, for the roads next to it
+        for side in (-1, 1):
+            m = machine.level(road).matrix(at[k], side * (machine.HALL + 0.95), 6.5) @ tk.turned(h=-90 * side)
+            t.add(tk.panel(20, 20 * 2.6 / 12, f"sign{k}").moved(m))
     for k in (3, 7):
         sign(t, f"sign{k}", f"COLLIMATOR · POINT {k}", road.matrix(at[k] - 24, 0, 6.6))
     sign(t, "sign4", "RF CAVITIES · POINT 4", road.matrix(at[4] - 26, 0, 8.6), 11, 2.2)
@@ -315,6 +319,7 @@ def main():
     t.end_cameras([(road.at(20, 12, 5), 1000)])
     t.license("*", "2026 Robson Christie", "CC-BY-SA 4.0",
               "Made with BlenderConversionScripts/generate_karticle_kollider.py")
+    t.license("screenshot.jpg", "2026 Robson Christie", "CC-BY-SA 4.0", "Picture of the game")
     t.license(", ".join(f"*_{x}*" for x in ("coldbox", "cow", "desk", "generator", "physicist", "quadrupole", "trap", "tug")),
               "2026 Robson Christie", "CC BY 4.0, unless the owner's plan at Meshy gives him all rights (to be stated by the owner)",
               "Created with Meshy AI (https://www.meshy.ai) from own descriptions, then reduced and placed by the script")

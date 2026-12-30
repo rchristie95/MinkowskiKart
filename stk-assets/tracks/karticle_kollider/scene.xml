@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <scene>
-  <sun xyz="110.00 150.00 -90.00" sun-diffuse="255 226 198" sun-specular="255 255 255" ambient="178 174 204" fog="false"/>
+  <sun xyz="110.00 150.00 -90.00" sun-diffuse="255 226 198" sun-specular="255 255 255" ambient="192 186 208" fog="false"/>
   <sky-box texture="karticle_kollider_sky_top.jpg karticle_kollider_sky_bottom.jpg karticle_kollider_sky_east.jpg karticle_kollider_sky_west.jpg karticle_kollider_sky_south.jpg karticle_kollider_sky_north.jpg"/>
   <camera far="1000"/>
   <track model="karticle_kollider_main.spm" x="0" y="0" z="0">
@@ -29,6 +29,11 @@
     <static-object model="karticle_kollider_v_warning_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="karticle_kollider_v_warning_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="karticle_kollider_v_warning_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_vault_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_vault_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_vault_160_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_vault_160_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_vault_160_4.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="karticle_kollider_v_grass_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="karticle_kollider_v_grass_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="karticle_kollider_v_grass_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -230,6 +235,7 @@
     <static-object model="karticle_kollider_v_sign5_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="karticle_kollider_v_sign8_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="karticle_kollider_v_sign1_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="karticle_kollider_v_sign1_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="karticle_kollider_v_sign3_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="karticle_kollider_v_sign7_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="karticle_kollider_v_sign4_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -302,26 +308,26 @@
     <static-object model="karticle_kollider_physicist.spm" xyz="-95.250 4.000 -206.907" hpr="0.00 330.00 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="-84.595 3.508 -78.519" hpr="0.00 -171.85 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="-110.706 6.689 -93.373" hpr="0.00 101.17 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="karticle_kollider_physicist.spm" xyz="-103.262 4.200 -48.193" hpr="0.00 -163.20 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="4.798 8.471 113.974" hpr="0.00 -40.70 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="10.480 10.938 143.487" hpr="0.00 -129.02 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="karticle_kollider_physicist.spm" xyz="39.299 8.360 107.310" hpr="0.00 -28.04 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="77.384 4.096 -83.662" hpr="0.00 95.26 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="93.836 6.574 -108.821" hpr="0.00 6.94 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="karticle_kollider_physicist.spm" xyz="49.303 3.965 -102.615" hpr="0.00 106.41 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="15.285 4.377 -113.224" hpr="0.00 136.35 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="10.931 5.795 -143.103" hpr="0.00 48.85 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="karticle_kollider_physicist.spm" xyz="-12.295 6.768 -113.509" hpr="0.00 133.86 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="-31.429 20.668 -233.752" hpr="0.00 110.68 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="-79.343 13.478 -180.717" hpr="0.00 134.86 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="-66.776 6.609 -89.746" hpr="0.00 135.00 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="karticle_kollider_physicist.spm" xyz="-130.366 4.454 46.128" hpr="0.00 151.71 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="karticle_kollider_physicist.spm" xyz="-53.383 7.790 127.331" hpr="0.00 -159.91 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="karticle_kollider_physicist.spm" xyz="130.217 2.145 -46.512" hpr="0.00 -27.85 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-131.226 4.531 46.383" hpr="0.00 151.71 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="-51.658 7.845 128.773" hpr="0.00 -158.87 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_physicist.spm" xyz="131.074 2.222 -46.776" hpr="0.00 -27.85 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="20.023 19.530 -250.000" hpr="0.00 45.00 0.00" scale="1.000 1.000 1.000"/>
     <static-object model="karticle_kollider_physicist.spm" xyz="79.977 19.530 -250.000" hpr="0.00 45.00 0.00" scale="1.000 1.000 1.000"/>
-    <static-object model="karticle_kollider_tug.spm" xyz="-129.005 4.623 49.089" hpr="-174.92 -17.98 174.68" scale="1.000 1.000 1.000"/>
-    <static-object model="karticle_kollider_tug.spm" xyz="128.842 2.097 -49.473" hpr="0.86 18.58 5.39" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_tug.spm" xyz="-37.033 7.452 132.829" hpr="-164.61 -72.57 161.74" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_tug.spm" xyz="107.026 1.300 -87.507" hpr="3.46 40.19 7.16" scale="1.000 1.000 1.000"/>
+    <static-object model="karticle_kollider_pulse_move75.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move76.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move77.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move78.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
     <static-object model="karticle_kollider_pulse_move79.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
     <static-object model="karticle_kollider_pulse_move80.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
     <static-object model="karticle_kollider_pulse_move81.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
@@ -329,21 +335,17 @@
     <static-object model="karticle_kollider_pulse_move83.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
     <static-object model="karticle_kollider_pulse_move84.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
     <static-object model="karticle_kollider_pulse_move85.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move86.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move87.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move88.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move89.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_flash_move90.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
-    <static-object model="karticle_kollider_flash_move91.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
-    <static-object model="karticle_kollider_flash_move92.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
-    <static-object model="karticle_kollider_flash_move93.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
+    <static-object model="karticle_kollider_flash_move86.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
+    <static-object model="karticle_kollider_flash_move87.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
+    <static-object model="karticle_kollider_flash_move88.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
+    <static-object model="karticle_kollider_flash_move89.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_flash.png" dx="0.0000" dy="0.2381"/></static-object>
+    <static-object model="karticle_kollider_pulse_move90.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move91.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move92.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
+    <static-object model="karticle_kollider_pulse_move93.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
     <static-object model="karticle_kollider_pulse_move94.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
     <static-object model="karticle_kollider_pulse_move95.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
     <static-object model="karticle_kollider_pulse_move96.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move97.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move98.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move99.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
-    <static-object model="karticle_kollider_pulse_move100.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="karticle_kollider_pulse.png" dx="0.0000" dy="0.7143"/></static-object>
   </track>
   <checks>
     <check-lap kind="lap" same-group="0" other-ids="1"/>
@@ -397,18 +399,13 @@
   <banana x="-114.970" y="5.880" z="67.009" surface-normal="0.048 0.993 -0.110" drop="true"/>
   <banana x="126.157" y="5.982" z="29.837" surface-normal="0.006 0.999 -0.047" drop="true"/>
   <banana x="70.817" y="10.046" z="-165.851" surface-normal="-0.103 0.995 -0.000" drop="true"/>
-  <light xyz="-126.390 5.185 -37.917" id="light_1" distance="17.0" energy="1.20" color="218 229 237"/>
-  <light xyz="-131.239 6.348 -14.082" id="light_2" distance="17.0" energy="1.20" color="218 229 237"/>
-  <light xyz="-118.027 9.295 58.982" id="light_3" distance="17.0" energy="1.20" color="218 229 237"/>
-  <light xyz="-105.300 10.933 79.833" id="light_4" distance="17.0" energy="1.20" color="218 229 237"/>
-  <light xyz="-38.980 11.371 125.631" id="light_5" distance="17.0" energy="1.20" color="218 229 237"/>
-  <light xyz="-15.084 10.263 130.962" id="light_6" distance="17.0" energy="1.20" color="218 229 237"/>
-  <light xyz="59.627 9.735 118.020" id="light_7" distance="17.0" energy="1.20" color="218 229 237"/>
-  <light xyz="80.461 10.537 105.068" id="light_8" distance="17.0" energy="1.20" color="218 229 237"/>
-  <light xyz="118.379 5.705 -58.111" id="light_9" distance="17.0" energy="1.20" color="218 229 237"/>
-  <light xyz="105.819 5.197 -79.030" id="light_10" distance="17.0" energy="1.20" color="218 229 237"/>
-  <light xyz="40.541 4.600 -125.427" id="light_11" distance="17.0" energy="1.20" color="218 229 237"/>
-  <object id="karticle_kollider_train_11" type="animation" model="karticle_kollider_train.spm" xyz="54.910 13.092 115.340" hpr="0.00 114.02 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+  <light xyz="-129.664 5.788 -25.141" id="light_1" distance="24.0" energy="1.90" color="218 229 237"/>
+  <light xyz="-111.163 10.307 71.496" id="light_2" distance="24.0" energy="1.90" color="218 229 237"/>
+  <light xyz="-25.141 10.799 129.379" id="light_3" distance="24.0" energy="1.90" color="218 229 237"/>
+  <light xyz="72.115 10.308 111.039" id="light_4" distance="24.0" energy="1.90" color="218 229 237"/>
+  <light xyz="110.521 5.371 -72.372" id="light_5" distance="24.0" energy="1.90" color="218 229 237"/>
+  <light xyz="35.700 4.600 -126.977" id="light_6" distance="24.0" energy="1.90" color="218 229 237"/>
+  <object id="karticle_kollider_train_6" type="animation" model="karticle_kollider_train.spm" xyz="54.910 13.092 115.340" hpr="0.00 114.02 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
     <curve channel="LocX" interpolation="linear" extend="cyclic">
       <p c="1.000 54.910"/>
       <p c="26.759 57.661"/>
@@ -518,62 +515,38 @@
       <p c="667.696 114.017"/>
     </curve>
   </object>
-  <light xyz="-55.350 10.388 -53.725" id="light_12" distance="17.0" energy="1.20" color="255 211 199"/>
-  <light xyz="-37.023 9.516 -36.829" id="light_13" distance="17.0" energy="1.20" color="255 211 199"/>
-  <light xyz="-12.130 8.455 -36.218" id="light_14" distance="17.0" energy="1.20" color="255 211 199"/>
-  <light xyz="6.975 7.328 -52.149" id="light_15" distance="17.0" energy="1.20" color="255 211 199"/>
-  <light xyz="10.858 6.259 -76.696" id="light_16" distance="17.0" energy="1.20" color="255 211 199"/>
-  <light xyz="-97.206 17.164 -189.427" id="light_17" distance="17.0" energy="1.20" color="255 238 197"/>
-  <light xyz="-115.724 16.115 -206.214" id="light_18" distance="17.0" energy="1.20" color="255 238 197"/>
-  <light xyz="-113.048 14.714 -231.022" id="light_19" distance="17.0" energy="1.20" color="255 238 197"/>
-  <light xyz="-91.486 13.245 -243.468" id="light_20" distance="17.0" energy="1.20" color="255 238 197"/>
-  <light xyz="-68.740 11.991 -233.463" id="light_21" distance="17.0" energy="1.20" color="255 238 197"/>
-  <light xyz="33.011 30.600 -240.000" id="light_22" distance="16.0" energy="0.35" color="190 215 255"/>
-  <light xyz="97.000 14.800 -195.000" id="light_23" distance="30.0" energy="1.80" color="255 190 170"/>
-  <light xyz="115.000 16.800 -213.000" id="light_24" distance="30.0" energy="1.80" color="255 190 170"/>
-  <light xyz="-20.000 22.000 -260.000" id="light_25" distance="32.0" energy="1.80" color="150 185 255"/>
-  <light xyz="-20.000 12.000 -260.000" id="light_26" distance="20.0" energy="1.00" color="90 255 150"/>
-  <light xyz="-90.000 13.000 -216.000" id="light_27" distance="26.0" energy="1.70" color="225 150 255"/>
-  <light xyz="-90.000 23.000 -216.000" id="light_28" distance="30.0" energy="1.00" color="255 220 150"/>
-  <light xyz="-23.000 12.000 -70.000" id="light_29" distance="34.0" energy="1.60" color="110 190 255"/>
-  <object id="karticle_kollider_proton_139" type="animation" model="karticle_kollider_proton.spm" xyz="-41.000 34.000 42.000" hpr="0.00 0.00 0.00" scale="1.900 1.900 1.900" interaction="ghost" skeletal-animation="false" fps="25">
+  <light xyz="-48.480 10.019 -44.345" id="light_7" distance="24.0" energy="1.90" color="255 211 199"/>
+  <light xyz="-11.134 8.408 -36.598" id="light_8" distance="24.0" energy="1.90" color="255 211 199"/>
+  <light xyz="11.486 6.645 -67.239" id="light_9" distance="24.0" energy="1.90" color="255 211 199"/>
+  <light xyz="-108.998 16.671 -196.106" id="light_10" distance="24.0" energy="1.90" color="255 238 197"/>
+  <light xyz="-108.901 14.341 -235.990" id="light_11" distance="24.0" energy="1.90" color="255 238 197"/>
+  <light xyz="-69.189 12.019 -233.971" id="light_12" distance="24.0" energy="1.90" color="255 238 197"/>
+  <light xyz="33.011 30.600 -240.000" id="light_13" distance="16.0" energy="0.35" color="190 215 255"/>
+  <light xyz="97.000 15.800 -195.000" id="light_14" distance="26.0" energy="2.20" color="255 190 170"/>
+  <light xyz="-20.000 21.000 -260.000" id="light_15" distance="27.0" energy="1.90" color="150 200 255"/>
+  <light xyz="-90.000 13.000 -216.000" id="light_16" distance="25.0" energy="1.90" color="230 170 255"/>
+  <light xyz="-23.000 12.000 -70.000" id="light_17" distance="28.0" energy="1.60" color="110 190 255"/>
+  <object id="karticle_kollider_proton_127" type="animation" model="karticle_kollider_proton.spm" xyz="-41.000 34.000 42.000" hpr="0.00 0.00 0.00" scale="1.900 1.900 1.900" interaction="ghost" skeletal-animation="false" fps="25">
     <curve channel="RotY" interpolation="linear" extend="cyclic">
       <p c="1.000 0.000"/>
       <p c="601.000 360.000"/>
     </curve>
   </object>
-  <light xyz="-41.000 14.000 42.000" id="light_30" distance="40.0" energy="1.60" color="200 215 255"/>
-  <light xyz="-37.000 36.000 20.000" id="light_31" distance="45.0" energy="2.00" color="255 230 200"/>
-  <light xyz="-18.000 8.000 -148.000" id="light_32" distance="24.0" energy="1.40" color="150 215 255"/>
-  <particle-emitter kind="karticle_kollider_steam.xml" id="particles_148" xyz="22.000 21.000 -205.000" h="0.0" clip_distance="260" auto_emit="true"/>
-  <particle-emitter kind="karticle_kollider_steam.xml" id="particles_149" xyz="56.000 21.000 -203.000" h="0.0" clip_distance="260" auto_emit="true"/>
-  <light xyz="-96.844 9.000 -88.022" id="light_33" distance="28.0" energy="2.00" color="255 184 172"/>
-  <light xyz="-102.363 9.000 -79.597" id="light_34" distance="28.0" energy="2.00" color="255 184 172"/>
-  <light xyz="-107.574 9.000 -70.975" id="light_35" distance="28.0" energy="2.00" color="255 184 172"/>
-  <light xyz="-112.801 9.006 -62.384" id="light_36" distance="28.0" energy="2.00" color="255 184 172"/>
-  <light xyz="-117.694 9.077 -53.703" id="light_37" distance="28.0" energy="2.00" color="255 184 172"/>
-  <light xyz="5.271 13.595 129.389" id="light_38" distance="28.0" energy="2.00" color="255 235 216"/>
-  <light xyz="15.534 13.211 128.199" id="light_39" distance="28.0" energy="2.00" color="255 235 216"/>
-  <light xyz="25.635 13.051 126.354" id="light_40" distance="28.0" energy="2.00" color="255 235 216"/>
-  <light xyz="35.672 13.163 124.218" id="light_41" distance="28.0" energy="2.00" color="255 235 216"/>
-  <light xyz="45.635 13.503 121.456" id="light_42" distance="28.0" energy="2.00" color="255 235 216"/>
-  <light xyz="87.796 9.161 -95.028" id="light_43" distance="28.0" energy="2.00" color="210 223 255"/>
-  <light xyz="79.866 9.053 -101.150" id="light_44" distance="28.0" energy="2.00" color="210 223 255"/>
-  <light xyz="71.624 9.007 -106.854" id="light_45" distance="28.0" energy="2.00" color="210 223 255"/>
-  <light xyz="63.186 9.000 -112.329" id="light_46" distance="28.0" energy="2.00" color="210 223 255"/>
-  <light xyz="54.433 9.000 -117.311" id="light_47" distance="28.0" energy="2.00" color="210 223 255"/>
-  <light xyz="17.472 9.000 -128.480" id="light_48" distance="28.0" energy="2.00" color="255 223 191"/>
-  <light xyz="9.509 9.000 -128.162" id="light_49" distance="28.0" energy="2.00" color="255 223 191"/>
-  <light xyz="1.540 9.000 -127.869" id="light_50" distance="28.0" energy="2.00" color="255 223 191"/>
-  <light xyz="-6.436 9.000 -127.852" id="light_51" distance="28.0" energy="2.00" color="255 223 191"/>
-  <light xyz="-14.411 9.000 -127.946" id="light_52" distance="28.0" energy="2.00" color="255 223 191"/>
-  <light xyz="-85.543 16.455 95.929" id="light_53" distance="18.0" energy="1.30" color="255 170 110"/>
-  <light xyz="-75.965 16.477 103.047" id="light_54" distance="18.0" energy="1.30" color="255 170 110"/>
-  <light xyz="-65.867 16.483 109.481" id="light_55" distance="18.0" energy="1.30" color="255 170 110"/>
-  <light xyz="-55.475 16.469 115.410" id="light_56" distance="18.0" energy="1.30" color="255 170 110"/>
-  <light xyz="137.732 8.451 46.552" id="light_57" distance="13.0" energy="0.90" color="255 60 30"/>
-  <light xyz="148.232 5.363 37.959" id="light_58" distance="13.0" energy="0.90" color="255 60 30"/>
-  <light xyz="149.461 3.735 36.953" id="light_59" distance="14.0" energy="1.20" color="255 140 50"/>
+  <light xyz="-37.000 36.000 20.000" id="light_18" distance="34.0" energy="2.00" color="255 230 200"/>
+  <light xyz="-18.000 8.000 -148.000" id="light_19" distance="24.0" energy="1.40" color="150 215 255"/>
+  <particle-emitter kind="karticle_kollider_steam.xml" id="particles_135" xyz="22.000 21.000 -205.000" h="0.0" clip_distance="260" auto_emit="true"/>
+  <particle-emitter kind="karticle_kollider_steam.xml" id="particles_136" xyz="56.000 21.000 -203.000" h="0.0" clip_distance="260" auto_emit="true"/>
+  <light xyz="-101.108 8.000 -81.642" id="light_20" distance="27.0" energy="3.00" color="255 184 172"/>
+  <light xyz="-114.023 8.013 -60.334" id="light_21" distance="27.0" energy="3.00" color="255 184 172"/>
+  <light xyz="13.075 12.285 128.568" id="light_22" distance="27.0" energy="3.00" color="255 235 216"/>
+  <light xyz="38.083 12.226 123.631" id="light_23" distance="27.0" energy="3.00" color="255 235 216"/>
+  <light xyz="81.799 8.073 -99.738" id="light_24" distance="27.0" energy="3.00" color="210 223 255"/>
+  <light xyz="61.137 8.000 -113.575" id="light_25" distance="27.0" energy="3.00" color="210 223 255"/>
+  <light xyz="11.403 8.000 -128.300" id="light_26" distance="27.0" energy="3.00" color="255 223 191"/>
+  <light xyz="-8.335 8.000 -127.856" id="light_27" distance="27.0" energy="3.00" color="255 223 191"/>
+  <light xyz="-70.988 15.484 106.370" id="light_28" distance="24.0" energy="2.00" color="255 170 110"/>
+  <light xyz="145.348 6.104 40.319" id="light_29" distance="18.0" energy="1.20" color="255 60 30"/>
+  <light xyz="149.461 3.735 36.953" id="light_30" distance="14.0" energy="1.20" color="255 140 50"/>
   <end-cameras>
     <camera type="static_follow_kart" xyz="30.016 24.500 -228.000" distance="1000.0"/>
   </end-cameras>
