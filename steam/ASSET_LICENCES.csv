@@ -2166,9 +2166,9 @@ stk-assets/models/bubblegum_shield.spm,Copyright 2013 johannesr1 Copyright 2013 
 stk-assets/models/bubblegum_shield_nolok.png,Copyright 2013 Marianne Gagnon,CC-BY-SA 3.0,upstream SuperTuxKart (identical to SVN stk-assets); first in SVN r15466 2014-07-15 by hikerstk,ok
 stk-assets/models/bubblegum_shield_nolok.spm,Copyright 2013 Marianne Gagnon,CC-BY-SA 3.0,upstream SuperTuxKart (identical to SVN stk-assets); first in SVN r17098 2017-08-21 by benaustk,ok
 stk-assets/models/cake.png,Copyright 2008-2010 MiniBjorn,CC-BY-SA 3.0,upstream SuperTuxKart (identical to SVN stk-assets); first in SVN r3247 2009-03-13 by hikerstk,ok
-stk-assets/models/calabi-yau-low.spm,unknown; supplied by Robson Christie as calabi_yau_textured.zip,to be stated by the owner,"calabi_yau_textured.zip, texture phase_texture.png",owner must state the licence
-stk-assets/models/calabi-yau.png,unknown; supplied by Robson Christie as calabi_yau_textured.zip,to be stated by the owner,"calabi_yau_textured.zip, texture phase_texture.png",owner must state the licence
-stk-assets/models/calabi-yau.spm,unknown; supplied by Robson Christie as calabi_yau_textured.zip,to be stated by the owner,"calabi_yau_textured.zip, texture phase_texture.png",owner must state the licence
+stk-assets/models/calabi-yau-low.spm,Copyright 2026 Robson Christie,to be stated by the owner,Computed by BlenderConversionScripts/generate_calabi_yau.py,owner must state the licence
+stk-assets/models/calabi-yau.png,Copyright 2026 Robson Christie,to be stated by the owner,Computed by BlenderConversionScripts/generate_calabi_yau.py,owner must state the licence
+stk-assets/models/calabi-yau.spm,Copyright 2026 Robson Christie,to be stated by the owner,Computed by BlenderConversionScripts/generate_calabi_yau.py,owner must state the licence
 stk-assets/models/chest.jpg,Copyright 2008-2010 MiniBjorn,CC-BY-SA 3.0,upstream SuperTuxKart (identical to SVN stk-assets); first in SVN r15466 2014-07-15 by hikerstk,ok
 stk-assets/models/chest.spm,Copyright 2008-2010 MiniBjorn,CC-BY-SA 3.0,upstream SuperTuxKart (identical to SVN stk-assets); first in SVN r17098 2017-08-21 by benaustk,ok
 stk-assets/models/christmas_hat.png,"Copyright 2011, 2012 Lionel Fuentes",CC-BY-SA 3.0,upstream SuperTuxKart (identical to SVN stk-assets); first in SVN r15466 2014-07-15 by hikerstk,ok

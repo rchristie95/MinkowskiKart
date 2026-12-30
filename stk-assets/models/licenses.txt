@@ -254,9 +254,9 @@ Files:
  calabi-yau.spm
  calabi-yau-low.spm
  calabi-yau.png
-Copyright: unknown; supplied by Robson Christie as calabi_yau_textured.zip
+Copyright: 2026 Robson Christie
 License: to be stated by the owner
-Comment: Picture of a Calabi-Yau manifold, coloured by phase. It replaced a model made with Meshy AI.
+Comment: Computed by BlenderConversionScripts/generate_calabi_yau.py, which Claude, an AI model, wrote. The surface z1^5 + z2^5 = 1, put into three dimensions like in A. J. Hanson, "A construction for computer visualization of certain complex curves", Notices of the AMS 41 (1994), coloured by phase.
 
 Files:
  mk_ring.spm
