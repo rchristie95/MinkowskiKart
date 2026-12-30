@@ -4,6 +4,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 
 ## Unreleased
 
+- New track Double Slit: tiny karts race over the optical table of a dark laboratory, along a green laser beam, through a lens and through one of two slits in a wall of brass. At the same moment your antikart comes out of the other slit. It drives forwards as your mirror image and knocks out the first kart that it hits, unless a warp bubble protects it. On the floor behind the slits is the interference pattern of the two: the bright stripes have boosters, the dark ones are slow.
 - New key **C** (Options > Controls: "Change Camera") that switches between three cameras while driving: cockpit, standard and drone chase. The camera is remembered, and can also be chosen in Options > Display.
 - New view from the cockpit, through the eyes of the driver. It leans and skids with the kart.
 - The standard camera is fixed to the kart like on a stick, 2 m behind and 1 m above it. It turns with the kart at once. Before, it followed the steering with a delay of about a tenth of a second.

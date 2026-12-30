@@ -1,155 +1,171 @@
 <?xml version="1.0"?>
 <scene>
-  <sun xyz="-20.00 160.00 -70.00" sun-diffuse="235 230 220" sun-specular="255 255 255" ambient="125 128 138" fog="false"/>
+  <sun xyz="45.00 160.00 -70.00" sun-diffuse="255 250 240" sun-specular="255 255 255" ambient="140 150 170" fog="false"/>
   <sky-box texture="double_slit_sky_top.jpg double_slit_sky_bottom.jpg double_slit_sky_east.jpg double_slit_sky_west.jpg double_slit_sky_south.jpg double_slit_sky_north.jpg"/>
   <camera far="1000"/>
   <track model="double_slit_main.spm" x="0" y="0" z="0">
-    <static-object model="double_slit_v_road_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_road_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_48.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_49.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_50.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_51.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_52.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_53.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_54.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_55.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_56.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_57.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_58.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_59.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_60.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_61.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_62.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_63.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_64.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_65.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_66.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_67.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_68.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_69.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_70.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_71.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_72.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_73.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_dark_100_74.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_concrete_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_fringes_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_fringes_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_fringes_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_fringes_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_floor_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_floor_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_floor_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_brass_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_brass_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_chequer_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_chequer_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="double_slit_v_arrows_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_road_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_road_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_road_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_road_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_road_220_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_road_220_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_road_220_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_road_220_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_plain_220_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_led_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_led_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_led_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_led_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_led_220_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_led_220_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_led_220_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_led_220_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_led_220_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_led_220_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_fringes_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_fringes_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_floor_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_table_220_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_chevron_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_chevron_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_chevron_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_chevron_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_chevron_220_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_brass_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_brass_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_brass_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_brass_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_brass_220_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_brass_220_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_brass_220_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_laser_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_eye_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_beam_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_beam_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_beam_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_beam_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_beam_220_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_beam_220_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_beam_220_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_spot_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_spot_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_spot_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_spot_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_lens_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_lens_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_sheet_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_sheet_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_sheet_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_which_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_both_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_size_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_hazard_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_pattern_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_wave_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_prism_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_prism_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_prism_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_prism_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_carpet_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_spectrum_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_chequer_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_name_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_scope_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_bulb_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_mug_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_mug_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_mug_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_mug_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_coffee_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_coffee_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_steam_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_steam_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_cardboard_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_cardboard_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_cardboard_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_cardboard_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_cat_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_cat_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_paper_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_paper_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_paper_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_book0_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_book0_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_book0_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_book0_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_book1_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_book1_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_book2_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_book2_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_notebook_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_notebook_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_ruler_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_ruler_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_filter_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_filter_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_filter_220_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_filter_220_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_stain_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_stain_220_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_note1_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_note2_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_note3_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="double_slit_v_s_note4_220_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="double_slit_c_road_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="double_slit_c_wall_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="double_slit_c_fringe_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="double_slit_c_abyss_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="double_slit_zippers.spm" xyz="0 0 0" hpr="0 0 0" interaction="ghost-texture"/>
+    <static-object model="double_slit_mirror.spm" xyz="232.000 -1.100 -100.000" hpr="0.00 -45.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="double_slit_mirror.spm" xyz="232.000 -1.100 90.000" hpr="0.00 -135.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="double_slit_photons_move2.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="double_slit_photons.png" dx="0.0000" dy="0.0200"/></static-object>
+    <static-object model="double_slit_duck.spm" xyz="150.000 -1.500 -152.000" hpr="0.00 -58.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="double_slit_microscope.spm" xyz="12.000 -1.500 -8.000" hpr="0.00 128.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="double_slit_goggles.spm" xyz="292.000 -1.500 -166.000" hpr="0.00 -62.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="double_slit_lamp.spm" xyz="-282.000 -1.500 -236.000" hpr="0.00 40.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="double_slit_detector.spm" xyz="-176.000 -1.500 128.000" hpr="0.00 100.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="double_slit_oscilloscope.spm" xyz="-296.000 -1.500 66.000" hpr="0.00 92.00 0.00" scale="1.000 1.000 1.000"/>
   </track>
   <checks>
     <check-lap kind="lap" same-group="0" other-ids="1 5 6"/>
@@ -186,4 +202,20 @@
   <small-nitro x="-172.475" y="1.401" z="-35.970" surface-normal="0.032 0.999 -0.008" drop="true"/>
   <banana x="-112.665" y="0.300" z="-32.919" surface-normal="0.000 1.000 -0.000" drop="true"/>
   <small-nitro x="-48.161" y="0.300" z="-76.404" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <light xyz="51.000 14.000 66.000" id="light_1" distance="26.0" energy="0.90" color="51 204 255"/>
+  <light xyz="35.000 14.000 66.000" id="light_2" distance="30.0" energy="0.90" color="76 255 114"/>
+  <light xyz="51.000 14.000 114.000" id="light_3" distance="26.0" energy="0.90" color="255 127 30"/>
+  <light xyz="35.000 14.000 114.000" id="light_4" distance="30.0" energy="0.90" color="76 255 114"/>
+  <light xyz="12.000 15.000 76.000" id="light_5" distance="38.0" energy="0.60" color="76 255 114"/>
+  <light xyz="12.000 15.000 104.000" id="light_6" distance="38.0" energy="0.60" color="76 255 114"/>
+  <light xyz="-30.000 15.000 76.000" id="light_7" distance="38.0" energy="0.60" color="76 255 114"/>
+  <light xyz="-30.000 15.000 104.000" id="light_8" distance="38.0" energy="0.60" color="76 255 114"/>
+  <light xyz="-113.000 20.000 90.000" id="light_9" distance="45.0" energy="0.80" color="76 255 114"/>
+  <light xyz="-139.000 15.000 90.000" id="light_10" distance="30.0" energy="0.80" color="200 255 215"/>
+  <light xyz="-158.800 6.000 -30.200" id="light_11" distance="26.0" energy="0.70" color="46 102 255"/>
+  <light xyz="-149.500 6.000 -32.000" id="light_12" distance="26.0" energy="0.70" color="38 255 63"/>
+  <light xyz="-140.200 6.000 -33.800" id="light_13" distance="26.0" energy="0.70" color="255 147 15"/>
+  <light xyz="62.010 5.000 -95.042" id="light_14" distance="22.0" energy="0.70" color="200 235 255"/>
+  <light xyz="61.990 5.000 -105.042" id="light_15" distance="22.0" energy="0.70" color="200 235 255"/>
+  <light xyz="-215.000 45.000 -150.000" id="light_16" distance="90.0" energy="1.00" color="255 190 110"/>
 </scene>

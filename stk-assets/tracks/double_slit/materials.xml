@@ -1,17 +1,61 @@
 <?xml version="1.0"?>
 <materials>
+  <material name="double_slit_table.png" ignore="Y" normal-map="double_slit_table_n.png" gloss-map="double_slit_table_g.png"/>
   <material name="double_slit_road.png" shader="solid" ignore="Y" gloss-map="double_slit_road_g.png"/>
-  <material name="double_slit_floor.png" shader="solid" ignore="Y" gloss-map="double_slit_floor_g.png"/>
-  <material name="double_slit_concrete.png" shader="solid" ignore="Y"/>
-  <material name="double_slit_dark.png" shader="solid" ignore="Y"/>
   <material name="double_slit_brass.png" shader="solid" ignore="Y" gloss-map="double_slit_brass_g.png"/>
-  <material name="double_slit_chequer.png" shader="solid" ignore="Y"/>
-  <material name="double_slit_arrows.png" shader="solid" ignore="Y"/>
-  <material name="double_slit_fringes.png" shader="solid" ignore="Y"/>
+  <material name="double_slit_led.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_hazard.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_beam.png" shader="additive" ignore="Y" backface-culling="N" clampU="Y" clampV="Y"/>
+  <material name="double_slit_sheet.png" shader="additive" ignore="Y" backface-culling="N" clampU="Y" clampV="Y"/>
+  <material name="double_slit_spot.png" shader="additive" ignore="Y" clampU="Y" clampV="Y"/>
+  <material name="double_slit_lens.png" shader="alphablend" ignore="Y" backface-culling="N" clampU="Y" clampV="Y"/>
+  <material name="double_slit_prism.png" shader="alphablend" ignore="Y" backface-culling="N"/>
+  <material name="double_slit_chevron.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_chequer.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_fringes.png" shader="solid" ignore="Y" gloss-map="double_slit_fringes_g.png"/>
+  <material name="double_slit_floor.png" shader="solid" ignore="Y" gloss-map="double_slit_floor_g.png"/>
   <material name="double_slit_c_road.png" high-adhesion="Y" backface-culling="N"/>
   <material name="double_slit_c_fringe.png" high-adhesion="Y" backface-culling="N" max-speed="0.85" slowdown-time="0.6"/>
   <material name="double_slit_c_wall.png" high-adhesion="Y" backface-culling="N"/>
   <material name="double_slit_c_abyss.png" high-adhesion="Y" backface-culling="N" reset="Y"/>
+  <material name="double_slit_s_laser.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_s_eye.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_mirror.png" shader="solid" ignore="Y" gloss-map="double_slit_mirror_g.png"/>
+  <material name="double_slit_s_which.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_s_both.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_s_size.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_pattern.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_photons.png" shader="additive" ignore="Y"/>
+  <material name="double_slit_s_wave.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_carpet.png" shader="additive" ignore="Y"/>
+  <material name="double_slit_spectrum.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_s_name.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_duck.png" shader="solid" ignore="Y" gloss-map="double_slit_duck_g.png"/>
+  <material name="double_slit_microscope.png" shader="solid" ignore="Y" gloss-map="double_slit_microscope_g.png"/>
+  <material name="double_slit_goggles.png" shader="solid" ignore="Y" gloss-map="double_slit_goggles_g.png"/>
+  <material name="double_slit_lamp.png" shader="solid" ignore="Y" gloss-map="double_slit_lamp_g.png"/>
+  <material name="double_slit_detector.png" shader="solid" ignore="Y" gloss-map="double_slit_detector_g.png"/>
+  <material name="double_slit_oscilloscope.png" shader="solid" ignore="Y" gloss-map="double_slit_oscilloscope_g.png"/>
+  <material name="double_slit_scope.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_bulb.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_mug.png" shader="solid" ignore="Y" gloss-map="double_slit_mug_g.png"/>
+  <material name="double_slit_coffee.png" shader="solid" ignore="Y" gloss-map="double_slit_coffee_g.png"/>
+  <material name="double_slit_steam.png" shader="additive" ignore="Y" backface-culling="N" clampU="Y" clampV="Y"/>
+  <material name="double_slit_cardboard.png" shader="solid" ignore="Y"/>
+  <material name="double_slit_cat.png" shader="solid" ignore="Y" gloss-map="double_slit_cat_g.png"/>
+  <material name="double_slit_paper.png" shader="solid" ignore="Y"/>
+  <material name="double_slit_s_book0.png" shader="solid" ignore="Y"/>
+  <material name="double_slit_s_book1.png" shader="solid" ignore="Y"/>
+  <material name="double_slit_s_book2.png" shader="solid" ignore="Y"/>
+  <material name="double_slit_notebook.png" shader="solid" ignore="Y" gloss-map="double_slit_notebook_g.png"/>
+  <material name="double_slit_ruler.png" shader="solid" ignore="Y" gloss-map="double_slit_ruler_g.png"/>
+  <material name="double_slit_filter.png" shader="alphablend" ignore="Y" backface-culling="N"/>
+  <material name="double_slit_stain.png" shader="alphablend" ignore="Y"/>
+  <material name="double_slit_s_note1.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_s_note2.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_s_note3.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_s_note4.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_plain.png" shader="solid" ignore="Y" gloss-map="double_slit_plain_g.png"/>
   <material name="double_slit_zipper.png" shader="alphablend" backface-culling="N">
     <zipper duration="2.5" max-speed-increase="12.0" fade-out-time="2.0" speed-gain="5.0" min-speed="0.0"/>
   </material>

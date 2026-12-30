@@ -16,10 +16,12 @@ drives through one slit has a mirror image at z' = 2 * AXIS - z behind the other
 from __future__ import annotations
 
 import math
+import sys
 
 import numpy as np
 
 import trackkit as tk
+from double_slit_scenery import MESHY, Scenery
 
 WIDTH = 11.0            # of the road
 HEIGHT = 7.0            # of the fork and the hall above the start
@@ -174,38 +176,37 @@ def drive_line(t, lap):
 # --------------------------------------------------------------------------- #
 # Roads and walls
 # --------------------------------------------------------------------------- #
-def materials(t):
-    u, v = tk.grid(256)
-    n = tk.noise(256, 8)
-    asphalt = tk.blend((.33, .34, .37), (.45, .46, .5), n)
-    asphalt[(np.abs(u - .5) < .008) & (v % .5 < .25)] = (.85, .85, .8)
-    asphalt[np.abs(np.abs(u - .5) - .47) < .01] = (.85, .85, .8)
-    t.material("road", asphalt, smooth=.3)
-    t.material("floor", tk.blend((.33, .34, .37), (.45, .46, .5), n), smooth=.3)
-    t.material("concrete", tk.blend((.62, .63, .66), (.75, .76, .79), tk.noise(128, 4)))
-    t.material("dark", tk.blend((.2, .21, .24), (.27, .28, .31), tk.noise(128, 4)))
-    t.material("brass", tk.blend((.6, .48, .26), (.74, .6, .34), tk.noise(128, 4)), smooth=.5)
-    t.material("chequer", np.where(((u * 8).astype(int) + (v * 2).astype(int))[..., None] % 2,
-                                   (.95, .95, .95), (.08, .08, .08)))
-    arrow = (v + 2 * np.abs(u - .5)) * 1.5 % 1 < .5
-    t.material("arrows", tk.blend((.12, .12, .14), (1., .78, .2), arrow))
-    t.material("fringes", floor_picture())
+def materials(t, scenery):
+    scenery.materials()
+    for name, x0, x1 in (("fringes", NARROW, WALL), ("floor", MERGE, NARROW)):
+        picture, bright = floor_picture(x0, x1)
+        t.material(name, picture, smooth=.3, glow=.3 * bright)
     t.surface("road")
     t.surface("fringe", max_speed=0.85, slowdown_time=0.6)
     t.surface("wall")
     t.surface("abyss", reset="Y")
 
 
-def floor_picture(size=1024):
-    """The hall from above: driving direction up, so x falls from bottom to top."""
-    u, v = tk.grid(size)
-    x, z = NARROW + (WALL - NARROW) * v, AXIS + HALL * (2 * u - 1)
+def floor_picture(x0, x1, size=1024):
+    """A part of the hall from above: driving direction up, so x falls from bottom to
+    top. Also returns how bright it is."""
+    u, v = tk.grid(size, round(size * min(1, (x1 - x0) / 100)))
+    x, z = x0 + (x1 - x0) * v, AXIS + HALL * (2 * u - 1)
     near = tk.smoothstep((WALL - 8 - x) / 40)         # they begin behind the wall
-    grey = tk.blend((.27, .28, .31), (.33, .34, .37), tk.noise(size, 32, 3))
-    return tk.blend(grey, (.35, .85, .5), .75 * near * brightness(x, z))
+    grey = tk.blend((.17, .185, .21), (.23, .245, .27), tk.noise(size, 32, 3, height=len(u)))
+    near = near * tk.smoothstep((x - MERGE) / (NARROW - MERGE))     # and end where it gets narrow
+    bright = near * brightness(x, z) ** 1.4
+    # The waves from the two slits, as thin rings
+    source = WALL + THICK / 2
+    for side in (-1, 1):
+        r = np.hypot(x - source, z - AXIS - side * SLIT) / WAVE
+        ring = np.exp(-(((r + .5) % 1 - .5) / .05) ** 2)
+        bright = np.maximum(bright, ring * (.75 - .6 * near) * tk.smoothstep((WALL - x) / 6) *
+                            tk.smoothstep((x + 40) / 60))
+    return tk.blend(grey, (.25, .8, .42), .85 * bright), bright
 
 
-def roads(t, trunk, sides):
+def roads(t, trunk, sides, scenery):
     slab = [(1, .4, -.6), (-1, -.4, -.6)]             # seen from below
     walls = [(trunk, s, None) for s in (-1, 1)]
     for way, other, inner in ((sides[0], sides[1], 1), (sides[1], sides[0], -1)):
@@ -213,13 +214,12 @@ def roads(t, trunk, sides):
         low = -.05 * np.any([other.covers(way.offset(k * way.half)) for k in (-1, 0, 1)], 0) \
             if inner < 0 else 0.0                     # against flicker at the fork
         t.add(tk.sweep(way, [(k, 0, low) for k in np.linspace(-1, 1, 5)], "road"),
-              tk.sweep(way, slab, "dark"))
+              tk.sweep(way, slab, "anodized"))
         t.collide(tk.sweep(way, tk.across(), "road"))
     for way, side, mask in walls:
-        t.add(tk.sweep(way, tk.wall_profile(side, 1.0, foot=.6), "concrete", u=4, v=4,
-                       mask=mask, caps=True))
+        scenery.rails(way, side, mask)
         t.collide(tk.sweep(way, tk.wall_profile(side, 2.2), "wall", mask=mask, caps=True))
-    t.add(tk.sweep(trunk, slab, "dark"))
+    t.add(tk.sweep(trunk, slab, "anodized"))
     # The floor of the hall has a picture of its own
     x = trunk.p[:, 0]
     end = next(i for i in range(len(x)) if x[i] <= NARROW)
@@ -232,7 +232,9 @@ def roads(t, trunk, sides):
     h, a, b = HEIGHT, AXIS - HALL, AXIS + HALL
     t.add(tk.Mesh("fringes").quad((x[end], h, a), (x[end], h, b), (WALL, h, b), (WALL, h, a),
                                   uv=((0, 0), (1, 0), (1, 1), (0, 1)), cuts=(22, 34)))
-    t.add(tk.sweep(trunk.part(end * d, after * d), tk.across(20), "floor", planar=8))
+    p, n, _, tri, _ = tk.sweep(trunk.part(end * d, after * d), tk.across(20)).data
+    uv = np.stack([(p[:, 2] - a) / (2 * HALL), (p[:, 0] - MERGE) / (NARROW - MERGE)], 1)
+    t.add(tk.Mesh("floor").add(p, n, uv, tri))
     t.add(tk.sweep(trunk.part(after * d, trunk.length), tk.across(), "road"))
 
 
@@ -274,54 +276,14 @@ def slits(t):
             f'mirror-id="{first + 1 - i}" p1="{tk.fmt(a)}" p2="{tk.fmt(b)}" {end}/>')
 
 
-def slit_wall(t):
-    """Three pieces of wall with the slits between them, and a beam above."""
-    x = WALL + THICK / 2
-    for a, b in ((SLIT + GAP, 46), (GAP - SLIT, SLIT - GAP), (-46, -SLIT - GAP)):
-        m = tk.box((THICK, 15, b - a), (x, HEIGHT - 1, AXIS + (a + b) / 2), "brass", tile=6,
-                   max_edge=4)
-        t.add(m)
-        t.collide(m.using("wall"))
-    m = tk.box((THICK - .4, 5, 92), (x, HEIGHT + 9, AXIS), "brass", tile=6, max_edge=4)
-    t.add(m)
-    t.collide(m.using("wall"))
-
-
-def simple_scenery(t, lap, trunk, sides):
-    """Only what is needed to find the way in the grey version."""
-    t.add(tk.ground(620, (0, GROUND, 0), "dark", 40))
-    t.collide(tk.ground(620, (0, GROUND, 0), "abyss", 8))
-    gate = lap.matrix(0)
-    t.add(tk.panel(13, 1.6, "chequer").two_sided().moved(lap.matrix(0, 0, 6.5)))
-    for side in (-1, 1):
-        t.add(tk.box((.6, 8.1, .6), (side * 6.6, 0, 0), "concrete").moved(gate))
-    # The point where the ways part
-    left, right = sides
-    i = int(np.flatnonzero(left.clear_of([right], left.half))[0])
-    x = left.p[i, 0]
-    pole = tk.lathe([(1.0, 0), (1.0, 2.4), (0, 2.4)], "arrows", 20, 4, 1)
-    t.add(pole.moved(tk.matrix((x - 2.6, HEIGHT, AXIS))))
-    t.collide(tk.cylinder(1.0, 2.4, "wall", 20).moved(tk.matrix((x - 2.6, HEIGHT, AXIS))))
-    places = []
-    for way in (trunk, *sides):
-        for s in np.arange(12, way.length - 6, 24.0):
-            p = way.at(s)
-            wide = way.half[way.index(s)]
-            if p[1] - GROUND > 3:
-                for k in ((0,) if wide < 8 else (-.8, 0, .8)):
-                    places.append((way.at(s, k * wide), p[1] - .6 - GROUND))
-    for p, height in places:
-        t.add(tk.box((1.4, height, 1.4), (p[0], GROUND, p[2]), "concrete", tile=4))
-
-
 def main():
     t = tk.Track("double_slit", "Double Slit|05 double slit", laps=3,
                  music="SkyVibe-HighFrequency.music")
     trunk, sides, lap = ways()
-    materials(t)
-    roads(t, trunk, sides)
-    slit_wall(t)
-    simple_scenery(t, lap, trunk, sides)
+    scenery = Scenery(t, sys.modules[__name__], trunk, sides, lap)
+    materials(t, scenery)
+    roads(t, trunk, sides, scenery)
+    scenery.build()
 
     drive_line(t, lap)
     s = lambda x, z: float(lap.nearest([(x, HEIGHT if z > 60 else 0, z)])[0][0])
@@ -352,10 +314,16 @@ def main():
             t.zipper(2, path=line)
     t.zipper(2, path=fringe(0, -34, -46))
 
-    t.sky(lambda d: tk.blend((.62, .66, .72), (.3, .36, .48), np.clip(d[..., 1], 0, 1)), 128)
-    t.sun((-20, 160, -70), diffuse=(235, 230, 220), ambient=(125, 128, 138))
-    t.license("*", "2026 Robson Christie", "CC-BY-SA 4.0",
-              "Made with BlenderConversionScripts/generate_double_slit.py")
+    t.license("*", "2026 Robson Christie", "to be stated by the owner",
+              "Computed by BlenderConversionScripts/generate_double_slit.py. The writing on "
+              "signs and books uses the fonts of data/ttf.")
+    t.license(" ".join(f"{t.ident}_{x}*" for x in sorted(MESHY)),
+              "Robson Christie; created with Meshy (https://www.meshy.ai)",
+              "CC-BY 4.0, unless the Meshy plan of the owner gives him the rights "
+              "(plan to be stated by the owner)",
+              "Generated with Meshy AI from text on 30 December 2026, reduced for the game.")
+    t.license("screenshot.jpg", "2026 Robson Christie", "to be stated by the owner",
+              "Picture taken in the game")
     t.write()
     tk.validate(t.dir)
 
