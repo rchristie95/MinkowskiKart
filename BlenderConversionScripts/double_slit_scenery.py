@@ -884,7 +884,7 @@ class Scenery:
         t, lap = self.t, self.lap
         self.view(-85, SOUTH + 10, 28)                          # those that are painted on something
         self.view(-121, SOUTH + 10, 64)
-        self.view(self.g.WALL, self.g.AXIS, 42, 130)
+        self.view(self.g.WALL, self.g.AXIS, 42, 180)
         self.view(122, -42, 80, 170)
         for x, z, wide in ((100, 184, 58), (150, -152, 46), (286, 4, 34), (-177, -78, 66), (-296, 66, 80)):
             self.view(x, z, wide)
