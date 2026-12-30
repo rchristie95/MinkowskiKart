@@ -3,5 +3,15 @@ Upstream-Name: Penrose Descent track for Minkowski Kart
 
 Files: *
 Copyright: 2026 Robson Christie
-License: CC-BY-SA 4.0
-Comment: Made with BlenderConversionScripts/generate_penrose_descent.py
+License: to be stated by the owner
+Comment: Procedural: made with BlenderConversionScripts/generate_penrose_descent.py
+
+Files: *_v_plain_*.spm, *_v_dark_*.spm, *_v_gold_*.spm
+Copyright: 2026 Robson Christie; the statues of cats and owls, the lanterns and the sphere of rings in them were created with Meshy (https://www.meshy.ai)
+License: CC-BY 4.0, unless the Meshy plan of the owner gives him the rights (plan to be stated by the owner)
+Comment: Shapes generated with Meshy AI in December 2026, from texts. Their pictures and everything else in these files are procedural, as above.
+
+Files: screenshot.jpg
+Copyright: 2026 Robson Christie
+License: to be stated by the owner
+Comment: Picture taken in the game, December 2026

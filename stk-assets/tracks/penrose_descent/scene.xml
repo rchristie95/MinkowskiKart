@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <scene>
-  <sun xyz="90.00 160.00 -60.00" sun-diffuse="255 246 228" sun-specular="255 255 255" ambient="118 122 134" fog="false"/>
+  <sun xyz="90.00 160.00 -60.00" sun-diffuse="236 220 194" sun-specular="255 255 255" ambient="116 122 140" fog="false"/>
   <sky-box texture="penrose_descent_sky_top.jpg penrose_descent_sky_bottom.jpg penrose_descent_sky_east.jpg penrose_descent_sky_west.jpg penrose_descent_sky_south.jpg penrose_descent_sky_north.jpg"/>
   <camera far="1000"/>
   <track model="penrose_descent_main.spm" x="0" y="0" z="0">
@@ -14,26 +14,78 @@
     <static-object model="penrose_descent_v_road_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_road_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_road_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="penrose_descent_v_stone_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_plain_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dark_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_glass_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_glass_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_glass_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_glass_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_teal_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_teal_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_teal_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_teal_bend_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_teal_bend_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_teal_bend_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_teal_bend_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_teal_bend_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_ochre_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_ochre_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_ochre_bend_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_ochre_bend_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_bend_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_edge_red_bend_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_tread_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_tread_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_tread_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -66,6 +118,41 @@
     <static-object model="penrose_descent_v_riser_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_riser_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_riser_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_arcade_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_stone_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_floor_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_floor_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_floor_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -93,6 +180,92 @@
     <static-object model="penrose_descent_v_north_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_north_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_north_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_night_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_night_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_frieze_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_frieze_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_frieze_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_frieze_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_frieze_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_frieze_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_frieze_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_facade_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_rail_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_rail_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_rail_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_rail_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_rail_200_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_skies_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_skies_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_skies_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_skies_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_skies_200_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_skies_200_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_flags_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_flags_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_flags_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dome_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dome_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dome_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dome_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_dome_200_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_gold_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_gold_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_gold_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_gold_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_light_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_light_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_light_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_light_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_light_200_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_red_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_red_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_red_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_red_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_red_200_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_dark_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_dark_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_dark_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_dark_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_tri_dark_200_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_leaves_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_apple_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_apple_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_apple_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_apple_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="penrose_descent_v_line_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_v_board_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="penrose_descent_c_floor_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="penrose_descent_c_stairs_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
@@ -138,6 +311,168 @@
   <banana x="43.568" y="0.300" z="3.500" surface-normal="0.000 1.000 0.000" drop="true"/>
   <banana x="-9.974" y="85.000" z="189.700" surface-normal="0.000 -0.000 -1.000" drop="true"/>
   <banana x="-20.020" y="0.300" z="3.500" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <object id="penrose_descent_crystal_0" type="animation" model="penrose_descent_crystal.spm" xyz="56.792 46.000 56.792" hpr="18.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="1001.000 360.000"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_6" type="animation" model="penrose_descent_apple.spm" xyz="-28.928 -7.577 41.296" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 -7.577"/>
+      <p c="31.000 -7.577"/>
+      <p c="36.670 -7.829"/>
+      <p c="42.339 -8.586"/>
+      <p c="48.009 -9.846"/>
+      <p c="53.679 -11.610"/>
+      <p c="106.000 -11.610"/>
+      <p c="107.000 -7.577"/>
+      <p c="176.000 -7.577"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_19" type="animation" model="penrose_descent_apple.spm" xyz="-29.103 -6.988 63.253" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 -6.988"/>
+      <p c="48.500 -6.988"/>
+      <p c="54.536 -7.273"/>
+      <p c="60.572 -8.130"/>
+      <p c="66.607 -9.558"/>
+      <p c="72.643 -11.558"/>
+      <p c="123.500 -11.558"/>
+      <p c="124.500 -6.988"/>
+      <p c="176.000 -6.988"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_32" type="animation" model="penrose_descent_apple.spm" xyz="-25.954 -8.365 87.721" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 -8.365"/>
+      <p c="66.000 -8.365"/>
+      <p c="71.140 -8.573"/>
+      <p c="76.280 -9.194"/>
+      <p c="81.419 -10.229"/>
+      <p c="86.559 -11.679"/>
+      <p c="141.000 -11.679"/>
+      <p c="142.000 -8.365"/>
+      <p c="176.000 -8.365"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_45" type="animation" model="penrose_descent_apple.spm" xyz="9.991 -8.306 53.622" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 -8.306"/>
+      <p c="83.500 -8.306"/>
+      <p c="88.681 -8.517"/>
+      <p c="93.863 -9.148"/>
+      <p c="99.044 -10.201"/>
+      <p c="104.225 -11.674"/>
+      <p c="158.500 -11.674"/>
+      <p c="159.500 -8.306"/>
+      <p c="176.000 -8.306"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_58" type="animation" model="penrose_descent_apple.spm" xyz="8.861 -8.267 87.533" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 -8.267"/>
+      <p c="101.000 -8.267"/>
+      <p c="106.209 -8.480"/>
+      <p c="111.417 -9.118"/>
+      <p c="116.626 -10.182"/>
+      <p c="121.835 -11.671"/>
+      <p c="176.000 -11.671"/>
+      <p c="176.000 -8.267"/>
+      <p c="177.000 -8.267"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_71" type="animation" model="penrose_descent_apple.spm" xyz="59.115 -8.185 8.986" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 -8.185"/>
+      <p c="118.500 -8.185"/>
+      <p c="123.766 -8.402"/>
+      <p c="129.032 -9.054"/>
+      <p c="134.298 -10.141"/>
+      <p c="139.564 -11.663"/>
+      <p c="176.000 -8.185"/>
+      <p c="193.500 -11.663"/>
+      <p c="194.500 -8.185"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_84" type="animation" model="penrose_descent_apple.spm" xyz="-76.249 30.422 12.748" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 -76.249"/>
+      <p c="31.000 -76.249"/>
+      <p c="36.624 -76.497"/>
+      <p c="42.248 -77.241"/>
+      <p c="47.872 -78.480"/>
+      <p c="53.495 -80.216"/>
+      <p c="106.000 -80.216"/>
+      <p c="107.000 -76.249"/>
+      <p c="176.000 -76.249"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_97" type="animation" model="penrose_descent_apple.spm" xyz="-75.946 41.986 49.802" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 -75.946"/>
+      <p c="48.500 -75.946"/>
+      <p c="54.316 -76.211"/>
+      <p c="60.132 -77.007"/>
+      <p c="65.948 -78.333"/>
+      <p c="71.764 -80.189"/>
+      <p c="123.500 -80.189"/>
+      <p c="124.500 -75.946"/>
+      <p c="176.000 -75.946"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_110" type="animation" model="penrose_descent_apple.spm" xyz="-46.158 7.993 185.809" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 185.809"/>
+      <p c="31.000 185.809"/>
+      <p c="36.901 186.082"/>
+      <p c="42.802 186.901"/>
+      <p c="48.703 188.266"/>
+      <p c="54.603 190.177"/>
+      <p c="106.000 190.177"/>
+      <p c="107.000 185.809"/>
+      <p c="176.000 185.809"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_123" type="animation" model="penrose_descent_apple.spm" xyz="-47.872 79.099 185.937" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 185.937"/>
+      <p c="48.500 185.937"/>
+      <p c="54.322 186.203"/>
+      <p c="60.144 187.000"/>
+      <p c="65.966 188.328"/>
+      <p c="71.788 190.189"/>
+      <p c="123.500 190.189"/>
+      <p c="124.500 185.937"/>
+      <p c="176.000 185.937"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_136" type="animation" model="penrose_descent_apple.spm" xyz="-22.750 79.477 186.191" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 186.191"/>
+      <p c="66.000 186.191"/>
+      <p c="71.661 186.442"/>
+      <p c="77.322 187.196"/>
+      <p c="82.983 188.452"/>
+      <p c="88.645 190.211"/>
+      <p c="141.000 190.211"/>
+      <p c="142.000 186.191"/>
+      <p c="176.000 186.191"/>
+    </curve>
+  </object>
+  <object id="penrose_descent_apple_149" type="animation" model="penrose_descent_apple.spm" xyz="34.158 94.325 186.916" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 186.916"/>
+      <p c="83.500 186.916"/>
+      <p c="88.675 187.126"/>
+      <p c="93.850 187.755"/>
+      <p c="99.025 188.805"/>
+      <p c="104.200 190.275"/>
+      <p c="158.500 190.275"/>
+      <p c="159.500 186.916"/>
+      <p c="176.000 186.916"/>
+    </curve>
+  </object>
   <object id="storey0" type="animation" model="penrose_descent_storey0.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25" if="false">
   </object>
   <object id="storey1" type="animation" model="penrose_descent_storey1.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25" if="false">
