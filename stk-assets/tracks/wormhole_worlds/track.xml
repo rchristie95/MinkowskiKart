@@ -3,7 +3,7 @@
        version="7"
        groups="minkowski"
        designer="Robson Christie"
-       music="highway_gravel.music"
+       music="xeon.music"
        screenshot="screenshot.jpg"
        smooth-normals="true"
        default-number-of-laps="2"

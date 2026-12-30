@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <scene>
-  <sun xyz="-180.00 225.00 330.00" sun-diffuse="255 226 190" sun-specular="255 255 255" ambient="92 98 116" fog="false"/>
+  <sun xyz="-24.00 264.00 -240.00" sun-diffuse="255 226 190" sun-specular="255 255 255" ambient="92 98 116" fog="false"/>
   <sky-box texture="wormhole_worlds_sky_top.jpg wormhole_worlds_sky_bottom.jpg wormhole_worlds_sky_east.jpg wormhole_worlds_sky_west.jpg wormhole_worlds_sky_south.jpg wormhole_worlds_sky_north.jpg"/>
   <camera far="800"/>
   <track model="wormhole_worlds_main.spm" x="0" y="0" z="0">
@@ -12,9 +12,11 @@
     <static-object model="wormhole_worlds_v_road_a_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_road_a_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_road_a_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_road_a_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_road_a_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_road_a_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_road_c_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_road_c_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_road_c_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_road_c_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_road_c_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_road_t_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_road_t_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_road_t_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -52,19 +54,6 @@
     <static-object model="wormhole_worlds_v_verge_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_verge_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_verge_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_verge_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_barrier_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_barrier_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_barrier_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -131,19 +120,47 @@
     <static-object model="wormhole_worlds_v_grass_100_53.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_grass_100_54.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_grass_100_55.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_rail_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_stone_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_stone_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_stone_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_stone_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_steel_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beton_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_pink_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_pink_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_pink_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -177,21 +194,68 @@
     <static-object model="wormhole_worlds_v_dark_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_dark_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_dark_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_concrete_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_48.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_49.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_50.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_51.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_52.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_53.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_54.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_55.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_56.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_57.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_58.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_59.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_60.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_61.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_62.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_63.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_64.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_65.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_66.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_dark_100_67.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_halo_b_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_halo_b_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_halo_b_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
@@ -200,78 +264,633 @@
     <static-object model="wormhole_worlds_v_halo_a_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_halo_a_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_v_halo_a_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_sky_a_0_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_sky_b_0_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_water_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
-    <static-object model="wormhole_worlds_v_tower_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_sky_a0_0_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_sky_a1_0_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_sky_a2_0_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_sky_a3_0_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_sky_b0_0_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_sky_b1_0_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_sky_b2_0_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_sky_b3_0_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_chequer_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_boards_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_boards_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_boards_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_boards_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_boards_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_boards_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_wood_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_roof_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_crowd_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_crowd_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_crowd_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_crowd_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_crowd_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_crowd_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_crowd_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tyres_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tyres_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tyres_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tyres_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tyres_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tyres_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_cloth_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_cloth_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_cloth_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_cloth_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_cloth_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_hay_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_hay_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_hay_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_hay_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_hay_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_rock_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_leaves_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_spruce_160_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bark_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tufts_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_pave_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_streets_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats1_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats1_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats1_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats1_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats1_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats1_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats1_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_kit_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_shops_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_shops_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_shops_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_shops_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_shops_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_shops_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_laundry_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_laundry_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_laundry_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_laundry_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_laundry_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_laundry_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_laundry_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_signs_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_signs_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_signs_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_signs_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_signs_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_signs_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_signs_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_signs_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_signs_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats2_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats2_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats2_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats2_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats2_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats2_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats2_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats0_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats0_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats0_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats0_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats0_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_flats0_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower1_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_lamp_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower0_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_bars_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_neon_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_neon_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_neon_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_neon_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_neon_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_tower2_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="wormhole_worlds_v_beam_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
     <static-object model="wormhole_worlds_c_road_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="wormhole_worlds_c_verge_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="wormhole_worlds_c_wall_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
     <static-object model="wormhole_worlds_zippers.spm" xyz="0 0 0" hpr="0 0 0" interaction="ghost-texture"/>
     <static-object model="wormhole_worlds_ripples_move0.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_ripples.png" dx="0.0000" dy="0.2200"/></static-object>
     <static-object model="wormhole_worlds_ripples_move1.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_ripples.png" dx="0.0000" dy="0.2200"/></static-object>
+    <static-object model="wormhole_worlds_m_castle.spm" xyz="-424.000 34.011 124.000" hpr="0.00 122.00 0.00" scale="1.300 1.300 1.300"/>
+    <static-object model="wormhole_worlds_m_church.spm" xyz="-190.000 18.710 36.000" hpr="0.00 200.00 0.00" scale="0.720 0.720 0.720"/>
+    <static-object model="wormhole_worlds_m_church.spm" xyz="-328.000 11.364 148.000" hpr="0.00 128.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_inn.spm" xyz="-354.000 12.633 120.000" hpr="0.00 118.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-326.000 10.849 123.000" hpr="0.00 140.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-348.000 11.146 169.000" hpr="0.00 130.00 0.00" scale="1.050 1.050 1.050"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-314.000 11.705 164.000" hpr="0.00 122.00 0.00" scale="0.950 0.950 0.950"/>
+    <static-object model="wormhole_worlds_m_inn.spm" xyz="-374.000 24.076 154.000" hpr="0.00 126.00 0.00" scale="0.950 0.950 0.950"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-368.000 13.673 180.000" hpr="0.00 146.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-308.000 11.758 146.000" hpr="0.00 118.00 0.00" scale="0.900 0.900 0.900"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-376.000 31.934 112.000" hpr="0.00 112.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-336.000 12.737 188.000" hpr="0.00 148.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-310.000 10.777 106.000" hpr="0.00 116.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-334.000 9.536 98.000" hpr="0.00 124.00 0.00" scale="1.050 1.050 1.050"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-122.000 8.643 128.000" hpr="0.00 200.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_inn.spm" xyz="-105.000 12.623 137.000" hpr="0.00 225.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-288.485 3.929 42.207" hpr="180.00 23.06 180.00" scale="0.909 0.909 0.909"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-292.836 3.679 40.478" hpr="180.00 20.34 180.00" scale="0.879 0.879 0.879"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-297.611 3.434 38.625" hpr="180.00 19.94 180.00" scale="0.919 0.919 0.919"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-302.548 3.199 36.657" hpr="180.00 20.59 180.00" scale="0.900 0.900 0.900"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-307.803 2.970 34.511" hpr="180.00 23.26 180.00" scale="0.952 0.952 0.952"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-313.572 2.736 31.753" hpr="180.00 29.98 180.00" scale="0.943 0.943 0.943"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-319.396 2.499 27.746" hpr="180.00 40.51 180.00" scale="0.975 0.975 0.975"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-324.499 2.267 22.509" hpr="180.00 52.42 180.00" scale="0.976 0.976 0.976"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-328.398 2.037 16.275" hpr="180.00 64.55 180.00" scale="0.929 0.929 0.929"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-330.908 1.808 9.363" hpr="180.00 76.70 180.00" scale="0.891 0.891 0.891"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-331.917 1.581 2.093" hpr="180.00 88.75 180.00" scale="0.928 0.928 0.928"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-331.422 1.359 -5.066" hpr="0.00 80.13 0.00" scale="0.896 0.896 0.896"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-329.862 1.156 -11.513" hpr="0.00 72.07 0.00" scale="0.922 0.922 0.922"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-327.928 0.993 -16.983" hpr="0.00 68.68 0.00" scale="0.951 0.951 0.951"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-325.990 0.876 -21.942" hpr="0.00 67.96 0.00" scale="0.947 0.947 0.947"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-323.987 0.807 -26.889" hpr="0.00 67.17 0.00" scale="0.915 0.915 0.915"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-321.565 0.785 -32.245" hpr="0.00 63.35 0.00" scale="0.897 0.897 0.897"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-318.177 0.803 -38.006" hpr="0.00 55.01 0.00" scale="0.864 0.864 0.864"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-313.468 0.851 -43.469" hpr="0.00 43.69 0.00" scale="0.963 0.963 0.963"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-307.653 0.921 -47.937" hpr="0.00 31.66 0.00" scale="0.960 0.960 0.960"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-301.030 1.017 -51.093" hpr="0.00 19.63 0.00" scale="0.933 0.933 0.933"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-293.961 1.159 -52.771" hpr="0.00 7.98 0.00" scale="0.957 0.957 0.957"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-286.988 1.373 -53.135" hpr="0.00 -2.02 0.00" scale="0.883 0.883 0.883"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-154.927 8.797 129.422" hpr="-180.00 -24.96 180.00" scale="0.939 0.939 0.939"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-162.044 9.057 132.100" hpr="-180.00 -16.37 180.00" scale="0.895 0.895 0.895"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-169.232 9.241 133.698" hpr="-180.00 -9.08 180.00" scale="0.959 0.959 0.959"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-175.920 9.374 134.491" hpr="-180.00 -5.15 180.00" scale="0.908 0.908 0.908"/>
+    <static-object model="wormhole_worlds_m_fan1.spm" xyz="-182.079 9.485 134.974" hpr="180.00 -4.17 180.00" scale="0.918 0.918 0.918"/>
+    <static-object model="wormhole_worlds_m_fan2.spm" xyz="-188.075 9.596 135.404" hpr="180.00 -4.09 180.00" scale="0.904 0.904 0.904"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-137.666 1.904 -44.449" hpr="0.00 89.20 0.00" scale="1.045 1.045 1.045"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-142.666 2.547 -41.664" hpr="0.00 89.22 0.00" scale="0.952 0.952 0.952"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-141.763 5.074 71.990" hpr="0.00 154.75 0.00" scale="0.910 0.910 0.910"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-150.069 6.364 56.525" hpr="0.00 63.78 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-155.656 10.900 51.048" hpr="0.00 189.37 0.00" scale="0.937 0.937 0.937"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-138.849 4.257 53.455" hpr="0.00 33.96 0.00" scale="1.047 1.047 1.047"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-139.293 4.660 68.185" hpr="0.00 310.22 0.00" scale="1.016 1.016 1.016"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-151.529 8.035 51.538" hpr="0.00 339.48 0.00" scale="1.047 1.047 1.047"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-236.447 8.044 5.833" hpr="0.00 61.52 0.00" scale="1.125 1.125 1.125"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-232.223 7.759 -0.513" hpr="0.00 157.63 0.00" scale="1.024 1.024 1.024"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-238.467 6.822 -7.351" hpr="0.00 341.80 0.00" scale="0.988 0.988 0.988"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-250.190 7.205 2.170" hpr="0.00 51.67 0.00" scale="1.150 1.150 1.150"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-230.554 8.270 5.605" hpr="0.00 24.03 0.00" scale="1.111 1.111 1.111"/>
+    <static-object model="wormhole_worlds_canal_move60.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_canal.png" dx="0.0120" dy="0.0060"/></static-object>
+    <static-object model="wormhole_worlds_canal_move61.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_canal.png" dx="0.0120" dy="0.0060"/></static-object>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="72.499 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="75.591 -0.100 -36.952" hpr="0.00 334.63 0.00" scale="0.827 0.827 0.827"/>
+    <static-object model="wormhole_worlds_m_robot.spm" xyz="73.629 -0.100 -36.796" hpr="0.00 12.53 0.00" scale="0.925 0.925 0.925"/>
+    <static-object model="wormhole_worlds_m_fruit.spm" xyz="78.154 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="77.838 -0.100 -36.984" hpr="0.00 106.28 0.00" scale="0.850 0.850 0.850"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="84.658 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="82.282 -0.100 -36.576" hpr="0.00 314.89 0.00" scale="0.862 0.862 0.862"/>
+    <static-object model="wormhole_worlds_m_robot.spm" xyz="82.730 -0.100 -36.568" hpr="0.00 6.53 0.00" scale="0.881 0.881 0.881"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="89.020 -0.100 -36.702" hpr="0.00 328.09 0.00" scale="0.927 0.927 0.927"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="97.081 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="95.377 -0.100 -36.916" hpr="0.00 359.10 0.00" scale="0.869 0.869 0.869"/>
+    <static-object model="wormhole_worlds_m_robot.spm" xyz="93.906 -0.100 -36.661" hpr="0.00 148.56 0.00" scale="0.912 0.912 0.912"/>
+    <static-object model="wormhole_worlds_m_fruit.spm" xyz="125.446 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="125.028 -0.100 -36.720" hpr="0.00 201.28 0.00" scale="0.926 0.926 0.926"/>
+    <static-object model="wormhole_worlds_m_robot.spm" xyz="125.492 -0.100 -36.625" hpr="0.00 5.92 0.00" scale="0.920 0.920 0.920"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="131.526 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="130.862 -0.100 -37.011" hpr="0.00 85.67 0.00" scale="0.926 0.926 0.926"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="132.796 -0.100 -36.608" hpr="0.00 169.16 0.00" scale="0.871 0.871 0.871"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="137.497 -0.100 -36.629" hpr="0.00 288.35 0.00" scale="0.928 0.928 0.928"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="139.150 -0.100 -36.993" hpr="0.00 99.39 0.00" scale="0.834 0.834 0.834"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="145.131 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="145.829 -0.100 -36.857" hpr="0.00 188.18 0.00" scale="0.907 0.907 0.907"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="142.377 -0.100 -36.685" hpr="0.00 192.52 0.00" scale="0.866 0.866 0.866"/>
+    <static-object model="wormhole_worlds_m_fruit.spm" xyz="151.371 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="153.049 -0.100 -36.521" hpr="0.00 253.69 0.00" scale="0.852 0.852 0.852"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="149.456 -0.100 -37.084" hpr="0.00 222.10 0.00" scale="0.840 0.840 0.840"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="157.910 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="154.876 -0.100 -36.946" hpr="0.00 229.75 0.00" scale="0.901 0.901 0.901"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="154.674 -0.100 -36.892" hpr="0.00 27.08 0.00" scale="0.820 0.820 0.820"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="162.506 -0.100 -37.002" hpr="0.00 231.07 0.00" scale="0.828 0.828 0.828"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="170.830 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="172.851 -0.100 -36.855" hpr="0.00 28.27 0.00" scale="0.863 0.863 0.863"/>
+    <static-object model="wormhole_worlds_m_fruit.spm" xyz="177.323 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="180.710 -0.100 -36.808" hpr="0.00 152.11 0.00" scale="0.877 0.877 0.877"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="180.216 -0.100 -36.668" hpr="0.00 105.36 0.00" scale="0.855 0.855 0.855"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="184.170 -0.100 -35.100" hpr="0.00 180.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="181.023 -0.100 -37.071" hpr="0.00 13.67 0.00" scale="0.892 0.892 0.892"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="182.831 -0.100 -36.848" hpr="0.00 339.13 0.00" scale="0.917 0.917 0.917"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="191.308 -0.100 -36.973" hpr="0.00 83.00 0.00" scale="0.862 0.862 0.862"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="191.622 -0.100 -36.738" hpr="0.00 254.06 0.00" scale="0.832 0.832 0.832"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="205.100 -0.100 -24.000" hpr="0.00 90.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.927 -0.100 -25.801" hpr="0.00 285.49 0.00" scale="0.948 0.948 0.948"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.898 -0.100 -24.873" hpr="0.00 282.98 0.00" scale="0.889 0.889 0.889"/>
+    <static-object model="wormhole_worlds_m_fruit.spm" xyz="205.100 -0.100 -17.500" hpr="0.00 90.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_robot.spm" xyz="206.522 -0.100 -17.705" hpr="0.00 231.28 0.00" scale="0.910 0.910 0.910"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="207.077 -0.100 -16.240" hpr="0.00 17.74 0.00" scale="0.827 0.827 0.827"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="205.100 -0.100 -11.000" hpr="0.00 90.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.737 -0.100 -12.069" hpr="0.00 156.01 0.00" scale="0.903 0.903 0.903"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.929 -0.100 -8.510" hpr="0.00 168.43 0.00" scale="0.943 0.943 0.943"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.641 -0.100 -2.879" hpr="0.00 338.28 0.00" scale="0.920 0.920 0.920"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="205.100 -0.100 28.000" hpr="0.00 90.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.647 -0.100 27.662" hpr="0.00 346.86 0.00" scale="0.899 0.899 0.899"/>
+    <static-object model="wormhole_worlds_m_fruit.spm" xyz="205.100 -0.100 34.800" hpr="0.00 90.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.639 -0.100 32.829" hpr="0.00 175.43 0.00" scale="0.918 0.918 0.918"/>
+    <static-object model="wormhole_worlds_m_robot.spm" xyz="206.842 -0.100 35.691" hpr="0.00 205.40 0.00" scale="0.859 0.859 0.859"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="205.100 -0.100 41.600" hpr="0.00 90.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.639 -0.100 44.445" hpr="0.00 15.24 0.00" scale="0.875 0.875 0.875"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.512 -0.100 43.014" hpr="0.00 90.59 0.00" scale="0.835 0.835 0.835"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.700 -0.100 50.560" hpr="0.00 142.97 0.00" scale="0.880 0.880 0.880"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.610 -0.100 50.178" hpr="0.00 167.50 0.00" scale="0.917 0.917 0.917"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="205.100 -0.100 55.200" hpr="0.00 90.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.518 -0.100 57.607" hpr="0.00 333.40 0.00" scale="0.940 0.940 0.940"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="206.840 -0.100 52.517" hpr="0.00 165.73 0.00" scale="0.859 0.859 0.859"/>
+    <static-object model="wormhole_worlds_m_fruit.spm" xyz="205.100 -0.100 62.000" hpr="0.00 90.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_walker.spm" xyz="207.013 -0.100 59.440" hpr="0.00 63.62 0.00" scale="0.900 0.900 0.900"/>
+    <static-object model="wormhole_worlds_m_noodle.spm" xyz="205.100 -0.100 68.800" hpr="0.00 90.00 0.00" scale="0.930 0.930 0.930"/>
+    <static-object model="wormhole_worlds_m_robot.spm" xyz="206.996 -0.100 69.185" hpr="0.00 66.97 0.00" scale="0.840 0.840 0.840"/>
+    <static-object model="wormhole_worlds_m_robot.spm" xyz="206.686 -0.100 69.608" hpr="0.00 347.53 0.00" scale="0.918 0.918 0.918"/>
+    <static-object model="wormhole_worlds_m_sampan.spm" xyz="93.000 -0.900 -54.300" hpr="0.00 84.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_sampan.spm" xyz="157.000 -0.900 -54.200" hpr="0.00 95.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_sampan.spm" xyz="199.000 -0.900 -54.400" hpr="0.00 90.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_sampan.spm" xyz="224.000 -0.900 -30.000" hpr="0.00 4.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_sampan.spm" xyz="224.100 -0.900 34.000" hpr="0.00 -5.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_sampan.spm" xyz="224.000 -0.900 60.000" hpr="0.00 3.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_tram.spm" xyz="228.900 -1.600 47.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_hull.spm" xyz="228.900 -0.750 47.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_cat.spm" xyz="147.000 9.200 -9.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_tower.spm" xyz="318.000 -62.000 58.000" hpr="0.00 0.00 0.00" scale="1.250 1.250 1.250"/>
+    <static-object model="wormhole_worlds_m_tower.spm" xyz="322.000 -62.000 -42.000" hpr="0.00 45.00 0.00" scale="1.050 1.050 1.050"/>
+    <static-object model="wormhole_worlds_m_tower.spm" xyz="225.000 -62.000 -200.000" hpr="0.00 0.00 0.00" scale="1.300 1.300 1.300"/>
+    <static-object model="wormhole_worlds_m_tower.spm" xyz="118.000 -62.000 -190.000" hpr="0.00 45.00 0.00" scale="1.120 1.120 1.120"/>
+    <static-object model="wormhole_worlds_m_tower.spm" xyz="392.000 -62.000 -28.000" hpr="0.00 90.00 0.00" scale="1.500 1.500 1.500"/>
+    <static-object model="wormhole_worlds_m_tower.spm" xyz="302.000 -62.000 -178.000" hpr="0.00 90.00 0.00" scale="0.950 0.950 0.950"/>
+    <static-object model="wormhole_worlds_m_flats.spm" xyz="148.000 -0.500 137.000" hpr="0.00 180.00 0.00" scale="1.300 1.300 1.300"/>
+    <static-object model="wormhole_worlds_m_flats.spm" xyz="196.000 -0.500 138.000" hpr="0.00 180.00 0.00" scale="1.450 1.450 1.450"/>
+    <static-object model="wormhole_worlds_m_flats.spm" xyz="86.000 -0.500 87.000" hpr="0.00 180.00 0.00" scale="1.350 1.350 1.350"/>
+    <static-object model="wormhole_worlds_traffic_move148.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_traffic.png" dx="0.0000" dy="0.1000"/></static-object>
+    <static-object model="wormhole_worlds_traffic_move149.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_traffic.png" dx="0.0000" dy="0.1000"/></static-object>
+    <static-object model="wormhole_worlds_traffic_move150.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_traffic.png" dx="0.0000" dy="0.1000"/></static-object>
+    <static-object model="wormhole_worlds_traffic_move151.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_traffic.png" dx="0.0000" dy="0.1000"/></static-object>
+    <static-object model="wormhole_worlds_traffic_move152.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_traffic.png" dx="0.0000" dy="0.1600"/></static-object>
+    <static-object model="wormhole_worlds_traffic_move153.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_traffic.png" dx="0.0000" dy="0.1600"/></static-object>
+    <static-object model="wormhole_worlds_traffic_move154.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_traffic.png" dx="0.0000" dy="0.1600"/></static-object>
+    <static-object model="wormhole_worlds_traffic_move155.spm" xyz="0.000 0.000 0.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000"><animated-texture name="wormhole_worlds_traffic.png" dx="0.0000" dy="0.1600"/></static-object>
   </track>
   <checks>
     <check-lap kind="lap" same-group="0" other-ids="1"/>
@@ -334,53 +953,509 @@
   <light xyz="64.298 6.500 -45.000" id="light_13" distance="16.0" energy="1.00" color="255 220 160"/>
   <light xyz="65.222 6.552 45.000" id="light_14" distance="16.0" energy="1.00" color="255 220 160"/>
   <weather particles="rain_city.xml" sound="rain" area="100" ahead="60"/>
-  <light-region from="60 -100 -500" to="600 500 500" fade="110" sun-diffuse="0 0 0" ambient="104 100 140" sky="0.25"/>
-  <light-region from="-600 -100 -500" to="60 500 500" fade="20" rain="0"/>
-  <light xyz="70.293 6.000 -45.000" id="light_15" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="90.275 6.000 -45.000" id="light_16" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="110.257 6.000 -45.000" id="light_17" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="130.239 6.000 -45.000" id="light_18" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="150.221 6.000 -45.000" id="light_19" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="170.203 6.000 -45.000" id="light_20" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="190.185 6.000 -44.947" id="light_21" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="208.603 6.000 -38.760" id="light_22" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="214.937 6.000 -20.407" id="light_23" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="215.000 6.000 -0.426" id="light_24" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="215.000 6.002 19.551" id="light_25" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="215.000 6.183 39.393" id="light_26" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="214.992 6.927 59.258" id="light_27" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="211.213 7.808 78.549" id="light_28" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="194.330 8.689 87.735" id="light_29" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="174.356 9.571 87.973" id="light_30" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="155.527 10.453 82.805" id="light_31" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="148.116 11.335 64.947" id="light_32" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="148.004 12.217 44.966" id="light_33" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="151.153 13.098 25.493" id="light_34" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="167.456 13.979 15.393" id="light_35" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="187.520 14.764 15.000" id="light_36" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="207.661 14.996 15.000" id="light_37" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="227.651 15.000 15.000" id="light_38" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="247.625 15.000 14.707" id="light_39" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="264.385 15.000 5.311" id="light_40" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="267.993 15.000 -14.040" id="light_41" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="268.000 15.000 -34.022" id="light_42" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="268.000 15.000 -54.004" id="light_43" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="267.998 15.000 -73.986" id="light_44" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="265.339 15.000 -93.585" id="light_45" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="249.583 15.000 -104.466" id="light_46" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="229.625 15.000 -105.000" id="light_47" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="209.643 15.000 -105.000" id="light_48" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="189.661 15.000 -105.000" id="light_49" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="169.679 15.000 -105.000" id="light_50" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="149.697 15.000 -105.000" id="light_51" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="129.749 15.000 -104.361" id="light_52" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="114.351 15.000 -92.985" id="light_53" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="112.001 15.000 -73.308" id="light_54" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="112.000 15.000 -53.326" id="light_55" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="112.000 14.958 -33.284" id="light_56" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="112.000 14.076 -12.887" id="light_57" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="112.000 12.229 7.192" id="light_58" distance="34.0" energy="3.00" color="255 130 195"/>
-  <light xyz="111.389 10.315 27.144" id="light_59" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="100.080 8.403 42.593" id="light_60" distance="34.0" energy="3.00" color="110 215 255"/>
-  <light xyz="80.576 6.647 44.999" id="light_61" distance="34.0" energy="3.00" color="255 130 195"/>
+  <light-region from="60 -100 -500" to="600 500 500" fade="110" sun-diffuse="0 0 0" ambient="205 195 235" sky="1.5"/>
+  <light-region from="66 -100 -500" to="600 2.5 500" fade="7" ambient="255 240 222" sky="4.4"/>
+  <light-region from="-600 -100 -500" to="60 500 500" fade="20" rain="0" sky="1.5"/>
+  <object id="wormhole_worlds_balloon0_18" type="animation" model="wormhole_worlds_balloon0.spm" xyz="-300.000 62.000 60.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 62.000"/>
+      <p c="463.500 69.000"/>
+      <p c="926.000 62.000"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="2776.000 360.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_balloon1_29" type="animation" model="wormhole_worlds_balloon1.spm" xyz="-112.000 50.000 -4.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 50.000"/>
+      <p c="388.500 57.000"/>
+      <p c="776.000 50.000"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="2326.000 360.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_balloon2_40" type="animation" model="wormhole_worlds_balloon2.spm" xyz="-250.000 74.000 -128.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 74.000"/>
+      <p c="538.500 81.000"/>
+      <p c="1076.000 74.000"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="3226.000 360.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_balloon3_51" type="animation" model="wormhole_worlds_balloon3.spm" xyz="-395.000 58.000 30.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 58.000"/>
+      <p c="513.500 65.000"/>
+      <p c="1026.000 58.000"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="3076.000 360.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_birds_62" type="animation" model="wormhole_worlds_birds.spm" xyz="-262.000 48.000 128.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 -262.000"/>
+      <p c="28.083 -263.295"/>
+      <p c="55.167 -267.091"/>
+      <p c="82.250 -273.130"/>
+      <p c="109.333 -281.000"/>
+      <p c="136.417 -290.165"/>
+      <p c="163.500 -300.000"/>
+      <p c="190.583 -309.835"/>
+      <p c="217.667 -319.000"/>
+      <p c="244.750 -326.870"/>
+      <p c="271.833 -332.909"/>
+      <p c="298.917 -336.705"/>
+      <p c="326.000 -338.000"/>
+      <p c="353.083 -336.705"/>
+      <p c="380.167 -332.909"/>
+      <p c="407.250 -326.870"/>
+      <p c="434.333 -319.000"/>
+      <p c="461.417 -309.835"/>
+      <p c="488.500 -300.000"/>
+      <p c="515.583 -290.165"/>
+      <p c="542.667 -281.000"/>
+      <p c="569.750 -273.130"/>
+      <p c="596.833 -267.091"/>
+      <p c="623.917 -263.295"/>
+      <p c="651.000 -262.000"/>
+    </curve>
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 128.000"/>
+      <p c="28.083 137.835"/>
+      <p c="55.167 147.000"/>
+      <p c="82.250 154.870"/>
+      <p c="109.333 160.909"/>
+      <p c="136.417 164.705"/>
+      <p c="163.500 166.000"/>
+      <p c="190.583 164.705"/>
+      <p c="217.667 160.909"/>
+      <p c="244.750 154.870"/>
+      <p c="271.833 147.000"/>
+      <p c="298.917 137.835"/>
+      <p c="326.000 128.000"/>
+      <p c="353.083 118.165"/>
+      <p c="380.167 109.000"/>
+      <p c="407.250 101.130"/>
+      <p c="434.333 95.091"/>
+      <p c="461.417 91.295"/>
+      <p c="488.500 90.000"/>
+      <p c="515.583 91.295"/>
+      <p c="542.667 95.091"/>
+      <p c="569.750 101.130"/>
+      <p c="596.833 109.000"/>
+      <p c="623.917 118.165"/>
+      <p c="651.000 128.000"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="651.000 -360.000"/>
+    </curve>
+    <curve channel="ScaleY" interpolation="linear" extend="cyclic">
+      <p c="1.000 1.000"/>
+      <p c="8.000 -0.800"/>
+      <p c="15.000 1.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_birds_127" type="animation" model="wormhole_worlds_birds.spm" xyz="-245.000 34.000 90.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 -245.000"/>
+      <p c="33.292 -246.533"/>
+      <p c="65.583 -251.029"/>
+      <p c="97.875 -258.180"/>
+      <p c="130.167 -267.500"/>
+      <p c="162.458 -278.353"/>
+      <p c="194.750 -290.000"/>
+      <p c="227.042 -301.647"/>
+      <p c="259.333 -312.500"/>
+      <p c="291.625 -321.820"/>
+      <p c="323.917 -328.971"/>
+      <p c="356.208 -333.467"/>
+      <p c="388.500 -335.000"/>
+      <p c="420.792 -333.467"/>
+      <p c="453.083 -328.971"/>
+      <p c="485.375 -321.820"/>
+      <p c="517.667 -312.500"/>
+      <p c="549.958 -301.647"/>
+      <p c="582.250 -290.000"/>
+      <p c="614.542 -278.353"/>
+      <p c="646.833 -267.500"/>
+      <p c="679.125 -258.180"/>
+      <p c="711.417 -251.029"/>
+      <p c="743.708 -246.533"/>
+      <p c="776.000 -245.000"/>
+    </curve>
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 90.000"/>
+      <p c="33.292 101.647"/>
+      <p c="65.583 112.500"/>
+      <p c="97.875 121.820"/>
+      <p c="130.167 128.971"/>
+      <p c="162.458 133.467"/>
+      <p c="194.750 135.000"/>
+      <p c="227.042 133.467"/>
+      <p c="259.333 128.971"/>
+      <p c="291.625 121.820"/>
+      <p c="323.917 112.500"/>
+      <p c="356.208 101.647"/>
+      <p c="388.500 90.000"/>
+      <p c="420.792 78.353"/>
+      <p c="453.083 67.500"/>
+      <p c="485.375 58.180"/>
+      <p c="517.667 51.029"/>
+      <p c="549.958 46.533"/>
+      <p c="582.250 45.000"/>
+      <p c="614.542 46.533"/>
+      <p c="646.833 51.029"/>
+      <p c="679.125 58.180"/>
+      <p c="711.417 67.500"/>
+      <p c="743.708 78.353"/>
+      <p c="776.000 90.000"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="776.000 -360.000"/>
+    </curve>
+    <curve channel="ScaleY" interpolation="linear" extend="cyclic">
+      <p c="1.000 1.000"/>
+      <p c="8.000 -0.800"/>
+      <p c="15.000 1.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_birds_192" type="animation" model="wormhole_worlds_birds.spm" xyz="-150.000 30.000 -60.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 -150.000"/>
+      <p c="31.208 -151.363"/>
+      <p c="61.417 -155.359"/>
+      <p c="91.625 -161.716"/>
+      <p c="121.833 -170.000"/>
+      <p c="152.042 -179.647"/>
+      <p c="182.250 -190.000"/>
+      <p c="212.458 -200.353"/>
+      <p c="242.667 -210.000"/>
+      <p c="272.875 -218.284"/>
+      <p c="303.083 -224.641"/>
+      <p c="333.292 -228.637"/>
+      <p c="363.500 -230.000"/>
+      <p c="393.708 -228.637"/>
+      <p c="423.917 -224.641"/>
+      <p c="454.125 -218.284"/>
+      <p c="484.333 -210.000"/>
+      <p c="514.542 -200.353"/>
+      <p c="544.750 -190.000"/>
+      <p c="574.958 -179.647"/>
+      <p c="605.167 -170.000"/>
+      <p c="635.375 -161.716"/>
+      <p c="665.583 -155.359"/>
+      <p c="695.792 -151.363"/>
+      <p c="726.000 -150.000"/>
+    </curve>
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 -60.000"/>
+      <p c="31.208 -49.647"/>
+      <p c="61.417 -40.000"/>
+      <p c="91.625 -31.716"/>
+      <p c="121.833 -25.359"/>
+      <p c="152.042 -21.363"/>
+      <p c="182.250 -20.000"/>
+      <p c="212.458 -21.363"/>
+      <p c="242.667 -25.359"/>
+      <p c="272.875 -31.716"/>
+      <p c="303.083 -40.000"/>
+      <p c="333.292 -49.647"/>
+      <p c="363.500 -60.000"/>
+      <p c="393.708 -70.353"/>
+      <p c="423.917 -80.000"/>
+      <p c="454.125 -88.284"/>
+      <p c="484.333 -94.641"/>
+      <p c="514.542 -98.637"/>
+      <p c="544.750 -100.000"/>
+      <p c="574.958 -98.637"/>
+      <p c="605.167 -94.641"/>
+      <p c="635.375 -88.284"/>
+      <p c="665.583 -80.000"/>
+      <p c="695.792 -70.353"/>
+      <p c="726.000 -60.000"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="726.000 -360.000"/>
+    </curve>
+    <curve channel="ScaleY" interpolation="linear" extend="cyclic">
+      <p c="1.000 1.000"/>
+      <p c="8.000 -0.800"/>
+      <p c="15.000 1.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_m_tram_257" type="animation" model="wormhole_worlds_m_tram.spm" xyz="250.000 -1.600 -57.900" hpr="0.00 -90.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 250.000"/>
+      <p c="1151.000 50.000"/>
+    </curve>
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 -1.600"/>
+      <p c="43.500 -1.520"/>
+      <p c="86.000 -1.600"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_hull_268" type="animation" model="wormhole_worlds_hull.spm" xyz="250.000 -0.750 -57.900" hpr="0.00 -90.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 250.000"/>
+      <p c="1151.000 50.000"/>
+    </curve>
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 -0.750"/>
+      <p c="43.500 -0.670"/>
+      <p c="86.000 -0.750"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_m_tram_279" type="animation" model="wormhole_worlds_m_tram.spm" xyz="150.000 -1.600 -57.900" hpr="0.00 -90.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 150.000"/>
+      <p c="576.000 50.000"/>
+      <p c="577.000 250.000"/>
+      <p c="1151.000 150.000"/>
+    </curve>
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 -1.600"/>
+      <p c="43.500 -1.520"/>
+      <p c="86.000 -1.600"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_hull_292" type="animation" model="wormhole_worlds_hull.spm" xyz="150.000 -0.750 -57.900" hpr="0.00 -90.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 150.000"/>
+      <p c="576.000 50.000"/>
+      <p c="577.000 250.000"/>
+      <p c="1151.000 150.000"/>
+    </curve>
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 -0.750"/>
+      <p c="43.500 -0.670"/>
+      <p c="86.000 -0.750"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_train_305" type="animation" model="wormhole_worlds_train.spm" xyz="560.000 20.200 -58.400" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 560.000"/>
+      <p c="601.000 -20.000"/>
+      <p c="602.250 560.000"/>
+      <p c="826.000 560.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_dancer_313" type="animation" model="wormhole_worlds_dancer.spm" xyz="268.000 -19.000 -174.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="651.000 360.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_koi_319" type="animation" model="wormhole_worlds_koi.spm" xyz="211.000 20.000 -172.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 211.000"/>
+      <p c="42.667 209.433"/>
+      <p c="84.333 204.837"/>
+      <p c="126.000 197.527"/>
+      <p c="167.667 188.000"/>
+      <p c="209.333 176.906"/>
+      <p c="251.000 165.000"/>
+      <p c="292.667 153.094"/>
+      <p c="334.333 142.000"/>
+      <p c="376.000 132.473"/>
+      <p c="417.667 125.163"/>
+      <p c="459.333 120.567"/>
+      <p c="501.000 119.000"/>
+      <p c="542.667 120.567"/>
+      <p c="584.333 125.163"/>
+      <p c="626.000 132.473"/>
+      <p c="667.667 142.000"/>
+      <p c="709.333 153.094"/>
+      <p c="751.000 165.000"/>
+      <p c="792.667 176.906"/>
+      <p c="834.333 188.000"/>
+      <p c="876.000 197.527"/>
+      <p c="917.667 204.837"/>
+      <p c="959.333 209.433"/>
+      <p c="1001.000 211.000"/>
+    </curve>
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 -172.000"/>
+      <p c="42.667 -165.271"/>
+      <p c="84.333 -159.000"/>
+      <p c="126.000 -153.615"/>
+      <p c="167.667 -149.483"/>
+      <p c="209.333 -146.886"/>
+      <p c="251.000 -146.000"/>
+      <p c="292.667 -146.886"/>
+      <p c="334.333 -149.483"/>
+      <p c="376.000 -153.615"/>
+      <p c="417.667 -159.000"/>
+      <p c="459.333 -165.271"/>
+      <p c="501.000 -172.000"/>
+      <p c="542.667 -178.729"/>
+      <p c="584.333 -185.000"/>
+      <p c="626.000 -190.385"/>
+      <p c="667.667 -194.517"/>
+      <p c="709.333 -197.114"/>
+      <p c="751.000 -198.000"/>
+      <p c="792.667 -197.114"/>
+      <p c="834.333 -194.517"/>
+      <p c="876.000 -190.385"/>
+      <p c="917.667 -185.000"/>
+      <p c="959.333 -178.729"/>
+      <p c="1001.000 -172.000"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="1001.000 -360.000"/>
+    </curve>
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 20.000"/>
+      <p c="151.000 23.000"/>
+      <p c="301.000 20.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_koi2_384" type="animation" model="wormhole_worlds_koi2.spm" xyz="97.000 17.000 -112.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 97.000"/>
+      <p c="32.250 96.557"/>
+      <p c="63.500 95.258"/>
+      <p c="94.750 93.192"/>
+      <p c="126.000 90.500"/>
+      <p c="157.250 87.365"/>
+      <p c="188.500 84.000"/>
+      <p c="219.750 80.635"/>
+      <p c="251.000 77.500"/>
+      <p c="282.250 74.808"/>
+      <p c="313.500 72.742"/>
+      <p c="344.750 71.443"/>
+      <p c="376.000 71.000"/>
+      <p c="407.250 71.443"/>
+      <p c="438.500 72.742"/>
+      <p c="469.750 74.808"/>
+      <p c="501.000 77.500"/>
+      <p c="532.250 80.635"/>
+      <p c="563.500 84.000"/>
+      <p c="594.750 87.365"/>
+      <p c="626.000 90.500"/>
+      <p c="657.250 93.192"/>
+      <p c="688.500 95.258"/>
+      <p c="719.750 96.557"/>
+      <p c="751.000 97.000"/>
+    </curve>
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 -112.000"/>
+      <p c="32.250 -109.153"/>
+      <p c="63.500 -106.500"/>
+      <p c="94.750 -104.222"/>
+      <p c="126.000 -102.474"/>
+      <p c="157.250 -101.375"/>
+      <p c="188.500 -101.000"/>
+      <p c="219.750 -101.375"/>
+      <p c="251.000 -102.474"/>
+      <p c="282.250 -104.222"/>
+      <p c="313.500 -106.500"/>
+      <p c="344.750 -109.153"/>
+      <p c="376.000 -112.000"/>
+      <p c="407.250 -114.847"/>
+      <p c="438.500 -117.500"/>
+      <p c="469.750 -119.778"/>
+      <p c="501.000 -121.526"/>
+      <p c="532.250 -122.625"/>
+      <p c="563.500 -123.000"/>
+      <p c="594.750 -122.625"/>
+      <p c="626.000 -121.526"/>
+      <p c="657.250 -119.778"/>
+      <p c="688.500 -117.500"/>
+      <p c="719.750 -114.847"/>
+      <p c="751.000 -112.000"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="751.000 -360.000"/>
+    </curve>
+    <curve channel="LocY" interpolation="linear" extend="cyclic">
+      <p c="1.000 17.000"/>
+      <p c="151.000 20.000"/>
+      <p c="301.000 17.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_lightcone_449" type="animation" model="wormhole_worlds_lightcone.spm" xyz="352.000 24.000 15.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="751.000 360.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_orbital_455" type="animation" model="wormhole_worlds_orbital.spm" xyz="330.000 30.000 -92.000" hpr="0.00 0.00 24.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="551.000 -360.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_orbital_461" type="animation" model="wormhole_worlds_orbital.spm" xyz="180.000 24.000 -8.000" hpr="0.00 0.00 -20.00" scale="0.750 0.750 0.750" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="451.000 360.000"/>
+    </curve>
+  </object>
+  <object id="wormhole_worlds_globe_467" type="animation" model="wormhole_worlds_globe.spm" xyz="352.000 38.000 -150.000" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="851.000 360.000"/>
+    </curve>
+  </object>
+  <light xyz="68.295 5.600 -42.000" id="light_15" distance="30.0" energy="3.40" color="255 196 130"/>
+  <light xyz="88.277 5.600 -48.000" id="light_16" distance="30.0" energy="3.40" color="255 120 170"/>
+  <light xyz="108.259 5.600 -42.000" id="light_17" distance="30.0" energy="3.40" color="255 214 160"/>
+  <light xyz="128.241 5.600 -48.000" id="light_18" distance="30.0" energy="3.40" color="110 220 235"/>
+  <light xyz="148.223 5.600 -42.000" id="light_19" distance="30.0" energy="3.40" color="255 196 130"/>
+  <light xyz="168.205 5.600 -48.000" id="light_20" distance="30.0" energy="3.40" color="255 120 170"/>
+  <light xyz="188.152 5.600 -41.979" id="light_21" distance="30.0" energy="3.40" color="255 214 160"/>
+  <light xyz="208.997 5.600 -42.426" id="light_22" distance="30.0" energy="3.40" color="110 220 235"/>
+  <light xyz="211.865 5.600 -22.244" id="light_23" distance="30.0" energy="3.40" color="255 196 130"/>
+  <light xyz="218.000 5.600 -2.424" id="light_24" distance="30.0" energy="3.40" color="255 120 170"/>
+  <light xyz="212.000 5.601 17.555" id="light_25" distance="30.0" energy="3.40" color="255 214 160"/>
+  <light xyz="218.000 5.739 37.426" id="light_26" distance="30.0" energy="3.40" color="110 220 235"/>
+  <light xyz="211.997 6.441 57.272" id="light_27" distance="30.0" energy="3.40" color="255 196 130"/>
+  <light xyz="214.854 7.320 78.255" id="light_28" distance="30.0" energy="3.40" color="255 120 170"/>
+  <light xyz="196.315 8.601 87.511" id="light_29" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="176.354 9.483 87.990" id="light_30" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="157.115 10.365 84.013" id="light_31" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="148.236 11.246 66.941" id="light_32" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="148.001 12.128 46.965" id="light_33" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="150.257 13.010 27.274" id="light_34" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="165.480 13.891 15.687" id="light_35" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="185.501 14.705 15.000" id="light_36" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="205.658 14.992 15.000" id="light_37" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="225.653 15.000 15.000" id="light_38" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="245.632 15.000 14.852" id="light_39" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="263.239 15.000 6.943" id="light_40" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="267.980 15.000 -12.042" id="light_41" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="268.000 15.000 -32.024" id="light_42" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="268.000 15.000 -52.006" id="light_43" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="267.999 15.000 -71.988" id="light_44" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="266.142 15.000 -91.761" id="light_45" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="251.545 15.000 -104.102" id="light_46" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="231.623 15.000 -105.000" id="light_47" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="211.641 15.000 -105.000" id="light_48" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="191.659 15.000 -105.000" id="light_49" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="171.677 15.000 -105.000" id="light_50" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="151.695 15.000 -105.000" id="light_51" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="131.726 15.000 -104.639" id="light_52" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="115.272 15.000 -94.755" id="light_53" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="112.005 15.000 -75.307" id="light_54" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="112.000 15.000 -55.325" id="light_55" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="112.000 14.974 -35.302" id="light_56" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="112.000 14.232 -14.920" id="light_57" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="112.000 12.421 5.193" id="light_58" distance="34.0" energy="3.40" color="255 130 195"/>
+  <light xyz="111.658 10.507 25.165" id="light_59" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="101.844 8.594 41.664" id="light_60" distance="34.0" energy="3.40" color="110 215 255"/>
+  <light xyz="82.552 6.391 41.995" id="light_61" distance="30.0" energy="3.40" color="255 214 160"/>
 </scene>

@@ -15,12 +15,16 @@ So neither world is seen from the other, except through a throat. The sun, the
 light of the sky, fog and rain also differ, see <light-region> in
 src/tracks/light_region.hpp. What a camera sees has the light of its own place.
 
+The scenery of the worlds is in wormhole_mountains.py and wormhole_city.py, and
+wormhole_models.py converts the models that were made with Meshy.
+
 The needed tools and the pitfalls are described in doc/track-sketches/TRACKKIT.md.
 Coordinates: x right (east), y up, z forwards (north), in metres.
 """
 
 import argparse
 import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -28,9 +32,15 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import trackkit as tk  # noqa: E402
+import wormhole_city as city  # noqa: E402
+import wormhole_mountains as mountains  # noqa: E402
+from wormhole_keep import kept  # noqa: E402
 
 IDENT = "wormhole_worlds"
 WIDTH = 12.0
+# Morning, from the south. Its x is never positive: the flat side of the dome of world A
+# would throw a shadow on the land before the portals
+SUN = np.array([-8.0, 88.0, -80.0])
 PLANE = 60.0            # the mouths of the throats, and the flat side of the domes
 THROAT_Z = 45.0         # the throats are at z = -45 (to the city) and 45 (home)
 DOME = 340.0            # radius of the sky domes
@@ -154,40 +164,67 @@ def _metre(road, x, z, lo=0.0, hi=1e9):
 # --------------------------------------------------------------------------- #
 # Skies
 # --------------------------------------------------------------------------- #
+def sample(picture, x, y):
+    """Values of a picture that repeats, between its pixels too."""
+    h, w = picture.shape
+    x, y = np.mod(x, 1) * w - 0.5, np.mod(y, 1) * h - 0.5
+    i, j = np.floor(x).astype(int), np.floor(y).astype(int)
+    a, b = x - i, y - j
+    p = lambda m, n: picture[(j + n) % h, (i + m) % w]
+    return (p(0, 0) * (1 - a) + p(1, 0) * a) * (1 - b) + (p(0, 1) * (1 - a) + p(1, 1) * a) * b
+
+
 def morning(d):
     """Colour of the sky of world A in the directions d."""
     up = d[..., 1]
-    c = tk.blend((0.98, 0.86, 0.68), (0.62, 0.79, 0.93), np.clip(up / 0.22, 0, 1))
-    c = tk.blend(c, (0.22, 0.47, 0.80), np.clip((up - 0.15) / 0.7, 0, 1))
-    sun = np.clip(tk.dot(d, tk.unit(SUN)), 0, 1)
-    c = c + (sun ** 40 * 0.35)[..., None] * np.array([1.0, 0.8, 0.5])
-    # Mountains in the distance
+    c = tk.blend((0.99, 0.89, 0.74), (0.66, 0.82, 0.94), np.clip(up / 0.24, 0, 1))
+    c = tk.blend(c, (0.20, 0.45, 0.80), np.clip((up - 0.15) / 0.65, 0, 1) ** 0.8)
+    toward = tk.unit(SUN)
+    sun = np.clip(tk.dot(d, toward), 0, 1)
+    c = c + (sun ** 40 * 0.35 + sun ** 900)[..., None] * np.array([1.0, 0.82, 0.55])
+    # Clouds on a level layer, with light from the side of the sun
+    n = tk.noise(1024, 5, 7, 14)
+    k = 0.16 / np.maximum(up + 0.10, 0.03)
+    x, z = d[..., 0] * k, d[..., 2] * k
+    here = sample(n, x, z)
+    lit = np.clip(0.80 + (here - sample(n, x + toward[0] * 0.012, z + toward[2] * 0.012)) * 5, 0.55, 1.05)
+    cover = tk.smoothstep((here - 0.53) / 0.16) * np.clip((up - 0.05) / 0.12, 0, 1) * 0.92
+    c = c * (1 - cover[..., None]) + (np.array([1.0, 0.985, 0.95]) * lit[..., None]) * cover[..., None]
+    # Mountains in the distance, the nearer the darker, with woods on the last ones
     a = np.arctan2(d[..., 0], d[..., 2])
-    for k, (height, color) in enumerate((((0.17, 0.05), (0.55, 0.66, 0.78)),
-                                         ((0.10, 0.04), (0.36, 0.49, 0.50)))):
-        ridge = height[0] + height[1] * sum(
-            np.sin(a * f + p * (k + 1)) / g for f, p, g in
-            ((3, 1.0, 1.4), (7, 2.1, 2.0), (17, 0.7, 4.5), (41, 4.0, 9.0)))
-        c = np.where((up < ridge)[..., None], color, c)
+    rough = tk.noise(1024, 24, 5, 15)
+    for i, (high, wild, color) in enumerate(((0.150, 0.075, (0.62, 0.72, 0.84)), (0.105, 0.050, (0.45, 0.58, 0.68)), (0.066, 0.030, (0.27, 0.42, 0.34)))):
+        ridge = high + wild * sum(np.sin(a * f + p * (i + 1)) / g for f, p, g in ((3, 1.0, 1.5), (7, 2.1, 2.2), (17, 0.7, 5.0)))
+        ridge = ridge + (0.030, 0.016, 0.007)[i] * (sample(rough, a / (2 * math.pi) * (1, 2, 5)[i], np.full_like(a, 0.2 * i + 0.1)) - 0.5) * 2
+        shade = 0.90 + 0.28 * (sample(rough, a * 1.6 + i, up * 9) - 0.5) + 0.5 * np.clip(ridge - up, 0, 0.2)
+        haze = np.clip((ridge - up) / 0.12, 0, 1) * (0.30, 0.25, 0.10)[i]
+        c = np.where((up < ridge)[..., None], tk.blend(np.array(color) * shade[..., None], (0.86, 0.88, 0.86), haze), c)
     return np.clip(c, 0, 1)
 
 
 def night(d):
     """Colour of the sky of world B: clouds lit by the city, and far towers."""
     up = d[..., 1]
-    c = tk.blend((0.30, 0.10, 0.26), (0.030, 0.026, 0.065), np.clip(up / 0.55, 0, 1) ** 0.6)
     a = (np.arctan2(d[..., 0], d[..., 2]) / (2 * math.pi)) % 1.0
-    for k, (count, high, color) in enumerate(((90, 0.30, (0.075, 0.045, 0.11)),
-                                              (60, 0.20, (0.035, 0.03, 0.065)))):
-        r = np.random.default_rng(k + 3)
-        tops = high * r.uniform(0.35, 1.0, count)
+    c = tk.blend((0.27, 0.13, 0.25), (0.020, 0.030, 0.060), np.clip(up / 0.60, 0, 1) ** 0.55)
+    n = tk.noise(1024, 6, 6, 16)
+    k = 0.20 / np.maximum(np.abs(up) + 0.12, 0.05)
+    cloud = tk.smoothstep((sample(n, d[..., 0] * k, d[..., 2] * k) - 0.42) / 0.32)
+    side = 0.5 + 0.5 * np.sin(a * 4 * math.pi + 1.0)
+    c = c + (cloud * np.clip(0.55 - np.abs(up), 0, 1) * 0.42)[..., None] * tk.blend((0.55, 0.20, 0.42), (0.08, 0.42, 0.50), side)
+    for i, (count, high, color, share) in enumerate(((110, 0.34, (0.110, 0.065, 0.135), 0.16), (80, 0.24, (0.060, 0.045, 0.090), 0.20), (56, 0.15, (0.026, 0.024, 0.045), 0.24))):
+        r = np.random.default_rng(i + 3)
+        tops = high * r.uniform(0.30, 1.0, count) ** 1.3
         x = a * count
-        tower = up < tops[x.astype(int) % count]
-        lit = np.random.default_rng(k + 9).random((count * 8, 256)) < 0.10
-        window = lit[(x * 8).astype(int) % (count * 8), np.clip(up * 400, 0, 255).astype(int)] & \
-            ((x * 8) % 1 < 0.6) & ((np.clip(up, 0, 1) * 400) % 1 < 0.5)
-        c = np.where(tower[..., None], color, c)
-        c = np.where((tower & window)[..., None], np.array((0.55, 0.42, 0.30)) * (0.6 + 0.4 * k), c)
+        slot = x.astype(int) % count
+        tower = (up < tops[slot]) & (np.abs(x % 1 - 0.5) < r.uniform(0.36, 0.5, count)[slot])
+        rows, columns = 170, 9
+        lit = np.random.default_rng(i + 9).random((count * columns, 256)) < share
+        q, y = x * columns, up * rows + 64
+        window = lit[q.astype(int) % (count * columns), np.clip(y, 0, 255).astype(int)] & (q % 1 < 0.62) & (y % 1 < 0.55)
+        c = np.where(tower[..., None], np.array(color) * (1 + 0.8 * np.clip(0.1 - up, 0, 0.2))[..., None], c)
+        warm = np.array(((0.72, 0.52, 0.32), (0.40, 0.60, 0.72), (0.75, 0.62, 0.48)))[(slot + i) % 3]
+        c = np.where((tower & window)[..., None], warm * (0.62 + 0.19 * i), c)
     return np.clip(c, 0, 1)
 
 
@@ -196,11 +233,13 @@ def ambient(d):
     return c
 
 
-def panorama(color, seam, width=4096):
-    """Picture for dome(): directions around the horizon, straight up at the top.
-    seam: heading in degrees of its left and right edge."""
-    u, v = tk.grid(width, width // 4)
-    a = np.radians(seam) + u * 2 * math.pi
+@kept(morning, night, sample, SUN)
+def panorama(color, seam, part, width=2048, height=1024):
+    """One quarter of the picture for dome(): directions around the horizon, straight
+    up at the top. The engine makes larger pictures smaller. seam: heading of the
+    left edge of the first quarter in degrees."""
+    u, v = tk.grid(width, height)
+    a = np.radians(seam) + (u + part) * math.pi / 2
     e = np.radians(BOTTOM + (90 - BOTTOM) * (1 - v))
     return color(np.stack([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)], -1))
 
@@ -210,7 +249,8 @@ BOTTOM = -12.0          # degrees, lower end of the domes
 
 def dome(center, side, material, seam, holes):
     """Half a sky: a sphere around center, cut off at x = side * PLANE. holes:
-    middle z of the openings for the throats, which a portal has to cover."""
+    middle z of the openings for the throats, which a portal has to cover. Returns
+    a mesh for each of the pictures material + "0" to "3"."""
     eye = center + [0, 4.0, 0]
     limit = side * PLANE - eye[0]       # the plane, seen from the middle
     a = np.radians(seam) + np.linspace(0, 2 * math.pi, 73)
@@ -232,7 +272,7 @@ def dome(center, side, material, seam, holes):
     m.add(p, -tk.unit(SUN), uv.reshape(-1, 2), _towards(p.reshape(-1, 3), tri, eye))
     # The flat side
     z = set(np.linspace(-DOME, DOME, 61) + eye[2])
-    y = set(np.linspace(-20, DOME + 10, 34))
+    y = set(np.linspace(-80, DOME + 10, 40))
     for h in holes:
         z |= {h - HOLE[0], h + HOLE[0]}
     y |= {-HOLE[1], HOLE[1]}
@@ -253,7 +293,10 @@ def dome(center, side, material, seam, holes):
                           np.stack([i, i + columns + 1, i + 1], 1)])
     m.add(p, -tk.unit(SUN), np.stack([u, np.minimum(v, 1)], -1).reshape(-1, 2),
           _towards(p.reshape(-1, 3), tri, eye))
-    return m
+    # The edges of the quarters are on lines of both grids
+    p, n, uv, tri, c = m.data
+    quarter = np.floor(uv[tri][..., 0].mean(1) * 4).astype(int) % 4
+    return [tk.Mesh(f"{material}{k}").add(p, n, uv * [4, 1] - [k, 0], tri[quarter == k], c) for k in range(4)]
 
 
 def _towards(p, tri, eye):
@@ -293,6 +336,7 @@ def throat_size(s, a, b):
     return [n + (m - n) * k for n, m in zip(NARROW, MOUTH)]
 
 
+@kept(morning, night, sample, SUN)
 def bent_light(width=1024, height=2048):
     """Picture of the walls of a throat: the light of world B (top) and of world A
     (bottom), which goes around the throat more often the closer to its middle it
@@ -375,17 +419,16 @@ def ripples(size=256):
     return line[..., None] * np.array([0.30, 0.27, 0.42])
 
 
-def portal(material):
+def portal(material, tile):
     """Wall with an arch for the end of a throat, seen from outside. Its middle
     is that of the road."""
     # A bit narrower than the tunnel, which starts inside of it: no gap to see through
     half, top = WIDTH / 2 + MOUTH[0] - 0.15, MOUTH[1] - 0.15
     a = np.linspace(0, math.pi, 17)
     inner = [(half * math.cos(x), 1.5 + math.sin(x) * (top - 1.5)) for x in a]
-    outer = [(-half, -3), (-HOLE[0] - 2, -3), (-HOLE[0] - 2, 8), (-HOLE[0] + 1, HOLE[1] + 2.5),
-             (HOLE[0] - 1, HOLE[1] + 2.5), (HOLE[0] + 2, 8), (HOLE[0] + 2, -3), (half, -3)]
-    sill = tk.box((2 * half, 3, 1.2), (0, -3.06, 0), material, 8)   # below the road
-    return tk.extrude(inner + outer, 1.2, material, 8.0).join(sill)
+    outer = [(-half, -3), (-HOLE[0] - 2, -3), (-HOLE[0] - 2, HOLE[1] + 2.5), (HOLE[0] + 2, HOLE[1] + 2.5), (HOLE[0] + 2, -3), (half, -3)]
+    sill = tk.box((2 * half, 3, 1.2), (0, -3.06, 0), material, tile)   # below the road
+    return tk.extrude(inner + outer, 1.2, material, tile).join(sill)
 
 
 def halo(material, wide=0.45):
@@ -446,8 +489,16 @@ class Hills:
                 0.5 * np.sin(gx * 0.067 + gz * 0.049)
             hill = tk.smoothstep(far / 60) * (5 + 6 * waves)
             hill += tk.smoothstep((np.hypot(gx - CENTER_A[0], gz - CENTER_A[2]) - 170) / 150) * 45
+            # Level ground for the village, the hills of the castle and the chapel, and a
+            # bank for spectators
+            for (x, z), high, wide in ((mountains.VILLAGE, None, 85), (mountains.CASTLE, 33, 78), (mountains.KNOLL, 13, 50)):
+                r = np.hypot(gx - x, gz - z)
+                w = tk.smoothstep((wide - r) / (wide * 0.55)) * tk.smoothstep(far / 18)
+                hill = hill * (1 - w) + (0.5 - 0.02 * (gx + 300) if high is None else high) * w
+            r = np.hypot(gx + 318, gz + 14)
+            hill += 7 * tk.smoothstep(far / 20) * tk.smoothstep((-298 - gx) / 14) * tk.smoothstep((66 - r) / 24)
             # The mountain that the throats lead through
-            hill += tk.smoothstep((gx + PLANE + 42) / 42) * tk.smoothstep(far / 14) * 17
+            hill += tk.smoothstep((gx + PLANE + 46) / 42) * tk.smoothstep(far / 17) * 25
             # Below the verge near the road, where the ground is only roughly right
             out[a:a + 2000] = base - 0.9 + 0.5 * tk.smoothstep(far / 5) + hill
         return out.reshape(shape)
@@ -457,7 +508,6 @@ class Hills:
 # The track
 # --------------------------------------------------------------------------- #
 VERGE = 3.0             # strip between road and rail in world A
-SUN = np.array([-60.0, 75.0, 110.0])
 
 
 def grey(t, name, color, size=256, cells=8, **more):
@@ -474,7 +524,7 @@ def build(start=0.0, folder=None):
         road = road.rotated(start)
         m = {k: (v - start) % road.length for k, v in m.items()}
     t = tk.Track(IDENT, "Wormhole|06 wormhole", folder, laps=2, reverse="Y",
-                 music="highway_gravel.music", designer="Robson Christie")
+                 music="xeon.music", designer="Robson Christie")
     s, n = road.s, len(road)
     x = road.p[:, 0]
     in_a, in_b = x < -PLANE, x > PLANE
@@ -493,7 +543,24 @@ def build(start=0.0, folder=None):
         dash = (np.abs(u - 0.5) < 0.010) & (v < 0.45) | (np.abs(np.abs(u - 0.5) - 0.475) < 0.007)
         c = np.where(dash[..., None], line, c)
         t.material(name, c, smooth=0.35, glow=dash * line_glow)
-    asphalt("road_a", (0.47, 0.47, 0.48), (0.92, 0.92, 0.88))
+    # Dark where the tyres run, with patches and a few cracks. One picture for 24 m
+    p, q = tk.grid(512, 1024)
+    wide, fine = tk.noise(1024, 5, 5, 41)[:, ::2], tk.noise(1024, 200, 2, 42)[:, ::2]
+    c = np.array([0.44, 0.44, 0.455]) * (0.84 + 0.22 * wide + 0.20 * (fine - 0.5))[..., None]
+    c = c * (1 - 0.20 * np.exp(-((np.abs(p - 0.5) - 0.20) / 0.10) ** 2))[..., None]
+    c = np.where(((p > 0.56) & (p < 0.90) & (q > 0.22) & (q < 0.47))[..., None], c * 0.80, c)
+    crack = np.abs(tk.noise(1024, 7, 4, 43)[:, ::2] - 0.5) < 0.0035
+    c = np.where((crack & (wide > 0.45))[..., None], c * 0.55, c)
+    line = np.abs(np.abs(p - 0.5) - 0.475) < 0.008
+    dash = (np.abs(p - 0.5) < 0.008) & (q * 3 % 1 < 0.40)
+    c = np.where((line | dash)[..., None], np.array([0.93, 0.93, 0.89]) * (0.82 + 0.25 * fine)[..., None], c)
+    t.material("road_a", np.clip(c, 0, 1), smooth=0.25, jpeg=True)
+    # The hairpin has slabs of concrete
+    slab = (np.abs(q * 8 % 1 - 0.5) > 0.488) | (np.abs(p * 2 % 1 - 0.5) > 0.492)
+    c = np.array([0.66, 0.64, 0.59]) * (0.80 + 0.28 * wide + 0.14 * (fine - 0.5))[..., None]
+    c = c * (0.93 + 0.14 * np.random.default_rng(3).random((8, 2))[(q * 8).astype(int), (p * 2).astype(int)])[..., None]
+    c = c * (1 - 0.25 * np.exp(-((np.abs(p - 0.5) - 0.22) / 0.09) ** 2))[..., None]
+    t.material("road_c", np.clip(np.where(slab[..., None], c * 0.45, c), 0, 1), smooth=0.2, jpeg=True)
     asphalt("road_t", (0.24, 0.22, 0.32), (0.75, 0.65, 1.00), 0.25)
     # Wet, with puddles in which the lamps are reflected. One picture for 24 m
     p, q = tk.grid(512, 1024)
@@ -509,29 +576,39 @@ def build(start=0.0, folder=None):
         (tk.noise(512, 24, 3, 9)[:, ::8] - 0.40) / 0.2)))[..., None] * np.ones(3)), kind="add")
     stripes = ((v * 4).astype(int) % 2)[..., None] == 0
     t.material("kerb", np.where(stripes, (0.78, 0.10, 0.08), (0.93, 0.93, 0.90))[:, :64])
-    grey(t, "verge", (0.40, 0.55, 0.28))
-    grey(t, "grass", (0.34, 0.50, 0.24))
-    grey(t, "concrete", (0.62, 0.61, 0.58))
     grey(t, "dark", (0.13, 0.13, 0.17))
     grey(t, "barrier", (0.34, 0.34, 0.40))
-    grey(t, "water", (0.05, 0.09, 0.12), smooth=0.8)
-    grey(t, "rail", (0.70, 0.72, 0.75))
     t.material("throat", bent_light(), kind="glow", jpeg=True)
     t.material("ripples", ripples(), kind="add")
     # At the edge of a portal the light of the other side is seen first
     t.material("halo_a", (1.0, 0.86, 0.58), kind="glow")
     t.material("halo_b", (0.86, 0.30, 1.0), kind="glow")
-    lit = np.random.default_rng(5).random((32, 16)) < 0.30
-    window = lit[(v * 32).astype(int), (u * 16).astype(int)] & ((v * 32) % 1 < 0.6) & ((u * 16) % 1 < 0.7)
-    t.material("tower", np.where(window[..., None], (0.85, 0.70, 0.45), (0.10, 0.10, 0.14)), glow=window * 0.35)
     t.material("pink", (1.0, 0.16, 0.55), kind="glow")
     t.material("cyan", (0.10, 0.85, 1.0), kind="glow")
-    t.material("sky_a", panorama(morning, -90) * 0.82, kind="glow", jpeg=True)
-    t.material("sky_b", np.clip(panorama(night, 90) * 1.7, 0, 1), kind="glow", jpeg=True)
+    for k in range(4):
+        t.material(f"sky_a{k}", panorama(morning, -90, k) * 0.86, kind="glow", jpeg=True, clamp=True)
+        t.material(f"sky_b{k}", np.clip(panorama(night, 90, k) * 1.6, 0, 1), kind="glow", jpeg=True, clamp=True)
+    mountains.materials(t)
+    city.materials(t)
+    source = tk.TRACKS / IDENT
+    if t.dir != source:         # files that wormhole_models.py has made
+        t.dir.mkdir(parents=True, exist_ok=True)
+        for file in (*source.glob(f"{IDENT}_m_*"), source / f"{IDENT}_crowd.png"):
+            shutil.copy(file, t.dir / file.name)
+
+    def model(name):
+        """A converted model, see wormhole_models.py. Its files stay in the folder."""
+        files = [f"{IDENT}_m_{name}{end}" for end in (".spm", ".jpg", "_g.png")]
+        a = {"name": files[1], "shader": "solid", "ignore": "Y"}
+        if (source / files[2]).exists():
+            a["gloss-map"] = files[2]
+        t._material(a)
+        return files[0]
 
     # ---- road, verges and walls ----
-    for name, mask in (("road_a", in_a), ("road_t", throat), ("road_b", in_b)):
-        t.add(tk.sweep(road, tk.across(6), name, v=24.0 if name == "road_b" else 8.0, mask=mask))
+    slabs = (s - m["hairpin in"]) % road.length < (m["hairpin out"] - m["hairpin in"]) % road.length + 4
+    for name, mask in (("road_a", in_a & ~slabs), ("road_c", in_a & slabs), ("road_t", throat), ("road_b", in_b)):
+        t.add(tk.sweep(road, tk.across(6), name, v=8.0 if name == "road_t" else 24.0, mask=mask))
     t.surface("road")
     t.surface("verge", max_speed=0.8, slowdown_time=1.0)
     t.surface("wall")
@@ -551,8 +628,27 @@ def build(start=0.0, folder=None):
         t.collide(tk.sweep(road, tk.verge_profile(side, gap), "verge", mask=in_a & has_verge))
         t.collide(tk.sweep(road, tk.verge_profile(side, gap), "road", mask=~(in_a & has_verge)))
         wall = tk.wall_profile(side, high, 0.3, gap=gap)
-        t.add(tk.sweep(road, wall, "rail", u=4, v=4, mask=in_a, caps=True))
-        t.add(tk.sweep(road, wall, "barrier", u=4, v=4, mask=~in_a, caps=True))
+        t.add(tk.sweep(road, wall, "stone", u=2, v=2, mask=in_a & ~has_verge, caps=True))
+        t.add(tk.sweep(road, wall, "barrier", u=4, v=4, mask=throat, caps=True))
+        # A rail of steel in the mountains, seen from both sides
+        wave = [(1, gap + x, y) for x, y in ((0.07, 0.36), (0.0, 0.42), (0.0, 0.50), (0.07, 0.56), (0.0, 0.62), (0.0, 0.70), (0.07, 0.76))]
+        wave = wave if side > 0 else [(-1, -x, y) for _, x, y in wave[::-1]]
+        for profile in (wave, wave[::-1]):
+            t.add(tk.sweep(road, profile, "steel", u=1, v=4, mask=in_a & has_verge, smooth=70))
+        # Bars in the city, so that the canal and the market are seen
+        curb = tk.wall_profile(side, 0.30, 0.3, gap=gap)
+        t.add(tk.sweep(road, curb, "beton", u=4, v=4, mask=in_b, caps=True))
+        for y in (0.52, 0.76):
+            bar = [(side, side * (gap + 0.12) + a, y + b) for a, b in ((-0.03, -0.03), (-0.03, 0.03), (0.03, 0.03), (0.03, -0.03), (-0.03, -0.03))]
+            t.add(tk.sweep(road, bar, "barrier", v=4.0, smooth=1, mask=in_b))
+        posts, more = [], []
+        for q in np.arange(0, road.length - 1, 2.0):
+            if in_b[road.index(q)]:
+                posts.append(road.matrix(q, side * (WIDTH / 2 + gap[road.index(q)] + 0.12)))
+            elif in_a[road.index(q)] and has_verge[road.index(q)]:
+                more.append(road.matrix(q, side * (WIDTH / 2 + gap[road.index(q)] + 0.13)))
+        t.add(tk.copies(tk.box((0.09, 1.0, 0.09), (0, 0, 0), "barrier", 1, "lrfb"), posts))
+        t.add(tk.copies(tk.box((0.10, 1.05, 0.14), (0, -0.3, 0), "steel", 1, "lrfbt"), more))
         # A light on the barrier shows the way in the dark, one colour per side
         strip = tk.wall_profile(side, high * 0 + 0.10, 0.12, 0.0, gap + 0.09)
         strip = [(a, b, c + high) for a, b, c in strip]
@@ -579,16 +675,16 @@ def build(start=0.0, folder=None):
             morning_side = (color == 0) == (b == b1)
             color = (170, 140, 255) if color == 1 else (255, 214, 150) if morning_side else (225, 80, 220)
             t.light(road.at(q, 0, 5.0), color, 24, energy)
-    for q, back, name, ring in ((a1, False, "concrete", "halo_b"), (b2, True, "concrete", "halo_b"),
-                                (b1, True, "dark", "halo_a"), (a2, False, "dark", "halo_a")):
+    for q, back, name, ring in ((a1, False, "stone", "halo_b"), (b2, True, "stone", "halo_b"),
+                                (b1, True, "beton", "halo_a"), (a2, False, "beton", "halo_a")):
         shift = 0.1 if back else -0.1
-        t.add(portal(name).moved(road.matrix(q + shift, back=back)))
+        t.add(portal(name, 3.0 if name == "stone" else 8.0).moved(road.matrix(q + shift, back=back)))
         t.add(halo(ring).moved(road.matrix(q + shift * 9, back=back)))
         t.light(road.at(q + shift * 40, 0, 6.5), (215, 110, 255) if ring == "halo_b" else (255, 220, 160), 16, 1.0)
 
     # ---- skies ----
-    t.add(dome(CENTER_A, -1, "sky_a", -90, (-THROAT_Z, THROAT_Z)), chunk=0)
-    t.add(dome(CENTER_B, 1, "sky_b", 90, (-THROAT_Z, THROAT_Z)), chunk=0)
+    t.add(*dome(CENTER_A, -1, "sky_a", -90, (-THROAT_Z, THROAT_Z)), chunk=0)
+    t.add(*dome(CENTER_B, 1, "sky_b", 90, (-THROAT_Z, THROAT_Z)), chunk=0)
     # The domes hide the sky box. It only gives the light that comes from all sides
     t.sky(ambient, 128, far=800)
     t.sun(SUN * 3, diffuse=(255, 226, 190), ambient=(92, 98, 116))
@@ -600,8 +696,10 @@ def build(start=0.0, folder=None):
     drop = np.exp(-((u - 0.5) / 0.06) ** 2) * np.clip(np.minimum(v * 1.4, (1 - v) * 6), 0, 1)
     t.material("rain", np.dstack([np.broadcast_to((0.72, 0.80, 1.0), u.shape + (3,)), drop * 0.75]), kind="blend")
     t.scene.append(f'  <light-region from="{PLANE:.0f} -100 -500" to="600 500 500" fade="{2 * PLANE - 10:.0f}" '
-                   'sun-diffuse="0 0 0" ambient="104 100 140" sky="0.25"/>')
-    t.scene.append(f'  <light-region from="-600 -100 -500" to="{PLANE:.0f} 500 500" fade="20" rain="0"/>')
+                   'sun-diffuse="0 0 0" ambient="205 195 235" sky="1.5"/>')
+    # The street by the canal is brighter than the skyway above it: lamps, shops, signs
+    t.scene.append(f'  <light-region from="{PLANE + 6:.0f} -100 -500" to="600 2.5 500" fade="7" ambient="255 240 222" sky="4.4"/>')
+    t.scene.append(f'  <light-region from="-600 -100 -500" to="{PLANE:.0f} 500 500" fade="20" rain="0" sky="1.5"/>')
 
     # ---- world A ----
     hills = Hills(road)
@@ -609,47 +707,27 @@ def build(start=0.0, folder=None):
     gx = np.append(np.arange(reach, -PLANE - 3, 6.0), -PLANE)
     gz = np.arange(CENTER_A[2] - DOME, CENTER_A[2] + DOME + 1, 8.0)
     t.add(height_field(gx, gz, hills, "grass"))
-    rng = np.random.default_rng(4)
-    trees = []
-    while len(trees) < 420:                     # stand-ins for the forest
-        q = np.array([rng.uniform(-400, -PLANE - 6), 0, rng.uniform(-200, 220)])
-        d = np.hypot(road.p[:, 0] - q[0], road.p[:, 2] - q[2]).min()
-        if d > 17 and np.hypot(q[0] + 185, q[2] - 0) > 26:
-            q[1] = hills(q[0:1], q[2:3])[0] - 0.4
-            trees.append(tk.turned(q, 0, rng.uniform(0.8, 1.5)))
-    tree = tk.cylinder(1.9, 7.5, "verge", 7, 0.0)
-    t.add(tk.copies(tree, trees, [np.full(3, rng.uniform(0.45, 0.8)) for _ in trees]))
-    y = hills(np.array([-185.0]), np.array([0.0]))[0]
-    t.add(tk.box((18, 12, 18), (-185, y - 1, 0), "concrete", 4, max_edge=6),
-          tk.cylinder(4, 24, "concrete", 12, tile=4).moved(tk.turned((-176, y - 1, 9))))
+    mountains.build(t, road, m, hills, model)
 
     # ---- world B ----
     low = road.p[in_b & (road.p[:, 1] < 1.5)]
-    t.add(height_field(np.append(PLANE, np.arange(PLANE + 6, CENTER_B[0] + DOME, 12.0)),
-                       np.arange(CENTER_B[2] - DOME, CENTER_B[2] + DOME + 1, 12.0),
-                       lambda a, b: np.full(np.shape(a), -0.6), "water"))
     up = in_b & (road.p[:, 1] > 0.15)
     deck = [(1, 1.2, 0.0), (1, 1.2, -1.0), (-1, -1.2, -1.0), (-1, -1.2, 0.0)]
-    t.add(tk.sweep(road, deck, "concrete", u=4, v=4, mask=up, caps=True))
+    t.add(tk.sweep(road, deck, "beton", u=6, v=6, mask=up, caps=True))
     for q in m["canal end"] + np.arange(0, (a2 - m["canal end"]) % road.length - 20, 22.0):
         p = road.at(q)
         if p[1] > 2.5 and np.hypot(*(low[:, [0, 2]] - p[[0, 2]]).T).min() > WIDTH / 2 + 4:
-            t.add(tk.box((3, p[1] - 0.2, 1.6), (0, 0, 0), "concrete", 4, "lrfb")
+            t.add(tk.box((3, p[1] - 0.2, 1.6), (0, 0, 0), "beton", 6, "lrfb")
                   .moved(tk.matrix(p - [0, p[1] + 0.8, 0], road.frame(q)[1][:, 2] * [1, 0, 1])))
-    towers = 0
-    for cx in np.arange(PLANE + 14, 330, 19.0):
-        for cz in np.arange(-190, 180, 19.0):
-            d = np.maximum(np.abs(road.p[:, 0] - cx), np.abs(road.p[:, 2] - cz)).min()
-            if d < WIDTH / 2 + 3 + 7:
-                continue
-            size = rng.uniform(10, 13.5, 2)
-            h = rng.uniform(22, 62) if d < 45 else rng.uniform(40, 90)
-            t.add(tk.box((size[0], h, size[1]), (cx, -1, cz), "tower", 12, "lrfbt", max_edge=16))
-            towers += 1
+    city.build(t, road, m, model)
     # The game draws the 32 nearest lights, so these reach about 300 m
-    city = (a2 - b1) % road.length
-    for i, q in enumerate(b1 + np.arange(10, city - 8, 20.0)):
-        t.light(road.at(q, 0, 6.0), (255, 130, 195) if i // 2 % 2 else (110, 215, 255), 34, 3.0)
+    length = (a2 - b1) % road.length
+    for i, q in enumerate(b1 + np.arange(8, length - 6, 20.0)):
+        if (q - m["canal end"]) % road.length > road.length / 2 or road.at(q)[1] < 1.0:
+            color = ((255, 196, 130), (255, 120, 170), (255, 214, 160), (110, 220, 235))[i % 4]
+            t.light(road.at(q, (-3, 3)[i % 2], 5.6), color, 30, 3.4)
+        else:
+            t.light(road.at(q, 0, 6.0), (255, 130, 195) if i // 2 % 2 else (110, 215, 255), 34, 3.4)
 
     # ---- racing ----
     t.driveline(road)
@@ -678,9 +756,14 @@ def build(start=0.0, folder=None):
     t.zipper(m["throat 2 in"] + 8, 0)
     t.space = (60.0, 12.0, 60.0)
     t.license("*", "2026 Robson Christie", "CC-BY-SA 4.0",
-              "Made with BlenderConversionScripts/generate_wormhole_worlds.py")
+              "Made with BlenderConversionScripts/generate_wormhole_worlds.py, wormhole_mountains.py and wormhole_city.py")
+    made = ("CC-BY 4.0, unless the Meshy plan of the owner gives him the rights (plan to be stated by the owner)",)
+    t.license(f"{IDENT}_m_*", "Robson Christie; created with Meshy (https://www.meshy.ai)", *made,
+              "Generated and textured with Meshy AI from descriptions in December 2026, changed by wormhole_models.py")
+    t.license(f"{IDENT}_crowd.png {IDENT}_cat.spm {IDENT}_dancer.spm {IDENT}_koi.spm {IDENT}_koi2.spm",
+              "Robson Christie; created with Meshy (https://www.meshy.ai)", *made,
+              "Pictures of two of these models, and three other models of Meshy AI (December 2026) turned into holograms by the scripts")
     t.write()
-    print(f"{towers} towers, {len(trees)} trees")
     return t
 
 

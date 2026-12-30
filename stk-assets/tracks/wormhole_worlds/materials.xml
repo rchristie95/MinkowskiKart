@@ -1,30 +1,86 @@
 <?xml version="1.0"?>
 <materials>
-  <material name="wormhole_worlds_road_a.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_a_g.png"/>
+  <material name="wormhole_worlds_road_a.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_a_g.png"/>
+  <material name="wormhole_worlds_road_c.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_c_g.png"/>
   <material name="wormhole_worlds_road_t.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_t_g.png"/>
   <material name="wormhole_worlds_road_b.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_b_g.png"/>
   <material name="wormhole_worlds_spill.png" shader="additive" ignore="Y"/>
   <material name="wormhole_worlds_kerb.png" shader="solid" ignore="Y"/>
-  <material name="wormhole_worlds_verge.png" shader="solid" ignore="Y"/>
-  <material name="wormhole_worlds_grass.png" shader="solid" ignore="Y"/>
-  <material name="wormhole_worlds_concrete.png" shader="solid" ignore="Y"/>
   <material name="wormhole_worlds_dark.png" shader="solid" ignore="Y"/>
   <material name="wormhole_worlds_barrier.png" shader="solid" ignore="Y"/>
-  <material name="wormhole_worlds_water.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_water_g.png"/>
-  <material name="wormhole_worlds_rail.png" shader="solid" ignore="Y"/>
   <material name="wormhole_worlds_throat.jpg" shader="unlit" ignore="Y"/>
   <material name="wormhole_worlds_ripples.png" shader="additive" ignore="Y"/>
   <material name="wormhole_worlds_halo_a.png" shader="unlit" ignore="Y"/>
   <material name="wormhole_worlds_halo_b.png" shader="unlit" ignore="Y"/>
-  <material name="wormhole_worlds_tower.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_tower_g.png"/>
   <material name="wormhole_worlds_pink.png" shader="unlit" ignore="Y"/>
   <material name="wormhole_worlds_cyan.png" shader="unlit" ignore="Y"/>
-  <material name="wormhole_worlds_sky_a.jpg" shader="unlit" ignore="Y"/>
-  <material name="wormhole_worlds_sky_b.jpg" shader="unlit" ignore="Y"/>
+  <material name="wormhole_worlds_sky_a0.jpg" shader="unlit" ignore="Y" clampU="Y" clampV="Y"/>
+  <material name="wormhole_worlds_sky_b0.jpg" shader="unlit" ignore="Y" clampU="Y" clampV="Y"/>
+  <material name="wormhole_worlds_sky_a1.jpg" shader="unlit" ignore="Y" clampU="Y" clampV="Y"/>
+  <material name="wormhole_worlds_sky_b1.jpg" shader="unlit" ignore="Y" clampU="Y" clampV="Y"/>
+  <material name="wormhole_worlds_sky_a2.jpg" shader="unlit" ignore="Y" clampU="Y" clampV="Y"/>
+  <material name="wormhole_worlds_sky_b2.jpg" shader="unlit" ignore="Y" clampU="Y" clampV="Y"/>
+  <material name="wormhole_worlds_sky_a3.jpg" shader="unlit" ignore="Y" clampU="Y" clampV="Y"/>
+  <material name="wormhole_worlds_sky_b3.jpg" shader="unlit" ignore="Y" clampU="Y" clampV="Y"/>
+  <material name="wormhole_worlds_grass.png" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_verge.png" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_spruce.png" shader="alphatest" ignore="Y"/>
+  <material name="wormhole_worlds_leaves.png" shader="alphatest" ignore="Y" backface-culling="N"/>
+  <material name="wormhole_worlds_tufts.png" shader="grass" ignore="Y" backface-culling="N"/>
+  <material name="wormhole_worlds_wood.png" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_bark.png" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_stone.png" ignore="Y" normal-map="wormhole_worlds_stone_n.png"/>
+  <material name="wormhole_worlds_rock.png" ignore="Y" normal-map="wormhole_worlds_rock_n.png"/>
+  <material name="wormhole_worlds_boards.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_boards_g.png"/>
+  <material name="wormhole_worlds_roof.png" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_balloon.png" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_steel.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_steel_g.png"/>
+  <material name="wormhole_worlds_tyres.png" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_cloth.png" shader="solid" ignore="Y" backface-culling="N"/>
+  <material name="wormhole_worlds_chequer.png" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_crowd.png" shader="alphatest" ignore="Y" backface-culling="N"/>
+  <material name="wormhole_worlds_signs.jpg" shader="unlit" ignore="Y"/>
+  <material name="wormhole_worlds_neon.png" shader="additive" ignore="Y"/>
+  <material name="wormhole_worlds_flats0.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_flats0_g.png"/>
+  <material name="wormhole_worlds_tower0.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_tower0_g.png"/>
+  <material name="wormhole_worlds_flats1.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_flats1_g.png"/>
+  <material name="wormhole_worlds_tower1.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_tower1_g.png"/>
+  <material name="wormhole_worlds_flats2.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_flats2_g.png"/>
+  <material name="wormhole_worlds_tower2.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_tower2_g.png"/>
+  <material name="wormhole_worlds_shops.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_shops_g.png"/>
+  <material name="wormhole_worlds_kit.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_kit_g.png"/>
+  <material name="wormhole_worlds_laundry.png" shader="alphatest" ignore="Y" backface-culling="N"/>
+  <material name="wormhole_worlds_wire.png" shader="additive" ignore="Y"/>
+  <material name="wormhole_worlds_streets.jpg" shader="unlit" ignore="Y"/>
+  <material name="wormhole_worlds_traffic.png" shader="additive" ignore="Y"/>
+  <material name="wormhole_worlds_canal.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_canal_g.png"/>
+  <material name="wormhole_worlds_lamp.png" shader="unlit" ignore="Y"/>
+  <material name="wormhole_worlds_beton.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_beton_g.png"/>
+  <material name="wormhole_worlds_pave.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_pave_g.png"/>
+  <material name="wormhole_worlds_paint.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_paint_g.png"/>
+  <material name="wormhole_worlds_bars.png" shader="unlit" ignore="Y"/>
+  <material name="wormhole_worlds_train.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_train_g.png"/>
+  <material name="wormhole_worlds_beam.png" shader="additive" ignore="Y"/>
   <material name="wormhole_worlds_c_road.png" high-adhesion="Y" backface-culling="N"/>
   <material name="wormhole_worlds_c_verge.png" high-adhesion="Y" backface-culling="N" max-speed="0.8" slowdown-time="1.0"/>
   <material name="wormhole_worlds_c_wall.png" high-adhesion="Y" backface-culling="N"/>
   <material name="wormhole_worlds_rain.png" shader="alphablend" ignore="Y"/>
+  <material name="wormhole_worlds_m_castle.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_church.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_inn.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_house.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_fan2.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_fan1.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_hay.png" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_sheep.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_noodle.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_noodle_g.png"/>
+  <material name="wormhole_worlds_m_walker.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_robot.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_robot_g.png"/>
+  <material name="wormhole_worlds_m_fruit.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_fruit_g.png"/>
+  <material name="wormhole_worlds_m_tram.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_tram_g.png"/>
+  <material name="wormhole_worlds_m_sampan.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_sampan_g.png"/>
+  <material name="wormhole_worlds_m_tower.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_tower_g.png"/>
+  <material name="wormhole_worlds_m_flats.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_m_flats_g.png"/>
   <material name="wormhole_worlds_zipper.png" shader="alphablend" backface-culling="N">
     <zipper duration="2.5" max-speed-increase="12.0" fade-out-time="2.0" speed-gain="5.0" min-speed="0.0"/>
   </material>
