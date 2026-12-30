@@ -773,7 +773,7 @@ def build(folder=None):
         t.collide(tk.sweep(piece, tk.across(4), surface))
     edges(t, path, at)
     for side in (-1, 1):
-        t.collide(tk.sweep(path, tk.wall_profile(side, 2.4), "wall"))
+        t.collide(tk.sweep(path, tk.wall_profile(side, 4.0), "wall"))
 
     # What the road stands on
     closing = undriven_stairs(path, at)
