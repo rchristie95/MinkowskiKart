@@ -640,7 +640,6 @@ data/shaders/simple_particle.vert,SuperTuxKart team,GPL 3.0 or later (file COPYI
 data/shaders/sky.frag,SuperTuxKart team; changed by Robson Christie,GPL 3.0 or later (file COPYING),"upstream SuperTuxKart and this project, changed in this project","ok, changed for Minkowski Kart"
 data/shaders/sky.vert,SuperTuxKart team,GPL 3.0 or later (file COPYING),upstream SuperTuxKart and this project,ok
 data/shaders/sp_alpha_test.frag,SuperTuxKart team; changed by Robson Christie,GPL 3.0 or later (file COPYING),"upstream SuperTuxKart and this project, changed in this project","ok, changed for Minkowski Kart"
-data/shaders/sp_anti_karticle.frag,Robson Christie; SuperTuxKart team where the file is based on one of theirs,GPL 3.0 or later (file COPYING),new in Minkowski Kart,ok
 data/shaders/sp_decal.frag,SuperTuxKart team; changed by Robson Christie,GPL 3.0 or later (file COPYING),"upstream SuperTuxKart and this project, changed in this project","ok, changed for Minkowski Kart"
 data/shaders/sp_displace.frag,SuperTuxKart team,GPL 3.0 or later (file COPYING),upstream SuperTuxKart and this project,ok
 data/shaders/sp_displace_ssr.frag,SuperTuxKart team,GPL 3.0 or later (file COPYING),upstream SuperTuxKart and this project,ok
@@ -690,7 +689,6 @@ data/shaders/sps_09_dynamic_night_bloom.xml,SuperTuxKart team,GPL 3.0 or later (
 data/shaders/sps_10_tillingMitigation.xml,SuperTuxKart team; changed by Robson Christie,GPL 3.0 or later (file COPYING),"upstream SuperTuxKart and this project, changed in this project","ok, changed for Minkowski Kart"
 data/shaders/sps_11_verticalMapping.xml,SuperTuxKart team; changed by Robson Christie,GPL 3.0 or later (file COPYING),"upstream SuperTuxKart and this project, changed in this project","ok, changed for Minkowski Kart"
 data/shaders/sps_12_roadBlending.xml,SuperTuxKart team; changed by Robson Christie,GPL 3.0 or later (file COPYING),"upstream SuperTuxKart and this project, changed in this project","ok, changed for Minkowski Kart"
-data/shaders/sps_13_anti_karticle.xml,Robson Christie; SuperTuxKart team where the file is based on one of theirs,GPL 3.0 or later (file COPYING),new in Minkowski Kart,ok
 data/shaders/sps_14_zipper_belt.xml,Robson Christie; SuperTuxKart team where the file is based on one of theirs,GPL 3.0 or later (file COPYING),new in Minkowski Kart,ok
 data/shaders/ssao.frag,The Android Open Source Project (Google Filament); SuperTuxKart team,"Apache-2.0 for the parts from Filament, see licenses/Apache-2.0.txt; the rest GPL 3.0 or later (file COPYING)",upstream SuperTuxKart (same git blob as stk-code master/1.5) (some changed here),ok
 data/shaders/sunlight.frag,SuperTuxKart team,GPL 3.0 or later (file COPYING),upstream SuperTuxKart and this project,ok

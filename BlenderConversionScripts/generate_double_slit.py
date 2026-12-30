@@ -294,18 +294,18 @@ def main():
 
     hall = tk.Path3.through([(WALL, HEIGHT, AXIS), (NARROW, HEIGHT, AXIS)], closed=False,
                             spacing=1.0, curve=False)
+    # No bananas: computer drivers got stuck at them, and each has 113,000 triangles,
+    # which OpenGL draws up to six times per picture
     t.item("item", s(130, -99), (-3.5, 0, 3.5))
     t.item("small-nitro", s(212, -20), (-2, 2))
     t.item("item", s(165, 84), (-3, 3))
     for side, way in zip((-1, 1), sides):
         t.item("small-nitro", way.length - 45, (-2, 2), path=way)
-        t.item("banana", 45, 3.2 * side, path=way)
         t.item("item", way.length - 14, 0, path=way)
     t.item("big-nitro", 22, 0, path=hall)
     t.item("item", 82, (-9, 9), path=hall)
     t.item("item", s(-205, 60), (-3, 0, 3))
     t.item("small-nitro", s(-172, -34), (-2.5, 2.5))
-    t.item("banana", s(-112, -30), 2.5)
     t.item("small-nitro", s(-50, -78), -2)
     # A zipper on each bright fringe, and two on the brightest in the middle
     for order in range(-4, 5):

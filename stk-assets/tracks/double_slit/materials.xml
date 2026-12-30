@@ -29,7 +29,8 @@
   <material name="double_slit_s_wave.png" shader="unlit" ignore="Y"/>
   <material name="double_slit_carpet.png" shader="additive" ignore="Y"/>
   <material name="double_slit_spectrum.png" shader="unlit" ignore="Y"/>
-  <material name="double_slit_s_name.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_s_name0.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_s_name1.png" shader="unlit" ignore="Y"/>
   <material name="double_slit_duck.png" shader="solid" ignore="Y" gloss-map="double_slit_duck_g.png"/>
   <material name="double_slit_microscope.png" shader="solid" ignore="Y" gloss-map="double_slit_microscope_g.png"/>
   <material name="double_slit_goggles.png" shader="solid" ignore="Y" gloss-map="double_slit_goggles_g.png"/>
@@ -49,12 +50,12 @@
   <material name="double_slit_s_book2.png" shader="solid" ignore="Y"/>
   <material name="double_slit_notebook.png" shader="solid" ignore="Y" gloss-map="double_slit_notebook_g.png"/>
   <material name="double_slit_ruler.png" shader="solid" ignore="Y" gloss-map="double_slit_ruler_g.png"/>
-  <material name="double_slit_filter.png" shader="alphablend" ignore="Y" backface-culling="N"/>
-  <material name="double_slit_stain.png" shader="alphablend" ignore="Y"/>
   <material name="double_slit_s_note1.png" shader="unlit" ignore="Y"/>
   <material name="double_slit_s_note2.png" shader="unlit" ignore="Y"/>
   <material name="double_slit_s_note3.png" shader="unlit" ignore="Y"/>
   <material name="double_slit_s_note4.png" shader="unlit" ignore="Y"/>
+  <material name="double_slit_filter.png" shader="alphablend" ignore="Y" backface-culling="N"/>
+  <material name="double_slit_stain.png" shader="alphablend" ignore="Y"/>
   <material name="double_slit_plain.png" shader="solid" ignore="Y" gloss-map="double_slit_plain_g.png"/>
   <material name="double_slit_zipper.png" shader="alphablend" backface-culling="N">
     <zipper duration="2.5" max-speed-increase="12.0" fade-out-time="2.0" speed-gain="5.0" min-speed="0.0"/>

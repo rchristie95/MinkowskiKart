@@ -250,7 +250,7 @@ def lying(radius, profile, material, position, axis, segments=48):
 def screw(height=2.4):
     """A socket head screw, 4 m wide."""
     m = tk.lathe([(2, 0), (2, height - .25), (1.8, height), (1.05, height), (1.0, height - 1.1), (0, height - 1.1)],
-                 "steel", 14)
+                 "steel", 10)
     return m
 
 
@@ -259,6 +259,7 @@ class Scenery:
         self.t, self.g = t, slit
         self.trunk, self.sides, self.lap = trunk, sides, lap
         self.rng = np.random.default_rng(7)
+        self.views = []         # what the driver should see: middle, half its width, metres before it
 
     def free(self, x, z, r):
         """If a circle on the table is clear of the road and of the hall."""
@@ -270,6 +271,23 @@ class Scenery:
             if far.min() < r + 1.5:
                 return False
         return abs(x) < TABLE - r and abs(z) < TABLE - r
+
+    def view(self, x, z, wide, before=85.0):
+        """Nothing small may stand between this and the road before it."""
+        self.views.append((np.array([x, z], float), wide / 2, before))
+
+    def hides(self, x, z, r):
+        """If a post with this radius hides a sign or a landmark from the driver."""
+        q = np.array([x, z])
+        for sign, half, before in self.views:
+            s = float(self.lap.nearest([(sign[0], 0, sign[1])])[0][0])
+            for b in np.arange(8, before, 4.0):
+                eye = self.lap.at((s - b) % self.lap.length)[[0, 2]]
+                d = sign - eye
+                k = float((q - eye) @ d / (d @ d))
+                if 0 < k < 1.05 and abs((q - eye) @ [-d[1], d[0]]) / np.hypot(*d) < half * k + r:
+                    return True
+        return False
 
     # ---- materials ----
     def materials(self):
@@ -411,7 +429,7 @@ class Scenery:
                   .moved(tk.matrix(np.array([x, BEAM - 7.5, z]) + f * 3.4, -f)))
         # Irises that the beam runs through on the start straight
         ring = tk.torus(3.0, .55, "anodized", 28, 8)
-        for x in (0, 30, 95, 125, 155):
+        for x in (-45, 95, 125, 155):        # none hides the name on the ring
             m = tk.turned((x, BEAM, SOUTH), 90)
             t.add(ring.moved(m), tk.torus(2.35, .16, "led", 24, 6).tinted(GREEN).moved(m))
             z = SOUTH - 9.5
@@ -627,9 +645,11 @@ class Scenery:
         t.add(tk.box((22, .8, 7), (0, -1.5, 0), "anodized").moved(m))
         t.add(tk.panel(23, 2.0, "chequer").two_sided().moved(self.lap.matrix(0, 0, 6.4)),
               tk.box((23.4, .4, .5), (0, 8.4, 0), "steel").moved(m), tk.box((23.4, .4, .5), (0, 6.0, 0), "steel").moved(m))
-        name = self.sign("s_name", "DOUBLE SLIT", 19, 4, (.55, 1., .68), (.02, .03, .03), font="title", glow=.7)
-        t.add(name.moved(self.lap.matrix(0, 0, 17.2, scale=1.0)),
-              tk.box((19.4, 4.4, .5), (0, 17, .35), "anodized").moved(m))
+        # The laser beam goes between the two words, as it hides what is above it
+        for i, (word, wide, x) in enumerate((("DOUBLE", 9.4, -8.0), ("SLIT", 6.6, 6.6))):
+            name = self.sign(f"s_name{i}", word, wide, 4.0, (.55, 1., .68), (.02, .03, .03), font="title", glow=.7)
+            t.add(name.moved(self.lap.matrix(0, x, 13.6)),
+                  tk.box((wide + .4, 4.4, .5), (x, 13.4, .35), "anodized").moved(m))
         for side in (-1, 1):
             t.light(tuple(self.lap.at(2, side * 5, 5)), (200, 235, 255), 22, 1.6)
 
@@ -747,8 +767,8 @@ class Scenery:
         t.add(tk.panel(w, high, "notebook", cuts=(14, 10)).moved(m),
               tk.box((w + 2, high + 1, 3), (0, -.5, 1.7), "book0", max_edge=20).moved(m))
         t.add(tk.box((70, 40, 26), (0, 0, 44), "cardboard", tile=30).moved(tk.turned((x, g, z), h)))
-        ring = tk.torus(1.9, .28, "steel", 14, 6)
-        t.add(tk.copies(ring, [m @ tk.turned((0, y, 0), 90) for y in np.arange(4, high - 2, 4.4)]))
+        ring = tk.torus(1.9, .28, "steel", 10, 4)
+        t.add(tk.copies(ring, [m @ tk.turned((0, y, 0), 90) for y in np.arange(4, high - 2, 5.5)]))
 
     def pencil(self, x, z, h, length=78.0):
         r = 3.0
@@ -786,11 +806,13 @@ class Scenery:
         t.material("filter", np.dstack([tk.solid((1., 1., 1.), 32), np.full((32, 32), .5)]), "blend", double=True)
         glass = lambda r, color, at=(0, 0, 0): tk.lathe([(r, 0), (0, 0)], "filter", 20) \
             .moved(tk.matrix(at, (0, 1, 0), (0, 0, -1))).tinted(color)
-        w, kinds, k = self.trunk, (0, 1, 2, 0, 3, 1, 2, 3), 0
+        w, kinds, k = self.trunk, (0, 3, 2, 1, 2, 3), 0
         for n, s in enumerate(np.arange(9, w.length, 17.0)):
             side, scale = 1 if n % 2 else -1, rng.uniform(.8, 1.3)
             p = w.at(s, side * (w.half[w.index(s)] + rng.uniform(8, 15)))
             if not self.free(p[0], p[2], 4) or p[2] < SOUTH - 6 and p[0] < 185 or p[0] > 223:
+                continue
+            if self.hides(p[0], p[2], 4.5):
                 continue
             y, color = w.at(s)[1] + rng.uniform(3.2, 5.5), rainbow(np.array(rng.random()))
             q, h = (p[0], g, p[2]), tk.heading(w.frame(s)[1][:, 2]) + side * rng.uniform(5, 40)
@@ -829,11 +851,11 @@ class Scenery:
             if self.free(x, z, 3) and abs(side[0]) < 60 and all(np.hypot(x - a, z - b) > 9 for a, b in places) \
                     and not (z < SOUTH - 5 and x < 175):
                 places.append((x, z))
-            if len(places) == 60:
+            if len(places) == 45:
                 break
         t.add(tk.copies(screw(), [tk.turned((x, g, z), self.rng.uniform(0, 360)) for x, z in places]))
         cable = lambda pts, r, color: colored(tk.tube(tk.Path3.through(
-            [(x, g + r, z) for x, z in pts], closed=False, spacing=3.0), r, "cable", 8), lambda p: np.tile(color, (len(p), 1)))
+            [(x, g + r, z) for x, z in pts], closed=False, spacing=5.0), r, "cable", 5), lambda p: np.tile(color, (len(p), 1)))
         for pts, r, color in (
                 ([(-208, -104), (-232, -120), (-245, -160), (-215, -190), (-120, -178), (-60, -200), (40, -182), (160, -210), (325, -240)], .95, (.75, .12, .08)),
                 ([(-180, 132), (-215, 140), (-240, 122), (-262, 112), (-282, 92)], .8, (.95, .62, .08)),
@@ -860,6 +882,12 @@ class Scenery:
     def notes(self):
         """Signs that stand beside the road."""
         t, lap = self.t, self.lap
+        self.view(-85, SOUTH + 10, 28)                          # those that are painted on something
+        self.view(-121, SOUTH + 10, 64)
+        self.view(self.g.WALL, self.g.AXIS, 42, 130)
+        self.view(122, -42, 80, 170)
+        for x, z, wide in ((100, 184, 58), (150, -152, 46), (286, 4, 34), (-177, -78, 66), (-296, 66, 80)):
+            self.view(x, z, wide)
         near = lambda x, z: float(lap.nearest([(x, 0, z)])[0][0])
         board = lambda name, text, color, back, **k: self.sign(name, text, 13, 5.2, color, back, **k)
         for name, text, color, back, s, side in (
@@ -869,19 +897,26 @@ class Scenery:
                 ("s_note4", "PLEASE DO NOT\nLICK THE OPTICS", (.95, .95, .95), (.6, .08, .07), near(-78, -50), -1)):
             m = lap.matrix(s, side * 13.0, 0)
             y = m[1, 3] - self.g.GROUND
+            self.view(m[0, 3], m[2, 3], 13.4)
             t.add(board(name, text, color, back).moved(m @ tk.turned((0, 1.6, 0))),
                   tk.box((13.4, 5.6, .5), (0, 1.4, .35), "anodized").moved(m),
                   *[tk.box((.5, y + 2, .5), (k, -y, .5), "steel").moved(m) for k in (-5, 5)])
 
     def merge(self):
         """Fewer pieces to draw: plain things share one picture, their colour is in the
-        vertices, and all pieces are larger than usual."""
+        vertices, and all pieces are larger than usual. What has few triangles stays
+        in one piece, but not glass, which is sorted by its distance."""
         t = self.t
         t.material("plain", tk.solid((1., 1., 1.), 128) * (.84 + .16 * tk.noise(128, 8))[..., None], smooth=.5, metal=.1)
         for i, (mesh, _) in enumerate(t.visual):
             if mesh.material in PLAIN:
                 mesh = mesh.using("plain").tinted(PLAIN[mesh.material])
             t.visual[i] = mesh, 220.0
+        count = {}
+        for mesh, _ in t.visual:
+            count[mesh.material] = count.get(mesh.material, 0) + mesh.triangles
+        t.visual = [(m, size if count[m.material] > 2500 or m.material in ("lens", "prism", "filter") else 0)
+                    for m, size in t.visual]
         for name in PLAIN:
             t.materials.pop(t.textures[name], None)
             for file in (t.textures.pop(name), f"{t.ident}_{name}_g.png"):
@@ -906,9 +941,9 @@ class Scenery:
         self.notebook(122, -42, 38)
         self.pencil(66, -66, 80)
         self.ruler()
-        self.small_optics()
-        self.litter()
         self.notes()
+        self.small_optics()         # after all that they must not hide
+        self.litter()
         self.merge()
         self.t.sky(room, 768)
         self.t.sun((22, 160, -70), diffuse=(255, 250, 240), ambient=(140, 150, 170))
