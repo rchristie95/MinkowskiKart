@@ -1,0 +1,7 @@
+Format: https://debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Double Slit track for Minkowski Kart
+
+Files: *
+Copyright: 2026 Robson Christie
+License: CC-BY-SA 4.0
+Comment: Made with BlenderConversionScripts/generate_double_slit.py
