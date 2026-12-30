@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The lab // Robson Christie</title>
+<meta name="description" content="Walk through eight quantum physics papers in 3D: live simulations of inflation, tunnelling, rare events, quantum jumps, decoherence you can hear, glowing proteins and a quantum circuit. Plus a kart race where light moves at 5 metres per second.">
+<link rel="canonical" href="https://robsonchristie.com/lab/">
+<style>
+:root{color-scheme:dark;--bg:#000600;--ink:#d9ffe7;--green:#39ff88;--dim:#8ac79d;--amber:#ffc857;--line:rgba(57,255,136,.32);--mono:"Cascadia Mono","IBM Plex Mono",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 var(--mono)}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+header{position:fixed;top:0;left:0;right:0;padding:12px 16px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start;pointer-events:none}
+h1{font-size:19px;line-height:1.2;margin:0;text-shadow:0 0 8px #000,0 0 3px #000}
+header p{margin:3px 0 0;font-size:13px;color:var(--dim);text-shadow:0 0 5px #000,0 0 3px #000}
+button,.btn{font:inherit;font-size:14px;color:var(--ink);background:rgba(0,20,7,.86);border:1px solid var(--line);min-height:44px;padding:0 14px;cursor:pointer;pointer-events:auto;white-space:nowrap}
+button:hover{border-color:var(--green)}button[aria-pressed=true]{background:var(--green);color:#001a08}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+[hidden]{display:none!important}#dock button{padding:0 11px}#dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(940px,calc(100% - 24px));background:rgba(0,14,4,.88);border:1px solid var(--line);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 22px;align-items:end}#sliders{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:22px}
+#dock label{display:block;font-size:13px}#dock output{float:right;color:var(--green)}
+#dock .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--green)}
+#acts{display:flex;gap:8px;grid-column:2}.many #sliders,.many #acts{grid-column:1/-1}
+#read{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 22px;font-size:14px;border-top:1px solid var(--line);padding-top:8px}
+#read b{font-weight:600}.t b{color:var(--green)}.f b{color:var(--amber)}.v b{color:#c9a6ff}
+#say{flex-basis:100%;color:var(--dim);font-size:13px;min-height:1.5em}
+#hint{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:rgba(0,14,4,.85);padding:6px 14px;font-size:14px;pointer-events:none;text-align:center;transition:opacity .5s;width:max-content;max-width:90%}
+dialog{background:#001006;color:var(--ink);border:1px solid var(--green);max-width:660px;width:calc(100% - 24px);max-height:86%;padding:20px;font:16px/1.6 var(--mono)}
+dialog::backdrop{background:rgba(0,4,0,.7)}dialog h2{font-size:22px;line-height:1.25;margin:0 0 10px}dialog h3{font-size:16px;margin:18px 0 4px;color:var(--green)}dialog p{margin:0 0 10px}
+dialog a{color:var(--green)}h2:focus{outline:0}.eq{line-height:1.7;padding:10px;background:#000;border:1px solid var(--line)}
+#stick{position:fixed;width:104px;height:104px;border:1px solid var(--line);border-radius:50%;pointer-events:none;display:none}#stick i{position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:var(--green);opacity:.55}
+.slim{display:none}
+@media(max-width:700px){.slim{display:inline}#dock{grid-template-columns:minmax(0,1fr);gap:6px 14px;padding:10px;bottom:8px;width:calc(100% - 16px)}#sliders{gap:14px}#acts{grid-column:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px}#dock button{padding:0 4px;font-size:13px}#dock .ends{display:none}#read{font-size:13px;gap:0 14px;padding-top:5px}h1{font-size:17px}}
+#link{position:fixed;right:16px;top:68px;width:168px;margin:0;pointer-events:none;background:rgba(0,14,4,.85);border:1px solid var(--line);padding:8px;font-size:13px;line-height:1.35}#link canvas{display:block;width:100%;image-rendering:auto;margin-bottom:6px;background:#000}#link span{color:#e6d5ff}
+.slim{display:none}
+@media(max-width:700px){.slim{display:inline}#link{width:118px;padding:6px;right:8px;top:64px}.wide{display:none}header button,header .btn{padding:0 12px}#link{font-size:13px}#hint{top:auto;bottom:calc(var(--dock,240px) + 74px)}}
+#near{position:fixed;left:50%;bottom:calc(var(--dock,120px) + 24px);transform:translateX(-50%);border-color:var(--amber);max-width:calc(100% - 24px);white-space:normal;text-align:left;padding:6px 14px}#near b{color:var(--amber);font-weight:700}
+header nav{display:flex;gap:8px;flex:none}.btn{display:inline-flex;align-items:center;white-space:pre;text-decoration:none}#link .k{display:inline-block;width:10px;height:10px;margin-right:6px}
+.tag{display:inline-block;border:1px solid var(--line);padding:0 8px;font-size:13px;color:var(--dim)}ul{margin:0 0 10px;padding-left:20px}li{margin:4px 0}.rooms{list-style:none;padding:0}.rooms a{display:block;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none}.rooms span{display:block;color:var(--dim);font-size:14px}
+#talk{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(820px,calc(100% - 24px));max-height:67%;display:flex;flex-direction:column;background:rgba(0,12,4,.93);border:1px solid var(--line);padding:14px 16px 10px}
+#talk header{position:static;padding:0;align-items:center;margin-bottom:4px}#talk h2{font-size:14px;margin:0;color:var(--amber);font-weight:600}#leave{min-height:44px;margin:-8px -8px -4px 0;border-color:transparent;background:none;color:var(--dim);font-size:13px}
+#talkline{font-size:17px;line-height:1.5;margin:0 0 12px;max-width:68ch}#replies{list-style:none;margin:0;padding:6px 0 0;border-top:1px solid var(--line);overflow-y:auto;min-height:92px}#replies.two{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}#replies li{margin:0}
+#replies button,#replies a{display:flex;gap:12px;width:100%;min-height:40px;align-items:center;padding:6px 8px;border:0;background:none;color:var(--green);font-size:15px;line-height:1.35;text-align:left;white-space:normal;text-decoration:none}#replies button:hover,#replies a:hover,#replies :focus-visible{background:rgba(57,255,136,.13)}#replies :focus-visible{outline-offset:-2px}#replies .old{color:var(--dim)}#replies .n{flex:none;width:1.3em;color:var(--dim);text-align:right}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:700px){#talk{bottom:8px;width:calc(100% - 16px);padding:10px 12px 6px;max-height:66%}#talkline{font-size:16px;line-height:1.45;margin-bottom:8px}#replies button,#replies a{min-height:44px;font-size:14px;padding:6px 4px}#replies.two{column-gap:4px}#talk .n{display:none}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D room. Use W A S D or arrow keys to walk, drag to look around, F to open a nearby marker."></canvas>
+<header><div><h1 id="title" data-site=" // Robson Christie">The lab</h1><p id="state">Opening…</p></div><nav><button id="water" hidden><span class="wide">Glass of water</span><span class="slim">Water</span></button><a class="btn" id="hall" href="#entrance" hidden><span class="wide">Entrance hall</span><span class="slim">Hall</span></a><button id="about">About<span class="wide"> this room</span></button></nav></header>
+<div id="hint"></div>
+<figure id="link" hidden></figure>
+<button id="near" hidden><b>?</b> <span id="nearname"></span><span class="wide"> · press F</span></button>
+<section id="dock" aria-label="Experiment controls" hidden><div id="sliders"></div><div id="acts"></div><div id="read"><span id="say" aria-live="polite"></span></div></section>
+<section id="talk" aria-labelledby="who" hidden><header><h2 id="who">Rob</h2><button id="leave">Leave<span class="wide"> (Esc)</span></button></header><p id="talkline" aria-live="polite"></p><ol id="replies"></ol></section>
+<div id="stick"><i></i></div>
+<dialog id="info" aria-labelledby="ih"><div id="ibody"></div><p><a href="../">robsonchristie.com</a></p>
+ <button id="shut">Back to the room</button></dialog>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/","three/addons/loaders/":"./vendor/"}}</script>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

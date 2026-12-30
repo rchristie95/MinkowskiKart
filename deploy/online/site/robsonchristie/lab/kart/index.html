@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minkowski Kart</title>
+<meta name="description" content="A kart race where light is slow, on a one-sided road in space or on the Nürburgring GP track. A light browser version of Minkowski Kart.">
+<!-- Copyright (C) 2026 Robson Christie. GPL-3.0-or-later, see LICENSE.txt and COPYING. -->
+<style>html,body{height:100%;margin:0;background:#000600;overflow:hidden}#game{position:fixed;inset:0;color:#39ff88;font:16px/1.5 Consolas,monospace}#game>p{padding:20px;margin:0}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="game"><p>Minkowski Kart is starting.</p></div>
+<script type="module">
+const el=document.getElementById("game"),wait=el.firstElementChild;
+try{const{mount}=await import("./game.js");await mount(el,{onExit(){location.href="../#entrance";}});wait.remove();}
+catch(e){console.error(e);wait.textContent="The game could not start in this browser.";}
+</script>
+</body>
+</html>

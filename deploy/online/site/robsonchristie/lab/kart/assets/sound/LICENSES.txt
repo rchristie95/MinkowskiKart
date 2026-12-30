@@ -1,0 +1,129 @@
+Sounds and music of Minkowski Kart, light browser version
+All files come from the full game, https://github.com/rchristie95/MinkowskiKart (stk-assets/sfx and stk-assets/music).
+Changes: converted from Ogg Vorbis to MP3; engine_small and skid are each repeated once so that they loop without a gap.
+Files under a Creative Commons ShareAlike licence stay under that licence in this form.
+Licence texts: https://creativecommons.org/licenses/by/3.0/ , https://creativecommons.org/licenses/by-sa/3.0/ ,
+https://creativecommons.org/licenses/by-sa/4.0/ , https://creativecommons.org/publicdomain/zero/1.0/ ; GPL: ../../COPYING
+
+Music
+highway_gravel ("Highway Gravel") and rennfieber ("Rennfieber"): made with Suno by slipperyfish223, according to the files' own tags.
+
+Taken from the full game, whose list records no author or licence for them
+antikarticle_fire, asteriod_impact, bowling_shoot, cat_meow, photon_fire, rocket_boost, time_dialation, warpbubble_use
+
+The other sounds, copied from the full game's list (stk-assets/sfx/licenses.txt; the names there end in .ogg)
+
+Files: anvil.ogg
+Copyright: Copyright ????
+License: GPLv2+
+Comment: From Battle for Wesnoth project, https://github.com/wesnoth/wesnoth/blob/master/data/core/sounds/mace.wav
+
+Files:
+ crash.ogg
+ crash2.ogg
+ crash3.ogg
+ splash.ogg
+Copyright: Copyright 2017 The Audio Monkey
+License: CC-BY-SA 4.0
+Comment:
+ Author's website: https://theaudiomonkey.co.uk/ Minor (possibly non-copyrightable)
+ changes made to the splash sound the same year by OzoneOne.
+ From https://forum.freegamedev.net/viewtopic.php?f=18&t=7425
+
+Files: energy_bar_unfull.ogg
+Copyright: themusicalnomad
+License: CC-0
+Comment: https://freesound.org/people/themusicalnomad/sounds/253886/
+
+Files: engine_small.ogg
+Copyright: Copyright 2012 Ivan "qubodup" Gabovitch
+License: CC-BY-SA 3.0 GPL3, GPL2
+Comment: From https://opengameart.org/content/car-engine-loop-96khz-4s
+
+Files: goo.ogg
+Copyright:
+ Copyright 2009 Mike Koenig
+ Copyright 2010 Marianne "Auria" Gagnon <auria.mg@gmail.com>
+License: CC-BY 3.0
+Comment: Combined and modified from http://soundbible.com/511-Squish-1.html and http://soundbible.com/433-Water-Down-Gutter-2.html (both of which were CC-BY 3.0) by Auria.
+
+Files: grab_collectable.ogg
+Copyright: ????
+License: public-domain
+ These sound files are provided free of charge, without any representation or warranty whatsoever.
+ To the best of our knowledge, all wave, midi, and audio files presented here are in the public domain
+ and are available for use without restriction. (MT: This is the Tintagel license)
+Comment: From http://web.archive.org/web/20070210072156/http://www.freesoundfiles.tintagel.net:80/Audio/free-wave-files-chimes/CONGRATS.WAV
+
+Files: jump.ogg
+Copyright: Copyright 2017 ShaneF91
+License: CC0
+Comment: From https://freesound.org/people/ShaneF91/sounds/386572/
+
+Files:
+ last_lap_fanfare.ogg
+ race_finish.ogg
+ track_intro.ogg
+Copyright: Copyright 2010 Alexander "Dundersylt" Björk
+License: CC-BY-SA 3.0+
+Comment:
+ From https://forum.freegamedev.net/viewtopic.php?f=18&t=413. 
+ License version not specified in the forum, but recorded in the old license file as specified above.
+
+Files: nitro.ogg
+Copyright:
+ Copyright 2012 Nic3_one
+ Copyright 2015 Marianne "Auria" Gagnon <auria.mg@gmail.com>
+License: public-domain CC0
+Comment: From http://www.freesound.org/people/Nic3_one/sounds/166542/, with minor modifications by Auria.
+
+Files: plunger.ogg
+Copyright:
+ Copyright 2009 Mike Koenig
+ Copyright 2012 Marianne "Auria" Gagnon <auria.mg@gmail.com>
+License: CC-BY-SA 3.0
+Comment: Original from http://soundbible.com/845-Suction.html; modified by Auria.
+
+Files: portal.ogg
+Copyright: Copyright 2012 Magne "Arthur-D" Djupvik <magned@users.sf.net>
+License: CC-BY-SA 3.0
+
+Files:
+ pre_start_race.ogg
+ start_race.ogg
+Copyright:
+ Copyright 2008-2010 Ulrich Metzner
+ Copyright 2010-2011 Iwan "qubodup" Gabovitch
+License: CC-BY-SA 3.0
+Comment:
+ From http://opengameart.org/content/race-start-beeps, which is based on
+ https://opengameart.org/content/church-bell, which is based on
+ https://commons.wikimedia.org/wiki/File:DKB_Dreierin.ogg
+
+Files: race_finish_victory.ogg
+Copyright:
+ Copyright 2009 Mike Koenig
+ Copyright 2010 Alexander "Dundersylt" Björk
+ Copyright 2016 QwertyChouskie
+License: CC-BY-SA 3.0
+Comment: Mixed from gp_win.ogg and race_finish.ogg by QwertyChouskie. gp_win is public domain.
+
+Files: skid.ogg
+Copyright:
+ Copyright 2009 Tom "audible-edge" Haigh <www.tomhaigh.com>
+ Copyright 2012 Iwan "qubodup" Gabovitch
+License: CC-BY 3.0
+Comment:
+ From https://opengameart.org/content/car-tire-squeal-skid-loop, which is based on
+ http://freesound.org/people/audible-edge/sounds/71739/
+
+Files: swap.ogg
+Copyright: Copyright 2007 "Stephan"
+License: public-domain CC0
+Comment:
+ From http://pdsounds.org/effects/comic-spring-up-or-magic-trick/
+ I found this by looking through the backup of the database here:
+ pdsounds.tuxfamily.org. Currently pdsounds is still not 100% working but it sort-of works.
+ Although I could not actually listen to the sound at the link above, I confirmed it was the
+ same by examining the HTML, which referenced the same sound file (comic_doop.mp3) as I found
+ in the backup of the database, which I was able to confirm is the same as that in STK.

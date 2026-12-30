@@ -1,0 +1,61 @@
+Minkowski Kart, light browser version
+Copyright (C) 2026 Robson Christie
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+The full licence is in the file COPYING next to this one. The source code is
+exactly what the browser loads: index.html, game.js, sim.js, track.js, tracks.js,
+nurburgring.js, nurburgring-view.js, powers.js, powers-view.js, demo.js, icons.js,
+view.js, shaders.js, sound.js and style.js, without any build step. Only the files in assets/ were prepared beforehand.
+test/convert_nurburgring.py makes nurburgring.bin, see below, and
+test/convert_kart.py (both included here) makes the kart models from the full game's stk-assets/karts, with the help of skinned_spm.py and
+split_kart_wheels.py from its BlenderConversionScripts folder. All of these are
+in the repository https://github.com/rchristie95/MinkowskiKart.
+
+What it is made from
+- Minkowski Kart by Robson Christie, https://github.com/rchristie95/MinkowskiKart
+  (GPL-3.0-or-later), based on SuperTuxKart by the SuperTuxKart contributors.
+  The strip formula, positions along the track, colours and relativity formulas
+  were rewritten for JavaScript and WebGL from its source files.
+- assets/*.bin, *.webp: the karts and drivers Minkowski, Einstein, Newton and
+  Curie of the full game (stk-assets/karts), with fewer triangles, smaller
+  textures and three fixed poses. According to kart-sources/README.md of the
+  full game they were generated with Meshy AI (https://www.meshy.ai) from
+  reference pictures and then assembled, rigged and repaired for the game.
+  They have no separate licence file there; they are distributed as part of the
+  full game.
+- assets/nurburgring.bin and the small outline of the track in tracks.js: the
+  Nürburgring GP track of the full game (stk-assets/tracks/nurburgring_gp). In
+  the map data this course is the "Nürburgring Sprintstrecke" (3.6 km).
+  Road map: © OpenStreetMap contributors, https://www.openstreetmap.org/copyright ,
+  available under the Open Database License (ODbL) 1.0,
+  https://opendatacommons.org/licenses/odbl/1-0/ .
+  Both are data derived from it and are therefore offered under the ODbL too.
+  Heights: SRTM 30 m by NASA and USGS (public domain), through OpenTopoData,
+  https://www.opentopodata.org/ .
+  How it was converted: test/convert_nurburgring.py reads the road pieces,
+  items, heights and buildings of the full game, turns the z axis round, lays a
+  smooth closed curve through the middle of the road, puts the heights on a
+  grid, and moves some buildings, car parks and the lake that stood on the road
+  or too near to it. Trees are placed by the script. Guard rails, tyre walls,
+  the start gate, clouds and all shapes and colours are made by the program.
+  "Nürburgring" is a trademark of its owner. This is a free fan project, not
+  connected with or endorsed by the owners of the circuit. The licences above
+  give no rights to the name.
+- The rules and texts of the power-ups and demos were rewritten from the full
+  game. Their shapes and icons were drawn anew for this version.
+- Planets, sun, black hole and stars are made by the program itself.
+- Sounds and music (assets/sound) come from the full game. Authors and licences:
+  see assets/sound/LICENSES.txt.
+- The full game's relativity visuals draw on OpenRelativity by the MIT Game Lab,
+  https://github.com/MITGameLab/OpenRelativity (MIT licence). None of its code
+  is used in this version.
+- three.js, Copyright 2010-2024 three.js authors, MIT licence; loaded as a
+  separate file, see ../vendor/THREE-LICENSE.txt.
