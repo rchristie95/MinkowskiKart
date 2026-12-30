@@ -319,7 +319,7 @@ def bent_light(width=1024, height=2048):
     spokes = np.abs((around * 12 / math.pi) % 1 - 0.5) > 0.485
     c = c + ((rings | spokes) * (0.10 + 0.25 * (1 - t)))[..., None] * np.array([0.8, 0.8, 1.0])
     # All light that went round for long is at one place, a bright ring
-    glow = np.exp(-(t / 0.05) ** 2) + 0.45 * np.exp(-(t / 0.20) ** 2)
+    glow = 0.62 * np.exp(-(t / 0.04) ** 2) + 0.35 * np.exp(-(t / 0.20) ** 2)
     c = c * (0.35 + 0.65 * np.clip(t * 3, 0, 1))[..., None] + glow[..., None] * np.array([0.72, 0.62, 1.0])
     return np.clip(c, 0, 1)
 
@@ -573,7 +573,8 @@ def build(start=0.0, folder=None):
         for side in (-1, 1):
             t.add(tk.sweep(part, tk.verge_profile(side, np.maximum(room - 0.9, 0.05), 0.02, 0.9), "dark", u=8))
         # Violet in the middle, and the colour of each world near it
-        for k, color, energy in ((0.10, 0, 1.6), (0.28, 1, 3.0), (0.55, 2, 2.0), (0.85, 2, 1.8)):
+        for k, color, energy in ((0.10, 0, 1.6), (0.28, 1, 3.0), (0.48, 1, 2.0),
+                                 (0.68, 2, 2.2), (0.88, 2, 1.8)):
             q = a + (b - a) * k
             morning_side = (color == 0) == (b == b1)
             color = (170, 140, 255) if color == 1 else (255, 214, 150) if morning_side else (225, 80, 220)
