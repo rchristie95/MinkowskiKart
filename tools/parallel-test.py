@@ -14,14 +14,21 @@ MKT_BUILDS (2). Windows frees a place when its command ends, also after a crash.
 """
 import concurrent.futures, filecmp, glob, json, msvcrt, os, re, shutil, subprocess, sys, time
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
-ROOT = os.environ.get("MKT_ROOT", os.path.dirname(REPO) + "/mk-test").replace("\\", "/")
+def main_checkout():
+    """In a git worktree, the build tools, libraries and test copies of the main checkout are used."""
+    r = subprocess.run(["git", "-C", REPO, "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True)
+    d = r.stdout.strip().replace("\\", "/")
+    return d[:-5] if r.returncode == 0 and d.endswith("/.git") else REPO
+MAIN = main_checkout()
+src = lambda p: (MAIN if p.startswith("dependencies-") else REPO) + "/" + p
+ROOT = os.environ.get("MKT_ROOT", os.path.dirname(MAIN) + "/mk-test").replace("\\", "/")
 DIRS = ["src", "lib", "data", "stk-assets", "cmake", "tools", "windows", "dependencies-win-x86_64"]
 FILES = ["CMakeLists.txt", "sources.cmake", "refresh-dev-build-names.py", "COPYING", "README.md", "CHANGELOG.md"]
 GAMES, BUILDS = int(os.environ.get("MKT_GAMES", 3)), int(os.environ.get("MKT_BUILDS", 2))
 
 def tool(pattern, name):
     """A tool that setup_cmake.ps1 has put into .build-tools, else the one in PATH."""
-    found = sorted(glob.glob(f"{REPO}/.build-tools/{pattern}")) or [shutil.which(name)]
+    found = sorted(glob.glob(f"{MAIN}/.build-tools/{pattern}")) or [shutil.which(name)]
     return found[-1].replace("\\", "/") if found[-1] else sys.exit(f"{name} not found, build the game in the repository first")
 
 def tie_children():
@@ -74,7 +81,7 @@ def sync(top, args):
     if only and not old: sys.exit("run a full sync first")
     now, bad = {}, []
     def walk(rel):
-        for e in os.scandir(f"{REPO}/{rel}"):
+        for e in os.scandir(src(rel)):
             p = f"{rel}/{e.name}"
             try:
                 if e.is_dir():
@@ -91,7 +98,7 @@ def sync(top, args):
                     p = os.path.relpath(f"{at}/{f}", top).replace("\\", "/")
                     if p not in now and not any(p.startswith(b) for b in bad): old.setdefault(p, None)
         def same(p):
-            try: return filecmp.cmp(f"{REPO}/{p}", f"{top}/{p}", False)
+            try: return filecmp.cmp(src(p), f"{top}/{p}", False)
             except OSError: return False
         with concurrent.futures.ThreadPoolExecutor(16) as pool:
             for p, equal in zip(now, pool.map(same, now)): old[p] = now[p] if equal else None
@@ -101,7 +108,7 @@ def sync(top, args):
         for p, s in now.items():
             if want(p) and old.get(p) != s:
                 d = f"{top}/{p}"; os.makedirs(os.path.dirname(d), exist_ok=True)
-                shutil.copyfile(f"{REPO}/{p}", d); new[p] = s; changed.append(p)  # new time, so ninja rebuilds
+                shutil.copyfile(src(p), d); new[p] = s; changed.append(p)  # new time, so ninja rebuilds
         for p in old:
             if p not in now and want(p):
                 if os.path.exists(f"{top}/{p}"): os.remove(f"{top}/{p}")
@@ -116,15 +123,15 @@ def sync(top, args):
 def build(top, name):
     LLVM = os.path.dirname(os.path.dirname(tool("llvm-mingw/*/bin/clang++.exe", "clang++")))
     CMAKE, NINJA = tool("cmake/*/bin/cmake.exe", "cmake"), tool("ninja/ninja.exe", "ninja")
-    if not os.path.exists(REPO + "/build-dev/CMakeCache.txt"): sys.exit("build the game in the repository (build-dev) first")
+    if not os.path.exists(MAIN + "/build-dev/CMakeCache.txt"): sys.exit("build the game in the repository (build-dev) first")
     b = top + "/build-dev"; os.makedirs(b + "/bin", exist_ok=True); os.makedirs(b + "/tmp", exist_ok=True)
     env = dict(os.environ); env["PATH"] = os.pathsep.join([LLVM + "/bin", LLVM + "/python/bin", top + "/dependencies-win-x86_64/bin", env["PATH"]])
     log = open(top + "/build.log", "w"); go = lambda *c: subprocess.call(c, cwd=top, env=env, stdout=log, stderr=subprocess.STDOUT, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
     if not os.path.exists(b + "/CMakeCache.txt"):
-        s = open(REPO + "/build-dev/CMakeCache.txt", encoding="utf8").read()
-        path = r"([/\\])".join(map(re.escape, REPO.split("/")))
+        s = open(MAIN + "/build-dev/CMakeCache.txt", encoding="utf8").read()
+        path = r"([/\\])".join(map(re.escape, MAIN.split("/")))
         s = re.sub("(?i)" + path + r"(?![/\\]\.build-tools)", lambda m: top.replace("/", m[1]), s)
-        s = re.sub(r"(?<![/\\])\.build-tools(?=[/\\])", lambda m: REPO + "/.build-tools", s)   # these stay shared, read only
+        s = re.sub(r"(?<![/\\])\.build-tools(?=[/\\])", lambda m: MAIN + "/.build-tools", s)   # these stay shared, read only
         open(b + "/CMakeCache.txt", "w", encoding="utf8", newline="\n").write(s)
     icon = b + "/tmp/icon.rc"
     if not os.path.exists(icon): open(icon, "w").write('100 ICON "../tools/windows_installer/icon.ico"\n')
