@@ -34,6 +34,7 @@ Comment: Program data: settings, screens, particles, shaders. Many of these file
 
 Files:
  gfx/antikarticle_flash.xml
+ gfx/antikarticle_sparks.xml
  gfx/asteroid_*.xml
  gfx/dust_*.xml
  gfx/explosion_asteroid.xml
