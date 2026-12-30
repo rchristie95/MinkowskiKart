@@ -127,7 +127,7 @@ or `python trackkit.py glb FILE.glb FOLDER NAME --size 4 --axis y --polygons 150
 - So on such a road there is no uphill or downhill. A slope that should be felt needs a surface without gravity.
 - 90° from floor to wall needs no engine change. Radii of 20 and 16 m had no rescue in 32 kart races each, 12 m neither, but it looks abrupt. Curves have to be concave: over an outer edge karts take off.
 - A bank from 0 to 88° over 60 m worked at both ends, with a bend radius of about 30 m.
-- The minimap looks from above, so a road on a wall is only a line there.
+- The minimap looks from above, so a road on a wall is only a line there. `minimap_tilt="-0.7 0.7"` in `tk.Track` moves points on it by so many metres right and up for each metre of height: choose the signs so that the walls fold out of the map (Penrose Descent).
 - Karts always **start upright**, so the grid has to be level.
 - Don't put a zipper where the bank changes.
 

@@ -183,6 +183,7 @@ Track::Track(const std::string &filename)
 #endif
 
     m_minimap_invert_x_z    = false;
+    m_minimap_tilt          = core::vector2df(0.0f, 0.0f);
     m_materials_loaded      = false;
     m_filename              = filename;
     m_root                  =
@@ -665,6 +666,7 @@ void Track::loadTrackInfo()
         m_enable_auto_rescue = false;
     root->get("auto-rescue",           &m_enable_auto_rescue);
     root->get("smooth-normals",        &m_smooth_normals);
+    root->get("minimap-tilt",          &m_minimap_tilt);
     // Reverse is meaningless in arena
     if(m_is_arena || m_is_soccer)
         m_reverse_available = false;
