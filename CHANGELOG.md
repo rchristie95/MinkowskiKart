@@ -71,6 +71,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - The game no longer freezes when a race starts after the last kart was chosen in the tab of favorites.
 - Items that were changed by Super Position change back after five seconds in all races. Before, online they stayed changed, and a second use offline changed them for good.
 - The flash of a photon starts when it hits, also if it arrives blueshifted or redshifted.
+- A wormhole puts karts back onto the road also in corners and where the road climbs a wall. Before, they could fall through the road or beside it, on Möbius Trip after one use in twenty. Under a bridge it no longer opens on the bridge.
 - A wormhole no longer stops projectiles halfway between its mouths, where nothing is seen.
 - Wheels no longer lose the road below a black hole or an asteroid.
 - Water and reflections are right after the size of the window has changed, and a race can be loaded while the window is minimized.

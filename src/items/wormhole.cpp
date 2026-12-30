@@ -237,6 +237,10 @@ btVector3 Wormhole::projectToTrack(const btVector3 &position,
     const Material *material = nullptr;
     const btVector3 up = fallback_up.length2() > 0.0001f
         ? fallback_up.normalized() : btVector3(0.0f, 1.0f, 0.0f);
+    // First only near the place: there can be a bridge above it
+    const float height = getHeight(position, up);
+    if (height < m_st_trigger_radius * 3.0f)
+        return position - up * height;
     const Vec3 from(position + up * 60.0f);
     const Vec3 to(position - up * 120.0f);
     tm.castRay(from, to, &hit_point, &material);
@@ -508,14 +512,95 @@ void Wormhole::updateLensingAnchor() const
 }   // updateLensingAnchor
 
 // ----------------------------------------------------------------------------
+/** Finds the place on the road some metres further along the driveline. A
+ *  straight line doesn't stay on the road in corners, and it leads through the
+ *  road where that bends upwards.
+ *  \param start Where to start, on or a bit above the road. Its y axis tells
+ *         which side of the road is meant, a Moebius strip has two.
+ *  \param distance How many metres to follow the driveline.
+ *  \param side Metres to the right, the result is always between the edges.
+ *  \param[out] place A point on the surface, z shows along the road and y is its
+ *         normal. Not changed if there is no road.
+ *  \return True if there is a road. */
+bool Wormhole::getRoadPlace(const btTransform &start, float distance,
+                            float side, btTransform *place) const
+{
+    const DriveGraph *graph = DriveGraph::get();
+    if (!graph)
+        return false;
+    const Vec3 position(start.getOrigin());
+    const DriveNode *node = NULL;
+    float best = 0.0f;
+    for (unsigned int i = 0; i < graph->getNumNodes(); i++)
+    {
+        const DriveNode *other = graph->getNode(i);
+        if (!other->pointInside(position) ||
+            other->getNormal().dot(getUp(start)) < 0.5f)
+            continue;
+        const float height = fabsf((float)(position - other->getCenter())
+                                   .dot(other->getNormal()));
+        if (!node || height < best)
+        {
+            node = other;
+            best = height;
+        }
+    }
+    if (!node)
+        return false;
+
+    btVector3 along = node->getUpperCenter() - node->getLowerCenter();
+    float length = along.length();
+    if (length < 0.01f)
+        return false;
+    const btVector3 offset = position - node->getLowerCenter();
+    side += offset.dot(node->getNormal().cross(along)) / length;
+    distance += std::min(std::max(offset.dot(along) / length, 0.0f), length);
+
+    // The distance is only a few metres, so this ends early
+    for (int i = 0; i < 64 && distance > length &&
+                    node->getNumberOfSuccessors() > 0; i++)
+    {
+        const DriveNode *next = graph->getNode(node->getSuccessor(0));
+        const btVector3 next_along =
+            next->getUpperCenter() - next->getLowerCenter();
+        if (next_along.length() < 0.01f)
+            break;
+        distance -= length;
+        node   = next;
+        along  = next_along;
+        length = along.length();
+    }
+
+    // Leave room for a kart beside the wall
+    const float limit = std::max(node->getPathWidth() * 0.5f - 1.2f, 0.0f);
+    side = std::min(std::max(side, -limit), limit);
+    btVector3 up = node->getNormal(), normal = up;
+    btVector3 point = node->getLowerCenter()
+                    + along * (std::min(distance, length) / length)
+                    + up.cross(along) * (side / length);
+    const float height = getHeight(point, up, &normal);
+    if (height > m_st_trigger_radius * 3.0f)
+        return false;
+    point -= up * height;
+    // The surface follows bends more closely than the driveline. Something
+    // steep is an obstacle, not the road.
+    if (normal.angle(up) < 0.5f)
+        up = normal;
+    place->setIdentity();
+    place->setOrigin(point);
+    place->setRotation(buildOrientation(along - up * along.dot(up), up));
+    return true;
+}   // getRoadPlace
+
+// ----------------------------------------------------------------------------
 void Wormhole::teleportKart(AbstractKart *kart, int source_index)
 {
     // Without a known road route, a linear race could bypass mandatory checks.
     if (dynamic_cast<LinearWorld*>(World::getWorld()) && m_checkpoint_path.empty())
         return;
     const int destination_index = 1 - source_index;
-    const btTransform& source = m_endpoint_transforms[source_index];
-    const btTransform& destination = m_endpoint_transforms[destination_index];
+    btTransform source = m_endpoint_transforms[source_index];
+    btTransform destination = m_endpoint_transforms[destination_index];
     const btVector3 dst_forward = getForward(destination);
 
     btVector3 planar_offset = source.getBasis().transpose()
@@ -524,10 +609,28 @@ void Wormhole::teleportKart(AbstractKart *kart, int source_index)
 
     btTransform kart_transform = kart->getTrans();
     btTransform new_transform = kart_transform;
+    const float exit_distance = m_st_trigger_radius
+                              + kart->getKartLength() * 0.6f;
     btVector3 exit_position = destination.getOrigin()
                             + destination.getBasis() * planar_offset
-                            + dst_forward * (m_st_trigger_radius
-                                            + kart->getKartLength() * 0.6f);
+                            + dst_forward * exit_distance;
+    // On a road the kart gets to the same place between its edges, as high above
+    // it and turned in the same way as before
+    btTransform road;
+    if (getRoadPlace(destination, exit_distance,
+                     planar_offset.getX(), &road))
+    {
+        destination = road;
+        float height = planar_offset.getY() + m_st_visual_radius * 0.12f;
+        if (getRoadPlace(kart_transform, 0.0f, 0.0f, &road))
+        {
+            source = road;
+            height = (float)(kart->getXYZ() - road.getOrigin())
+                   .dot(getUp(road));
+        }
+        exit_position = destination.getOrigin()
+                      + getUp(destination) * std::max(height, 0.0f);
+    }
     if (const ArenaGraph *arena = ArenaGraph::get())
     {
         // The mouth itself is always inside of the arena. If the usual place

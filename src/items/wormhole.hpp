@@ -87,6 +87,9 @@ private:
     float               getHeight(const btVector3& position,
                                   const btVector3& up,
                                   btVector3* normal = NULL) const;
+    bool                getRoadPlace(const btTransform &start,
+                                     float distance, float side,
+                                     btTransform *place) const;
     void                teleportKart(AbstractKart *kart, int source_index);
     void                rebuildCheckpointPath();
     void                updateTeleporters();

@@ -37,6 +37,9 @@ STEP = TREAD * math.tan(math.radians(TILT))
 # Karts roll on a smooth, level road. This is how far the front edge of each tread
 # is above it, so the wheels are up to STEP - EDGE above the stone behind a step.
 EDGE = 0.08
+# The tops of the side walls go down in steps, too. Three treads share one, so that
+# drivers who only see the treads from above notice them.
+BLOCK, WALL_TOP = 3, 1.28
 STAIR_RADIUS = 20.0
 STAIR_SIDE = (STAIRS + (8 - 2 * math.pi) * STAIR_RADIUS) / 4
 # From the corner that is never driven to the first tread
@@ -193,6 +196,11 @@ def undriven_stairs(path, at):
     return pen.path(spacing=1.0, width=WIDTH)
 
 
+def coping(k):
+    """Height of the side walls of the stairs above the road, after k treads."""
+    return WALL_TOP - STEP * (BLOCK - k % BLOCK)
+
+
 def stairs(path, start, count, materials_, cut=None):
     """Treads, steps and stepped walls on both sides of a level road, from metre
     start. materials_: of treads, steps and walls. cut: points to numbers, where
@@ -232,16 +240,20 @@ def stairs(path, start, count, materials_, cut=None):
             u, w = (b / half + 1) / 2, (a / half + 1) / 2
             riser.quad(*corners, uv=((u, 0), (w, 0), (w, 1), (u, 1)))
         # Walls: their tops are level for the driver, too
+        c = coping(k + .5) - STEP / 2 - low
         for sign in (-1, 1):
-            a, b, c = half, half + 0.45, 0.9
-            profile = [(sign * x, y) for x, y in ((b, -0.3), (b, c), (a, c), (a, -0.3))]
+            a, b = half, half + 0.5
+            profile = [(sign * x, y) for x, y in ((a, -0.3), (a, c), (b, c), (b, -0.3))]
             strip(wall, frames, profile[::sign], [(0, .41), (.41, .59), (.59, 1)])
-            corners = [(b, EDGE + c), (a, EDGE + c), (a, low + c - 0.02), (b, low + c - 0.02)]
+            if k % BLOCK < BLOCK - 1 and k < count - 1:
+                continue
+            top = coping(k + .5) + STEP / 2
+            corners = [(b, top), (a, top), (a, top - BLOCK * STEP - 0.02), (b, top - BLOCK * STEP - 0.02)]
             corners = [position + m @ (sign * x, y, 0) for x, y in
                        (corners if sign > 0 else [corners[i] for i in (1, 0, 3, 2)])]
-            wall.quad(*corners, uv=((.42, 0), (.58, 0), (.58, .1), (.42, .1)))
-            if k % 5 == 2:          # plumb posts, with a ball on each
-                upright = tk.matrix(at[-1][0] + m @ (sign * (half + 0.3), 0, 0) - ahead * 0.3,
+            wall.quad(*corners, uv=((.42, 0), (.58, 0), (.58, .2), (.42, .2)))
+            if k // BLOCK % 2:      # plumb posts, with a ball on each
+                upright = tk.matrix(at[-1][0] + m @ (sign * (half + 0.3), WALL_TOP - .9, 0) - ahead * 0.4,
                                     ahead * cos + up * sin, up * cos - ahead * sin)
                 posts.join(post(0).moved(upright))
     return [m if cut is None else art.clipped(m, cut) for m in (tread, riser, wall, posts)]
@@ -403,7 +415,7 @@ def edges(t, path, at):
         angle = math.radians(TILT)
         up = m[:3, 1] * math.cos(angle) - m[:3, 2] * math.sin(angle)
         ahead = m[:3, 2] * math.cos(angle) + m[:3, 1] * math.sin(angle)
-        statue(t, "lantern", tk.matrix(m[:3, 3] + up * .85, ahead, up))
+        statue(t, "lantern", tk.matrix(m[:3, 3] + up * (coping(k + .5) - .05), ahead, up))
         lamps += 1
     return lamps
 
@@ -655,7 +667,7 @@ def falling_apples(t, trees):
             time = math.sqrt(2 * fall / 9.8)
             steps = [(0.0, 0.0), (wait, 0.0)]
             steps += [(wait + time * f, fall * f * f) for f in (.25, .5, .75, 1)]
-            steps += [(wait + 3.0, fall), (wait + 3.04, 0.0), (7.0, 0.0)]
+            steps += [(wait + 3.0, fall), (wait + 3.04, 0.0), (8.5, 0.0)]
             axis = int(np.abs(m[:3, 1]).argmax())
             t.animate(model, high, curves={f"Loc{'XYZ'[axis]}": [
                 (s, high[axis] - d * m[axis, 1]) for s, d in steps]})

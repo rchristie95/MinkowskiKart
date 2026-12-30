@@ -377,13 +377,18 @@ def materials(t, numbers):
     tread = []
     for shift in (0.0, .5):
         joint = np.abs((ru * 8 + shift) % 1.0 - .5) > .492
-        tone = .90 - .14 * s - .42 * np.clip((rv - .35) / .65, 0, 1) ** 1.6 - .3 * joint
+        tone = .92 - .14 * s - .20 * rv - .3 * joint
         a = engrave(tone, 13, (.66, .62, .53), INK, .8, ((0, 1), (1, 1), (-1, 1)))
-        a = np.where((x < 3.0)[..., None], carpet(x, rv, s2, .92 - .55 * np.clip((rv - .3) / .7, 0, 1) ** 1.5), a)
-        edge = rv < .060
-        a[edge & (x >= 3)] = (.80, .76, .66)
-        a[edge & (x < 3)] = (.90, .28, .16)
-        a[(rv >= .060) & (rv < .085)] *= .45
+        a = np.where((x < 3.0)[..., None], carpet(x, rv, s2, np.full_like(rv, .95)), a)
+        # Going down, the steps themselves are hidden from the driver. What shows them
+        # is the edge: light, and behind it the shadow on the tread below.
+        # It is long, because the first metre of it is hidden, too.
+        shadow = np.clip((rv - .22) / .40, 0, 1)
+        a *= (1.12 - .74 * shadow * shadow * (3 - 2 * shadow))[..., None]
+        edge = rv < .075
+        a[edge & (x >= 3)] = (.97, .93, .82)
+        a[edge & (x < 3)] = (1.0, .84, .52)
+        a[(rv >= .075) & (rv < .095)] *= .4
         tread.append(a)
     t.material("tread", np.concatenate(tread, 0), jpeg=True)
     ru, rv = tk.grid(1024, 64)
@@ -512,10 +517,12 @@ def sky(d):
     shade = np.clip(.5 - light * 9, 0, 1) * f
     paper = tk.blend(paper, tk.blend((.97, .93, .84), (.68, .68, .72), shade), f)
     # The lines are circles around the lower end of the open corner
-    line = ((x - z) * 62 - y * 9 + c * 5) % 1.0
-    width = np.clip(.72 * shade + .20 * (1 - f), 0, .75)
-    ink = np.clip((width - np.abs(line - .5) * 2) * 3 + .4, 0, 1) * (width > .02)
-    return tk.blend(paper, (.27, .30, .38), ink * .40)
+    # They are wide and faint, and end where the clouds are bright. Fine lines would
+    # get other patterns from the pixels of the screen.
+    line = ((x - z) * 21 - y * 3 + c * 2.5) % 1.0
+    width = .75 * shade + .35 * (1 - f)
+    ink = np.clip((width - np.abs(line - .5) * 2) * 1.6 + .3, 0, 1) * np.clip(width * 4 - .3, 0, 1)
+    return tk.blend(paper, (.27, .30, .38), ink * .20)
 
 
 # --------------------------------------------------------------------------- #
