@@ -1,0 +1,22 @@
+Format: https://debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Karticle Kollider track for Minkowski Kart
+
+Files: *
+Copyright: 2026 Robson Christie
+License: CC-BY-SA 4.0
+Comment: Made with BlenderConversionScripts/generate_karticle_kollider.py
+
+Files: screenshot.jpg
+Copyright: 2026 Robson Christie
+License: CC-BY-SA 4.0
+Comment: Picture of the game
+
+Files: *_coldbox*, *_cow*, *_desk*, *_generator*, *_physicist*, *_quadrupole*, *_trap*, *_tug*
+Copyright: 2026 Robson Christie
+License: CC BY 4.0, unless the owner's plan at Meshy gives him all rights (to be stated by the owner)
+Comment: Created with Meshy AI (https://www.meshy.ai) from own descriptions, then reduced and placed by the script
+
+Files: quads.xml, *_road_*.spm
+Copyright: 2026 OpenStreetMap contributors, Robson Christie
+License: ODbL 1.0
+Comment: Shape of LHC and SPS from OpenStreetMap, https://www.openstreetmap.org/copyright
