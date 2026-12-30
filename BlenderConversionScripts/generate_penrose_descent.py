@@ -772,8 +772,12 @@ def build(folder=None):
             t.add(tk.sweep(piece, tk.across(4), material, v=24.0))
         t.collide(tk.sweep(piece, tk.across(4), surface))
     edges(t, path, at)
+    # The upper part, which isn't seen, leans over the road: karts that are pushed
+    # against a wall sometimes roll up on it, and got over a straight one.
     for side in (-1, 1):
-        t.collide(tk.sweep(path, tk.wall_profile(side, 4.0), "wall"))
+        lean = [(1, 0, -.4), (1, 0, 1.3), (1, -.5, 3.4), (1, .4, 3.0), (1, .4, -.4)]
+        lean = lean if side > 0 else [(-1, -x, y) for _, x, y in lean[::-1]]
+        t.collide(tk.sweep(path, lean, "wall"))
 
     # What the road stands on
     closing = undriven_stairs(path, at)
