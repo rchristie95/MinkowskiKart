@@ -98,9 +98,9 @@ void HelpScreen1::init()
         input_manager->getDeviceManager()->getLatestUsedDevice();
     if (rescue && device && device->getConfiguration())
     {
-        rescue->setText(_("A rescue helicopter comes if you fall off the "
-            "track: it lifts your kart, carries it back and sets it down on the "
-            "road. You can also call it with <%s> if you are stuck, but this "
+        rescue->setText(_("Stephen Hawking rescues you if you fall off the "
+            "track: he lifts your kart, carries it back and sets it down on the "
+            "road. You can also call him with <%s> if you are stuck, but this "
             "costs some time.",
             device->getConfiguration()->getBindingAsString(PA_RESCUE)));
     }

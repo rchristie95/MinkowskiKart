@@ -2,8 +2,8 @@
 <supertuxkart_grand_prix name="Event Horizon Cup">
 
     <track id="stk_enterprise"              laps="1" reverse="false" />
-    <track id="xr591"                       laps="1" reverse="false" />
-    <track id="spontaneous_breakdown_race"  laps="6" reverse="false" />
+    <track id="xr591"                       laps="2" reverse="false" />
+    <track id="spontaneous_breakdown_race"  laps="7" reverse="false" />
     <track id="mobius_track"                laps="2" reverse="false" />
 
 </supertuxkart_grand_prix>

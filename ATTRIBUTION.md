@@ -39,15 +39,15 @@ If you want to use a file elsewhere, look there first. For some files of SuperTu
 
 ### Map data
 
-The shape of the circuit "Lorentz Ring" is from OpenStreetMap: © OpenStreetMap contributors, available under the Open Database License, https://www.openstreetmap.org/copyright. Its heights are from NASA/USGS SRTM data, read through [OpenTopoData](https://www.opentopodata.org).
+The shape of the circuit "Nürburgring GP" is from OpenStreetMap: © OpenStreetMap contributors, available under the Open Database License, https://www.openstreetmap.org/copyright. Its heights are from NASA/USGS SRTM data, read through [OpenTopoData](https://www.opentopodata.org).
 
 ### Made for Minkowski Kart
 
-The tracks Möbius Trip, Lorentz Ring and Spontaneous Breakdown, the black hole ring and the rocket boosters were computed by scripts of the project. The licence of the project's own pictures, models, music and sounds is still to be stated by the owner. Until then, the licence files say so.
+The tracks Möbius Trip, Nürburgring GP and Spontaneous Breakdown, the black hole ring and the rocket boosters were computed by scripts of the project. The licence of the project's own pictures, models, music and sounds is still to be stated by the owner. Until then, the licence files say so.
 
 Some of them were made with AI tools:
 
-- 3D models of the karts and drivers, the planets, the asteroid, the cat, the starter, the rescue helicopter, the donkey and the Goldstone boson: created with Meshy (https://www.meshy.ai), CC BY 4.0 unless the owner's plan gives him the rights; plan to be stated by the owner
+- 3D models of the karts and drivers, the planets, the asteroid, the cat, the starter, Stephen Hawking and his helicopter, the donkey and the Goldstone boson: created with Meshy (https://www.meshy.ai), CC BY 4.0 unless the owner's plan gives him the rights; plan to be stated by the owner
 - the menu background, the pictures and icons of the karts: made with a picture generator of OpenAI
 - for several icons, the picture of the track Möbius Trip and the portrait of Minkowski in the logo, the way they were made is not recorded; the licence files say so
 - the songs "Turbo Trophy Run", "Grid Burn", "Highway Gravel" and "Rennfieber": made with Suno (https://suno.com)
@@ -55,6 +55,6 @@ Some of them were made with AI tools:
 
 ## People and names
 
-The drivers are cartoon tributes to physicists of the past. Neither they nor their families or estates have endorsed this game.
+The drivers, and Stephen Hawking who rescues them, are cartoon tributes to physicists of the past. Neither they nor their families or estates have endorsed this game.
 
 Minkowski Kart is an independent project. It is not made, sponsored or endorsed by the SuperTuxKart team, the Massachusetts Institute of Technology, NASA, OpenStreetMap, the Wikimedia Foundation or anybody else named here or in the game. All names and trademarks belong to their owners.

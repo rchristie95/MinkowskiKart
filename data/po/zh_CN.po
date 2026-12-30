@@ -1631,8 +1631,8 @@ msgstr "看到“预备！”时立即踩油门，就能获得起步加速。"
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/gui/screens/help/help1.stkgui
 #. I18N: In the help menu
-msgid "A rescue helicopter comes if you fall off the track: it lifts your kart, carries it back and sets it down on the road. You can also call it with the rescue key or button if you are stuck, but this costs some time."
-msgstr "如果您冲出赛道，救援直升机会赶来：它会吊起您的赛车，把它送回并放到路面上。被卡住时，您也可以用救援键或救援按钮呼叫它，不过这会耽误一些时间。"
+msgid "Stephen Hawking rescues you if you fall off the track: he lifts your kart, carries it back and sets it down on the road. You can also call him with the rescue key or button if you are stuck, but this costs some time."
+msgstr "如果您冲出赛道，斯蒂芬·霍金会赶来：他会吊起您的赛车，把它送回并放到路面上。被卡住时，您也可以用救援键或救援按钮呼叫他，不过这会耽误一些时间。"
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/gui/screens/help/help1.stkgui
@@ -3053,8 +3053,8 @@ msgstr "加速带是移动的传送带。顺着它的方向行驶会加速，逆
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/tips.xml
-msgid "Stuck, or off the road? The rescue key calls the helicopter."
-msgstr "被卡住了，或者冲出了赛道？按救援键呼叫直升机。"
+msgid "Stuck, or off the road? The rescue key calls Stephen Hawking."
+msgstr "被卡住了，或者冲出了赛道？按救援键呼叫斯蒂芬·霍金。"
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./data/tips.xml
@@ -3245,8 +3245,8 @@ msgstr "Möbius Trip|01 mobius trip"
 
 # Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/nurburgring_gp/track.xml
-msgid "Lorentz Ring|03 lorentz ring"
-msgstr "Lorentz Ring|03 lorentz ring"
+msgid "Nürburgring GP|03 nurburgring gp"
+msgstr "Nürburgring GP|03 nurburgring gp"
 
 #. I18N: ./stk-assets/tracks/oasis/track.xml
 msgid "Oasis"
@@ -3298,19 +3298,17 @@ msgstr "Spontaneous Breakdown Sprint|02 spontaneous breakdown sprint"
 msgid "The Stadium"
 msgstr "体育场"
 
-# Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/stk_enterprise/track.xml
-msgid "Generation Ship"
-msgstr "Generation Ship"
+msgid "STK Enterprise"
+msgstr "STK 企业号"
 
 #. I18N: ./stk-assets/tracks/temple/track.xml
 msgid "Temple"
 msgstr "寺院"
 
-# Translated by AI (Claude) in December 2026, please check
 #. I18N: ./stk-assets/tracks/volcano_island/track.xml
-msgid "Volcano Island"
-msgstr "Volcano Island"
+msgid "Volcan Island"
+msgstr "火山之岛"
 
 #. I18N: ./stk-assets/tracks/xr591/track.xml
 msgid "XR591"
@@ -6649,8 +6647,8 @@ msgstr "恭喜您完成锦标赛！"
 # Translated by AI (Claude) in December 2026, please check
 #: src/states_screens/help/help_screen_1.cpp:101
 #, c-format
-msgid "A rescue helicopter comes if you fall off the track: it lifts your kart, carries it back and sets it down on the road. You can also call it with <%s> if you are stuck, but this costs some time."
-msgstr "如果您冲出赛道，救援直升机会赶来：它会吊起您的赛车，把它送回并放到路面上。被卡住时，您也可以按 <%s> 呼叫它，不过这会耽误一些时间。"
+msgid "Stephen Hawking rescues you if you fall off the track: he lifts your kart, carries it back and sets it down on the road. You can also call him with <%s> if you are stuck, but this costs some time."
+msgstr "如果您冲出赛道，斯蒂芬·霍金会赶来：他会吊起您的赛车，把它送回并放到路面上。被卡住时，您也可以按 <%s> 呼叫他，不过这会耽误一些时间。"
 
 # Translated by AI (Claude) in December 2026, please check
 #: src/states_screens/help/help_screen_1.cpp:117
@@ -8234,13 +8232,13 @@ msgstr "收集氮气瓶！"
 # Translated by AI (Claude) in December 2026, please check
 #: stk-assets/tracks/mobius_track/scripting.as:112
 #, c-format
-msgid "Oops! When you're in trouble, press <%s> and a helicopter rescues you."
-msgstr "哎呀！遇到麻烦时，按下 <%s>，直升机就会来救您。"
+msgid "Oops! When you're in trouble, press <%s> and Stephen Hawking rescues you."
+msgstr "哎呀！遇到麻烦时，按下 <%s>，斯蒂芬·霍金就会来救您。"
 
 # Translated by AI (Claude) in December 2026, please check
 #: stk-assets/tracks/mobius_track/scripting.as:118
-msgid "Oops! When you're in trouble, press the bird icon and a helicopter rescues you."
-msgstr "哎呀！遇到麻烦时，点击小鸟图标，直升机就会来救您。"
+msgid "Oops! When you're in trouble, press the bird icon and Stephen Hawking rescues you."
+msgstr "哎呀！遇到麻烦时，点击小鸟图标，斯蒂芬·霍金就会来救您。"
 
 #: stk-assets/tracks/mobius_track/scripting.as:128
 #: stk-assets/tracks/tutorial/scripting.as:137

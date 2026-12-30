@@ -1,5 +1,5 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: Track "Lorentz Ring" for Minkowski Kart
+Upstream-Name: Track "Nürburgring GP" for Minkowski Kart
 Upstream-Contact: Robson Christie
 Source: https://github.com/rchristie95/MinkowskiKart
 

@@ -1562,7 +1562,7 @@ msgstr ""
 
 #. I18N: ./data/gui/screens/help/help1.stkgui
 #. I18N: In the help menu
-msgid "A rescue helicopter comes if you fall off the track: it lifts your kart, carries it back and sets it down on the road. You can also call it with the rescue key or button if you are stuck, but this costs some time."
+msgid "Stephen Hawking rescues you if you fall off the track: he lifts your kart, carries it back and sets it down on the road. You can also call him with the rescue key or button if you are stuck, but this costs some time."
 msgstr ""
 
 #. I18N: ./data/gui/screens/help/help1.stkgui
@@ -2878,7 +2878,7 @@ msgid "Zipper pads are moving belts. They boost you in their direction, and brak
 msgstr ""
 
 #. I18N: ./data/tips.xml
-msgid "Stuck, or off the road? The rescue key calls the helicopter."
+msgid "Stuck, or off the road? The rescue key calls Stephen Hawking."
 msgstr ""
 
 #. I18N: ./data/tips.xml
@@ -3052,7 +3052,7 @@ msgid "Möbius Trip|01 mobius trip"
 msgstr ""
 
 #. I18N: ./stk-assets/tracks/nurburgring_gp/track.xml
-msgid "Lorentz Ring|03 lorentz ring"
+msgid "Nürburgring GP|03 nurburgring gp"
 msgstr ""
 
 #. I18N: ./stk-assets/tracks/oasis/track.xml
@@ -3104,16 +3104,16 @@ msgid "The Stadium"
 msgstr "Stadiōn"
 
 #. I18N: ./stk-assets/tracks/stk_enterprise/track.xml
-msgid "Generation Ship"
-msgstr ""
+msgid "STK Enterprise"
+msgstr "Na Szifie Kosmicznym"
 
 #. I18N: ./stk-assets/tracks/temple/track.xml
 msgid "Temple"
 msgstr "Świōntynia"
 
 #. I18N: ./stk-assets/tracks/volcano_island/track.xml
-msgid "Volcano Island"
-msgstr ""
+msgid "Volcan Island"
+msgstr "Wulkaniczno Wyspa"
 
 #. I18N: ./stk-assets/tracks/xr591/track.xml
 msgid "XR591"
@@ -6273,7 +6273,7 @@ msgstr "Mosz skōńczōne Grand Prix!"
 
 #: src/states_screens/help/help_screen_1.cpp:101
 #, c-format
-msgid "A rescue helicopter comes if you fall off the track: it lifts your kart, carries it back and sets it down on the road. You can also call it with <%s> if you are stuck, but this costs some time."
+msgid "Stephen Hawking rescues you if you fall off the track: he lifts your kart, carries it back and sets it down on the road. You can also call him with <%s> if you are stuck, but this costs some time."
 msgstr ""
 
 #: src/states_screens/help/help_screen_1.cpp:117
@@ -7757,11 +7757,11 @@ msgstr ""
 
 #: stk-assets/tracks/mobius_track/scripting.as:112
 #, c-format
-msgid "Oops! When you're in trouble, press <%s> and a helicopter rescues you."
+msgid "Oops! When you're in trouble, press <%s> and Stephen Hawking rescues you."
 msgstr ""
 
 #: stk-assets/tracks/mobius_track/scripting.as:118
-msgid "Oops! When you're in trouble, press the bird icon and a helicopter rescues you."
+msgid "Oops! When you're in trouble, press the bird icon and Stephen Hawking rescues you."
 msgstr ""
 
 #: stk-assets/tracks/mobius_track/scripting.as:128

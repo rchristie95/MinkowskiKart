@@ -23,6 +23,8 @@ $script:KnownDlls = [ordered]@{
     "libogg.dll"             = "ogg"
     "libopenglrecorder.dll"  = "openglrecorder"
     "libpng16.dll"           = "libpng"
+    "libsamplerate-0.dll"    = "libsamplerate"
+    "libshaderc_shared.dll"  = "shaderc"
     "libsqlite3.dll"         = "SQLite"
     "libstdc++-6.dll"        = "GCC"
     "libturbojpeg.dll"       = "libjpeg"
@@ -32,6 +34,7 @@ $script:KnownDlls = [ordered]@{
     "libvorbisfile.dll"      = "vorbis"
     "libvpx.dll"             = "vpx"
     "libwinpthread-1.dll"    = "winpthread"
+    "libz.dll"               = "zlib"
     "libzlib.dll"            = "zlib"
     "shaderc.dll"            = "shaderc"
 }
@@ -368,7 +371,7 @@ function Get-MissingLicenceTexts([string]$Folder, [string[]]$Dlls)
     $texts = @("GPL-2.0.txt", "Apache-2.0.txt", "MPL-2.0.txt", "OFL-1.1.txt",
                "CC0-1.0.txt", "CC-BY-3.0.txt", "CC-BY-4.0.txt", "CC-BY-SA-3.0.html",
                "CC-BY-SA-4.0.html", "Unicode-ICU.txt", "OpenRelativity-MIT.txt",
-               # The map data of the track Lorentz Ring
+               # The map data of the track Nuerburgring GP
                "ODbL-1.0.txt")
     $of_dll = @{
         "OpenAL32.dll"          = @("LGPL-2.0.txt", "components/openal-soft-BSD-3Clause.txt")
@@ -384,12 +387,16 @@ function Get-MissingLicenceTexts([string]$Folder, [string[]]$Dlls)
         "libogg.dll"            = @("components/libogg.txt")
         "libopenglrecorder.dll" = @("components/libopenglrecorder.txt")
         "libpng16.dll"          = @("components/libpng.txt")
+        "libsamplerate-0.dll"   = @("components/libsamplerate.txt")
+        "libshaderc_shared.dll" = @("components/shaderc.txt", "components/glslang.txt",
+                                    "components/spirv-tools.txt")
         "libstdc++-6.dll"       = @("GCC-RUNTIME-EXCEPTION-3.1.txt")
         "libturbojpeg.dll"      = @("components/libjpeg-turbo.txt")
         "libunwind.dll"         = @("components/llvm.txt")
         "libvorbis.dll"         = @("components/libvorbis.txt")
         "libvpx.dll"            = @("components/libvpx.txt", "components/libvpx-PATENTS.txt")
         "libwinpthread-1.dll"   = @("components/winpthreads.txt")
+        "libz.dll"              = @("components/zlib-README.txt")
         "libzlib.dll"           = @("components/zlib-README.txt")
         "shaderc.dll"           = @("components/shaderc.txt", "components/glslang.txt",
                                     "components/spirv-tools.txt")

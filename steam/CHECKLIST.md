@@ -6,7 +6,7 @@ Go from top to bottom. **You** means the owner of the project: these steps need 
 
 ## 1. Before you pay
 
-- [ ] **You:** Delete all old API keys in your Meshy account and create a new one. Keep it outside of the project folder.
+- [x] **You:** The Meshy API key was replaced (30 December 2026). Keep the new one outside of the project folder.
 - [ ] **You:** Read [ai_disclosure.md](ai_disclosure.md) and fill in its gaps: which tools made which pictures, sounds and models, and under which plan.
 - [ ] **You:** Check in the licence files (`ATTRIBUTION.md`, `licenses/`, `data/gui/icons/licenses.txt`, `stk-assets/*/licenses.txt`) that nothing says "unknown" or "to be stated by the owner" any more. With the upload you promise Valve that you may distribute everything. `python tools/check-licences.py --unclear` lists the open files, and `steam/letters/` has a draft of a letter to the SuperTuxKart team about theirs.
 - [ ] Get the licence texts that `licenses/README.md` names as still missing. The package script stops without them.

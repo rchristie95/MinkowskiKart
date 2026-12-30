@@ -21,7 +21,7 @@ Valve asks about content that ships with the game and that players see or hear, 
 | The pictures that Meshy got (`kart-sources/*/reference.png`), also used as icons of the drivers | the files say so themselves (content credentials): made with a picture generator of OpenAI | yes |
 | Planets on Möbius Trip | `BlenderConversionScripts/generate_mobius_track.py` loads models named `Meshy_AI_...` | yes |
 | Donkey, Goldstone boson and ramps on Spontaneous Breakdown | `generate_spontaneous_breakdown_track.py`: "Meshy AI" | yes |
-| Asteroid, cat, referee, rescue helicopter | `stk-assets/models/licenses.txt`: made with Meshy | yes |
+| Asteroid, cat, referee, Stephen Hawking's rescue helicopter | `stk-assets/models/licenses.txt`: made with Meshy | yes |
 | Calabi-Yau object | `stk-assets/models/licenses.txt`: replaced a model from Meshy, origin unknown | **owner** |
 | Menu backgrounds, `karts.png`, Calabi-Yau icons | the files say so themselves (content credentials). In the edited files this mark is gone, but it is in their older versions in git | yes |
 | Icons of the items, the logo, difficulty and menu icons | no record | **owner** |
