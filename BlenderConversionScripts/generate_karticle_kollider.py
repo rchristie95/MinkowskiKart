@@ -16,6 +16,7 @@ import math
 
 import numpy as np
 
+import karticle_kollider_machine as machine
 import trackkit as tk
 
 WIDTH = 11.0
@@ -193,6 +194,15 @@ def close_corner(t, road, dump):
     line = tk.Path3.through([a[i - 1], a[i], b[k + 2], b[k + 3]], False, spacing=0.5, width=0.0)
     t.add(tk.sweep(line, tk.wall_profile(-1, 1.0), "concrete", u=4, v=4, caps=True))
     t.collide(tk.sweep(line, tk.wall_profile(-1, 3.5), "wall", caps=True))
+    # A round cushion where the walls between the two roads begin
+    ends = []
+    for path, other, side in ((road, dump, -1), (dump, road, 1)):
+        path = path.resampled(1.0)
+        free = path.clear_of([other], side * path.half, 0)
+        ends.append(path.offset(side * path.half)[np.flatnonzero(~free[:-1] & free[1:])[-1] + 1])
+    print("cushion at", tk.fmt(np.mean(ends, 0), 1), "ends", round(float(np.linalg.norm(ends[0] - ends[1])), 2), "m apart")
+    for name, radius, height, add in (("warning", 0.75, 1.15, t.add), ("wall", 0.75, 3.5, t.collide)):
+        add(tk.cylinder(radius, height + 0.4, name, 16, tile=1.2).moved(tk.matrix(np.mean(ends, 0) - (0, 0.4, 0))))
 
 
 # --------------------------------------------------------------------------- #
@@ -210,9 +220,7 @@ def materials(t):
     t.material("ground", np.where(line[..., None], (0.36, 0.38, 0.41), (0.29, 0.31, 0.34)))
     stripes = ((u + v) * 4 % 1 < 0.5)[..., None]
     t.material("warning", np.where(stripes, (0.9, 0.7, 0.05), (0.1, 0.1, 0.1))[:128, :128])
-    t.material("blue", (0.12, 0.3, 0.75), smooth=0.4)
-    t.material("detector", (0.75, 0.32, 0.3), smooth=0.2, double=True)
-    t.material("copper", (0.8, 0.5, 0.3), smooth=0.5, double=True)
+    machine.materials(t)
 
 
 def sign(t, name, text, matrix, width=9.0, height=2.0):
@@ -223,8 +231,7 @@ def sign(t, name, text, matrix, width=9.0, height=2.0):
     t.add(tk.box((width, height, 0.15), (0, 0, 0.1), "concrete", faces="all").moved(matrix))
 
 
-def scenery(t, road, dump, at):
-    """Grey boxes that show where things are going to be."""
+def scenery(t, road, dump, apart, at):
     t.add(tk.ground(720, (0, -3.2, -60), "ground", 36, 20))
     # Decks and pillars of everything that is off the ground
     slab = [(1, 0.4, -0.02), (1, 0.4, -0.55), (-1, -0.4, -0.55), (-1, -0.4, -0.02)]
@@ -240,32 +247,12 @@ def scenery(t, road, dump, at):
             if h > 1 and not np.any((d < 8.5) & (road.p[:, 1] < p[1] - 3)):
                 pillars.append(tk.matrix((p[0], -3.2, p[2]), scale=(1, h, 1)))
     t.add(tk.copies(tk.cylinder(0.55, 1, "concrete", 10), pillars))
-    # Dipole magnets on the outer side of the arcs
-    magnets = []
-    for s in np.arange(at[2] + 24, at[1] - 30, 9.0):
-        m = road.matrix(s, -(road.half[0] + 2.4), 0)
-        free = np.linalg.norm(dump.p - m[:3, 3], axis=1).min() > dump.half[0] + 4.5
-        if free and min(abs(s - at[k]) for k in (3, 4, 5, 6, 7, 8)) > 26:
-            magnets.append(m)
-    t.add(tk.copies(tk.box((2.2, 2.2, 7.6), (0, 0, 0), "blue"), magnets))
-    # Detectors: open barrels round the road
-    for k, name in ((1, "ATLAS"), (2, "ALICE"), (5, "CMS"), (8, "LHCb")):
-        for x in (-9, 0, 9):
-            t.add(tk.torus(9.0, 0.9, "detector", 24, 8).moved(road.matrix(at[k] + x, 0, 2.5)))
-        sign(t, f"sign{k}", f"{name} · POINT {k}", road.matrix(at[k] - 12, 0, 7.6))
-    # Collimators at points 3 and 7: jaws in the space that the narrow road leaves
+    machine.build(t, road, dump, apart, at, WIDTH)
+    for k, (name, _, before, _, _) in machine.DETECTORS.items():
+        sign(t, f"sign{k}", f"{name} · POINT {k}", road.matrix(at[k] - before - 0.4, 0, 19.6), 12, 2.6)
     for k in (3, 7):
-        part = road.part(at[k] - 26, at[k] + 26)
-        for side in (-1, 1):
-            fill = WIDTH / 2 - part.half + 0.4
-            q = [(1, 0.4, 1.02), (1, 0.4 + fill, 1.02)]
-            q = q if side > 0 else [(-1, -x, y) for _, x, y in q[::-1]]
-            t.add(tk.sweep(part, q, "warning", u=2, v=2))
         sign(t, f"sign{k}", f"COLLIMATOR · POINT {k}", road.matrix(at[k] - 24, 0, 6.6))
-    # Radio cavities at point 4
-    for x in range(-24, 25, 12):
-        t.add(tk.torus(7.6, 0.7, "copper", 24, 8).moved(road.matrix(at[4] + x, 0, 1.5)))
-    sign(t, "sign4", "RF CAVITIES · POINT 4", road.matrix(at[4] - 32, 0, 7.6))
+    sign(t, "sign4", "RF CAVITIES · POINT 4", road.matrix(at[4] - 26, 0, 8.6), 11, 2.2)
     sign(t, "sign6", "BEAM DUMP · POINT 6", dump.matrix(34, 0, 5.2), 7.5, 1.6)
     for name, s, text in (("linac", 10, "LINAC"), ("booster", at["booster over"] + 14, "BOOSTER"),
                           ("ps", at["ps over"] + 12, "PROTON SYNCHROTRON"),
@@ -322,10 +309,11 @@ def main():
     t.collide(tk.panel(9.4, 4, "stop").moved(end))
     t.collide(tk.ground(720, (0, -3.1, -60), "stop", 24))
     t.add(tk.box((9, 5, 5), (0, -0.7, 7), "warning").moved(end))
-    scenery(t, road, dump, at)
+    scenery(t, road, dump, apart, at)
     racing(t, road, dump, at)
-    t.sky(lambda d: tk.blend((0.8, 0.84, 0.9), (0.4, 0.52, 0.72), np.clip(d[..., 1], 0, 1)), 256)
-    t.sun((120, 180, -90), diffuse=(255, 245, 230), ambient=(120, 124, 135))
+    # Evening, so that the beams and lamps can be seen
+    t.sky(lambda d: tk.blend((0.42, 0.36, 0.5), (0.03, 0.05, 0.13), np.clip(d[..., 1] * 1.6, 0, 1) ** 0.6), 256)
+    t.sun((120, 180, -90), diffuse=(170, 176, 205), ambient=(125, 130, 152))
     t.end_cameras([(road.at(20, 12, 5), 1000)])
     t.license("*", "2026 Robson Christie", "CC-BY-SA 4.0",
               "Made with BlenderConversionScripts/generate_karticle_kollider.py")

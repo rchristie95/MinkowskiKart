@@ -4,16 +4,24 @@
   <material name="karticle_kollider_concrete.png" shader="solid" ignore="Y"/>
   <material name="karticle_kollider_ground.png" shader="solid" ignore="Y"/>
   <material name="karticle_kollider_warning.png" shader="solid" ignore="Y"/>
-  <material name="karticle_kollider_blue.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_blue_g.png"/>
-  <material name="karticle_kollider_detector.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_detector_g.png" backface-culling="N"/>
-  <material name="karticle_kollider_copper.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_copper_g.png" backface-culling="N"/>
+  <material name="karticle_kollider_paint.png" ignore="Y" normal-map="karticle_kollider_paint_n.png" gloss-map="karticle_kollider_paint_g.png"/>
+  <material name="karticle_kollider_steel.png" ignore="Y" normal-map="karticle_kollider_steel_n.png" gloss-map="karticle_kollider_steel_g.png"/>
+  <material name="karticle_kollider_winding.png" ignore="Y" normal-map="karticle_kollider_winding_n.png" gloss-map="karticle_kollider_winding_g.png"/>
+  <material name="karticle_kollider_chamber.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_chamber_g.png"/>
+  <material name="karticle_kollider_rack.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_rack_g.png"/>
+  <material name="karticle_kollider_lamp.png" shader="unlit" ignore="Y"/>
+  <material name="karticle_kollider_floor.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_floor_g.png"/>
+  <material name="karticle_kollider_dipole.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_dipole_g.png"/>
+  <material name="karticle_kollider_chevron.png" shader="solid" ignore="Y" gloss-map="karticle_kollider_chevron_g.png"/>
+  <material name="karticle_kollider_pulse.png" shader="additive" ignore="Y"/>
+  <material name="karticle_kollider_flash.png" shader="additive" ignore="Y"/>
   <material name="karticle_kollider_c_road.png" high-adhesion="Y" backface-culling="N"/>
   <material name="karticle_kollider_c_stop.png" high-adhesion="Y" backface-culling="N" reset="Y"/>
   <material name="karticle_kollider_c_wall.png" high-adhesion="Y" backface-culling="N"/>
-  <material name="karticle_kollider_sign1.png" shader="solid" ignore="Y"/>
   <material name="karticle_kollider_sign2.png" shader="solid" ignore="Y"/>
   <material name="karticle_kollider_sign5.png" shader="solid" ignore="Y"/>
   <material name="karticle_kollider_sign8.png" shader="solid" ignore="Y"/>
+  <material name="karticle_kollider_sign1.png" shader="solid" ignore="Y"/>
   <material name="karticle_kollider_sign3.png" shader="solid" ignore="Y"/>
   <material name="karticle_kollider_sign7.png" shader="solid" ignore="Y"/>
   <material name="karticle_kollider_sign4.png" shader="solid" ignore="Y"/>
