@@ -21,7 +21,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - The lights of Einstein are red, amber and green. Before, they were green, red and amber.
 - On Möbius Trip, Hawking brings karts back to the place and the face of the road where they were. Before, a rescue early in the race went back to the start, and a kart that lay on its roof or drove backwards could be put on the other face, half a lap away. Checkpoints now also count at the edges of the road.
 - Computer drivers that were stuck are no longer rescued again and again at the same place.
-- 14 tracks are in the tab "Featured", which is shown first. The tab with the tracks from SuperTuxKart is now called "Classic".
+- 18 tracks are in the tab "Featured", which is shown first. The tab with the tracks from SuperTuxKart is now called "Classic".
 - Four new Grand Prix cups, which also use the tracks made for this game: Photon, Entropy, Geodesic and Event Horizon. Their races are shorter, most take about two to four minutes. High scores of the old cups don't count for them.
 - The default number of laps follows one rule on all tracks: a race is about 3.5 km long, and a race of a cup about 2 km. Nürburgring GP and Black Forest have one lap, Spontaneous Breakdown Sprint has twelve.
 - Heavy karts are stronger in collisions: they push lighter ones further away and take over some of their speed. Online, clients and servers with and without this change can't play together.

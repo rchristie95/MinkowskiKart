@@ -406,7 +406,7 @@ class Scenery:
         t.add(lying(0, [(6, 0), (6, 4), (3.2, 4), (2.4, 2)], "brass", (x1 + 2.4, BEAM, SOUTH), axis, 32),
               lying(0, [(3.4, 4.05), (1.0, 4.05)], "led", (x1 + 2.4, BEAM, SOUTH), axis, 24).tinted(GREEN))
         label = self.sign("s_laser", "CLASS 4 LASER   532 nm", 62, 7, (.98, .95, .85), (.62, .06, .05), pixels=1024)
-        t.add(label.moved(tk.matrix((mid + 14, 13.5, SOUTH + 10.35), (0, 0, -1))))
+        t.add(label.moved(tk.matrix((mid + 4, 13.5, SOUTH + 10.35), (0, 0, -1))))
         joke = self.sign("s_eye", "DO NOT LOOK INTO BEAM\nWITH REMAINING EYE", 26, 8.5, (.05, .05, .05), (1., .8, .1))
         t.add(joke.moved(tk.matrix((x1 - 19, 13, SOUTH + 10.4), (0, 0, -1))))
         t.add(tk.box((3, 1.2, .6), (x1 - 40, 9, SOUTH + 10.4), "led").tinted((1., .15, .1)))
