@@ -18,7 +18,7 @@
                 <spacer width="100%" height="1%" />
 
                 <div width="100%" height="16%" layout="horizontal-row" >
-                    <small-header width="35%" height="100%" I18N="In the track and grand prix selection screen" text="All Tracks"
+                    <small-header width="35%" height="100%" I18N="In the track and grand prix selection screen" text="Tracks"
                             align="center" text_align="center" />
                     <textbox width="22%" align="center" id="search"/>
 
@@ -34,7 +34,10 @@
 
             <div width="17%" height="100%" layout="vertical-row">
                 <spacer width="20" height="2%" />
-                <box width="100%" height="48%" layout="vertical-row" padding="0">
+                <!-- Switches between our tracks and those of SuperTuxKart. The text is set at runtime -->
+                <button id="other_tracks" width="100%" height="18%" text="" align="center" />
+                <spacer width="20" height="2%" />
+                <box width="100%" height="38%" layout="vertical-row" padding="0">
                     <spacer width="20" height="2%" />
                     <!-- The icon-button doesn't properly reserve space for the label, so we use a separate label -->
                     <icon-button id="rand-gp" width="100%" height="66%" icon="gui/icons/gp_new.png" align="center" />
@@ -44,7 +47,7 @@
                     <spacer width="20" height="5%" />
                 </box>
                 <spacer width="20" height="2%" />
-                <box width="100%" height="48%" layout="vertical-row" padding="0">
+                <box width="100%" height="38%" layout="vertical-row" padding="0">
                     <spacer width="20" height="2%" />
                     <icon-button id="random_track" width="100%" height="66%" icon="gui/icons/track_random.png"/>
                     <spacer width="20" height="2%" />

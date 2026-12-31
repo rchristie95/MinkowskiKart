@@ -358,7 +358,7 @@ void MainMenuScreen::onUpdate(float delta)
         m_user_id->setText(player->getName());
     }
 
-    askForReducedEffects();
+    showFlashNotice();
 
     // Ask if user want to play tutorial when profile is newly created
     if (player->getUseFrequency() != 0)
@@ -392,56 +392,47 @@ void MainMenuScreen::onUpdate(float delta)
 }   // onUpdate
 
 // ----------------------------------------------------------------------------
-/** At the first start asks if bright flashes and distortions should be reduced.
- *  This is important for people who are sensitive to light or get motion sick,
- *  so it comes before the first race. It is not asked when the game was started
- *  without the menu, e.g. by a test, since nobody could answer then. If the
- *  dialog is closed without an answer, the question comes again at the next
- *  start.
+/** At the first start tells once that there are bright flashes and distortions,
+ *  and where they can be reduced. It is a notice and not a question, because many
+ *  players would click "Yes" without reading, and lose effects that don't bother
+ *  them. There are no flashes between the menu and the options, so nobody has to
+ *  decide here. It is not shown when the game was started without the menu, e.g.
+ *  by a test. If it is closed without "OK", it comes again at the next start.
  */
-void MainMenuScreen::askForReducedEffects()
+void MainMenuScreen::showFlashNotice()
 {
 #ifndef SERVER_ONLY
-    static bool asked_now = false;
-    if (asked_now || UserConfigParams::m_accessibility_asked ||
+    static bool shown_now = false;
+    if (shown_now || UserConfigParams::m_accessibility_asked ||
         UserConfigParams::m_no_start_screen || ProfileWorld::isProfileMode())
         return;
-    asked_now = true;
+    shown_now = true;
 
-    class ReduceEffects : public MessageDialog::IConfirmDialogListener
+    class NoticeRead : public MessageDialog::IConfirmDialogListener
     {
-    private:
-        void close()
+    public:
+        virtual void onConfirm()
         {
             UserConfigParams::m_accessibility_asked = true;
             user_config->saveConfig();
             // This also deletes this object
             GUIEngine::ModalDialog::dismiss();
-        }   // close
-    public:
-        virtual void onConfirm()
-        {
-            UserConfigParams::m_reduce_flashing = true;
-            UserConfigParams::m_camera_shake    = 0;
-            UserConfigParams::m_lens_strength   = 50;
-            close();
         }   // onConfirm
-        // --------------------------------------------------------------------
-        virtual void onCancel() { close(); }
-    };   // ReduceEffects
+    };   // NoticeRead
 
     MessageDialog* dialog = new MessageDialog(
         _("This game contains bright flashes and strong distortions of the "
-          "picture. Reduce them?") + L"\n\n" +
+          "picture. They can be a problem if you are sensitive to light or "
+          "get motion sick.") + L"\n\n" +
         // I18N: "Comfort" is the name of a section in the settings menu
-        _("You can change this at any time in the options, section "
+        _("You can reduce them at any time in the options, section "
           "\"Comfort\"."),
-        MessageDialog::MESSAGE_DIALOG_YESNO, new ReduceEffects(),
+        MessageDialog::MESSAGE_DIALOG_OK, new NoticeRead(),
         true/*delete_listener*/, true/*from_queue*/);
     GUIEngine::DialogQueue::get()->pushDialog(dialog,
         false/*closes_any_dialog*/);
 #endif
-}   // askForReducedEffects
+}   // showFlashNotice
 
 // ----------------------------------------------------------------------------
 

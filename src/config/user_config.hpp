@@ -517,8 +517,8 @@ namespace UserConfigParams
                            "sensitive to light.") );
     PARAM_PREFIX BoolUserConfigParam          m_accessibility_asked
             PARAM_DEFAULT(  BoolUserConfigParam(false, "accessibility-asked",
-            &m_accessibility_group, "If the player was asked at the first start "
-            "whether flashes and distortions should be reduced.") );
+            &m_accessibility_group, "If the player has seen the notice about "
+            "flashes and distortions at the first start.") );
     PARAM_PREFIX IntUserConfigParam           m_camera_shake
             PARAM_DEFAULT(  IntUserConfigParam(100, "camera-shake",
             &m_accessibility_group, "How much impacts shake the camera, 0 to 100.") );

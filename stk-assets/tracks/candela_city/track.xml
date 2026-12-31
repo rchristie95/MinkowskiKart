@@ -2,7 +2,7 @@
 <!-- Generated with script from SVN rev 17016 -->
 <track  name           = "Candela City"
         version        = "7"
-        groups         = "standard minkowski"
+        groups         = "standard"
         designer       = "Jean-Manuel Cl&#233;men&#231;on"
         music          = "theGreatFair.music"
         screenshot     = "screenshot.jpg"

@@ -101,6 +101,9 @@ public:
      * was cancelled and we're returning to the track selection screen */
     virtual ~GPInfoScreen() {}
 
+    /** Sets the track group a random Grand Prix starts with. */
+    void setRandomGPGroup(const std::string& group) { m_group_name = group; }
+
     void onEnterPressedInternal();
     virtual void eventCallback(GUIEngine::Widget *, const std::string &name,
                                const int player_id) OVERRIDE;

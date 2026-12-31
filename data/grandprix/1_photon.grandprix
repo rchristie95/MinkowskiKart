@@ -1,9 +1,0 @@
-<?xml version="1.0"?>
-<supertuxkart_grand_prix name="Photon Cup">
-
-    <track id="lighthouse"                  laps="2" reverse="false" />
-    <track id="candela_city"                laps="2" reverse="false" />
-    <track id="snowmountain"                laps="2" reverse="false" />
-    <track id="zengarden"                   laps="3" reverse="false" />
-
-</supertuxkart_grand_prix>

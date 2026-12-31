@@ -490,6 +490,9 @@ void EventHandler::navigate(const NavigationDirection nav, Widget* starting_widg
     if (next_id != -1)
     {
         Widget* closest_widget = GUIEngine::getWidget(next_id);
+        // The search can end at an id that no longer belongs to a widget
+        if (closest_widget == NULL)
+            return;
         closest_widget->setFocusForPlayer(playerID);
 
         // A list exception : when entering a list by going down/left/right, select the first item

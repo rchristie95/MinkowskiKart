@@ -27,7 +27,7 @@ $env:SUPERTUXKART_DATADIR = "$PWD"
 In an existing checkout: `git fetch`, `git switch steam-polish`, `git pull`, then build again. Old programs lack the new
 code, so build before you judge the tracks. In a new PowerShell window, set `SUPERTUXKART_DATADIR` again before the start.
 
-New since the last handoff, all in the tab "Featured":
+New since the last handoff, all on the first page of the track selection:
 
 - **Karticle Kollider** (2 laps): the CERN accelerators up to the LHC. Look at: the detectors, the bend at the beam dump, the
   frame rate in OpenGL.

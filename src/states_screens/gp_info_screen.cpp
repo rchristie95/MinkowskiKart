@@ -239,7 +239,6 @@ void GPInfoScreen::init()
             m_group_names.push_back(groups[i]);
 
         m_group_spinner->clearLabels();
-        int index_standard = 0; // Index value of "standard" category
 
         for (unsigned int i = 0; i < m_group_names.size(); i++)
         {
@@ -250,27 +249,24 @@ void GPInfoScreen::init()
             }
             else if (m_group_names[i] == "standard")
             {
-                // Set index value of "Standard" category
-                index_standard = i + 1;
                 // Fix capitalization (#4622)
                 m_group_spinner->addLabel( _("Classic") );
             }
             else if (m_group_names[i] == "minkowski")
-                m_group_spinner->addLabel( _("Featured") );
+                m_group_spinner->addLabel( L"Minkowski Kart" );
             else
             {
                 m_group_spinner->addLabel(_(m_group_names[i].c_str()));
             }
         }
 
-        // Try to keep a previously selected group value
-        if (m_group_spinner->getValue() >= (int)groups.size())
-        {
-            m_group_spinner->setValue(index_standard);
-            m_group_name = "standard";
-        }
-        else
-            m_group_name = stringc(m_group_names[m_group_spinner->getValue()].c_str()).c_str();
+        // Show the group chosen with setRandomGPGroup() or with the spinner
+        auto group = std::find(m_group_names.begin(), m_group_names.end(),
+                               m_group_name);
+        if (group == m_group_names.end())
+            group = m_group_names.begin();
+        m_group_name = *group;
+        m_group_spinner->setValue((int)(group - m_group_names.begin()));
 
         m_num_tracks_spinner->setValue( UserConfigParams::m_rand_gp_num_tracks );
         m_max_num_tracks = getMaxNumTracks(m_group_name);

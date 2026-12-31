@@ -23,6 +23,8 @@
 #include "config/user_config.hpp"
 #include "graphics/stk_tex_manager.hpp"
 #include "guiengine/widget.hpp"
+#include "guiengine/engine.hpp"
+#include "guiengine/widgets/button_widget.hpp"
 #include "guiengine/widgets/check_box_widget.hpp"
 #include "guiengine/widgets/dynamic_ribbon_widget.hpp"
 #include "guiengine/widgets/icon_button_widget.hpp"
@@ -45,6 +47,22 @@ using namespace irr::core;
 using namespace irr::video;
 
 static const char ALL_TRACK_GROUPS_ID[] = "all";
+/** The tracks made for this game. All others are from SuperTuxKart or add-ons. */
+static const char OWN_TRACKS_ID[] = "minkowski";
+static const char STK_TRACKS_ID[] = "standard";
+
+// -----------------------------------------------------------------------------
+/** True if a Grand Prix only has tracks made for this game. */
+static bool isOwnGrandPrix(const std::vector<std::string>& tracks)
+{
+    for (const std::string& name : tracks)
+    {
+        Track* track = track_manager->getTrack(name);
+        if (!track || !track->isInGroup(OWN_TRACKS_ID))
+            return false;
+    }
+    return true;
+}   // isOwnGrandPrix
 
 // -----------------------------------------------------------------------------
 
@@ -141,7 +159,9 @@ void TracksAndGPScreen::eventCallback(Widget* widget, const std::string& name,
     }
     else if (name == "rand-gp")
     {
-        // Random GP
+        // Random GP, of the tracks that are shown
+        GPInfoScreen::getInstance()->setRandomGPGroup(
+            m_show_stk ? STK_TRACKS_ID : OWN_TRACKS_ID);
         GPInfoScreen::getInstance()->setGP(GrandPrixData::getRandomGPID());
         GPInfoScreen::getInstance()->push();
     }
@@ -150,6 +170,11 @@ void TracksAndGPScreen::eventCallback(Widget* widget, const std::string& name,
         RibbonWidget* tabs = this->getWidget<RibbonWidget>("trackgroups");
         UserConfigParams::m_last_used_track_group = tabs->getSelectionIDString(0);
         buildTrackList();
+    }
+    else if (name == "other_tracks")
+    {
+        m_show_stk = !m_show_stk;
+        GUIEngine::reshowCurrentScreen();
     }
     else if (name == "back")
     {
@@ -174,6 +199,18 @@ void TracksAndGPScreen::beforeAddingWidget()
     assert( favorite_cb != NULL );
     favorite_cb->setState(false);
 
+    getWidget<ButtonWidget>("other_tracks")->setText(m_show_stk ?
+        //I18N: button in the track selection, shows the tracks of this game
+        _("Minkowski tracks") :
+        //I18N: button in the track selection, shows the tracks of SuperTuxKart
+        _("SuperTuxKart tracks"));
+
+    if (!m_show_stk)
+    {
+        tabs->addTextChild(L"Minkowski Kart", OWN_TRACKS_ID);
+        return;
+    }
+
     const std::vector<std::string>& groups = track_manager->getAllTrackGroups();
     const int group_amount = (int)groups.size();
 
@@ -194,21 +231,10 @@ void TracksAndGPScreen::beforeAddingWidget()
     //I18N: track group name
     FOR_GETTEXT_ONLY( _("Add-Ons") )
 
-    // Add the featured group first
     for (int n=0; n<group_amount; n++)
     {
-        if (groups[n] == "minkowski") {
-            //I18N: name of the tab with the best tracks or karts of the game
-            tabs->addTextChild( _("Featured") , groups[n]);
-            break;
-        }
-    }
-
-    // Add other groups after
-    for (int n=0; n<group_amount; n++)
-    {
-        if (groups[n] == "minkowski") continue;
-        if (groups[n] == "standard")
+        if (groups[n] == OWN_TRACKS_ID) continue;
+        if (groups[n] == STK_TRACKS_ID)
             //I18N: name of the tab with tracks or karts from SuperTuxKart
             tabs->addTextChild( _("Classic") , groups[n]);
         else // Try to translate group names
@@ -248,6 +274,10 @@ void TracksAndGPScreen::init()
         if (gp->getNumberOfTracks()==0)
             continue;
 
+        // Each of the two views has its own Grand Prix
+        if (isOwnGrandPrix(tracks) == m_show_stk)
+            continue;
+
         std::vector<std::string> screenshots;
         for (unsigned int t=0; t<tracks.size(); t++)
         {
@@ -276,7 +306,14 @@ void TracksAndGPScreen::init()
     gps_widget->updateItemDisplay();
 
     RibbonWidget* tabs = getWidget<RibbonWidget>("trackgroups");
-    tabs->select(UserConfigParams::m_last_used_track_group, PLAYER_ID_GAME_MASTER);
+    if (m_show_stk)
+    {
+        // If the last group has no tab here, the classic tracks are shown
+        tabs->select(STK_TRACKS_ID, PLAYER_ID_GAME_MASTER);
+        tabs->select(UserConfigParams::m_last_used_track_group, PLAYER_ID_GAME_MASTER);
+    }
+    else
+        tabs->select(OWN_TRACKS_ID, PLAYER_ID_GAME_MASTER);
 
     buildTrackList();
 
@@ -312,51 +349,38 @@ void TracksAndGPScreen::buildTrackList()
 
     // First build a list of all tracks to be displayed
     // (e.g. exclude arenas, ...)
-    PtrVector<Track, REF> tracks;
+    std::vector<int> group_tracks;
     if (curr_group_name == ALL_TRACK_GROUPS_ID)
     {
-        const int track_amount = (int)track_manager->getNumberOfTracks();
-        for (int n = 0; n < track_amount; n++)
-        {
-            Track* curr = track_manager->getTrack(n);
-            if (curr->isArena() || curr->isSoccer() || curr->isInternal()) continue;
-            if (RaceManager::get()->getMinorMode() == RaceManager::MINOR_MODE_EASTER_EGG
-                && !curr->hasEasterEggs())
-                continue;
-            core::stringw search_text = m_search_box->getText();
-            search_text.make_lower();
-            // The sort name has no special letters, so "mobius" is found, too
-            if (!search_text.empty() &&
-                curr->getName().make_lower().find(search_text.c_str()) == -1 &&
-                curr->getSortName().find(search_text.c_str()) == -1)
-                continue;
-
-            tracks.push_back(curr);
-        }   // for n<track_amount
+        for (int n = 0; n < (int)track_manager->getNumberOfTracks(); n++)
+            group_tracks.push_back(n);
     }
     else
+        group_tracks = track_manager->getTracksInGroup(curr_group_name);
+
+    // Our own tracks have their own view. Only the favorites can have both.
+    const bool hide_own = curr_group_name == ALL_TRACK_GROUPS_ID ||
+                          curr_group_name == STK_TRACKS_ID;
+    core::stringw search_text = m_search_box->getText();
+    search_text.make_lower();
+
+    PtrVector<Track, REF> tracks;
+    for (int index : group_tracks)
     {
-        const std::vector<int>& curr_tracks = track_manager->getTracksInGroup(curr_group_name);
-        const int track_amount = (int)curr_tracks.size();
+        Track* curr = track_manager->getTrack(index);
+        if (curr->isArena() || curr->isSoccer() || curr->isInternal()) continue;
+        if (hide_own && curr->isInGroup(OWN_TRACKS_ID)) continue;
+        if (RaceManager::get()->getMinorMode() == RaceManager::MINOR_MODE_EASTER_EGG
+            && !curr->hasEasterEggs())
+            continue;
+        // The sort name has no special letters, so "mobius" is found, too
+        if (!search_text.empty() &&
+            curr->getName().make_lower().find(search_text.c_str()) == -1 &&
+            curr->getSortName().find(search_text.c_str()) == -1)
+            continue;
 
-        for (int n = 0; n < track_amount; n++)
-        {
-            Track* curr = track_manager->getTrack(curr_tracks[n]);
-            if (curr->isArena() || curr->isSoccer() || curr->isInternal()) continue;
-            if (RaceManager::get()->getMinorMode() == RaceManager::MINOR_MODE_EASTER_EGG
-                && !curr->hasEasterEggs())
-                continue;
-            core::stringw search_text = m_search_box->getText();
-            search_text.make_lower();
-            // The sort name has no special letters, so "mobius" is found, too
-            if (!search_text.empty() &&
-                curr->getName().make_lower().find(search_text.c_str()) == -1 &&
-                curr->getSortName().find(search_text.c_str()) == -1)
-                continue;
-
-            tracks.push_back(curr);
-        }   // for n<track_amount
-    }
+        tracks.push_back(curr);
+    }   // for index in group_tracks
 
     tracks.insertionSort();
     for (unsigned int i = 0; i < tracks.size(); i++)

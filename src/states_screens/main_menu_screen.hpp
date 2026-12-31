@@ -38,7 +38,7 @@ private:
 
     core::stringw m_news_text;
 
-    void askForReducedEffects();
+    void showFlashNotice();
 
     MainMenuScreen();
 public:

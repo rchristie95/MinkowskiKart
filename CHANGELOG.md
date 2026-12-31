@@ -22,8 +22,8 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - The lights of Einstein are red, amber and green. Before, they were green, red and amber.
 - On Möbius Trip, Hawking brings karts back to the place and the face of the road where they were. Before, a rescue early in the race went back to the start, and a kart that lay on its roof or drove backwards could be put on the other face, half a lap away. Checkpoints now also count at the edges of the road.
 - Computer drivers that were stuck are no longer rescued again and again at the same place.
-- 18 tracks are in the tab "Featured", which is shown first. The tab with the tracks from SuperTuxKart is now called "Classic".
-- Four new Grand Prix cups, which also use the tracks made for this game: Photon, Entropy, Geodesic and Event Horizon. Their races are shorter, most take about two to four minutes. High scores of the old cups don't count for them.
+- The track selection first shows only the seven tracks made for this game. The button "SuperTuxKart tracks" switches to the tracks of SuperTuxKart, with their own tabs, and "Minkowski tracks" switches back.
+- The Minkowski Grand Prix runs through all seven tracks made for this game. The four cups of SuperTuxKart are on the page with its tracks, with shorter races.
 - The default number of laps follows one rule on all tracks: a race is about 3.5 km long, and a race of a cup about 2 km. Nürburgring GP and Black Forest have one lap, Spontaneous Breakdown Sprint has twelve.
 - Heavy karts are stronger in collisions: they push lighter ones further away and take over some of their speed. Online, clients and servers with and without this change can't play together.
 - New tips for this game, after a lost race and while the game loads. The old ones described items that no longer exist.
@@ -31,7 +31,7 @@ This file tracks public-facing Minkowski Kart releases. Earlier SuperTuxKart his
 - Some achievements have new names and clearer descriptions. Their progress is kept.
 - The egg hunt only shows tabs with tracks that have eggs, and the list of ghosts explains how to make the first one.
 - In the track selection, a search for "mobius" also finds Möbius Trip.
-- First start: the game asks for a name, chooses the graphics that fit the computer, fills the screen, and asks once if you want fewer flashes. It no longer asks about the internet.
+- First start: the game asks for a name, chooses the graphics that fit the computer, fills the screen, and tells once that there are bright flashes and where to reduce them. It no longer asks about the internet.
 - New graphics levels Low, Medium, High and Ultra, and a button that recommends one. After the first race, the game lowers the level once if it was too slow.
 - Much faster at the same quality: what is out of view is no longer drawn, shadows and effects need less work, and the clock of the engine no longer slows down Windows. In tests, there were 1.8 to 2 times as many frames per second.
 - New tab "Comfort" in the options: reduce flashes, camera shake, the distortion by black holes and waves, a calm camera, motion blur and vibration.

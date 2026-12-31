@@ -71,6 +71,12 @@
 namespace
 {
     template<typename T> GUIEngine::Screen* get() { return T::getInstance(); }
+    /** The track selection with our tracks, or with those of SuperTuxKart. */
+    template<bool SHOW_STK> GUIEngine::Screen* getTracks()
+    {
+        TracksAndGPScreen::getInstance()->setShowStk(SHOW_STK);
+        return TracksAndGPScreen::getInstance();
+    }   // getTracks
     typedef GUIEngine::Screen* (*GetScreen)();
     const std::map<std::string, GetScreen> SCREENS =
     {
@@ -79,7 +85,8 @@ namespace
         { "users",                 get<UserScreen>                 },
         { "kart_selection",        get<OfflineKartSelectionScreen> },
         { "race_setup",            get<RaceSetupScreen>            },
-        { "tracks",                get<TracksAndGPScreen>          },
+        { "tracks",                getTracks<false>                },
+        { "tracks_stk",            getTracks<true>                 },
         { "arenas",                get<ArenasScreen>               },
         { "easter_egg",            get<EasterEggScreen>            },
         { "ghosts",                get<GhostReplaySelection>       },
