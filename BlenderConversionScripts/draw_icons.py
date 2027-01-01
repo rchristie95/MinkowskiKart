@@ -408,7 +408,6 @@ PICTURES = {
                                                   [ICONS]),
     "icon-super-position.png": (superposition_item,
                                 ["stk-assets/textures/"]),
-    "tutorial.png": (tutorial_icon, [ICONS]),
     "mode_ghost.png": (ghost_icon, [ICONS]),
     "race_giveup.png": (give_up_icon, [ICONS]),
     "plunger.png": (photon_texture, ["stk-assets/models/"]),

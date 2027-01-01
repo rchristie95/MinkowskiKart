@@ -90,6 +90,16 @@ void ObjectData::init(irr::scene::ISceneNode* node, int material_id,
         m_velocity[0] = m_velocity[1] = m_velocity[2] = m_velocity[3] = 0.0f;
     irr::core::quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
     irr::core::vector3df scale = model_mat.getScale();
+    // A mirrored node (negative scale) has no rotation without this, and its
+    // direction would be random
+    if (scale.X > 0.0f && scale.Y > 0.0f && scale.Z > 0.0f)
+    {
+        const irr::core::vector3df x(model_mat[0], model_mat[1], model_mat[2]);
+        const irr::core::vector3df y(model_mat[4], model_mat[5], model_mat[6]);
+        const irr::core::vector3df z(model_mat[8], model_mat[9], model_mat[10]);
+        if (x.crossProduct(y).dotProduct(z) < 0.0f)
+            scale.Y = -scale.Y;
+    }
     if (scale.X != 0.0f && scale.Y != 0.0f && scale.Z != 0.0f)
     {
         irr::core::matrix4 local_mat = model_mat;
@@ -3371,6 +3381,8 @@ bool GEVulkanDrawCall::hasSpacetimeEffects(const GEVulkanCameraUBO& ubo)
         if (fall != 0.0f)
             return true;
     }
+    if (ubo.m_mouths[3] > 0.0f || ubo.m_mouths[7] > 0.0f)
+        return true;
     // Radius of the wormhole, speed of the wave and radius of the first bubble
     return ubo.m_wormhole[3] > 0.0f || ubo.m_grav_wave[3] > 0.0f ||
         ubo.m_warp_bubbles[2] > 0.0f;

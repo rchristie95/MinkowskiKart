@@ -8,12 +8,22 @@
 
 #include "items/slit_anti_karticle.hpp"
 
+#include "graphics/flash_scale.hpp"
+#include "graphics/glow_mesh.hpp"
+#include "guiengine/engine.hpp"
 #include "items/powerup.hpp"
+#include "karts/controller/controller.hpp"
+#include "modes/world.hpp"
 #include "network/network_string.hpp"
+#include "states_screens/race_gui_base.hpp"
 #include "tracks/check_manager.hpp"
 #include "tracks/check_slit.hpp"
 #include "tracks/track.hpp"
 #include "utils/log.hpp"
+#include "utils/string_utils.hpp"
+#include "utils/translation.hpp"
+
+#include <cmath>
 
 SlitAntiKarticle::SlitAntiKarticle(AbstractKart* kart, int slit,
                                    const btTransform& start)
@@ -21,7 +31,15 @@ SlitAntiKarticle::SlitAntiKarticle(AbstractKart* kart, int slit,
                   m_has_seen_owner(false), m_has_hit_kart(false),
                   m_has_flashed(false)
 {
+#ifndef SERVER_ONLY
+    m_wave_time = 0.0f;
+#endif
 }   // SlitAntiKarticle
+
+// ----------------------------------------------------------------------------
+SlitAntiKarticle::~SlitAntiKarticle()
+{
+}   // ~SlitAntiKarticle
 
 // ----------------------------------------------------------------------------
 const CheckSlit* SlitAntiKarticle::getSlit() const
@@ -114,9 +132,114 @@ void SlitAntiKarticle::updateGraphics(float dt)
                 m_owner, getXYZ(), forward, up, seed, /*is_small*/true);
         }
         playDelayedSound("antikarticle_fire", getXYZ(), m_owner);
+#ifndef SERVER_ONLY
+        if (!GUIEngine::isNoGraphics())
+        {
+            m_waves.reset(new GlowMesh(4096));
+            m_slits[0]  = Vec3(m_owner->getSmoothedXYZ()) + up * 0.35f;
+            m_slits[1]  = getXYZ() + up * 0.35f;
+            m_up        = up;
+            m_wave_time = 0.0f;
+        }
+        RaceGUIBase* gui = World::getWorld()->getRaceGUI();
+        if (gui && m_owner->getController()->isLocalPlayerController())
+        {
+            //I18N: Shown when the player went through both slits at once
+            gui->addMessage(_("Superposition! You took both slits"), m_owner,
+                2.0f, video::SColor(255, 120, 235, 255), true,
+                /*big_font*/true);
+        }
+#endif
     }
     AntiKarticle::updateGraphics(dt);
+#ifndef SERVER_ONLY
+    updateWaves(dt);
+#endif
 }   // updateGraphics
+
+#ifndef SERVER_ONLY
+// ----------------------------------------------------------------------------
+/** Rings run over the floor from both slits, like the waves of a double slit. The
+ *  kart and its antikart stay connected by a wave, which fades. */
+void SlitAntiKarticle::updateWaves(float dt)
+{
+    if (!m_waves)
+        return;
+    const float RINGS_TIME = 2.2f, LINK_TIME = 5.0f;
+    m_wave_time += dt;
+    if (m_wave_time > LINK_TIME || m_owner->isEliminated())
+    {
+        m_waves.reset();
+        return;
+    }
+    const float flash = getFlashScale();
+    // The colours of a kart and of its antikart
+    const video::SColorf colors[2] = { video::SColorf(1.0f, 0.62f, 0.20f),
+                                       video::SColorf(0.25f, 0.75f, 1.0f) };
+    m_waves->begin();
+
+    const Vec3 axis = (m_slits[1] - m_slits[0]).normalized();
+    const Vec3 ahead = axis.cross(m_up).normalized();
+    std::vector<GlowMesh::Point> ribbon;
+    for (int slit = 0; slit < 2 && m_wave_time < RINGS_TIME; slit++)
+    {
+        for (int ring = 0; ring < 6; ring++)
+        {
+            const float age = m_wave_time - 0.16f * ring;
+            if (age <= 0.0f)
+                continue;
+            const float radius = 1.0f + 20.0f * age;
+            const float left = 1.0f - m_wave_time / RINGS_TIME;
+            const int POINTS = 48;
+            ribbon.clear();
+            for (int i = 0; i <= POINTS; i++)
+            {
+                const float a = 2.0f * irr::core::PI * i / POINTS;
+                const Vec3 p = m_slits[slit] +
+                    (axis * std::cos(a) + ahead * std::sin(a)) * radius;
+                ribbon.push_back({ p.toIrrVector(), 0.12f + 0.008f * radius,
+                                   colors[slit] });
+            }
+            m_waves->addRibbon(ribbon, 0.55f * flash * left);
+        }
+    }
+
+    // The wave between both
+    const Vec3 from = Vec3(m_owner->getSmoothedXYZ()) + m_up * 0.7f;
+    const Vec3 to   = getXYZ() + m_up * 0.7f;
+    const Vec3 way  = to - from;
+    const float length = way.length();
+    const float left = 1.0f - m_wave_time / LINK_TIME;
+    if (length > 1.0f && length < 150.0f)
+    {
+        const int POINTS = 90;
+        for (int phase = 0; phase < 2; phase++)
+        {
+            ribbon.clear();
+            for (int i = 0; i <= POINTS; i++)
+            {
+                const float f = (float)i / POINTS;
+                // Fixed at both ends, and highest in the middle
+                const float envelope = std::sin(irr::core::PI * f);
+                const float wave = std::sin(f * length * 0.9f -
+                    m_wave_time * 9.0f + phase * irr::core::PI);
+                const Vec3 p = from + way * f +
+                    m_up * (envelope * (0.9f + 0.7f * wave));
+                ribbon.push_back({ p.toIrrVector(), 0.07f,
+                    GlowMesh::mix(colors[0], colors[1], f) });
+            }
+            m_waves->addRibbon(ribbon, 0.8f * flash * left);
+        }
+        // The own kart must not hide the road
+        const float size = 1.0f + 1.6f * std::exp(-3.0f * m_wave_time);
+        m_waves->addFlare(from.toIrrVector(), 0.3f * size, colors[0],
+            0.5f * flash * left, m_wave_time);
+        m_waves->addFlare(to.toIrrVector(), size, colors[1],
+            flash * left, -m_wave_time);
+    }
+    m_waves->end();
+}   // updateWaves
+#endif
 
 // ----------------------------------------------------------------------------
 bool SlitAntiKarticle::hit(AbstractKart* kart, PhysicalObject* obj)

@@ -87,6 +87,9 @@ private:
     static std::vector<BlackHole*>& getAll();
     bool  isInTrack() const;
     float getAge() const;
+    /** How many karts fell into it. */
+    uint8_t m_num_catches;
+
     float getLifeTime() const;
     float getEvaporationTime() const;
     float getRemainder() const;

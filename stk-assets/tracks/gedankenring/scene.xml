@@ -1,0 +1,1335 @@
+<?xml version="1.0"?>
+<scene>
+  <sun xyz="450.00 570.00 180.00" sun-diffuse="255 243 222" sun-specular="255 255 255" ambient="112 122 142" fog="false"/>
+  <sky-box texture="gedankenring_sky_top.jpg gedankenring_sky_bottom.jpg gedankenring_sky_east.jpg gedankenring_sky_west.jpg gedankenring_sky_south.jpg gedankenring_sky_north.jpg"/>
+  <camera far="1400"/>
+  <track model="gedankenring_main.spm" x="0" y="0" z="0">
+    <static-object model="gedankenring_v_road_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_road_100_48.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_kerb_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_verge_100_48.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_48.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_49.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_50.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_51.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_100_52.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_cobbles_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_cobbles_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_cobbles_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_cobbles_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_cobbles_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_steel_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_stone_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_stone_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_stone_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_stone_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_stone_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_stone_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_stone_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_stone_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_stone_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_stone_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_grass_250_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_rock_250_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_rock_250_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_chequer_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_chequer_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_signs_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_signs_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_signs_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_signs_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_signs_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_signs_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_signs_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_sandstone_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_sandstone_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_sandstone_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_sandstone_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_sandstone_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_roof_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_roof_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_roof_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_roof_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_roof_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_roof_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_roof_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_roof_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_roof_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_wood_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gold_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gold_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gold_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gold_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gold_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gold_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gold_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gold_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_road_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_names_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_dial_you_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_black_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_fronts_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_fronts_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_fronts_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_fronts_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_flag_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_flag_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_flag_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_crowd_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_office_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_mirror_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_mirror_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_mirror_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_mirror_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_mirror_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_48.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_49.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_50.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_51.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_52.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_53.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_54.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_55.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_56.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_57.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_58.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_59.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_60.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_100_61.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spectrum_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spectrum_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gravel_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gravel_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gravel_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gravel_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gravel_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gravel_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_gravel_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_order_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_hay_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_hay_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_hay_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_hay_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_hay_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_hay_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_hay_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_boards_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_boards_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_boards_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_boards_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_boards_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_boards_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_boards_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_boards_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_boards_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_boards_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_boards_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tyres_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_48.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_49.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_50.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_51.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_52.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_53.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_54.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_55.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_56.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_57.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_58.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_100_59.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_48.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_49.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_50.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_51.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_52.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_53.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_54.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_55.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_56.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_57.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_58.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_59.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_leaves_100_60.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_spruce_200_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_bark_200_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_0.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_1.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_2.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_3.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_4.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_5.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_6.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_7.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_8.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_9.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_10.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_11.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_12.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_13.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_14.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_15.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_16.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_17.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_18.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_19.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_20.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_21.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_22.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_23.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_24.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_25.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_26.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_27.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_28.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_29.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_30.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_31.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_32.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_33.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_34.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_35.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_36.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_37.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_38.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_39.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_40.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_41.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_42.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_43.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_44.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_45.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_46.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_47.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_48.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_49.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_50.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_51.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_52.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_53.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_v_tufts_100_54.spm" xyz="0 0 0" hpr="0 0 0"/>
+    <static-object model="gedankenring_c_road_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
+    <static-object model="gedankenring_c_grass_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
+    <static-object model="gedankenring_c_wall_0.spm" xyz="0 0 0" hpr="0 0 0" interaction="physics-only"/>
+    <static-object model="gedankenring_zippers.spm" xyz="0 0 0" hpr="0 0 0" interaction="ghost-texture"/>
+    <static-object model="wormhole_worlds_m_castle.spm" xyz="161.955 22.630 194.924" hpr="0.00 200.00 0.00" scale="1.500 1.500 1.500"/>
+    <static-object model="wormhole_worlds_m_church.spm" xyz="-211.071 19.541 -127.950" hpr="0.00 20.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-187.195 19.249 -161.222" hpr="0.00 60.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_inn.spm" xyz="-242.517 18.971 -137.083" hpr="0.00 130.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-249.606 18.805 -103.402" hpr="0.00 200.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-155.025 24.650 -147.835" hpr="0.00 20.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_inn.spm" xyz="401.864 30.206 483.105" hpr="0.00 140.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="435.333 31.233 484.673" hpr="0.00 200.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="462.657 32.270 503.700" hpr="0.00 160.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="353.405 24.432 485.656" hpr="0.00 120.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_house.spm" xyz="-28.985 21.162 -23.223" hpr="0.00 40.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_inn.spm" xyz="-182.975 17.494 -373.114" hpr="0.00 260.00 0.00" scale="1.000 1.000 1.000"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="59.158 5.091 321.664" hpr="0.00 267.29 0.00" scale="1.123 1.123 1.123"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="54.709 5.009 323.585" hpr="0.00 124.47 0.00" scale="1.041 1.041 1.041"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="44.090 4.302 320.887" hpr="0.00 287.96 0.00" scale="0.971 0.971 0.971"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="42.125 4.326 323.738" hpr="0.00 14.16 0.00" scale="1.077 1.077 1.077"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="35.119 4.254 327.509" hpr="0.00 187.96 0.00" scale="1.074 1.074 1.074"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="40.091 4.175 323.103" hpr="0.00 83.59 0.00" scale="0.927 0.927 0.927"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="42.876 4.792 327.100" hpr="0.00 255.31 0.00" scale="0.914 0.914 0.914"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="33.300 4.212 329.010" hpr="0.00 200.81 0.00" scale="1.041 1.041 1.041"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="57.027 6.410 332.317" hpr="0.00 275.15 0.00" scale="1.097 1.097 1.097"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="10.357 4.523 247.848" hpr="0.00 292.15 0.00" scale="1.094 1.094 1.094"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="10.615 5.034 244.338" hpr="0.00 233.31 0.00" scale="1.032 1.032 1.032"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="17.003 6.959 236.267" hpr="0.00 109.56 0.00" scale="1.121 1.121 1.121"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-6.119 4.018 247.162" hpr="0.00 266.04 0.00" scale="0.956 0.956 0.956"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-8.129 4.145 243.807" hpr="0.00 359.03 0.00" scale="0.936 0.936 0.936"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="4.630 6.620 233.158" hpr="0.00 15.94 0.00" scale="1.125 1.125 1.125"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-2.860 5.446 236.784" hpr="0.00 8.57 0.00" scale="0.903 0.903 0.903"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-1.705 4.215 245.968" hpr="0.00 142.71 0.00" scale="1.024 1.024 1.024"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-176.890 17.926 -362.273" hpr="0.00 346.36 0.00" scale="1.088 1.088 1.088"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-172.877 17.441 -346.255" hpr="0.00 56.90 0.00" scale="0.988 0.988 0.988"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-177.605 17.436 -346.020" hpr="0.00 137.40 0.00" scale="0.989 0.989 0.989"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-171.807 17.354 -343.982" hpr="0.00 55.82 0.00" scale="1.094 1.094 1.094"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-181.058 17.456 -349.328" hpr="0.00 192.22 0.00" scale="1.108 1.108 1.108"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-176.766 17.520 -347.988" hpr="0.00 19.32 0.00" scale="1.014 1.014 1.014"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="-179.144 17.189 -337.026" hpr="0.00 318.62 0.00" scale="0.973 0.973 0.973"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="476.372 37.016 333.417" hpr="0.00 305.65 0.00" scale="1.068 1.068 1.068"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="484.780 36.282 330.913" hpr="0.00 250.42 0.00" scale="1.055 1.055 1.055"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="485.594 36.218 327.835" hpr="0.00 15.95 0.00" scale="0.913 0.913 0.913"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="496.055 35.837 340.635" hpr="0.00 197.22 0.00" scale="1.088 1.088 1.088"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="483.913 36.496 342.358" hpr="0.00 82.76 0.00" scale="1.119 1.119 1.119"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="485.317 36.248 326.021" hpr="0.00 93.53 0.00" scale="0.978 0.978 0.978"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="484.706 36.566 344.151" hpr="0.00 64.21 0.00" scale="1.016 1.016 1.016"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="488.374 36.176 340.920" hpr="0.00 285.51 0.00" scale="1.063 1.063 1.063"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="115.484 29.161 -54.376" hpr="0.00 160.26 0.00" scale="0.935 0.935 0.935"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="108.693 29.168 -48.870" hpr="0.00 208.49 0.00" scale="1.005 1.005 1.005"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="114.026 29.164 -56.398" hpr="0.00 94.61 0.00" scale="1.145 1.145 1.145"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="123.589 29.236 -49.609" hpr="0.00 226.39 0.00" scale="1.059 1.059 1.059"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="115.442 29.213 -43.880" hpr="0.00 353.89 0.00" scale="1.114 1.114 1.114"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="112.987 29.199 -42.630" hpr="0.00 209.99 0.00" scale="0.992 0.992 0.992"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="111.145 29.167 -57.727" hpr="0.00 84.43 0.00" scale="0.984 0.984 0.984"/>
+    <static-object model="wormhole_worlds_m_sheep.spm" xyz="107.633 29.233 -57.672" hpr="0.00 55.75 0.00" scale="1.093 1.093 1.093"/>
+  </track>
+  <checks>
+    <check-lap kind="lap" same-group="0" other-ids="1"/>
+    <check-line kind="activate" same-group="1" other-ids="2" p1="-32.785 21.889 -182.060" p2="-14.515 21.889 -170.906"/>
+    <check-line kind="activate" same-group="2" other-ids="3" p1="-99.507 23.522 -232.381" p2="-118.444 23.522 -229.037"/>
+    <check-line kind="activate" same-group="3" other-ids="4" p1="-214.913 19.944 -203.571" p2="-199.531 19.945 -178.751"/>
+    <check-line kind="activate" same-group="4" other-ids="5" p1="-73.696 3.037 269.831" p2="-62.948 3.037 242.681"/>
+    <check-line kind="activate" same-group="5" other-ids="0" p1="507.603 33.001 481.833" p2="514.191 33.001 453.386"/>
+  </checks>
+  <default-start karts-per-row="3" forwards-distance="1.500" sidewards-distance="3.000" upwards-distance="0.300"/>
+  <item x="321.925" y="33.671" z="102.691" surface-normal="0.013 1.000 0.013" drop="true"/>
+  <item x="319.646" y="33.671" z="104.938" surface-normal="0.013 1.000 0.013" drop="true"/>
+  <item x="317.367" y="33.671" z="107.185" surface-normal="0.013 1.000 0.013" drop="true"/>
+  <item x="233.666" y="34.338" z="12.989" surface-normal="-0.056 0.997 -0.057" drop="true"/>
+  <item x="231.376" y="34.338" z="15.224" surface-normal="-0.056 0.997 -0.057" drop="true"/>
+  <item x="229.086" y="34.338" z="17.459" surface-normal="-0.056 0.997 -0.057" drop="true"/>
+  <item x="145.292" y="30.300" z="-76.779" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <item x="143.081" y="30.300" z="-74.467" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <item x="140.869" y="30.300" z="-72.154" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <item x="48.103" y="25.256" z="-156.596" surface-normal="-0.084 0.993 -0.080" drop="true"/>
+  <item x="45.901" y="25.256" z="-154.275" surface-normal="-0.084 0.993 -0.080" drop="true"/>
+  <item x="43.699" y="25.256" z="-151.953" surface-normal="-0.084 0.993 -0.080" drop="true"/>
+  <item x="-26.435" y="22.384" z="-133.576" surface-normal="0.001 1.000 0.002" drop="true"/>
+  <item x="-23.419" y="22.384" z="-134.646" surface-normal="0.001 1.000 0.002" drop="true"/>
+  <item x="-20.404" y="22.384" z="-135.716" surface-normal="0.001 1.000 0.002" drop="true"/>
+  <item x="16.768" y="24.889" z="-20.905" surface-normal="-0.021 0.997 0.079" drop="true"/>
+  <item x="19.858" y="24.889" z="-20.074" surface-normal="-0.021 0.997 0.079" drop="true"/>
+  <item x="22.948" y="24.889" z="-19.243" surface-normal="-0.021 0.997 0.079" drop="true"/>
+  <item x="-85.203" y="18.273" z="14.829" surface-normal="-0.006 1.000 -0.001" drop="true"/>
+  <item x="-85.754" y="18.273" z="17.981" surface-normal="-0.006 1.000 -0.001" drop="true"/>
+  <item x="-86.306" y="18.273" z="21.133" surface-normal="-0.006 1.000 -0.001" drop="true"/>
+  <item x="-186.936" y="15.016" z="-39.529" surface-normal="0.009 0.998 0.063" drop="true"/>
+  <item x="-190.106" y="15.016" z="-39.093" surface-normal="0.009 0.998 0.063" drop="true"/>
+  <item x="-193.276" y="15.016" z="-38.656" surface-normal="0.009 0.998 0.063" drop="true"/>
+  <item x="-94.172" y="24.511" z="-100.032" surface-normal="-0.023 0.997 0.078" drop="true"/>
+  <item x="-97.238" y="24.511" z="-100.949" surface-normal="-0.023 0.997 0.078" drop="true"/>
+  <item x="-100.304" y="24.511" z="-101.865" surface-normal="-0.023 0.997 0.078" drop="true"/>
+  <item x="-104.973" y="23.946" z="-226.419" surface-normal="-0.004 1.000 -0.022" drop="true"/>
+  <item x="-108.125" y="23.946" z="-225.869" surface-normal="-0.004 1.000 -0.022" drop="true"/>
+  <item x="-111.278" y="23.946" z="-225.319" surface-normal="-0.004 1.000 -0.022" drop="true"/>
+  <item x="-130.346" y="18.374" z="-349.977" surface-normal="0.003 1.000 0.008" drop="true"/>
+  <item x="-133.407" y="18.374" z="-349.043" surface-normal="0.003 1.000 0.008" drop="true"/>
+  <item x="-136.468" y="18.374" z="-348.109" surface-normal="0.003 1.000 0.008" drop="true"/>
+  <item x="-184.286" y="16.937" z="-463.075" surface-normal="-0.054 0.998 -0.022" drop="true"/>
+  <item x="-185.507" y="16.937" z="-460.117" surface-normal="-0.054 0.998 -0.022" drop="true"/>
+  <item x="-186.728" y="16.937" z="-457.159" surface-normal="-0.054 0.998 -0.022" drop="true"/>
+  <item x="-227.035" y="18.417" z="-372.463" surface-normal="-0.001 1.000 -0.002" drop="true"/>
+  <item x="-223.963" y="18.417" z="-373.356" surface-normal="-0.001 1.000 -0.002" drop="true"/>
+  <item x="-220.890" y="18.417" z="-374.250" surface-normal="-0.001 1.000 -0.002" drop="true"/>
+  <item x="-190.511" y="19.380" z="-251.972" surface-normal="-0.008 1.000 -0.029" drop="true"/>
+  <item x="-187.419" y="19.380" z="-252.797" surface-normal="-0.008 1.000 -0.029" drop="true"/>
+  <item x="-184.327" y="19.380" z="-253.623" surface-normal="-0.008 1.000 -0.029" drop="true"/>
+  <item x="-258.384" y="19.710" z="-170.744" surface-normal="0.007 1.000 -0.003" drop="true"/>
+  <item x="-257.098" y="19.710" z="-167.814" surface-normal="0.007 1.000 -0.003" drop="true"/>
+  <item x="-255.812" y="19.710" z="-164.884" surface-normal="0.007 1.000 -0.003" drop="true"/>
+  <item x="-354.485" y="17.047" z="-94.649" surface-normal="-0.003 1.000 0.018" drop="true"/>
+  <item x="-351.322" y="17.047" z="-94.161" surface-normal="-0.003 1.000 0.018" drop="true"/>
+  <item x="-348.160" y="17.047" z="-93.673" surface-normal="-0.003 1.000 0.018" drop="true"/>
+  <item x="-296.507" y="11.427" z="15.120" surface-normal="0.022 0.999 0.027" drop="true"/>
+  <item x="-294.047" y="11.427" z="13.074" surface-normal="0.022 0.999 0.027" drop="true"/>
+  <item x="-291.587" y="11.427" z="11.028" surface-normal="0.022 0.999 0.027" drop="true"/>
+  <item x="-216.002" y="3.362" z="111.684" surface-normal="0.035 0.998 0.043" drop="true"/>
+  <item x="-213.528" y="3.362" z="109.655" surface-normal="0.035 0.998 0.043" drop="true"/>
+  <item x="-211.054" y="3.362" z="107.626" surface-normal="0.035 0.998 0.043" drop="true"/>
+  <item x="-136.095" y="0.300" z="209.107" surface-normal="-0.000 1.000 -0.000" drop="true"/>
+  <item x="-133.667" y="0.300" z="207.023" surface-normal="-0.000 1.000 -0.000" drop="true"/>
+  <item x="-131.239" y="0.300" z="204.939" surface-normal="-0.000 1.000 -0.000" drop="true"/>
+  <item x="-27.984" y="4.728" z="272.115" surface-normal="-0.021 1.000 -0.006" drop="true"/>
+  <item x="-27.159" y="4.728" z="269.023" surface-normal="-0.021 1.000 -0.006" drop="true"/>
+  <item x="-26.333" y="4.728" z="265.932" surface-normal="-0.021 1.000 -0.006" drop="true"/>
+  <item x="93.699" y="7.948" z="304.307" surface-normal="-0.071 0.997 -0.019" drop="true"/>
+  <item x="94.517" y="7.948" z="301.214" surface-normal="-0.071 0.997 -0.019" drop="true"/>
+  <item x="95.336" y="7.948" z="298.120" surface-normal="-0.071 0.997 -0.019" drop="true"/>
+  <item x="215.491" y="10.433" z="336.518" surface-normal="-0.029 1.000 -0.008" drop="true"/>
+  <item x="216.307" y="10.433" z="333.424" surface-normal="-0.029 1.000 -0.008" drop="true"/>
+  <item x="217.124" y="10.433" z="330.330" surface-normal="-0.029 1.000 -0.008" drop="true"/>
+  <item x="329.135" y="21.718" z="376.224" surface-normal="-0.013 0.999 -0.030" drop="true"/>
+  <item x="332.065" y="21.718" z="374.939" surface-normal="-0.013 0.999 -0.030" drop="true"/>
+  <item x="334.996" y="21.718" z="373.654" surface-normal="-0.013 0.999 -0.030" drop="true"/>
+  <item x="423.806" y="30.462" z="449.409" surface-normal="-0.068 0.997 -0.021" drop="true"/>
+  <item x="424.746" y="30.462" z="446.350" surface-normal="-0.068 0.997 -0.021" drop="true"/>
+  <item x="425.686" y="30.462" z="443.291" surface-normal="-0.068 0.997 -0.021" drop="true"/>
+  <item x="546.699" y="33.987" z="478.643" surface-normal="-0.046 0.999 -0.008" drop="true"/>
+  <item x="547.215" y="33.987" z="475.485" surface-normal="-0.046 0.999 -0.008" drop="true"/>
+  <item x="547.730" y="33.987" z="472.327" surface-normal="-0.046 0.999 -0.008" drop="true"/>
+  <item x="605.415" y="34.299" z="396.360" surface-normal="-0.000 1.000 -0.000" drop="true"/>
+  <item x="602.700" y="34.299" z="398.054" surface-normal="-0.000 1.000 -0.000" drop="true"/>
+  <item x="599.985" y="34.299" z="399.748" surface-normal="-0.000 1.000 -0.000" drop="true"/>
+  <item x="519.380" y="36.486" z="303.697" surface-normal="0.047 0.998 0.048" drop="true"/>
+  <item x="517.086" y="36.486" z="305.928" surface-normal="0.047 0.998 0.048" drop="true"/>
+  <item x="514.791" y="36.486" z="308.159" surface-normal="0.047 0.998 0.048" drop="true"/>
+  <small-nitro x="365.723" y="34.527" z="147.948" surface-normal="-0.018 1.000 -0.018" drop="true"/>
+  <small-nitro x="362.021" y="34.527" z="151.600" surface-normal="-0.018 1.000 -0.018" drop="true"/>
+  <small-nitro x="294.140" y="35.248" z="75.381" surface-normal="0.045 0.998 0.045" drop="true"/>
+  <small-nitro x="290.438" y="35.248" z="79.033" surface-normal="0.045 0.998 0.045" drop="true"/>
+  <small-nitro x="222.793" y="33.156" z="2.709" surface-normal="-0.053 0.997 -0.054" drop="true"/>
+  <small-nitro x="219.069" y="33.156" z="6.339" surface-normal="-0.053 0.997 -0.054" drop="true"/>
+  <small-nitro x="151.368" y="30.300" z="-70.068" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <small-nitro x="147.732" y="30.300" z="-66.351" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <small-nitro x="73.791" y="27.957" z="-136.663" surface-normal="-0.046 0.998 -0.035" drop="true"/>
+  <small-nitro x="70.676" y="27.957" z="-132.499" surface-normal="-0.046 0.998 -0.035" drop="true"/>
+  <small-nitro x="-13.577" y="22.084" z="-187.282" surface-normal="-0.005 1.000 0.001" drop="true"/>
+  <small-nitro x="-12.178" y="22.085" z="-182.273" surface-normal="-0.005 1.000 0.001" drop="true"/>
+  <small-nitro x="-3.154" y="23.612" z="-94.707" surface-normal="-0.023 0.999 -0.043" drop="true"/>
+  <small-nitro x="1.437" y="23.612" z="-97.149" surface-normal="-0.023 0.999 -0.043" drop="true"/>
+  <small-nitro x="8.889" y="22.820" z="-2.770" surface-normal="-0.063 0.994 0.088" drop="true"/>
+  <small-nitro x="13.123" y="22.820" z="0.248" surface-normal="-0.063 0.994 0.088" drop="true"/>
+  <small-nitro x="-82.363" y="18.287" z="15.926" surface-normal="-0.004 1.000 -0.001" drop="true"/>
+  <small-nitro x="-83.231" y="18.287" z="21.053" surface-normal="-0.004 1.000 -0.001" drop="true"/>
+  <small-nitro x="-175.596" y="14.578" z="-17.736" surface-normal="-0.015 1.000 -0.015" drop="true"/>
+  <small-nitro x="-179.221" y="14.578" z="-14.008" surface-normal="-0.015 1.000 -0.015" drop="true"/>
+  <small-nitro x="-137.704" y="20.901" z="-74.785" surface-normal="-0.035 0.999 0.002" drop="true"/>
+  <small-nitro x="-137.934" y="20.901" z="-79.979" surface-normal="-0.035 0.999 0.002" drop="true"/>
+  <small-nitro x="-95.184" y="25.460" z="-151.925" surface-normal="-0.003 1.000 -0.029" drop="true"/>
+  <small-nitro x="-100.348" y="25.460" z="-151.312" surface-normal="-0.003 1.000 -0.029" drop="true"/>
+  <small-nitro x="-110.263" y="23.115" z="-252.901" surface-normal="-0.007 0.999 -0.037" drop="true"/>
+  <small-nitro x="-115.384" y="23.115" z="-251.999" surface-normal="-0.007 0.999 -0.037" drop="true"/>
+  <small-nitro x="-131.804" y="18.405" z="-352.677" surface-normal="0.003 1.000 0.011" drop="true"/>
+  <small-nitro x="-136.772" y="18.405" z="-351.143" surface-normal="0.003 1.000 0.011" drop="true"/>
+  <small-nitro x="-167.101" y="18.167" z="-448.983" surface-normal="-0.033 0.999 -0.043" drop="true"/>
+  <small-nitro x="-171.208" y="18.167" z="-445.794" surface-normal="-0.033 0.999 -0.043" drop="true"/>
+  <small-nitro x="-237.439" y="17.162" z="-416.669" surface-normal="-0.004 0.999 -0.041" drop="true"/>
+  <small-nitro x="-232.270" y="17.162" z="-417.237" surface-normal="-0.004 0.999 -0.041" drop="true"/>
+  <small-nitro x="-210.310" y="18.300" z="-317.912" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <small-nitro x="-205.346" y="18.300" z="-319.461" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <small-nitro x="-187.235" y="20.184" z="-220.763" surface-normal="0.003 1.000 -0.013" drop="true"/>
+  <small-nitro x="-182.147" y="20.184" z="-219.690" surface-normal="0.003 1.000 -0.013" drop="true"/>
+  <small-nitro x="-266.384" y="19.785" z="-166.580" surface-normal="0.006 1.000 -0.003" drop="true"/>
+  <small-nitro x="-264.297" y="19.785" z="-161.818" surface-normal="0.006 1.000 -0.003" drop="true"/>
+  <small-nitro x="-349.835" y="17.250" z="-109.573" surface-normal="-0.004 1.000 0.010" drop="true"/>
+  <small-nitro x="-345.004" y="17.250" z="-107.648" surface-normal="-0.004 1.000 0.010" drop="true"/>
+  <small-nitro x="-320.899" y="12.974" z="-15.291" surface-normal="0.032 0.999 0.038" drop="true"/>
+  <small-nitro x="-316.885" y="12.974" z="-18.597" surface-normal="0.032 0.999 0.038" drop="true"/>
+  <small-nitro x="-255.698" y="7.283" z="62.964" surface-normal="0.048 0.997 0.058" drop="true"/>
+  <small-nitro x="-251.713" y="7.283" z="59.623" surface-normal="0.048 0.997 0.058" drop="true"/>
+  <small-nitro x="-190.881" y="1.531" z="141.449" surface-normal="0.019 1.000 0.023" drop="true"/>
+  <small-nitro x="-186.855" y="1.531" z="138.158" surface-normal="0.019 1.000 0.023" drop="true"/>
+  <small-nitro x="-125.564" y="0.363" z="219.984" surface-normal="-0.006 1.000 -0.007" drop="true"/>
+  <small-nitro x="-121.777" y="0.363" z="216.420" surface-normal="-0.006 1.000 -0.007" drop="true"/>
+  <small-nitro x="-36.534" y="4.514" z="269.178" surface-normal="-0.024 1.000 -0.007" drop="true"/>
+  <small-nitro x="-35.155" y="4.514" z="264.164" surface-normal="-0.024 1.000 -0.007" drop="true"/>
+  <small-nitro x="62.048" y="5.370" z="295.317" surface-normal="-0.062 0.998 -0.016" drop="true"/>
+  <small-nitro x="63.379" y="5.370" z="290.290" surface-normal="-0.062 0.998 -0.016" drop="true"/>
+  <small-nitro x="160.544" y="9.624" z="321.366" surface-normal="-0.020 1.000 -0.005" drop="true"/>
+  <small-nitro x="161.874" y="9.624" z="316.339" surface-normal="-0.020 1.000 -0.005" drop="true"/>
+  <small-nitro x="258.925" y="14.515" z="347.385" surface-normal="-0.117 0.993 -0.031" drop="true"/>
+  <small-nitro x="260.254" y="14.515" z="342.358" surface-normal="-0.117 0.993 -0.031" drop="true"/>
+  <small-nitro x="334.827" y="22.348" z="395.978" surface-normal="-0.014 0.999 -0.045" drop="true"/>
+  <small-nitro x="339.804" y="22.349" z="394.470" surface-normal="-0.014 0.999 -0.045" drop="true"/>
+  <small-nitro x="421.106" y="30.251" z="447.939" surface-normal="-0.067 0.998 -0.021" drop="true"/>
+  <small-nitro x="422.672" y="30.251" z="442.980" surface-normal="-0.067 0.998 -0.021" drop="true"/>
+  <small-nitro x="520.241" y="33.341" z="472.436" surface-normal="-0.007 1.000 -0.002" drop="true"/>
+  <small-nitro x="521.407" y="33.341" z="467.368" surface-normal="-0.007 1.000 -0.002" drop="true"/>
+  <small-nitro x="611.797" y="35.072" z="447.698" surface-normal="0.009 1.000 -0.025" drop="true"/>
+  <small-nitro x="606.917" y="35.072" z="445.900" surface-normal="0.009 1.000 -0.025" drop="true"/>
+  <small-nitro x="571.149" y="34.154" z="357.831" surface-normal="-0.009 1.000 -0.010" drop="true"/>
+  <small-nitro x="567.414" y="34.154" z="361.449" surface-normal="-0.009 1.000 -0.010" drop="true"/>
+  <small-nitro x="500.131" y="37.587" z="284.765" surface-normal="0.011 1.000 0.012" drop="true"/>
+  <small-nitro x="496.404" y="37.587" z="288.392" surface-normal="0.011 1.000 0.012" drop="true"/>
+  <big-nitro x="286.685" y="35.766" z="71.522" surface-normal="0.045 0.998 0.046" drop="true"/>
+  <big-nitro x="-27.734" y="22.406" z="-158.157" surface-normal="-0.000 1.000 -0.004" drop="true"/>
+  <big-nitro x="-179.456" y="18.204" z="-66.610" surface-normal="-0.083 0.994 0.071" drop="true"/>
+  <big-nitro x="-159.993" y="18.976" z="-430.822" surface-normal="-0.010 1.000 -0.025" drop="true"/>
+  <big-nitro x="-270.838" y="19.803" z="-161.790" surface-normal="-0.001 1.000 0.001" drop="true"/>
+  <big-nitro x="-169.260" y="0.817" z="163.803" surface-normal="0.015 1.000 0.018" drop="true"/>
+  <big-nitro x="215.342" y="10.405" z="333.169" surface-normal="-0.026 1.000 -0.007" drop="true"/>
+  <big-nitro x="597.893" y="35.602" z="464.162" surface-normal="0.014 1.000 -0.013" drop="true"/>
+  <banana x="377.525" y="34.918" z="158.777" surface-normal="-0.015 1.000 -0.016" drop="true"/>
+  <banana x="326.471" y="33.571" z="109.438" surface-normal="0.005 1.000 0.005" drop="true"/>
+  <banana x="275.465" y="36.692" z="60.144" surface-normal="0.033 0.999 0.034" drop="true"/>
+  <banana x="224.588" y="33.700" z="10.706" surface-normal="-0.055 0.997 -0.057" drop="true"/>
+  <banana x="173.865" y="30.398" z="-38.851" surface-normal="-0.008 1.000 -0.008" drop="true"/>
+  <banana x="127.775" y="30.291" z="-93.331" surface-normal="-0.002 1.000 -0.002" drop="true"/>
+  <banana x="71.647" y="27.839" z="-137.139" surface-normal="-0.048 0.998 -0.036" drop="true"/>
+  <banana x="14.843" y="22.758" z="-178.918" surface-normal="-0.030 0.999 -0.015" drop="true"/>
+  <banana x="-25.289" y="22.421" z="-149.440" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <banana x="7.363" y="24.159" z="-87.906" surface-normal="-0.024 0.999 -0.044" drop="true"/>
+  <banana x="16.315" y="24.805" z="-20.054" surface-normal="-0.023 0.996 0.081" drop="true"/>
+  <banana x="-32.277" y="18.790" z="20.753" surface-normal="-0.035 0.999 0.004" drop="true"/>
+  <banana x="-102.451" y="18.081" z="14.769" surface-normal="-0.018 1.000 -0.004" drop="true"/>
+  <banana x="-169.845" y="14.935" z="-7.555" surface-normal="-0.035 0.999 -0.024" drop="true"/>
+  <banana x="-179.968" y="18.419" z="-70.565" surface-normal="-0.084 0.994 0.064" drop="true"/>
+  <banana x="-108.122" y="22.490" z="-80.816" surface-normal="-0.073 0.996 0.046" drop="true"/>
+  <banana x="-95.843" y="25.518" z="-149.831" surface-normal="-0.003 1.000 -0.028" drop="true"/>
+  <banana x="-107.104" y="24.063" z="-219.956" surface-normal="-0.003 1.000 -0.017" drop="true"/>
+  <banana x="-121.079" y="20.934" z="-289.519" surface-normal="-0.014 0.997 -0.075" drop="true"/>
+  <banana x="-139.616" y="18.500" z="-357.569" surface-normal="0.005 1.000 0.015" drop="true"/>
+  <banana x="-154.997" y="19.094" z="-427.340" surface-normal="-0.007 1.000 -0.019" drop="true"/>
+  <banana x="-211.436" y="15.879" z="-462.857" surface-normal="-0.018 1.000 0.006" drop="true"/>
+  <banana x="-231.876" y="17.810" z="-401.258" surface-normal="-0.009 0.999 -0.038" drop="true"/>
+  <banana x="-210.612" y="18.300" z="-333.515" surface-normal="-0.000 1.000 -0.000" drop="true"/>
+  <banana x="-187.793" y="18.989" z="-266.267" surface-normal="-0.009 1.000 -0.029" drop="true"/>
+  <banana x="-199.278" y="20.300" z="-201.374" surface-normal="-0.001 1.000 0.001" drop="true"/>
+  <banana x="-260.528" y="19.736" z="-168.165" surface-normal="0.008 1.000 -0.004" drop="true"/>
+  <banana x="-324.038" y="17.928" z="-136.467" surface-normal="-0.029 0.999 0.019" drop="true"/>
+  <banana x="-349.990" y="16.541" z="-75.425" surface-normal="0.004 0.999 0.031" drop="true"/>
+  <banana x="-314.363" y="12.826" z="-16.796" surface-normal="0.031 0.999 0.037" drop="true"/>
+  <banana x="-274.233" y="9.558" z="42.085" surface-normal="0.049 0.997 0.059" drop="true"/>
+  <banana x="-227.531" y="4.503" z="95.323" surface-normal="0.036 0.998 0.044" drop="true"/>
+  <banana x="-181.280" y="1.219" z="149.093" surface-normal="0.014 1.000 0.017" drop="true"/>
+  <banana x="-134.961" y="0.300" z="202.880" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <banana x="-81.207" y="2.449" z="246.727" surface-normal="-0.054 0.998 -0.028" drop="true"/>
+  <banana x="-16.427" y="4.913" z="275.387" surface-normal="-0.008 1.000 -0.002" drop="true"/>
+  <banana x="52.631" y="4.839" z="291.893" surface-normal="-0.040 0.999 -0.011" drop="true"/>
+  <banana x="121.573" y="9.186" z="308.374" surface-normal="-0.016 1.000 -0.004" drop="true"/>
+  <banana x="190.647" y="10.149" z="324.878" surface-normal="-0.006 1.000 -0.002" drop="true"/>
+  <banana x="259.498" y="14.394" z="341.331" surface-normal="-0.117 0.993 -0.031" drop="true"/>
+  <banana x="323.359" y="21.173" z="368.836" surface-normal="-0.051 0.998 -0.042" drop="true"/>
+  <banana x="362.842" y="25.665" z="423.614" surface-normal="-0.082 0.996 -0.041" drop="true"/>
+  <banana x="429.522" y="30.822" z="447.785" surface-normal="-0.070 0.997 -0.021" drop="true"/>
+  <banana x="498.797" y="33.300" z="463.068" surface-normal="0.000 1.000 0.000" drop="true"/>
+  <banana x="567.836" y="35.124" z="473.390" surface-normal="-0.052 0.999 0.004" drop="true"/>
+  <banana x="615.753" y="34.641" z="430.193" surface-normal="0.000 1.000 -0.022" drop="true"/>
+  <banana x="580.228" y="34.282" z="368.547" surface-normal="-0.003 1.000 -0.003" drop="true"/>
+  <banana x="529.601" y="35.193" z="318.802" surface-normal="0.048 0.998 0.050" drop="true"/>
+  <big-nitro x="518.697" y="36.326" z="307.586" surface-normal="0.049 0.998 0.051" drop="false" lesson="true"/>
+  <small-nitro x="487.089" y="37.569" z="272.493" surface-normal="-0.007 1.000 -0.007" drop="false" lesson="true"/>
+  <small-nitro x="484.508" y="37.569" z="275.002" surface-normal="-0.007 1.000 -0.007" drop="false" lesson="true"/>
+  <big-nitro x="485.798" y="37.569" z="273.747" surface-normal="-0.007 1.000 -0.007" drop="false" lesson="true"/>
+  <small-nitro x="454.136" y="36.886" z="238.688" surface-normal="-0.016 1.000 -0.016" drop="false" lesson="true"/>
+  <small-nitro x="451.566" y="36.886" z="241.209" surface-normal="-0.016 1.000 -0.016" drop="false" lesson="true"/>
+  <big-nitro x="452.851" y="36.886" z="239.949" surface-normal="-0.016 1.000 -0.016" drop="false" lesson="true"/>
+  <small-nitro x="420.980" y="36.063" z="205.097" surface-normal="-0.012 1.000 -0.012" drop="false" lesson="true"/>
+  <small-nitro x="418.417" y="36.063" z="207.626" surface-normal="-0.012 1.000 -0.012" drop="false" lesson="true"/>
+  <big-nitro x="419.698" y="36.063" z="206.361" surface-normal="-0.012 1.000 -0.012" drop="false" lesson="true"/>
+  <small-nitro x="387.830" y="35.201" z="171.508" surface-normal="-0.010 1.000 -0.011" drop="false" lesson="true"/>
+  <small-nitro x="385.266" y="35.201" z="174.036" surface-normal="-0.010 1.000 -0.011" drop="false" lesson="true"/>
+  <big-nitro x="386.548" y="35.201" z="172.772" surface-normal="-0.010 1.000 -0.011" drop="false" lesson="true"/>
+  <small-nitro x="354.691" y="34.155" z="137.907" surface-normal="-0.018 1.000 -0.018" drop="false" lesson="true"/>
+  <small-nitro x="352.127" y="34.155" z="140.435" surface-normal="-0.018 1.000 -0.018" drop="false" lesson="true"/>
+  <big-nitro x="353.409" y="34.155" z="139.171" surface-normal="-0.018 1.000 -0.018" drop="false" lesson="true"/>
+  <small-nitro x="321.559" y="33.656" z="104.315" surface-normal="0.012 1.000 0.012" drop="false" lesson="true"/>
+  <small-nitro x="318.996" y="33.656" z="106.842" surface-normal="0.012 1.000 0.012" drop="false" lesson="true"/>
+  <big-nitro x="320.278" y="33.656" z="105.578" surface-normal="0.012 1.000 0.012" drop="false" lesson="true"/>
+  <small-nitro x="288.457" y="35.721" z="70.757" surface-normal="0.045 0.998 0.046" drop="false" lesson="true"/>
+  <small-nitro x="285.892" y="35.721" z="73.283" surface-normal="0.045 0.998 0.046" drop="false" lesson="true"/>
+  <big-nitro x="287.175" y="35.721" z="72.020" surface-normal="0.045 0.998 0.046" drop="false" lesson="true"/>
+  <small-nitro x="255.336" y="36.661" z="37.141" surface-normal="-0.033 0.999 -0.034" drop="false" lesson="true"/>
+  <small-nitro x="252.768" y="36.661" z="39.664" surface-normal="-0.033 0.999 -0.034" drop="false" lesson="true"/>
+  <big-nitro x="254.052" y="36.661" z="38.403" surface-normal="-0.033 0.999 -0.034" drop="false" lesson="true"/>
+  <small-nitro x="222.429" y="33.179" z="3.481" surface-normal="-0.053 0.997 -0.054" drop="false" lesson="true"/>
+  <small-nitro x="219.851" y="33.179" z="5.994" surface-normal="-0.053 0.997 -0.054" drop="false" lesson="true"/>
+  <thought-experiment type="clock" xyz="397.422 53.971 175.395" forward="-0.702 0.000 -0.712" second="gedankenring_second.spm" minute="gedankenring_minute.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="389.022 53.971 183.682" forward="-0.702 0.000 -0.712" second="gedankenring_second.spm" minute="gedankenring_minute.spm" shows="driver"/>
+  <thought-experiment type="clock" xyz="382.280 53.971 176.848" forward="0.702 0.000 0.712" second="gedankenring_second.spm" minute="gedankenring_minute.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="390.680 53.971 168.561" forward="0.702 0.000 0.712" second="gedankenring_second.spm" minute="gedankenring_minute.spm" shows="driver"/>
+  <thought-experiment type="clock" xyz="446.618 42.229 218.797" forward="-0.703 0.000 -0.712" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="402.301 41.503 203.545" forward="-0.703 0.000 -0.711" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="367.949 40.153 139.100" forward="-0.703 0.000 -0.712" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="326.469 39.324 126.663" forward="-0.703 0.000 -0.712" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="174.435 36.314 -23.660" forward="-0.699 0.000 -0.715" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="-10.204 29.809 -80.842" forward="0.480 0.000 0.877" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="-137.796 26.686 -92.797" forward="0.999 0.000 -0.047" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="-243.886 21.850 -452.710" forward="-0.478 0.000 0.878" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="-198.003 26.002 -178.760" forward="-0.845 0.000 0.535" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="-336.502 22.323 -78.065" forward="0.102 0.000 0.995" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="-106.205 7.202 253.730" forward="0.828 0.000 0.561" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="314.377 26.716 377.093" forward="0.831 0.000 0.557" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="594.010 40.082 414.729" forward="-0.375 0.000 -0.927" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="clock" xyz="512.968 43.228 279.602" forward="-0.697 0.000 -0.717" second="gedankenring_second_s.spm" minute="gedankenring_minute_s.spm" shows="road"/>
+  <thought-experiment type="light-clock" xyz="306.336 34.594 106.821" height="6.0"/>
+  <thought-experiment type="light-clock" xyz="302.066 35.781 71.738" height="6.0"/>
+  <thought-experiment type="light-clock" xyz="267.068 37.460 67.011" height="6.0"/>
+  <thought-experiment type="light-clock" xyz="262.814 37.451 31.910" height="6.0"/>
+  <thought-experiment type="light-clock" xyz="227.845 35.537 27.067" height="6.0"/>
+  <thought-experiment type="light-clock" xyz="223.809 33.372 -8.002" height="6.0"/>
+  <thought-experiment type="runner" from="-96.518 34.430 -140.684" to="-121.409 28.779 -300.582" beta="0.9" length="26.0" pause="1.5" count="2">
+    <part model="gedankenring_ladder.spm" at="-12.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="-10.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="-8.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="-6.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="-4.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="-2.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="0.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="2.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="4.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="6.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="8.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="10.00" length="2"/>
+    <part model="gedankenring_ladder.spm" at="12.00" length="2"/>
+    <door model="gedankenring_barn_door.spm" xyz="-107.836 31.861 -213.389" drop="2.7"/>
+    <door model="gedankenring_barn_door.spm" xyz="-110.495 31.257 -230.472" drop="2.7"/>
+  </thought-experiment>
+  <thought-experiment type="traffic-light" xyz="-195.854 29.573 -280.749" radius="1.3" wavelength="650" scale-from="-200.394 26.484 -278.684" scale-to="-190.949 26.484 -281.651"/>
+  <thought-experiment type="runner" from="-346.850 13.837 -8.478" to="-166.064 0.603 210.363" beta="0.6" length="52.0" pause="1.0" strikes="7" count="2">
+    <part model="gedankenring_engine.spm" at="20.70" length="10.4"/>
+    <part model="gedankenring_wagon.spm" at="10.10" length="10.3"/>
+    <part model="gedankenring_wagon.spm" at="-0.30" length="10.3"/>
+    <part model="gedankenring_wagon.spm" at="-10.70" length="10.3"/>
+    <part model="gedankenring_wagon.spm" at="-21.10" length="10.3"/>
+  </thought-experiment>
+  <thought-experiment type="order" front="-215.112 9.443 83.035" same="-215.112 8.193 83.035" back="-215.112 6.943 83.035" direction="0.636 -0.047 0.770"/>
+  <object id="gedankenring_birds_28" type="animation" model="gedankenring_birds.spm" xyz="269.401 70.588 70.384" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 269.401"/>
+      <p c="28.083 268.038"/>
+      <p c="55.167 264.042"/>
+      <p c="82.250 257.685"/>
+      <p c="109.333 249.401"/>
+      <p c="136.417 239.754"/>
+      <p c="163.500 229.401"/>
+      <p c="190.583 219.048"/>
+      <p c="217.667 209.401"/>
+      <p c="244.750 201.117"/>
+      <p c="271.833 194.760"/>
+      <p c="298.917 190.764"/>
+      <p c="326.000 189.401"/>
+      <p c="353.083 190.764"/>
+      <p c="380.167 194.760"/>
+      <p c="407.250 201.117"/>
+      <p c="434.333 209.401"/>
+      <p c="461.417 219.048"/>
+      <p c="488.500 229.401"/>
+      <p c="515.583 239.754"/>
+      <p c="542.667 249.401"/>
+      <p c="569.750 257.685"/>
+      <p c="596.833 264.042"/>
+      <p c="623.917 268.038"/>
+      <p c="651.000 269.401"/>
+    </curve>
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 70.384"/>
+      <p c="28.083 80.737"/>
+      <p c="55.167 90.384"/>
+      <p c="82.250 98.668"/>
+      <p c="109.333 105.025"/>
+      <p c="136.417 109.021"/>
+      <p c="163.500 110.384"/>
+      <p c="190.583 109.021"/>
+      <p c="217.667 105.025"/>
+      <p c="244.750 98.668"/>
+      <p c="271.833 90.384"/>
+      <p c="298.917 80.737"/>
+      <p c="326.000 70.384"/>
+      <p c="353.083 60.031"/>
+      <p c="380.167 50.384"/>
+      <p c="407.250 42.100"/>
+      <p c="434.333 35.743"/>
+      <p c="461.417 31.747"/>
+      <p c="488.500 30.384"/>
+      <p c="515.583 31.747"/>
+      <p c="542.667 35.743"/>
+      <p c="569.750 42.100"/>
+      <p c="596.833 50.384"/>
+      <p c="623.917 60.031"/>
+      <p c="651.000 70.384"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="651.000 -360.000"/>
+    </curve>
+    <curve channel="ScaleY" interpolation="linear" extend="cyclic">
+      <p c="1.000 1.000"/>
+      <p c="8.000 -0.800"/>
+      <p c="15.000 1.000"/>
+    </curve>
+  </object>
+  <object id="gedankenring_birds_93" type="animation" model="gedankenring_birds.spm" xyz="-146.385 48.000 -337.956" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 -146.385"/>
+      <p c="26.000 -147.612"/>
+      <p c="51.000 -151.208"/>
+      <p c="76.000 -156.929"/>
+      <p c="101.000 -164.385"/>
+      <p c="126.000 -173.068"/>
+      <p c="151.000 -182.385"/>
+      <p c="176.000 -191.703"/>
+      <p c="201.000 -200.385"/>
+      <p c="226.000 -207.841"/>
+      <p c="251.000 -213.562"/>
+      <p c="276.000 -217.158"/>
+      <p c="301.000 -218.385"/>
+      <p c="326.000 -217.158"/>
+      <p c="351.000 -213.562"/>
+      <p c="376.000 -207.841"/>
+      <p c="401.000 -200.385"/>
+      <p c="426.000 -191.703"/>
+      <p c="451.000 -182.385"/>
+      <p c="476.000 -173.068"/>
+      <p c="501.000 -164.385"/>
+      <p c="526.000 -156.929"/>
+      <p c="551.000 -151.208"/>
+      <p c="576.000 -147.612"/>
+      <p c="601.000 -146.385"/>
+    </curve>
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 -337.956"/>
+      <p c="26.000 -328.639"/>
+      <p c="51.000 -319.956"/>
+      <p c="76.000 -312.501"/>
+      <p c="101.000 -306.779"/>
+      <p c="126.000 -303.183"/>
+      <p c="151.000 -301.956"/>
+      <p c="176.000 -303.183"/>
+      <p c="201.000 -306.779"/>
+      <p c="226.000 -312.501"/>
+      <p c="251.000 -319.956"/>
+      <p c="276.000 -328.639"/>
+      <p c="301.000 -337.956"/>
+      <p c="326.000 -347.274"/>
+      <p c="351.000 -355.956"/>
+      <p c="376.000 -363.412"/>
+      <p c="401.000 -369.133"/>
+      <p c="426.000 -372.730"/>
+      <p c="451.000 -373.956"/>
+      <p c="476.000 -372.730"/>
+      <p c="501.000 -369.133"/>
+      <p c="526.000 -363.412"/>
+      <p c="551.000 -355.956"/>
+      <p c="576.000 -347.274"/>
+      <p c="601.000 -337.956"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="601.000 -360.000"/>
+    </curve>
+    <curve channel="ScaleY" interpolation="linear" extend="cyclic">
+      <p c="1.000 1.000"/>
+      <p c="8.000 -0.800"/>
+      <p c="15.000 1.000"/>
+    </curve>
+  </object>
+  <object id="gedankenring_birds_158" type="animation" model="gedankenring_birds.spm" xyz="126.018 39.870 266.616" hpr="0.00 0.00 0.00" scale="1.000 1.000 1.000" interaction="ghost" skeletal-animation="false" fps="25">
+    <curve channel="LocX" interpolation="linear" extend="cyclic">
+      <p c="1.000 126.018"/>
+      <p c="31.208 124.485"/>
+      <p c="61.417 119.989"/>
+      <p c="91.625 112.838"/>
+      <p c="121.833 103.518"/>
+      <p c="152.042 92.665"/>
+      <p c="182.250 81.018"/>
+      <p c="212.458 69.371"/>
+      <p c="242.667 58.518"/>
+      <p c="272.875 49.198"/>
+      <p c="303.083 42.047"/>
+      <p c="333.292 37.551"/>
+      <p c="363.500 36.018"/>
+      <p c="393.708 37.551"/>
+      <p c="423.917 42.047"/>
+      <p c="454.125 49.198"/>
+      <p c="484.333 58.518"/>
+      <p c="514.542 69.371"/>
+      <p c="544.750 81.018"/>
+      <p c="574.958 92.665"/>
+      <p c="605.167 103.518"/>
+      <p c="635.375 112.838"/>
+      <p c="665.583 119.989"/>
+      <p c="695.792 124.485"/>
+      <p c="726.000 126.018"/>
+    </curve>
+    <curve channel="LocZ" interpolation="linear" extend="cyclic">
+      <p c="1.000 266.616"/>
+      <p c="31.208 278.263"/>
+      <p c="61.417 289.116"/>
+      <p c="91.625 298.436"/>
+      <p c="121.833 305.587"/>
+      <p c="152.042 310.083"/>
+      <p c="182.250 311.616"/>
+      <p c="212.458 310.083"/>
+      <p c="242.667 305.587"/>
+      <p c="272.875 298.436"/>
+      <p c="303.083 289.116"/>
+      <p c="333.292 278.263"/>
+      <p c="363.500 266.616"/>
+      <p c="393.708 254.969"/>
+      <p c="423.917 244.116"/>
+      <p c="454.125 234.796"/>
+      <p c="484.333 227.645"/>
+      <p c="514.542 223.150"/>
+      <p c="544.750 221.616"/>
+      <p c="574.958 223.150"/>
+      <p c="605.167 227.645"/>
+      <p c="635.375 234.796"/>
+      <p c="665.583 244.116"/>
+      <p c="695.792 254.969"/>
+      <p c="726.000 266.616"/>
+    </curve>
+    <curve channel="RotY" interpolation="linear" extend="cyclic">
+      <p c="1.000 0.000"/>
+      <p c="726.000 -360.000"/>
+    </curve>
+    <curve channel="ScaleY" interpolation="linear" extend="cyclic">
+      <p c="1.000 1.000"/>
+      <p c="8.000 -0.800"/>
+      <p c="15.000 1.000"/>
+    </curve>
+  </object>
+  <object id="lesson_start_gate" type="animation" model="gedankenring_lesson_start_gate.spm" xyz="540.246 33.963 329.747" hpr="0 -135.78 0" scale="1 1 1" interaction="ghost" if="isRelativityLesson"/>
+  <object id="lesson_finish_gate" type="animation" model="gedankenring_lesson_finish_gate.spm" xyz="198.850 30.961 -18.110" hpr="0 -135.74 0" scale="1 1 1" interaction="ghost" if="isRelativityLesson"/>
+  <end-cameras>
+    <camera type="static_follow_kart" xyz="398.845 38.820 198.052" distance="60.0"/>
+    <camera type="static_follow_kart" xyz="299.537 38.378 71.738" distance="60.0"/>
+    <camera type="static_follow_kart" xyz="-14.996 25.346 -173.202" distance="60.0"/>
+    <camera type="static_follow_kart" xyz="-90.514 28.195 -166.704" distance="60.0"/>
+    <camera type="static_follow_kart" xyz="-202.470 21.500 -331.824" distance="60.0"/>
+    <camera type="static_follow_kart" xyz="-228.111 8.525 77.875" distance="60.0"/>
+    <camera type="static_follow_kart" xyz="128.924 12.486 319.624" distance="60.0"/>
+    <camera type="static_follow_kart" xyz="583.594 38.832 482.839" distance="60.0"/>
+  </end-cameras>
+</scene>

@@ -969,6 +969,17 @@ void Flyable::travelThroughShortcut(int ticks)
         return;
     btTransform t = m_body->getWorldTransform();
     const btVector3 velocity = m_body->getLinearVelocity();
+    Vec3 shift;
+    if (Track::getCurrentTrack()->getPassageShift(t.getOrigin(), &shift))
+    {
+        t.setOrigin(t.getOrigin() + shift);
+        m_body->proceedToTransform(t);
+        m_body->setLinearVelocity(velocity);
+        m_body->setInterpolationLinearVelocity(velocity);
+        setTrans(t);
+        m_mobius_surface_cache_valid = false;
+        return;
+    }
     btTransform change;
     btVector3 centre;
     btScalar radius;

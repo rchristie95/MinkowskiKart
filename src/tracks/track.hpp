@@ -54,6 +54,7 @@ using namespace irr;
 #include "LinearMath/btTransform.h"
 
 #include "tracks/light_region.hpp"
+#include "tracks/wormhole_passage.hpp"
 #include "utils/aligned_array.hpp"
 #include "utils/log.hpp"
 #include "utils/random_generator.hpp"
@@ -75,6 +76,8 @@ class TrackObject;
 class TrackObjectManager;
 class TriangleMesh;
 class XMLNode;
+class ThoughtExperiments;
+class TrackWormhole;
 class ZipperBelts;
 
 const int HEIGHT_MAP_RESOLUTION = 256;
@@ -285,6 +288,15 @@ private:
 
     /** The list of all animated textures. */
     std::vector<MovingTexture*> m_animated_textures;
+
+    /** The ways through these wormholes, which move the karts. */
+    std::vector<WormholePassage> m_passages;
+
+    /** Wormholes that the road goes through, only for the graphics. */
+    std::vector<std::shared_ptr<TrackWormhole> > m_wormholes;
+
+    /** Scenery that shows special relativity, or NULL. */
+    std::shared_ptr<ThoughtExperiments> m_thought_experiments;
 
     /** The zipper pads on the ground. */
     std::shared_ptr<ZipperBelts> m_zipper_belts;
@@ -672,7 +684,12 @@ public:
     // ------------------------------------------------------------------------
     TrackLight getLight(const core::vector3df& position) const;
     // ------------------------------------------------------------------------
+    bool hasPassages() const                    { return !m_passages.empty(); }
+    // ------------------------------------------------------------------------
+    bool getPassageShift(const Vec3& position, Vec3* shift) const;
+    // ------------------------------------------------------------------------
     void applyLight(const core::vector3df& camera_position);
+    void selectSceneryCamera(unsigned int camera_id);
     // ------------------------------------------------------------------------
     ParticleKind* getSkyParticles         () { return m_sky_particles; }
     // ------------------------------------------------------------------------

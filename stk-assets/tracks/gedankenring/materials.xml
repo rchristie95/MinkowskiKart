@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<materials>
+  <material name="gedankenring_road.jpg" shader="solid" ignore="Y" gloss-map="gedankenring_road_g.png"/>
+  <material name="gedankenring_cobbles.jpg" ignore="Y" normal-map="gedankenring_cobbles_n.png" gloss-map="gedankenring_cobbles_g.png"/>
+  <material name="gedankenring_kerb.png" shader="solid" ignore="Y"/>
+  <material name="gedankenring_grass.png" shader="solid" ignore="Y"/>
+  <material name="gedankenring_verge.png" shader="solid" ignore="Y"/>
+  <material name="gedankenring_spruce.png" shader="alphatest" ignore="Y"/>
+  <material name="gedankenring_leaves.png" shader="alphatest" ignore="Y" backface-culling="N"/>
+  <material name="gedankenring_tufts.png" shader="grass" ignore="Y" backface-culling="N"/>
+  <material name="gedankenring_wood.png" shader="solid" ignore="Y"/>
+  <material name="gedankenring_bark.png" shader="solid" ignore="Y"/>
+  <material name="gedankenring_stone.png" ignore="Y" normal-map="gedankenring_stone_n.png"/>
+  <material name="gedankenring_rock.png" ignore="Y" normal-map="gedankenring_rock_n.png"/>
+  <material name="gedankenring_boards.png" shader="solid" ignore="Y" gloss-map="gedankenring_boards_g.png"/>
+  <material name="gedankenring_roof.png" shader="solid" ignore="Y"/>
+  <material name="gedankenring_balloon.png" shader="solid" ignore="Y"/>
+  <material name="gedankenring_steel.png" shader="solid" ignore="Y" gloss-map="gedankenring_steel_g.png"/>
+  <material name="gedankenring_tyres.png" shader="solid" ignore="Y"/>
+  <material name="gedankenring_cloth.png" shader="solid" ignore="Y" backface-culling="N"/>
+  <material name="gedankenring_chequer.png" shader="solid" ignore="Y"/>
+  <material name="gedankenring_crowd.png" shader="alphatest" ignore="Y" backface-culling="N"/>
+  <material name="gedankenring_fronts.jpg" shader="solid" ignore="Y"/>
+  <material name="gedankenring_office.jpg" shader="solid" ignore="Y"/>
+  <material name="gedankenring_sandstone.jpg" ignore="Y" normal-map="gedankenring_sandstone_n.png"/>
+  <material name="gedankenring_signs.jpg" shader="solid" ignore="Y" gloss-map="gedankenring_signs_g.png"/>
+  <material name="gedankenring_dial_road.png" shader="alphatest" ignore="Y" gloss-map="gedankenring_dial_road_g.png"/>
+  <material name="gedankenring_dial_you.png" shader="alphatest" ignore="Y" gloss-map="gedankenring_dial_you_g.png"/>
+  <material name="gedankenring_gold.png" shader="solid" ignore="Y" gloss-map="gedankenring_gold_g.png"/>
+  <material name="gedankenring_spectrum.png" shader="solid" ignore="Y" gloss-map="gedankenring_spectrum_g.png"/>
+  <material name="gedankenring_order.png" shader="solid" ignore="Y" gloss-map="gedankenring_order_g.png"/>
+  <material name="gedankenring_train.png" shader="solid" ignore="Y" gloss-map="gedankenring_train_g.png"/>
+  <material name="gedankenring_black.png" shader="solid" ignore="Y" gloss-map="gedankenring_black_g.png"/>
+  <material name="gedankenring_dark.png" shader="solid" ignore="Y"/>
+  <material name="gedankenring_mirror.png" shader="solid" ignore="Y" gloss-map="gedankenring_mirror_g.png"/>
+  <material name="gedankenring_glass.png" shader="alphablend" ignore="Y"/>
+  <material name="gedankenring_yellow.png" shader="solid" ignore="Y" gloss-map="gedankenring_yellow_g.png"/>
+  <material name="gedankenring_door.png" shader="solid" ignore="Y" gloss-map="gedankenring_door_g.png"/>
+  <material name="gedankenring_flag.png" shader="solid" ignore="Y" backface-culling="N"/>
+  <material name="gedankenring_gravel.png" ignore="Y" normal-map="gedankenring_gravel_n.png"/>
+  <material name="gedankenring_hay.png" shader="solid" ignore="Y"/>
+  <material name="gedankenring_c_road.png" high-adhesion="Y" backface-culling="N"/>
+  <material name="gedankenring_c_grass.png" high-adhesion="Y" backface-culling="N" max-speed="0.75" slowdown-time="1.0"/>
+  <material name="gedankenring_c_wall.png" high-adhesion="Y" backface-culling="N"/>
+  <material name="gedankenring_names.png" shader="solid" ignore="Y" gloss-map="gedankenring_names_g.png"/>
+  <material name="wormhole_worlds_m_castle.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_church.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_house.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_inn.jpg" shader="solid" ignore="Y"/>
+  <material name="wormhole_worlds_m_sheep.jpg" shader="solid" ignore="Y"/>
+  <material name="gedankenring_zipper.png" shader="alphablend" backface-culling="N">
+    <zipper duration="2.5" max-speed-increase="12.0" fade-out-time="2.0" speed-gain="5.0" min-speed="0.0"/>
+  </material>
+  <material name="gedankenring_gate_start.png" shader="solid" ignore="Y" gloss-map="gedankenring_gate_start_g.png"/>
+  <material name="gedankenring_gate_finish.png" shader="solid" ignore="Y" gloss-map="gedankenring_gate_finish_g.png"/>
+  <material name="gedankenring_corner.png" ignore="Y"/>
+</materials>

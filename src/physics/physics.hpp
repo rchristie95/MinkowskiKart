@@ -146,6 +146,9 @@ private:
     btBroadphaseInterface           *m_axis_sweep;
     btDefaultCollisionConfiguration *m_collision_conf;
     CollisionList                    m_all_collisions;
+    /** Velocities of all karts before the current time step, by world id. */
+    std::vector<btVector3>           m_velocities_before;
+    btVector3 getVelocityBefore(const AbstractKart *kart) const;
 
              Physics();
     virtual ~Physics();

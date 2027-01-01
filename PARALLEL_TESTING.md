@@ -17,7 +17,7 @@ The tool is for Windows and needs Python 3. Build the game once in the repositor
 ```
 python tools/parallel-test.py sync  alice
 python tools/parallel-test.py build alice
-python tools/parallel-test.py run   alice rain 25 MK_TEST_AI_PLAYER=1 MK_AUTO_SHOT=8,1 -- -N --track=lighthouse --numkarts=4 --laps=2 --render-driver=vulkan
+python tools/parallel-test.py run   alice rain 25 MK_TEST_AI_PLAYER=1 MK_AUTO_SHOT=8,1 -- -N --track=mobius_track --numkarts=4 --laps=2 --render-driver=vulkan
 ```
 
 - `sync` copies what has changed in the repository. With `--only src/items data/gfx` it takes only these paths, so that unfinished work of others stays out.
@@ -78,7 +78,7 @@ powershell -ExecutionPolicy Bypass -File tools/test-gameplay-regressions.ps1 -Ex
 - **Only `opengl` is OpenGL.** With `--render-driver=gl` the game silently uses Vulkan.
 - **Stop only your own games.** Each copy has its own program name, `MK-NAME.exe`.
 - **Frame rates mean nothing while others play.** Use `MKT_ALONE=1`, and alternate at least three runs with and without the change.
-- **Brightness is easy to get wrong in one renderer.** Compare a dark track (Möbius Trip), a bright one (Hacienda) and a wet one (Lighthouse).
+- **Brightness is easy to get wrong in one renderer.** Compare a dark track (Möbius Trip), a bright one (Gedankenring) and a wet one (Wormhole).
 - **Never add everything blindly** (`git add -A`) while others work. Look at `git status` first.
 
 ## Karts

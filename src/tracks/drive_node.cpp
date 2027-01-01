@@ -76,7 +76,11 @@ void DriveNode::addSuccessor(unsigned int to)
     dn_to->m_predecessor_nodes.push_back(m_index);
 
     Vec3 d = m_lower_center - dn_to->m_lower_center;
-    m_distance_to_next.push_back(d.length());
+    float distance = d.length();
+    // Through a wormhole of the track there is only the road of this node
+    if (std::fabs(d.getY()) > 200.0f)
+        distance = (m_upper_center - m_lower_center).length();
+    m_distance_to_next.push_back(distance);
 
     Vec3 loc_pos = btTransform(shortestArcQuat(Vec3(0, 1, 0), getNormal()),
         getCenter()).inverse()(dn_to->getCenter());

@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <track  name           = "Spontaneous Breakdown Sprint|02 spontaneous breakdown sprint"
         version        = "7"
-        groups         = "standard minkowski"
+        groups         = "minkowski"
         designer       = "Robson Christie"
         music          = "grid_burn.music"
         screenshot     = "spontaneous_breakdown_screenshot.png"

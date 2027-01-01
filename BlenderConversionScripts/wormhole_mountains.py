@@ -13,7 +13,7 @@ CASTLE = (-424.0, 124.0)        # on a hill ahead of the start straight
 VILLAGE = (-340.0, 142.0)       # below the castle
 KNOLL = (-190.0, 36.0)          # with a chapel, in the middle of the circuit
 FARM = (-122.0, 128.0)          # behind the bend at the end of the lap
-END = -62.0                     # nothing grows beyond this x, there is the mountain
+END = -20.0                     # x of the end of the road behind the mouths of the wormholes
 
 
 # --------------------------------------------------------------------------- #
@@ -200,6 +200,25 @@ def spruce(rings=5, sides=8, seed=0):
     return m
 
 
+def far_spruce(rings, sides, seed):
+    """A spruce of 10 m with few polygons. Each skirt reaches into the next one, so that its top doesn't float."""
+    rng = np.random.default_rng(seed)
+    m = tk.Mesh("spruce")
+    a = np.linspace(0, 2 * math.pi, sides + 1) + rng.uniform(0, 1)
+    ring = lambda r, y: np.stack([np.sin(a) * r, np.full(sides + 1, y), np.cos(a) * r], 1)
+    out, i, n = tk.unit(ring(1.0, 0.0)), np.arange(sides), sides + 1
+    tri = np.concatenate([np.stack([i, i + n + 1, i + 1], 1), np.stack([i, i + n, i + n + 1], 1)])
+    for k in range(rings):
+        low = 0.9 + 6.2 * k / rings
+        high = 10.0 if k == rings - 1 else low + 6.2 / rings + 2.2
+        u = np.linspace(0, 1.5, n) + k * 0.37
+        m.add(np.concatenate([ring(0.06, high), ring(2.5 * (1 - 0.62 * k / rings), low)]),
+              np.concatenate([tk.unit(out + [0, 1.2, 0]), tk.unit(out + [0, 0.5, 0])]),
+              np.concatenate([np.stack([u, 0 * u], 1), np.stack([u, 0 * u + 1], 1)]), tri,
+              np.concatenate([np.full((n, 3), 0.9), np.full((n, 3), 1.05)]))
+    return m
+
+
 def leafy(cards=13, seed=0, size=(2.6, 2.3), middle=5.6, card=3.6, turn_up=0.5):
     """Crown of a broad-leaved tree of 8 m: bunches of leaves around its middle."""
     rng = np.random.default_rng(seed)
@@ -321,7 +340,7 @@ class Clear:
     """Where nothing may stand: the road, and places that are taken."""
 
     def __init__(self, road):
-        self.p = road.p[:, [0, 2]][road.p[:, 0] < -40]
+        self.p = road.p[:, [0, 2]][road.p[:, 0] < END]
         self.taken = []
 
     def road(self, x, z):
@@ -550,7 +569,7 @@ def build(t, road, m, hills, model):
                 t.place(model("sheep"), (x, ground(x, z) - 0.03, z), (0, rng.uniform(0, 360), 0), rng.uniform(0.9, 1.15))
                 clear.taken.append((x, z, 1))
 
-    # ---- rocks on the castle hill and beside the portals ----
+    # ---- rocks on the castle hill and beside the wormhole ----
     kinds = [rock(seed=k) for k in range(3)]
     spots = [[], [], []]
     for i in range(70):
@@ -558,45 +577,16 @@ def build(t, road, m, hills, model):
         x, z = CASTLE[0] + r * math.cos(a), CASTLE[1] + r * math.sin(a)
         spots[i % 3].append(tk.turned((x, ground(x, z) - 0.4, z), rng.uniform(0, 360), rng.uniform(0.8, 2.6)))
     for z0 in (-45, 45):
-        for i in range(34):
-            x, z = rng.uniform(-76, -62), z0 + rng.choice((-1, 1)) * rng.uniform(13.5, 27)
+        for i in range(16):
+            x, z = rng.uniform(-84, -6), z0 + rng.choice((-1, 1)) * rng.uniform(13.5, 34)
             if clear.road(x, z) > 12.5:
-                spots[i % 3].append(tk.turned((x, ground(x, z) - 0.3, z), rng.uniform(0, 360), rng.uniform(1.0, 3.4)))
-    # The rock above the portals, which also hides the flat side of the sky
-    rough = tk.noise(64, 9, 3, 77)
-    for s in (m["throat 1 in"], m["throat 2 out"]):
-        px, pz = road.at(s)[0], road.at(s)[2]
-        cliff = tk.Mesh("rock")
-        gz = np.array([-46, -41, -36, -31, -26.5, -22, -18.5, -15.5, -12.6, -8.4, -4.2, 0, 4.2, 8.4, 12.6, 15.5, 18.5, 22, 26.5, 31, 36, 41, 46.0])
-        gy = np.array([-1, 3, 7, 10.5, 13.2, 16, 19, 22])
-        z, y = np.meshgrid(gz, gy)
-        n = rough[(y * 1.7).astype(int) % 64, (z * 0.9 + 40 + s).astype(int) % 64]
-        round_ = np.cos(z / 46 * 1.35)
-        y = np.where(y > 13.3, 13.2 + (y - 13.2) * (0.35 + 1.0 * round_) + (n - 0.5) * 2.5, y)
-        frame_ = (np.abs(z) < 13) & (y < 13.3)          # joins the wall of the portal
-        out = np.where(frame_, 0.9, 1.2 + n * 4.5 * np.clip((24 - y) / 12, 0.15, 1))
-        p = np.stack([np.where(y > 21, px + 0.2, px - out), y, pz + z], -1)
-        for a in range(len(gy) - 1):
-            for b in range(len(gz) - 1):
-                if abs(gz[b] + gz[b + 1]) / 2 < 12.6 and gy[a + 1] < 13.3:
-                    continue
-                q = p[a:a + 2, b:b + 2].reshape(-1, 3)[[0, 2, 3, 0, 3, 1]]
-                flat = np.cross(q[[1, 4]] - q[[0, 3]], q[[2, 5]] - q[[0, 3]])
-                if flat[0][0] > 0:
-                    q, flat = q[[0, 2, 1, 3, 5, 4]], -flat
-                moss = tk.blend((1.0, 1.0, 1.0), (0.85, 1.0, 0.60), np.clip((q[:, 1] - 14) / 6, 0, 1))
-                cliff.add(q, np.repeat(tk.unit(flat), 3, 0), q[:, [2, 1]] / 7 - np.floor(q[:, [2, 1]].min(0) / 7), np.arange(6).reshape(2, 3), moss)
-        t.add(cliff)
-        for i in range(18):         # and what stands on it
-            a, b = rng.integers(4, len(gy) - 1), rng.integers(1, len(gz) - 2)
-            u, v, size = rng.random(), rng.random(), rng.uniform(1.2, 2.6)
-            q = (p[a, b] * (1 - u) + p[a + 1, b] * u) * (1 - v) + (p[a, b + 1] * (1 - u) + p[a + 1, b + 1] * u) * v
-            # A third of it is in the cliff
-            into = tk.unit(np.cross(p[a, b + 1] - p[a, b], p[a + 1, b] - p[a, b]))
-            q = q + into * np.sign(into[0]) * size * 0.3
-            spots[i % 3].append(tk.turned(q, rng.uniform(0, 360), size))
+                spots[i % 3].append(tk.turned((x, ground(x, z) - 0.3, z), rng.uniform(0, 360), rng.uniform(0.7, 2.4)))
     for k, places in zip(kinds, spots):
         t.add(tk.copies(k, places, [np.full(3, rng.uniform(0.8, 1.1)) for _ in places]))
+
+    # The road ends behind each mouth, at a wall
+    for z0 in (-45, 45):
+        t.add(tk.box((0.8, 1.6, 14.4), (END - 0.6, -0.5, z0), "stone", 2, "lrfbt"))
 
     # ---- forest ----
     wood = tk.noise(256, 7, 3, 21)
@@ -614,13 +604,13 @@ def build(t, road, m, hills, model):
         d -= np.clip((36 - math.hypot(x - KNOLL[0], z - KNOLL[1])) / 8, 0, 1)
         return d
     near = [[], [], []]
-    far, crowns, trunks = [[], [], []], [[], [], []], []          # near, far, and very far
+    far, crowns, trunks, stems = [[], [], []], [[], [], []], [], []       # near, far, and very far
     tints = {k: [] for k in ("n0", "n1", "n2", "f0", "f1", "f2", "c0", "c1", "c2")}
     grid = {}
     tries = 0
-    while tries < 9000:
+    while tries < 13000:
         tries += 1
-        x, z = rng.uniform(-515, -64), rng.uniform(-300, 320)
+        x, z = rng.uniform(-515, 140), rng.uniform(-300, 320)
         r = clear.road(x, z)
         if r < 13.5 or rng.random() > density(x, z) or math.hypot(x + 185, z - 10) > 325:
             continue
@@ -643,6 +633,7 @@ def build(t, road, m, hills, model):
             else:
                 k = rng.integers(2) if r < 105 else 2
                 far[k].append(place)
+                stems.append(place)
                 tints[f"f{k}"].append(tone)
         else:
             k = rng.integers(3)
@@ -665,8 +656,9 @@ def build(t, road, m, hills, model):
         t.add(tk.copies(spruce(5, 8, k), near[k], tints[f"n{k}"]))
         t.add(tk.copies(leafy(14, k), crowns[k], tints[f"c{k}"]))
     for k in range(3):
-        t.add(tk.copies(spruce(3 - k // 2, 6 - k // 2, k + 5), far[k], tints[f"f{k}"]), chunk=200)
+        t.add(tk.copies(far_spruce(3 - k // 2, 6 - k // 2, k + 5), far[k], tints[f"f{k}"]), chunk=200)
     t.add(tk.copies(tk.cylinder(0.24, 5.2, "bark", 5, 0.12), trunks))
+    t.add(tk.copies(tk.cylinder(0.26, 2.6, "bark", 3, 0.20), stems), chunk=200)      # only the lowest part is visible
 
     # ---- bushes, grass and flowers near the road ----
     bush, places, tones = leafy(5, 9, (0.7, 0.45), 0.55, 1.5), [], []

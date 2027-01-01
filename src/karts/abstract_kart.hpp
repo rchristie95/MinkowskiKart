@@ -550,6 +550,9 @@ public:
     virtual const Vec3& getRecentPreviousXYZ() const = 0;
     virtual void resetPositionHistoryAfterTeleport() {}
     // ------------------------------------------------------------------------
+    /** Moves the kart to a place that looks the same, see WormholePassage. */
+    virtual void moveThroughPassage(const Vec3& shift) {}
+    // ------------------------------------------------------------------------
     /** Returns the physical transform immediately before the current update. */
     virtual const btTransform& getPreviousPhysicsTransform() const = 0;
     // ------------------------------------------------------------------------

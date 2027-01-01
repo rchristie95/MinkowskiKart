@@ -111,8 +111,9 @@ const float CURVE_TIME           = 1.5f;
 // How long it exists after the throw, including the time to evaporate
 const float LIFE_TIME            = 20.0f;
 const float EVAPORATION_TIME     = 0.8f;
-// How long it exists after the first kart fell into it. This is also measured by
-// the clock of the track, so that all karts in it are free at the same time.
+// How long it exists after the first kart fell into it. The mass of each further one
+// makes it evaporate later by the same time. This is also measured by the clock of
+// the track, so that all karts in it are free at the same time.
 const float CATCH_TIME           = 4.0f;
 // Almost the highest spin, for an achievement
 const float MAX_SPIN_LIMIT       = 0.9f;
@@ -496,7 +497,7 @@ float BlackHole::getLifeTime() const
 {
     // The drivers in it have to wait, so these are the seconds that they see
     return m_catch_ticks < 0 ? LIFE_TIME :
-        CATCH_TIME / SwallowedAnimation::getTimeScale() +
+        m_num_catches * CATCH_TIME / SwallowedAnimation::getTimeScale() +
         stk_config->ticks2Time(m_catch_ticks - m_release_ticks);
 }   // getLifeTime
 
@@ -1232,8 +1233,8 @@ btVector3 BlackHole::getUp() const
 }   // getUp
 
 // ----------------------------------------------------------------------------
-/** A kart falls into it. Then it stays where it is, and evaporates soon: all karts
- *  in it get out at the same time.
+/** A kart falls into it. Then it stays where it is until it evaporates: all karts
+ *  in it get out at the same time. Each further kart makes that later.
  *  \return False if the kart doesn't fall into it. */
 bool BlackHole::swallow(AbstractKart* kart)
 {
@@ -1253,13 +1254,25 @@ bool BlackHole::swallow(AbstractKart* kart)
         m_catch_forward =
             SwallowedAnimation::findReleaseDirection(kart, m_catch_up);
         m_catch_ticks = m_ticks_since_thrown;
+        m_num_catches = 1;
         setLifespan();
         updatePhase();
     }
+    else
+    {
+        m_num_catches++;
+        setLifespan();
+    }
+    const int end_ticks =
+        world->getTicksSinceStart() + m_max_lifespan - m_ticks_since_thrown;
+    for (unsigned int i = 0; i < world->getNumKarts(); i++)
+    {
+        SwallowedAnimation* other = SwallowedAnimation::get(world->getKart(i));
+        if (other && other->isInHoleAt(getXYZ()))
+            other->extend(end_ticks);
+    }
     new SwallowedAnimation(kart, getXYZ(), m_catch_up, m_catch_forward,
-        getRadius(), getSpin(),
-        world->getTicksSinceStart() + m_max_lifespan - m_ticks_since_thrown,
-        m_owner);
+        getRadius(), getSpin(), end_ticks, m_owner);
     playDelayedSound("black_hole_catch", getXYZ(), m_owner);
     if (std::fabs(getSpin()) > MAX_SPIN_LIMIT)
         countForAchievements(AchievementsStatus::MAX_SPIN_HIT, kart);
@@ -1306,6 +1319,7 @@ BareNetworkString* BlackHole::saveState(std::vector<std::string>* ru)
                    .addUInt16((uint16_t)m_release_ticks).addFloat(m_speed);
             if (m_catch_ticks >= 0)
                 buffer->addUInt16((uint16_t)m_catch_ticks)
+                    .addUInt8(m_num_catches)
                     .add(Vec3(m_catch_up)).add(Vec3(m_catch_forward));
         }
         else
@@ -1322,6 +1336,7 @@ void BlackHole::restoreState(BareNetworkString* buffer, int count)
     m_is_released = (flags & 1) != 0;
     m_backwards = (flags & 2) != 0;
     m_catch_ticks = -1;
+    m_num_catches = 0;
     if (m_is_released)
     {
         m_spin = buffer->getInt8();
@@ -1330,6 +1345,7 @@ void BlackHole::restoreState(BareNetworkString* buffer, int count)
         if (flags & 4)
         {
             m_catch_ticks = buffer->getUInt16();
+            m_num_catches = buffer->getUInt8();
             m_catch_up = buffer->getVec3();
             m_catch_forward = buffer->getVec3();
         }
@@ -1386,6 +1402,7 @@ void BlackHole::onFireFlyable()
     m_spin = 0;
     m_release_ticks = 0;
     m_catch_ticks = -1;
+    m_num_catches = 0;
     m_ring_time = 0.0f;
     m_max_lifespan = -1;
     // Do not adjust the up velociy depending on height above terrain, since

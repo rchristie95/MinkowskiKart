@@ -163,6 +163,9 @@ btVector3 clampVelocityToC(const btVector3& velocity,
                            float max_coordinate_speed,
                            bool *was_clamped = 0);
 
+// By how much a body gets faster if it gets a push that would make one at rest as
+// fast as boost. Less than boost, and always slower than light.
+float getSpeedGain(float speed, float boost, float c_light);
 float scaleLongitudinalForce(float force, float signed_speed,
                              float c_light);
 unsigned int getVelocityClampCount();

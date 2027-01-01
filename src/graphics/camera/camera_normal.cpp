@@ -579,6 +579,20 @@ void CameraNormal::updateRelativityCamera(float dt)
 }   // updateRelativityCamera
 
 // ----------------------------------------------------------------------------
+void CameraNormal::shift(const Vec3& before, const Vec3& shift)
+{
+    Camera::shift(before, shift);
+    if (m_rc_kart_pos.distance(before) > 60.0f)
+        return;
+    m_rc_pos            += shift;
+    m_rc_kart_pos       += shift;
+    m_rc_target         += shift;
+    m_unturned_target   += shift;
+    m_waiting_position  += shift;
+    m_kart_position     += shift;
+}   // shift
+
+// ----------------------------------------------------------------------------
 /** Moves the relativity camera up and turns it to the kart and the helicopter
  *  during a rescue. The road never gets between the camera and the kart.
  */

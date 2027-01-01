@@ -101,6 +101,9 @@ void GhostReplaySelection::loadedFromFile()
     assert(m_replay_list_widget != NULL);
     m_replay_list_widget->setColumnListener(this);
 
+    if (!track_manager->hasTracksWithEggs())
+        getWidget<GUIEngine::RibbonWidget>("race_mode")->removeChildNamed("tab_egg_hunt");
+
     m_replay_difficulty_toggle_widget =
         getWidget<GUIEngine::CheckBoxWidget>("replay_difficulty_toggle");
     m_replay_difficulty_toggle_widget->setState(/* default value */ true);

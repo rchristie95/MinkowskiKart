@@ -14,28 +14,6 @@ Copyright: Alexin6035
 License: CC0
 
 Files:
- oasis-water.png
-Copyright: Samuncle
-License: CC0
-
-Files:
- stk_whiteFutureSquareLight_a.png
-Copyright: CrystalDaEevee
-License: CC0
-
-Files:
- pyramidwall.jpg
- pyramidwall_nm.png
- bumpy_surface.png
- bumpy_surface_nm.png
-Copyright: KartOym
-License: CC0
-
-Files: stkflag_pirateVertical_a.png
-Copyright: Copyright 2022 Typhon306
-License: CC0
-
-Files:
  icon-bonus-box.png
  icon-easter-egg.png
  icon-nitro-big.png
@@ -49,62 +27,21 @@ Copyright: SuperTuxKart dev team
 License: CC-BY-SA 3.0
 Comment: Material data
 
-Files: egypt2.jpg
-Copyright: Ned J. and Lili Lith
-License: CC BY-SA 3.0
-Comment: "FreeLogographs", 2012, made with Inkscape and Gimp
-
 Files:
- Sara_Accesories_base.png
- Sara_Cloth_Dif.png
- Sara_Diff.png
- Sara_Eyes2.png
- Sara_Hair_Dif.png
- Sara_Head_Diff.png
- Sara_Lower_dif.png
- Sara_Scarf_Dif.png
- Sara_Cloth_Colormask.png
-Copyright: Copyright 2020 ZAQraven
-License: CC-BY 3.0
-
-Files:
- dirt.jpg
  roof.png
  concrete2.png
  garagedoor.jpg
- tree_cut.jpg
 Copyright: Marianne Gagnon (Auria)
 License: CC-BY-SA-3.0
 Comment:
  based on public domain photos from BurningWell
 
-Files: canyon_water.png
-Copyright: fraang
-License: CC-BY-SA-3.0
-
 Files:
  racetrack_tire.png
- city_building_3.png
- canyon_boards.png
  city_asphalt*
- city_concrete.png
- city_checker.png
  city_metal.png
  track.png
- track2.jpg
- canyon_dirt_road.jpg
- city_ground.jpg
- city_rock.jpg
- racetrack_asphalt.jpg
- racetrack_wall.jpg
- racetrack_grass.jpg
 Copyright: 2008 Thomas Oppl (horace) <toppl@fh-sbg.ac.at>
-License: CC-BY-SA-3.0
-
-Files: road_dirt.jpg
-Copyright:
- Marianne Gagnon
- MiniBjorn
 License: CC-BY-SA-3.0
 
 Files:
@@ -113,26 +50,17 @@ Files:
 Copyright: Moser Juan José
 License: CC-BY-SA-3.0
 
-Files:
- earth.png
- rock.jpg
- sand.png
- signs.png
- water_light.png
+Files: earth.png
 Copyright: Marianne Gagnon (Auria)
 License: CC-BY-SA-3.0
 
 Files:
  flaring-star.png
- nitro-metal.png
- plants.jpg
  slipstream.png
  nitro-particle.png
  smoke.png
  sand2.jpg
  explode.png
- sky2.jpg
- rock1.jpg
 Copyright: 2008-2010 MiniBjorn
 License: CC-BY-SA-3.0
 
@@ -145,8 +73,6 @@ License: CC-BY-SA-3.0
 Files:
  grass2.jpg
  grass2_nm.jpg
- grass2dirt.png
- dirt2sand.png
 Copyright:
  Christoph Egger <debian@christoph-egger.org>
  Marianne Gagnon (Auria)
@@ -155,76 +81,24 @@ License: CC-BY-SA-3.0
 
 Files:
  starparticle.png
- cracked-earth-texture.jpg
  canyon.jpg
- grass_dark.jpg
- waterfall-particules.png
 Copyright: Samuncle (Jean-Manuel Clémençon)
 License: CC-BY-SA-3.0
 Comment:
  based on public domain images from http://www.publicdomainpictures.net/ and burningwell
 
-Files: TiZeta_ivy.png
-Copyright: Found5dollar
-License: CC-BY-SA-3.0
-Comment:
- http://commons.wikimedia.org/wiki/File:Conlon_Ivy.JPG
-
-Files: TiZeta_barkM.png
-Copyright: Benjamint444
-License: CC-BY-SA-3.0
-Comment:
- http://commons.wikimedia.org/wiki/File:Apple_box_bark.jpg
-
-Files:
- concrete_plain.png
- toll_roof.png
- wall_rock.png
-Copyright: Ivar ten Cate (Varivar) (varivar@gmail.com)
-License: CC-BY-SA
-
-Files:
- HortonRockWall.jpg
- HortonRockWall2.jpg
- HortonStone6.jpg
- Paving_stones_2.jpg
- marble.jpg
- palm_tree_leaf.png
+Files: marble.jpg
 Copyright: Marianne Gagnon
 License: CC-BY-SA-3.0
 Comment: made from public domain images from BurningWell, http://www.publicdomainpictures.net/, Wikimedia commons
 
-Files:
- dirtbrick.png
- metal_plates.png
-Copyright: Dakal
-License: CC-BY-SA-3.0
-
-Files:
- city_fern.png
- city_grass.png
- city_tree_leaves.jpg
- city_tree_leaves_alpha.jpg
- city_tree.jpg
-Copyright: Yo Frankie team
-License: CC-BY-SA-3.0
-
-Files:
- vegetation_1.png
- GrassTall.png
+Files: vegetation_1.png
 Copyright: Dim
 License: CC-BY-SA-3.0
 Comment:
  from open game art (http://opengameart.org/content/dims-arboretum-0)
 
-Files:
- bow_tile.jpg
- grass3.jpg
- ribbed_steel.jpg
- rock_brown.jpg
- rock_grey.jpg
- sky3.jpg
- tarmac.jpg
+Files: ribbed_steel.jpg
 Copyright: Mac_DMH
 License: CC-BY-SA-3.0
 
@@ -233,53 +107,12 @@ Files: zipper-particle.png
 Copyright: TotoPlus62
 License: CC-BY-SA-3.0
 
-Files: lensflare.png
-Copyright: tbw
-License: CC-BY-SA-3.0
-
-Files:
- cloudshadow.png
- caustics.png
-Copyright: cand
-License: CC-BY-SA-3.0
-
-Files:
- greenice.png
- ice.png
- snow.png
- snowyrock.png
-Copyright: Extreme Tux Racer developers (http://extremetuxracer.com/)
-License: GPL
-
-Files:
- mossy_stone.png
- obelisk.png
-Copyright: GLEST jungle set (http://www.titusgames.de)
-License: GPL
-
-Files:
- palmtree.png
- palm.png
-Copyright:
- original (Super)TuxKart team
- Fraang
-License: GPL
-
-Files:
-  lava.png
-  roadway.png
-  stonetex.jpg
-Copyright: original (Super)TuxKart team
-License: GPL
-
 Files:
  japanRedWood.png
  JapanwoodBridge.jpg
  rockTograss.jpg
  wooden2.png
  wooden.png
- blackrock.jpg
- rockwaterfall.jpg
  black_rockMountain.jpg
  rockMountain.jpg
  to_black_rockMountain.jpg
@@ -292,16 +125,7 @@ Files:
 Copyright: Yo Frankie team
 License: CC-BY-3.0
 
-Files: Tizeta_grey1.png
-Copyright: BurningWell
-License: public-domain
-
-Files:
- cottage_wall1.jpg
- cottage_wall2.jpg
- cottage_wall3.jpg
- wood_planks1.jpg
- wood_planks1_alpha.png
+Files: wood_planks1.jpg
 Copyright:
  BurningWell
  Varivar
@@ -310,15 +134,9 @@ License: public-domain
 Files:
  ceramic.jpg
  hacienda_ground.jpg
- lantern.jpg
  woodBridge.jpg
  sky.jpg
- woodPost.png
  tree_1.png
- rockwall.jpg
- snowrock.jpg
- rock_mountain.jpg
- oldWood.png
 Copyright:
  BurningWell
  Jean-Manuel Clemençon (SamUncle)
@@ -332,62 +150,16 @@ Files: snowflake.png
 Copyright: NetAlloy (http://www.openclipart.org/detail/100231)
 License: public-domain
 
-Files: pyramidwall.jpg
-Copyright: fraang
-License: CC0
-
-Files:
- Cloth_Kiki01.png
- Eyes2.png
- Kiki_body.png
-Copyright:
- Copyright 2020 McRavenINDo
-License: CC-BY-SA 3.0
-
-Files:
- Cloth_Kiki01_colormask.png
- kiki_hair_dif.png
-Copyright:
- Copyright 2020 Typhon306
-License: CC-BY-SA 3.0
-
-Files:
- konqi.jpg
- konqi_colorization_mask.png
-Copyright: Benau
-License: CC-BY-SA-3.0
-
 Files: jungleWater.png oceanicWater.png
 Copyright: Jean-Manuel Clémençon
 License: CC-BY-SA 3.0
 Comment:
  Added by samuncle in 2013, jungleWater.png moved from cocoa temple, oceanicWater.png moved from abyss
 
-Files: astro_turf.jpg
-Copyright: Copyright 2013 Totoplus62
-License: public-domain CC0
-Comment: From https://forum.freegamedev.net/viewtopic.php?f=18&t=3774
-
-Files: gfx_leaf_b.png
-Copyright:
- 2016 Sebastian "rubberduck" Platen
- 2018 Sven Andreas Belting
-License: CC0
-Comment: Extracted from leaf_a.png in Black Forest, which was modified from rubberduck's original by Sven Andreas Belting.
-
 Files: nolok_character.png
 Copyright: Copyright 2009 Tobias "Tob" "Cheleb" Beyrer
 License: CC-BY-SA 3.0
 Comment: Originally part of Nolok kart
-
-Files:
- hd_palmTreeBark_a_Albedo.png
- hd_palmTreeBark_a_Normal.png
- hd_palmTreeLeaf_a_Albedo.png
- hd_palmTreeLeafDry_a_Albedo.png
-Copyright: Converted to albedo map by Jean-Manuel Clémençon, original work Copyright 2015 Oliver M-H
-License: CC-BY-SA 3.0
-Comment: https://www.blendswap.com/blends/view/83370
 
 Files:
  palmtree3.jpg
@@ -397,18 +169,7 @@ Copyright: 2009 Gregory Schick <leadgolem@gmail.com>
            Marianne Gagnon (Auria)
 License: CC-BY-SA-3.0
 
-Files:
- waternormals.jpg
- waternormals2.jpg
- sea2.jpg
- coniferous_tree.jpg
- coniferous_tree_alpha.jpg
-Copyright: Marianne Gagnon (Auria)
-License: CC-BY-SA-3.0
-
-Files:
- beige_bricks.jpg
- yellow_dirt.jpg
+Files: yellow_dirt.jpg
 Copyright: Dakal (http://dakal-fr.deviantart.com/, http://opengameart.org/user/300)
 License: CC-BY-SA-3.0
 
@@ -419,78 +180,19 @@ Comment:
  based on work by Marianne Gagnon (Auria), based on public domain photos from BurningWell
 
 Files:
- hd_palmTreeLeaf_b_Albedo.png
-Copyright: Converted to albedo map by Jean-Manuel Clémençon, original work by Marianne Gagnon, made from public domain images from BurningWell, http://www.publicdomainpictures.net
-License: CC-BY-SA 4.0
-
-Files:
- ants.png
- stk_animalPig_a.png
- stk_terminalCode_a.png
- stk_transcriptDataSignal_a.png
- stkflag_pumpkin_a.png
- stklib_coniferSnow_a_low.png
- stktex_puertoEncanto_a.png
- stklib_jackOLantern_a.png
- stklib_moonDecal_a.png
  gfxGlow_generic_a_gloss.png
- motif_gloss.png
- stkflag_asianPaperLantern_a_gloss.png
  stkflag_latexBluePinkPattern_a_gloss.png
- stkflag_leatherPatern_gloss.png
- stkflag_pumpkin_a_gloss.png
- stktex_beachball_a_gloss.png
- stktex_frozenWaterFall_a_glossy.png
- stktex_generic_lava_gloss.png
- stktex_generic_roadSnow_a_gloss.png
  stktex_generic_rockA_gloss.png
  stktex_generic_WoodB_gloss.png
- stktex_planetEarth_a_gloss.png
- stktex_snowRock_a_gloss.png
- stktex_stonePurple_a_gloss.png
- stktex_windowsSet_a_gloss.png
- stk_futureYellowBox_a_gloss.png
- stk_generic_brickA_gloss.png
- stk_generic_ice_a_gloss.png
- stk_generic_modernWindows_b_gloss.png
- stk_generic_rock_a_gloss.png
- stk_generic_snow_a_gloss.png
  stk_greyMetal_a_gloss.png
- stk_lightGreyMetal_a_gloss.png
- stk_metalDoor_a_gloss.png
- stk_mudpot_a_gloss.png
- stk_solarPanel_gloss.png
  trophy_glossmap.png
- stk_futureYellowBox_a_Normal.png
- stk_generic_bedRock_a_Normal.png
- stk_generic_brickA_Normal.png
  stk_generic_dirtRoad_a_Normal.png
  stk_generic_grassB_Normal.png
- stk_generic_ice_a_Normal.png
- stk_generic_ironA_Normal.png
- stk_generic_rock_a_Normal.png
- stk_generic_snow_a_Normal.png
- stk_greyMetal_a_Normal.png
- stk_solarPanel_a_Normal.png
- stktex_frozenWaterFall_a_Normal.png
  stktex_generic_aztekWall_a_Normal.png
- stktex_generic_cobbleStoneA_Normal.png
- stktex_generic_lavaA_Normal.png
- stktex_generic_roadSnow_a_Normal.png
  stktex_generic_rockA_Normal.png
  stktex_generic_WoodB_Normal.png
- stktex_snowRock_a_Normal.png
- stktex_windowsSet_a_Normal.png
- gfx_detailmap_a.png
  hd_roadMarking_a_mask.png
- gfx_kartDirt_a_Albedo.png
- gfx_kartDirt_a_Normal.png
 Copyright: Copyright 2017 Jean-Manuel Clémençon
-License: CC-BY-SA 3.0
-
-Files: 
- stkcrowd_ghost_a.png
-Copyright: Copyright 2017 Auria
 License: CC-BY-SA 3.0
 
 Files: stktex_generic_bambooB.png
@@ -500,48 +202,19 @@ Copyright:
 License: CC-BY-SA 4.0
 Comment: From https://forum.freegamedev.net/viewtopic.php?f=90&t=5726
 
-Files:
- stk_generic_blackCeramic_a.png
- stk_generic_pinkCeramic_a.png
- stk_generic_redCeramic_a.png
-Copyright: Copyright 2014 Anon
-License: CC-BY-SA 4.0 CC-BY-SA 3.0 Unported
-Comment: From https://forum.freegamedev.net/viewtopic.php?f=90&t=5726
-
 Files: tapis.png stktex_gnuMeditation_a.png stktex_gnuMeditation_fur.png
 Copyright: Copyright 2009 Benjamin Arnaudet
 License: GPL
 Comment: Originally part of Gnu kart
-
-Files: dark-wall-wood.png
-Copyright:
- Copyright 2008-2010 Ivar ten Cate <varivar@live.nl>
- Copyright 2018 Sven Andreas Belting
-License: CC-BY-SA 3.0
-Comment: From Old Mine track (copyright info might not be correct), but colors adjusted/improved by Sven Andreas Belting
-
-Files: dark-wall-wood_nm.jpg
-Copyright: Copyright 2018 Sven Andreas Belting
-License: CC-BY-SA 4.0
 
 Files: explode.png
 Copyright: Copyright 2008-2010 MiniBjorn
 License: CC-BY-SA 3.0
 Comment: From License.txt
 
-Files: stkflag_nolokArmories_a.png
-Copyright: Copyright 2017 samuncle based on nolokicon.png by Anthony "yeKcim" Carré <yeknan.free.fr>
-License: GPL 2.0
-
 Files: stktex_monkey_a.png
 Copyright: Copyright 2011 Cédric "Céa" Archambault <https://plus.google.com/117805441573276168348>
 License: GPL
-
-Files: stktex_autumnLeaf_b.png
-Copyright: 2008 Blender Foundation
-Copyright: 2018 Sven Andreas Belting
-License: CC-BY 3.0
-Comment: Modified version of trees_leaves_003_col.png from YoFrankie repository.
 
 Files: slipstream2.png slipstream_bonus.png
 Copyright: Copyright MiniBjorn (c), with modifications by Alayan
@@ -552,22 +225,6 @@ Files:
  skid-particle2.png
 Copyright: qwertychouskie
 License: CC0
-
-Files:
- stk_karstRock_a_nm.jpg
- stklama_gravelSide_a_nm.jpg
-Copyright: Copyright 2018 Sven Andreas Belting
-License: CC-BY-SA 4.0
-
-Files: stktex_boxGrid_a.png
-Copyright: 2015 Néd J. Édoire
-License: CC-BY-SA-4.0
-
-Files:
- stklib_entranceGuardianMale_a.png
-Copyright: Colorado Stark
-License: CC0
-Comment: See http://opengameart.org/content/statue-holding-lightpost. Modified by Jean-Manuel Clémençon.
 
 # ------------------------------------------------------------------------------------------
 # Files made or changed for Minkowski Kart
@@ -608,11 +265,6 @@ Comment:
  Redrawn: photon that hits the camera.
  Drawn in December 2026 by BlenderConversionScripts/draw_icons.py; nothing was taken from other pictures.
 
-Files: stkcrowd_lowPoly_a.png
-Copyright: Copyright 2026 Robson Christie
-License: to be stated by the owner
-Comment: Drawn figures, made in December 2026 by BlenderConversionScripts/draw_crowd.py. Same size and layout as the picture of SuperTuxKart before it, but nothing was taken from that one.
-
 # ------------------------------------------------------------------------------------------
 # Files of SuperTuxKart that are named in License.txt in this folder, or in the licence
 # file of another folder, but had no entry here
@@ -636,31 +288,6 @@ Copyright: Clark Thames
 License: CC-BY 3.0
 Comment: From License.txt
 
-Files: plants_alpha.jpg
-Copyright: 2008-2010 MiniBjorn
-License: CC-BY-SA 3.0
-Comment: Transparency for plants.jpg
-
-Files: sea.jpg
-Copyright: Marianne Gagnon (Auria)
-License: CC-BY-SA 3.0
-Comment: From License.txt
-
-Files: stk_generic_rockSnow_a.png
-Copyright: Jean-Manuel Clémençon
-License: CC-BY-SA 4.0
-Comment: From tracks/zengarden/licenses.txt
-
-Files: stktex_generic_WoodA.png
-Copyright: Jean-Manuel Clémençon; Sven Andreas Belting
-License: CC-BY-SA 4.0
-Comment: From library/stklib_old_house_a/licenses.txt
-
-Files: tiles.png
-Copyright: Ivar ten Cate (Varivar) <varivar@gmail.com>
-License: CC-BY-SA (version not stated)
-Comment: From License.txt
-
 Files: tree_zen.jpg
 Copyright: Jean-Manuel Clémençon (Samuncle)
 License: CC-BY-SA 3.0
@@ -674,325 +301,43 @@ Comment: From tracks/minigolf/license.txt
 
 Files:
  confetti.png
- explode_spark.png
- gfxGlow_White_a.png
- gfxGlow_blue_a.png
- gfxGlow_green_a.png
- gfxGlow_red_a.png
- gfxGlow_softScreen_a.png
  gfxGlow_yellow_a.png
- gfx_blueStars_a.png
- gfx_booster_AlphaTest.png
  gfx_bubble_a.png
- gfx_cloudAnimated_a.png
  gfx_distord_AlphaTested.png
  gfx_earthJetblast_a.png
- gfx_electricArc_a.png
- gfx_fireflies_a.png
  gfx_leaf_a.png
  gfx_lensDust_a.png
- gfx_lightBlinker_a.png
- gfx_lightBlinker_b.png
  gfx_mud_a.png
- gfx_resetWaterSplash_AlphaTested.png
- gfx_rocketFlame_a.png
- gfx_sandAnimated_a.png
  gfx_sandJetblast_a.png
- gfx_snowStormAnimated_a.png
  gfx_sparkBlue_a.png
  gfx_sparkFire_a.png
  gfx_sparkGreen_a.png
- gfx_yellowBeam_a.png
- motif.png
  particle_water.png
  smoke_nitro.png
- stk_accacia_a.png
- stk_antennaSign_a.png
- stk_asianSunRay_a.png
- stk_autumnSmallBush_a.png
- stk_blueFutureSquareLight_a.png
- stk_blueMetal_a.png
- stk_blueTurbine_a.png
- stk_books_a.png
- stk_brushedbarrel_a.png
- stk_cabbage_a.png
- stk_carrot_a.png
- stk_computerConnexion_a.png
  stk_conelight_a.png
- stk_corrugMetal_a.png
- stk_darkGrayMetal_a.png
- stk_darkSkidMark_a.png
- stk_electronicalPattern_a.png
- stk_emptyPanel_a.png
- stk_emptyPanel_b.png
- stk_endLog_a.png
- stk_flyingMapBig_a.png
- stk_flyingMap_a.png
- stk_flyingPath_a.png
- stk_futureBox_a.png
- stk_futureYellowBox_a.png
- stk_genericMineEarth_a.png
- stk_genericMineRoad_a.png
- stk_generic_FieldA.png
- stk_generic_FieldB.png
- stk_generic_Stucco_a.png
- stk_generic_Stucco_b.png
- stk_generic_Stucco_c.png
- stk_generic_asianRoof_a.png
- stk_generic_asianRoof_b.png
- stk_generic_bedRockLava_a.png
- stk_generic_bedRock_a.png
  stk_generic_borderA.png
- stk_generic_borderDarkGreenA.png
- stk_generic_brickA.png
- stk_generic_brickRoad_a.png
- stk_generic_brownRock_a.png
- stk_generic_cardboard_a.png
- stk_generic_carpet_a.png
- stk_generic_cloudsPattern_a.png
- stk_generic_colorfabricA.png
- stk_generic_corrugatedIronA.png
- stk_generic_dirtA.png
  stk_generic_dirtRoad_a.png
- stk_generic_dirtRoad_b.png
- stk_generic_grassA.png
  stk_generic_grassB.png
- stk_generic_grassC.png
- stk_generic_gravalSnow_a.png
- stk_generic_greyWall_a.png
- stk_generic_gridA.png
- stk_generic_grid_b.png
- stk_generic_ice_a.png
- stk_generic_ice_alpha.png
- stk_generic_ironA.png
- stk_generic_modernWindows_a.png
- stk_generic_modernWindows_b.png
- stk_generic_oldbricks_a.png
- stk_generic_paper_a.png
- stk_generic_pinkcrystal_a.png
- stk_generic_plaster_a.png
- stk_generic_plasticFabric_a.png
- stk_generic_racingPattern_a.png
- stk_generic_roadTrailDecal_a.png
- stk_generic_rockStrata_a.png
- stk_generic_rockStrata_b.png
- stk_generic_rock_a.png
- stk_generic_rock_b.png
- stk_generic_runway_a.png
- stk_generic_sandRoad_a.png
- stk_generic_sand_a.png
- stk_generic_sand_b.png
- stk_generic_snow_a.png
- stk_generic_sunsetPattern_a.png
- stk_generic_thatch_a.png
- stk_generic_wallRock_a.png
  stk_generic_wickerA.png
- stk_glassOrangeCocktail_a.png
- stk_glassPanel_a.png
- stk_goatSkull_a.png
- stk_goldMetal_a.png
- stk_grainElevatorLogoA.png
  stk_grassAlpha.png
- stk_grassAlternate.png
- stk_grassLightcliff_a.png
- stk_grasscliff_a.png
- stk_greyMetal_a.png
- stk_headLight_a.png
- stk_headlight_halo_a.png
- stk_karstRock_a.png
- stk_lightGrayMetal_a.png
- stk_longEmptyPanel_a.png
- stk_lowPolyBuilding_a.png
- stk_lowPolyCarsDay_a.png
- stk_lowPolyCars_a.png
- stk_lowPolyFish_a.png
- stk_metalDoor_a.png
- stk_metalGlobe_a.png
- stk_metalRustedBlue_a.png
- stk_metalTriangleStructure_a.png
- stk_metaloverlap_a.png
- stk_mudpot_a.png
- stk_mushroom_a.png
- stk_mushroom_b.png
- stk_orangeFruit_a.png
- stk_pineBranch_a.png
- stk_pipe_a.png
- stk_plasticBarrier_a.png
- stk_plasticPanel_a.png
- stk_redCrab_a.png
- stk_redMetal_a.png
- stk_redshell_a.png
- stk_snowMountain_a.png
- stk_snowSmallBush_a.png
- stk_solarPanel_a.png
- stk_spiderWeb_a.png
- stk_spiralBlueShell_a.png
- stk_terminalHappy_face_a.png
- stk_terminalScreen_a.png
- stk_wallpaperOld_a.png
- stk_warningPanel_a.png
- stk_wheatA.png
- stk_wheatA_anim.png
- stk_woodWindowA.png
- stkcrowd_lowPoly_b.png
- stkflag_TCPLogo_a.png
- stkflag_abyssBanner_a.png
- stkflag_albikStartingLine_a.png
- stkflag_arenaSport_a.png
- stkflag_asianPaperLantern_a.png
- stkflag_beachBarMenuLogo_a.png
- stkflag_blueBooster_a.png
- stkflag_caldeiraFashion_a.jpg
- stkflag_canyonJunctionRailway_a.png
- stkflag_computerScreen_a.png
- stkflag_computerSpam_a.png
- stkflag_cupcakeAirwayLogo_a.png
- stkflag_goldCupVertical_a.png
  stkflag_greenCheckBorard_a.png
- stkflag_jumpRamp_a.png
- stkflag_lamponeCouture_a.png
- stkflag_lasDunasArena_a.png
- stkflag_lasDunasArena_anime_a.png
  stkflag_latexBluePinkPattern_a.png
- stkflag_leNautileMenuLogo_a.png
- stkflag_leRegentPosterLogo_a.png
- stkflag_leatherPatern_a.png
- stkflag_mandaravaMotors_a.png
- stkflag_monoTubeAd_a.png
- stkflag_nolok_a.png
- stkflag_oceanicAirlinesAD_a.png
- stkflag_orangeBooster_a.png
- stkflag_orangeStartingLine_a.png
- stkflag_pinkStartingLine_a.png
- stkflag_redBooster_a.png
- stkflag_saraAgency_a.png
- stkflag_saraVertical_a.png
- stkflag_smartphoneLandscape_a.png
- stkflag_transContPostAD_a.png
- stkflag_valverdePresident_a.png
- stkflag_valverdeVertical_a.png
- stkflag_welcome_a.png
- stkflag_worldMap_a.png
- stkflag_yellowCheckBoard_a.png
- stkkart_wheel_a.png
- stkkart_wheel_b.png
- stkkart_wheel_c.png
- stklama_gravelRoad_a.png
- stklama_gravelSide_a.png
- stklama_roadSeparator_a.png
- stklama_road_a.png
- stklib_conifer_a_low.png
- stklib_cornField_a.png
- stklib_hayBall_diff_a.png
- stklib_oldcar_a.png
- stklib_oldcar_a_mask.png
- stklib_prayerFlags_a.png
- stkspon_japimpactDonator_a.png
- stkt_rustedMetal_a.png
- stktex_LasDunasLocationAtlas_a.png
- stktex_agave_a.png
  stktex_animatedFire_a.png
- stktex_animatedPinkFire_a.png
- stktex_ants_a.png
- stktex_autumnLeaf_a.png
- stktex_aztecRope_a.png
- stktex_beachball_a.png
- stktex_blimp_a.png
- stktex_blueNebula_a.png
- stktex_blueNebula_b.png
  stktex_branches_diff_a.png
- stktex_candle_a.png
- stktex_cattail_diff_a.png
- stktex_churchRosetteGlass_a.png
- stktex_churchRosette_a.png
- stktex_cliff_a.png
- stktex_clouds_a.png
- stktex_cockSilhouette_a.png
- stktex_cocoaBeam_a.png
- stktex_cocoaTreeLeaf_a.png
- stktex_coralBump_a.png
- stktex_coralDisk_a.png
- stktex_cornPlant_a.png
- stktex_counterSSAO_a.png
- stktex_deadTree_a.png
- stktex_directionPattern_a.png
- stktex_directionSign_a.png
- stktex_earthSnow_a.png
- stktex_fireCloud_a.png
- stktex_flightList_a.png
- stktex_frozenWaterFall_a.png
  stktex_generic_WoodB.png
  stktex_generic_WoodC.png
  stktex_generic_WoodD.png
- stktex_generic_WoodE.png
- stktex_generic_WoodF.png
- stktex_generic_WoodG.png
- stktex_generic_WoodH.png
  stktex_generic_aztekWall_a.png
- stktex_generic_chocolateChunk_a.png
- stktex_generic_cobbleStoneA.png
  stktex_generic_concreteA.png
- stktex_generic_coral_a.png
  stktex_generic_earth_a.png
- stktex_generic_gravelA.png
- stktex_generic_lavaA.png
- stktex_generic_roadSnow_a.png
  stktex_generic_rockA.png
- stktex_generic_stoneWallA.png
- stktex_generic_tilesA.png
- stktex_generic_tilesB.png
- stktex_generic_underwaterRock_a.png
  stktex_generic_waterAztekWallA.png
- stktex_generic_waterConcreteA.png
- stktex_generic_waterRockA.png
- stktex_granParadisoLocation_a.png
- stktex_hayFiber_a.png
- stktex_hexaJetRCAlivery_a.png
- stktex_iceEdges_a.png
- stktex_itemBannedAirport_a.png
- stktex_ivyVines_a.png
- stktex_jetBlast_a.png
  stktex_jungleLeaf_a.png
  stktex_jungleLeaf_b.png
  stktex_jungleLiana_a.png
- stktex_jungleLiana_b.png
- stktex_lasDunasSponsors_a.png
- stktex_launchpad42location_a.png
- stktex_lowPalmLeaf_a.png
- stktex_lowPalmTree_a.png
- stktex_mansionLocationAtlas_a.png
  stktex_nebulaCloud_a.png
- stktex_palmLeafDry_a.png
- stktex_palmLeaf_a.png
- stktex_palmTreeBark_a.png
- stktex_piranhaScales_a.png
- stktex_planetEarth_a.png
- stktex_pupleCarpet_a.png
- stktex_purpleNebula_a.png
- stktex_roadTrail_a.png
  stktex_rope_a.png
- stktex_screenDepartureBack_a.png
- stktex_screenLed_a.png
- stktex_seaFlower_a.png
- stktex_seaweed_a.png
- stktex_silviaLocationAtlas_a.png
- stktex_snowRock_a.png
- stktex_stalactic_a.png
- stktex_stonePurple_a.png
- stktex_stopPattern_a.png
- stktex_stopSign_a.png
  stktex_treeBark_a.png
- stktex_treeBark_b.png
- stktex_trijetTCPlivery_a.png
- stktex_usSignAtlas_a.png
- stktex_valVerdeLocationAtlas_a.png
- stktex_warning_a.png
- stktex_waterLily_a.png
- stktex_waterfall_a.png
- stktex_whiteTires_a.png
- stktex_windowsSet_a.png
- stktex_yellowNebulaCloud_a.png
- stktex_yellowNebula_a.png
 Copyright: unknown; first committed to the SuperTuxKart SVN by samuncle (Jean-Manuel Clémençon)
 License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
 Comment:
@@ -1172,8 +517,6 @@ Comment:
     stktex_pupleCarpet_a.png
 
 Files:
- city_bricks.png
- deprecated/wood.jpg
  displace.png
  rain.png
  round_shadow.png
@@ -1182,9 +525,6 @@ Files:
  smoke_brown.png
  smoke_red.png
  smoke_yellow.png
- snowyroad.png
- stkflag_blueCheckBorard_a.png
- stkflag_blueStartingLine_a.png
  unlit.png
  waterparticles.png
 Copyright: unknown; first committed to the SuperTuxKart SVN by auria (Marianne Gagnon)
@@ -1204,16 +544,7 @@ Comment:
   r15658, 2014-10-02: unlit.png
   r15697, 2014-10-12: stkflag_blueCheckBorard_a.png, stkflag_blueStartingLine_a.png
 
-Files:
- clouds.png
- deprecated/bonusblock2.png
- deprecated/fuzzy.png
- deprecated/metalgrid.png
- deprecated/tinytux.png
- generickartshadow.png
- sandgrass.png
- transparence.png
- transparence2.png
+Files: transparence.png
 Copyright: unknown; first committed to the SuperTuxKart SVN by hikerstk (Joerg Henrichs)
 License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
 Comment:
@@ -1228,7 +559,6 @@ Files:
  cs_tux_engine.jpg
  cs_tux_kart.jpg
  cs_tux_wheel.jpg
- stklib_loveLantern_glow_a.png
  stktex_gnuMeditation_mask.png
 Copyright: unknown; first committed to the SuperTuxKart SVN by benaustk (Benau)
 License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
@@ -1244,31 +574,6 @@ License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" fo
 Comment:
  Revision and date of the first commit:
   r4145, 2009-10-21: water-splash.png
-
-Files: stk_lowPolyCarsDay_a.png
-Copyright: unknown; first committed to the SuperTuxKart SVN by samuncle (Jean-Manuel Clémençon); changed by Robson Christie
-License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
-Comment: Change in December 2026: Red cross on the ambulance recoloured to green.
-
-Files: stktex_valVerdeLocationAtlas_a.png
-Copyright: unknown; first committed to the SuperTuxKart SVN by samuncle (Jean-Manuel Clémençon); changed by Robson Christie
-License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
-Comment: Change in December 2026: Red cross on the clinic sign recoloured to green.
-
-Files: stk_terminalCode_a.png
-Copyright: Copyright 2017 Jean-Manuel Clémençon; changed by Robson Christie
-License: CC-BY-SA 3.0
-Comment: Change in December 2026: Two joke names from another game replaced by 'Terminal' and 'Robot'.
-
-Files: stktex_puertoEncanto_a.png
-Copyright: Copyright 2017 Jean-Manuel Clémençon; changed by Robson Christie
-License: CC-BY-SA 3.0
-Comment: Change in December 2026: Two joke names from a film replaced by 'Puerto Encanto Observatory' and 'Puerto Encanto'.
-
-Files: stkflag_smartphoneLandscape_a.png
-Copyright: unknown; first committed to the SuperTuxKart SVN by samuncle (Jean-Manuel Clémençon); changed by Robson Christie
-License: not stated for these files; SuperTuxKart states "GPL2+ and CC-BY-SA" for all of its assets
-Comment: Change in December 2026: Text now "Don't forget to share your score with your friends", without names of websites.
 
 Files: stkflag_stkVertical_a.png stkflag_stkVerticalRed_a.png
 Copyright: Copyright 2026 Robson Christie

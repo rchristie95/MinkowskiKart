@@ -37,12 +37,7 @@ class TracksAndGPScreen : public GUIEngine::Screen,
 private:
     GUIEngine::TextBoxWidget* m_search_box;
 
-    /** If the tracks and cups of SuperTuxKart are shown instead of ours. Kept
-     *  until the game ends, so that you come back to the same view. */
-    bool m_show_stk;
-
-    TracksAndGPScreen() : Screen("tracks_and_gp.stkgui"), m_search_box(NULL),
-                          m_show_stk(false) {}
+    TracksAndGPScreen() : Screen("tracks_and_gp.stkgui"), m_search_box(NULL) {}
 
     /** adds the tracks from the current track group into the tracks ribbon */
     void buildTrackList();
@@ -72,9 +67,6 @@ public:
         // After buildTrackList the m_search_box may be unfocused
         m_search_box->focused(0);
     }
-
-    /** Chooses the view before the screen is opened. */
-    void setShowStk(bool show_stk) { m_show_stk = show_stk; }
 
     void setFocusOnTrack(const std::string& trackName);
     void setFocusOnGP(const std::string& gpName);

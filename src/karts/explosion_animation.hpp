@@ -36,6 +36,10 @@
  */
 class ExplosionAnimation: public AbstractKartAnimation
 {
+public:
+    /** What hit the kart: no kart, one that is a bit heavier, or a much heavier
+     *  one. This is saved in two bits. */
+    enum Impact { IMPACT_NONE, IMPACT_LIGHT, IMPACT_HEAVY };
 protected:
 friend class KartRewinder;
     /** The normal of kart when it started to explode. */
@@ -63,6 +67,9 @@ friend class KartRewinder;
 
     bool m_direct_hit;
 
+    /** How long a kart is in the air that was hit by another kart. */
+    Impact m_impact;
+
     /** If an impact from ahead throws the kart back along the road, and where it
      *  lands then. */
     bool m_thrown_back;
@@ -83,11 +90,13 @@ friend class KartRewinder;
     // ------------------------------------------------------------------------
     ExplosionAnimation(AbstractKart* kart, BareNetworkString* buffer);
     // ------------------------------------------------------------------------
-    ExplosionAnimation(AbstractKart* kart, bool direct_hit);
+    ExplosionAnimation(AbstractKart* kart, bool direct_hit,
+                       Impact impact = IMPACT_NONE);
 public:
     // ------------------------------------------------------------------------
     static ExplosionAnimation *create(AbstractKart* kart, const Vec3 &pos,
-                                      bool direct_hit);
+                                      bool direct_hit,
+                                      Impact impact = IMPACT_NONE);
     // ------------------------------------------------------------------------
     static ExplosionAnimation *create(AbstractKart *kart);
     // ------------------------------------------------------------------------

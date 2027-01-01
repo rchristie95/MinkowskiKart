@@ -309,14 +309,17 @@ bool Wormhole::sampleTrackPlacement(float distance_ahead,
         segment = next - current;
     }
 
-    btVector3 forward = segment.length2() > 0.0001f
+    btVector3 forward = segment.length2() > 0.0001f &&
+        fabsf((float)segment.getY()) < 200.0f
         ? segment.normalized() : getForward(m_owner->getTrans());
     float remaining = distance_ahead;
 
     for (int guard = 0; guard < 512; guard++)
     {
-        const float segment_length = segment.length();
-        if (segment_length < 0.0001f)
+        // There is no road between the places that a wormhole of the track connects
+        const bool is_gap = fabsf((float)segment.getY()) > 200.0f;
+        const float segment_length = is_gap ? 0.0f : (float)segment.length();
+        if (segment_length < 0.0001f && !is_gap)
             break;
 
         if (segment_length >= remaining)
@@ -340,7 +343,7 @@ bool Wormhole::sampleTrackPlacement(float distance_ahead,
         successor = node->getSuccessor(0);
         next = graph->getNode(successor)->getCenter();
         segment = next - current;
-        if (segment.length2() > 0.0001f)
+        if (segment.length2() > 0.0001f && fabsf((float)segment.getY()) < 200.0f)
             forward = segment.normalized();
     }
 
@@ -739,7 +742,18 @@ void Wormhole::rebuildCheckpointPath()
             break;
         const DriveNode* next = graph->getNode(current);
         const Vec3 point(next->getCenter() + next->getNormal() * 0.3f);
-        travelled += (point - m_checkpoint_path.back()).length();
+        const Vec3 step = point - m_checkpoint_path.back();
+        if (fabsf(step.getY()) < 200.0f)
+            travelled += step.length();
+        else
+        {
+            // A wormhole of the track, which has no length. Go up to the ends of both
+            // roads, otherwise the check lines there would be missed.
+            m_checkpoint_path.push_back(Vec3(node->getUpperCenter() +
+                node->getNormal() * 0.3f));
+            m_checkpoint_path.push_back(Vec3(next->getLowerCenter() +
+                next->getNormal() * 0.3f));
+        }
         if (travelled > m_st_exit_distance * 3.0f || current == first)
             break;
         m_checkpoint_path.push_back(point);

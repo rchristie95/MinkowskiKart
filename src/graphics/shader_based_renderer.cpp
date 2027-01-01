@@ -602,7 +602,7 @@ void ShaderBasedRenderer::renderPostProcessing(Camera * const camera,
              glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
         }
         camera->activate();
-        m_post_processing->renderPassThrough(m_rtts->getFBO(FBO_HALF1_R).getRTT()[0], viewport.LowerRightCorner.X - viewport.UpperLeftCorner.X, viewport.LowerRightCorner.Y - viewport.UpperLeftCorner.Y);
+        m_post_processing->renderPassThrough(m_rtts->getFBO(FBO_HALF1_R).getRTT()[0]);
     }
     else if (irr_driver->getShadowViz() && m_rtts->getShadowFrameBuffer())
     {
@@ -616,7 +616,7 @@ void ShaderBasedRenderer::renderPostProcessing(Camera * const camera,
              glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
         }
         camera->activate();
-        m_post_processing->renderPassThrough(fbo->getRTT()[0], viewport.LowerRightCorner.X - viewport.UpperLeftCorner.X, viewport.LowerRightCorner.Y - viewport.UpperLeftCorner.Y);
+        m_post_processing->renderPassThrough(fbo->getRTT()[0]);
     }
     glBindVertexArray(0);
 } //renderPostProcessing
@@ -773,6 +773,7 @@ void ShaderBasedRenderer::render(float dt, bool is_loading)
         camera->activate(!CVS->isDeferredEnabled());
         rg->preRenderCallback(camera);   // adjusts start referee
         irr_driver->getSceneManager()->setActiveCamera(camnode);
+        track->selectSceneryCamera(cam);
         if (track->hasLightRegions())
         {
             track->applyLight(camnode->getPosition());

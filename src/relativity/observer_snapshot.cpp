@@ -470,6 +470,25 @@ void clearVisualMotionFilterForKart(unsigned int kart_id)
 }   // clearVisualMotionFilterForKart
 
 // ----------------------------------------------------------------------------
+/** The kart was moved to a place that looks the same, and goes on as before.
+ *  \param before Where it was. */
+void shiftVisualMotionFilterForKart(unsigned int kart_id, const btVector3& before,
+                                    const btVector3& shift)
+{
+    if (STKProcess::getType() != PT_MAIN)
+        return;
+    if (kart_id < g_visual_motion_filters.size())
+    {
+        btVector3& last = g_visual_motion_filters[kart_id].m_last_observer_position;
+        if (last.distance(before) < 30.0f)
+            last += shift;
+    }
+    if (kart_id < g_observer_visual_state_cache.size())
+        g_observer_visual_state_cache[kart_id] =
+            ObserverVisualStateCacheEntry();
+}   // shiftVisualMotionFilterForKart
+
+// ----------------------------------------------------------------------------
 void clearAllVisualMotionFilters()
 {
     if (STKProcess::getType() != PT_MAIN)

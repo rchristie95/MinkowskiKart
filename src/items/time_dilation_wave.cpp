@@ -30,7 +30,6 @@
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
 #include "karts/kart_properties.hpp"
-#include "modes/tutorial_world.hpp"
 #include "modes/world.hpp"
 #include "network/network_string.hpp"
 #include "relativity/relativity_math.hpp"
@@ -199,19 +198,13 @@ void TimeDilationWaveProjectile::hitShield(AbstractKart* kart)
 /** For how long (in seconds) the wave slows down time at a place. */
 float TimeDilationWaveProjectile::getDuration()
 {
-    // The demonstration in the lesson ends together with the pass
-    return TutorialWorld::isRelativityLesson() ? 200.0f :
-        TimeDilationWave::DURATION;
+    return TimeDilationWave::DURATION;
 }   // getDuration
 
 // ----------------------------------------------------------------------------
 /** The direction of the calm zone of a new wave, or 0 if it has none. */
 Vec3 TimeDilationWaveProjectile::getCalmDirection(const AbstractKart* owner)
 {
-    // In the lesson the player waits next to the road ahead of the owner, and
-    // has to be reached
-    if (TutorialWorld::isRelativityLesson())
-        return Vec3(0.0f, 0.0f, 0.0f);
     return owner->getTrans().getBasis().getColumn(2);
 }   // getCalmDirection
 

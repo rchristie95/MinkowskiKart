@@ -69,6 +69,9 @@ float m_grav_wave_delay[GRAV_WAVE_DELAYS];
 float m_black_hole_spins[16];
 // If the camera is in a black hole, see SP::getBlackHoleFall
 float m_fall[8];
+// Mouths of the wormholes of the track: 2 times [wx, wy, wz, radius] (radius=0 =
+// inactive), [strength of both, strength of the fringes, 0]
+float m_mouths[12];
 
 GEVulkanCameraUBO()
 {
@@ -91,6 +94,7 @@ GEVulkanCameraUBO()
     memset(m_grav_wave_delay, 0, sizeof(m_grav_wave_delay));
     memset(m_black_hole_spins, 0, sizeof(m_black_hole_spins));
     memset(m_fall, 0, sizeof(m_fall));
+    memset(m_mouths, 0, sizeof(m_mouths));
     // Sane style defaults for cameras that are never fed per frame
     // (RTT previews, menus)
     m_beauty_params[0] = 2.2f;
@@ -169,6 +173,9 @@ public:
     void setBlackHoleFall(const float* data)
                                   { memcpy(m_ubo_data.m_fall, data, 32); }
     // ------------------------------------------------------------------------
+    void setTrackMouths(const float* data)
+                                { memcpy(m_ubo_data.m_mouths, data, 48); }
+    // ------------------------------------------------------------------------
     void setGravWaveDelay(const float* data)
     {
         memcpy(m_ubo_data.m_grav_wave_delay, data,
@@ -221,9 +228,14 @@ public:
                                    const irr::core::rectf& vp,
                                    const float* bubbles, float* out);
     // ------------------------------------------------------------------------
-    void updatePreviousPVMatrix()
+    /** \param moved How far the camera was moved to a place that looks the same. */
+    void updatePreviousPVMatrix(const irr::core::vector3df& moved =
+                                irr::core::vector3df(0.0f, 0.0f, 0.0f))
     {
-        m_ubo_data.m_previous_pv_matrix = m_ubo_data.m_projection_view_matrix;
+        irr::core::matrix4 back;
+        back.setTranslation(moved * -1.0f);
+        m_ubo_data.m_previous_pv_matrix =
+            m_ubo_data.m_projection_view_matrix * back;
     }
 };   // GEVulkanCameraSceneNode
 

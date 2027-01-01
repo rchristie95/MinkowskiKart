@@ -28,7 +28,7 @@ echo "================================================"
 # Use flags to skip intro and start a race immediately
 LOG_FILE="smoke_test.log"
 echo "Launching game for initialization check..."
-"${EXECUTABLE}" --no-start-screen --track=sandtrack --kart=minkowski --laps=1 --numkarts=2 > "${LOG_FILE}" 2>&1 &
+"${EXECUTABLE}" --no-start-screen --track=mobius_track --kart=minkowski --laps=1 --numkarts=2 > "${LOG_FILE}" 2>&1 &
 GAME_PID=$!
 
 sleep 10

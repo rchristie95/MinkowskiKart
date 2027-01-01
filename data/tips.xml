@@ -13,7 +13,7 @@
         <tip text="You can see which powerups the other karts have, if you switch it on in Options > Interface."/>
         <tip text="The font size and the look of the menus can be changed in Options > Interface."/>
         <tip text="After a race you can see your finish again in slow motion. Any key skips it."/>
-        <tip text="Record a ghost in a time trial or an egg hunt, and then race against yourself."/>
+        <tip text="Record a ghost in a time trial, and then race against yourself."/>
         <tip type="website_info"/> <!-- This is-managed in-code to avoid embedding an URL in the translatable string -->
     </tipset>
     <tipset id="race-powerup">

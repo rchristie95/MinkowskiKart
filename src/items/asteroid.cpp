@@ -77,18 +77,19 @@ static const float WAIT_TIME = 0.4f;
 /** How long the wormhole stays open after that. */
 static const float CLOSE_TIME = 0.8f;
 /** The exit is this far above the road. */
-static const float EXIT_HEIGHT = 12.0f;
+static const float EXIT_HEIGHT = 22.0f;
 /** Its highest speed at the exit compared to the speed of light, and the speed
  *  if there are no relativistic effects. */
 static const float EXIT_BETA = 0.95f;
-static const float MAX_EXIT_SPEED = 25.0f;
+static const float MAX_EXIT_SPEED = 14.0f;
 /** The speed downwards compared to the speed of light, at the exit and if it needs
  *  its speed to keep up with the target. */
-static const float FALL_BETA = 0.65f;
-static const float MIN_FALL_BETA = 0.4f;
+static const float FALL_BETA = 0.5f;
+static const float MIN_FALL_BETA = 0.35f;
 /** The speed along the road compared to the speed of light, towards the target. So
  *  the exit is well ahead of the target, and they meet head-on. Like this it can
- *  hit a kart near the speed of light and is still slower than light. */
+ *  hit a kart near the speed of light and is still slower than light. The exit is
+ *  high, so it also has to be far enough away for the driver behind to see it. */
 static const float MEET_BETA = 0.45f;
 /** Without a target it lands at a random place on the road, where the owner sees
  *  the whole fall. This is how far away from the owner that is, at least and at
@@ -138,7 +139,13 @@ static bool findTrack(const btVector3& from, const btVector3& to, Vec3* point)
 
 #ifndef SERVER_ONLY
 static const char* ROCK_MODEL = "asteroid-meshy.spm";
-static const int   ROCK_COUNT = 9;
+static const int   ROCK_COUNT = 12;
+/** The last dinosaurs, which the impact throws into the air. */
+static const char* DINOSAUR_MODELS[] = { "dinosaur-tyrannosaurus.spm",
+    "dinosaur-triceratops.spm", "dinosaur-sauropod.spm" };
+static const int   DINOSAUR_COUNT = 6;
+/** What was thrown up shrinks in this time after it has landed. */
+static const float LANDED_TIME = 0.25f;
 /** A ring of light runs along the road, this far and in this time. */
 static const float SHOCK_RADIUS = 24.0f;
 static const float SHOCK_TIME   = 0.8f;
@@ -153,8 +160,8 @@ inline float frand() { return (float)rand() / (float)RAND_MAX; }   // 0..1
 
 /** Layered impact effect for the asteroid landing: a brief white-hot
  *  procedural flash, the warm fireball, a rising mushroom cloud (a narrow stem
- *  plus a billowing cap spawned above it), and pieces of rock flung from the
- *  blast that tumble through the air and vanish on ground contact. Owns its
+ *  plus a billowing cap spawned above it), and pieces of rock and dinosaurs flung
+ *  from the blast that tumble through the air and vanish when they have landed. Owns its
  *  particle emitters and mesh nodes and tears them all down once everything has
  *  faded.
  *  Lifecycle modeled on graphics/explosion.cpp. Purely visual (client-side):
@@ -172,6 +179,8 @@ private:
         core::vector3df    rot;        // current euler rotation (deg)
         core::vector3df    ang_vel;    // tumble rate (deg/s)
         float              age;        // safety cap if it never lands
+        float              scale;
+        float              landed;     // time since it landed, or -1
     };
 
     /** The ring and the flash. */
@@ -227,38 +236,54 @@ private:
         m_emitters.push_back(e);
     }
 
-    /** Pieces of the asteroid. */
-    void spawnRocks(const Vec3& coord)
+    /** Throws something up and outwards.
+     *  \param yaw Direction along the road.
+     *  \param along Speed along the road.
+     *  \param upwards Speed away from the road.
+     *  \param spin The highest rate at which it tumbles (degrees/s). */
+    void throwUp(const char* model, const char* name, float scale, float yaw,
+                 float along, float upwards, float spin)
     {
         scene::IMesh* mesh = irr_driver->getMesh(
-            file_manager->getAsset(FileManager::MODEL, ROCK_MODEL));
-        if (!mesh)
+            file_manager->getAsset(FileManager::MODEL, model));
+        scene::ISceneNode* node = mesh ? irr_driver->addMesh(mesh, name) : NULL;
+        if (!node)
             return;
+        FlyingProp p;
+        p.node    = node;
+        p.pos     = m_coord.toIrrVector() + toWorld(0.0f, 0.8f, 0.0f);
+        p.vel     = toWorld(sinf(yaw) * along, upwards, cosf(yaw) * along);
+        p.rot     = core::vector3df(frand() * 360.0f, frand() * 360.0f, 0.0f);
+        p.ang_vel = core::vector3df((frand() - 0.5f) * 2.0f * spin,
+                                    (frand() - 0.5f) * 2.0f * spin, 0.0f);
+        p.age     = 0.0f;
+        p.scale   = scale;
+        p.landed  = -1.0f;
+        node->setScale(core::vector3df(scale, scale, scale));
+        node->setPosition(p.pos);
+        node->setRotation(p.rot);
+        // At rest for the relativistic effects, like the rest of the
+        // explosion. Their velocity isn't estimated then, which is noisy.
+        SP::setNodeRelativityVelocity(node, core::vector3df(0.0f, 0.0f, 0.0f));
+        m_props.push_back(p);
+    }
+
+    /** Pieces of the asteroid, and dinosaurs. */
+    void spawnProps()
+    {
         for (int i = 0; i < ROCK_COUNT; i++)
         {
-            scene::ISceneNode* node = irr_driver->addMesh(mesh, "asteroid_rock");
-            if (!node)
-                continue;
-            const float scale = 0.15f + 0.3f * frand();
-            node->setScale(core::vector3df(scale, scale, scale));
-            FlyingProp p;
-            p.node     = node;
-            p.pos      = coord.toIrrVector() + toWorld(0.0f, 0.8f, 0.0f);
-            const float yaw   = 2.0f * core::PI * (i + frand()) / ROCK_COUNT;
-            const float horiz = 6.0f + 9.0f * frand();
-            p.vel = toWorld(sinf(yaw) * horiz, 7.0f + 8.0f * frand(),
-                            cosf(yaw) * horiz);
-            p.rot = core::vector3df(frand() * 360.0f, frand() * 360.0f, 0.0f);
-            p.ang_vel = core::vector3df((frand() - 0.5f) * 1200.0f,
-                                        (frand() - 0.5f) * 1200.0f, 0.0f);
-            p.age = 0.0f;
-            node->setPosition(p.pos);
-            node->setRotation(p.rot);
-            // At rest for the relativistic effects, like the rest of the
-            // explosion. Their velocity isn't estimated then, which is noisy.
-            SP::setNodeRelativityVelocity(node,
-                                          core::vector3df(0.0f, 0.0f, 0.0f));
-            m_props.push_back(p);
+            throwUp(ROCK_MODEL, "asteroid_rock", 0.15f + 0.3f * frand(),
+                    2.0f * core::PI * (i + frand()) / ROCK_COUNT,
+                    4.0f + 7.0f * frand(), 8.0f + 7.0f * frand(), 400.0f);
+        }
+        const int count = sizeof(DINOSAUR_MODELS) / sizeof(DINOSAUR_MODELS[0]);
+        for (int i = 0; i < DINOSAUR_COUNT; i++)
+        {
+            throwUp(DINOSAUR_MODELS[i % count], "asteroid_dinosaur",
+                    0.9f + 0.5f * frand(),
+                    2.0f * core::PI * (i + 0.6f * frand()) / DINOSAUR_COUNT,
+                    3.5f + 3.5f * frand(), 9.0f + 5.0f * frand(), 150.0f);
         }
     }
 
@@ -299,29 +324,39 @@ private:
         m_glow.end();
     }
 
-    /** Ballistic + tumble integration; removes each prop on ground contact
+    /** Ballistic + tumble integration; each prop shrinks away on ground contact
      *  (or after a safety timeout if it somehow never returns to ground). */
     void updateProps(float dt)
     {
-        const float GRAVITY = 12.0f;   // m/s^2 (visible, ~2 s hang time)
+        const float GRAVITY = 9.8f;    // m/s^2 (visible, ~2.5 s hang time)
         const core::vector3df up = m_up.toIrrVector();
         for (size_t i = 0; i < m_props.size(); )
         {
             FlyingProp& p = m_props[i];
             p.age += dt;
-            p.vel   -= up * (GRAVITY * dt);
-            p.pos   += p.vel * dt;
-            p.rot   += p.ang_vel * dt;
-            if ((p.pos - m_coord.toIrrVector()).dotProduct(up) <= 0.0f ||
-                p.age > 4.0f)
+            if (p.landed >= 0.0f)
+                p.landed += dt;
+            else
+            {
+                p.vel   -= up * (GRAVITY * dt);
+                p.pos   += p.vel * dt;
+                p.rot   += p.ang_vel * dt;
+                if ((p.pos - m_coord.toIrrVector()).dotProduct(up) <= 0.0f ||
+                    p.age > 4.0f)
+                    p.landed = 0.0f;
+            }
+            if (p.landed >= LANDED_TIME)
             {
                 SP::clearNodeRelativityVelocity(p.node);
                 irr_driver->removeNode(p.node);
                 m_props[i] = m_props.back();
-                m_props.pop_back();   // disappear on ground contact
+                m_props.pop_back();
             }
             else
             {
+                const float scale = p.scale *
+                    (1.0f - std::max(0.0f, p.landed) / LANDED_TIME);
+                p.node->setScale(core::vector3df(scale, scale, scale));
                 p.node->setPosition(p.pos);
                 p.node->setRotation(p.rot);
                 SP::setNodeRelativityVelocity(p.node,
@@ -373,7 +408,7 @@ public:
             add("asteroid_mushroom_cap.xml",  coord + up * 3.2f);
         }
 
-        spawnRocks(coord);
+        spawnProps();
     }
 
     ~AsteroidImpact()
@@ -409,7 +444,7 @@ public:
                 e->getNode()->getEmitter()->setMaxParticlesPerSecond(0);
             }
         }
-        // Stay alive until the cloud has faded AND every rock has landed, so
+        // Stay alive until the cloud has faded AND everything has landed, so
         // none get popped out of the air on teardown.
         return m_total_ticks <= 0 && m_props.empty();
     }
@@ -469,7 +504,7 @@ void Asteroid::updateGraphics(float dt)
             opened, opened + WAIT_TIME + CLOSE_TIME,
             // Without a target it is there to be seen from far away
             (m_target ? 1.0f : 1.4f) *
-            std::max(1.0f, std::min(4.0f, 0.45f * height)), landing, up,
+            std::max(1.0f, std::min(5.5f, 0.45f * height)), landing, up,
             opened + WAIT_TIME + time));
         m_has_wormhole_effect = true;
         playDelayedSound("asteroid_portal", m_mouth, m_owner);
@@ -496,7 +531,8 @@ void Asteroid::init(const XMLNode &node, scene::IMesh *asteroid_model)
 {
     Flyable::init(node, asteroid_model, PowerupManager::POWERUP_ASTEROID);
     float max_distance        = 80.0f;
-    m_gravity                 = 9.8f;
+    // It hardly gets faster, so that everybody sees it come down
+    m_gravity                 = 2.0f;
 
     // Keep the original collision envelope for launch offset and collision
     // shape so asteroid visuals don't change the classic arc/seek behaviour.

@@ -1,7 +1,7 @@
 """Measures where the computer drivers get stuck: how often they are rescued on each track.
 
   python tools/measure-tracks.py --exe build/bin/MinkowskiKart.exe
-  python tools/parallel-test.py exec NAME -- python tools/measure-tracks.py --tracks mines,minigolf
+  python tools/parallel-test.py exec NAME -- python tools/measure-tracks.py --tracks mobius_track,double_slit
   python tools/measure-tracks.py --parse OUT       only reads the logs of an earlier measurement
 
 By default all race tracks, forwards and, where that is allowed, backwards, with 8 karts, 2 laps and

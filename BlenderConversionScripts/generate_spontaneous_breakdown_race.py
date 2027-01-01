@@ -364,7 +364,7 @@ def write_track_xml():
         '<?xml version="1.0"?>\n'
         '<track  name           = "Spontaneous Breakdown Sprint|02 spontaneous breakdown sprint"\n'
         '        version        = "7"\n'
-        '        groups         = "standard minkowski"\n'
+        '        groups         = "minkowski"\n'
         '        designer       = "Robson Christie"\n'
         '        music          = "grid_burn.music"\n'
         '        screenshot     = "spontaneous_breakdown_screenshot.png"\n'

@@ -63,9 +63,17 @@ vec3 relativisticSunWorldPos()
 // - compactification screen warp      (compactification.frag)
 // - motion blur                       (motion_blur.frag)
 
+// Blurs reach over the edge of the picture. Without this they would get the colours of
+// the opposite edge, or of the other player in split screen.
+vec2 keepInView(vec2 px)
+{
+    return clamp(px, u_camera.m_viewport.xy + 0.5,
+        u_camera.m_viewport.xy + u_camera.m_viewport.zw - 0.5);
+}
+
 vec3 sampleScene(vec2 px)
 {
-    return texture(u_displace_color, px / u_camera.m_screensize).rgb;
+    return texture(u_displace_color, keepInView(px) / u_camera.m_screensize).rgb;
 }
 
 float sceneLuma(vec3 c)
@@ -307,8 +315,8 @@ vec3 godRays(vec2 px)
                           u_camera.m_view_matrix[1][0],
                           u_camera.m_view_matrix[2][0]);
     vec4 rim_clip = u_camera.m_projection_view_matrix *
-        vec4(sun_world +
-             cam_right * u_camera.m_godrays_color.w, 1.0);
+        applyRelativisticVisualPosition(vec4(u_camera.m_godrays_pos.xyz +
+             cam_right * u_camera.m_godrays_color.w, 1.0));
     vec2 rim_ndc = rim_clip.xy / max(rim_clip.w, 0.001);
     vec2 rim_screen = vp_xy + (rim_ndc * 0.5 + 0.5) * vp_wh;
     float R_px = max(length(rim_screen - sun_screen), 4.0);
@@ -493,9 +501,9 @@ vec3 glowOutline(vec3 col_in, vec2 px)
 #endif
     {
         blur += texture(u_glow,
-            (px + DIRS[i] * (4.0 * s)) / u_camera.m_screensize) * 0.125;
+            keepInView(px + DIRS[i] * (4.0 * s)) / u_camera.m_screensize) * 0.125;
         blur += texture(u_glow,
-            (px + DIRS[i] * (9.0 * s)) / u_camera.m_screensize) * 0.0625;
+            keepInView(px + DIRS[i] * (9.0 * s)) / u_camera.m_screensize) * 0.0625;
         weight += 0.1875;
     }
     blur /= weight;
@@ -624,6 +632,10 @@ void main()
 
     // Source pixel in the scene colour texture for this output pixel.
     vec2 src_px = frag_px;
+    // The blur in the distance is taken from there. Differs for what is seen through a
+    // mouth of a wormhole of the track, which also changes the brightness.
+    vec2 focus_px = frag_px;
+    float mouth_shade = 1.0;
     vec3 fall_tint = vec3(1.0);
     float distortion_strength = 0.0;
     // Chromatic aberration of the lensed background (wormhole-style): radial
@@ -662,6 +674,13 @@ void main()
             bh_chroma_amt = bubble_fringe;
             bh_chroma_dir = bubble_direction;
         }
+
+        // ---- Wormholes of the track ----
+        vec2 unbent_px = src_px;
+        src_px = lensTrackMouths(src_px, bh_chroma_amt, bh_chroma_dir,
+            mouth_shade);
+        if (src_px != unbent_px)
+            focus_px = src_px;
     }
 
     // ---- Compactification: Calabi-Yau screen warp (banana debuff) ----
@@ -754,6 +773,7 @@ void main()
 
     if (u_spacetime_effects)
     {
+        col *= mouth_shade;
         // Darken the distorted region near the black hole.
         if (distortion_strength > 0.01)
             col *= (1.0 - distortion_strength * 0.4);
@@ -880,7 +900,7 @@ void main()
     // ---- Depth of field (dof.frag port) ----
     // It would show the scene without the changes inside of a black hole
     if (u_camera.m_postfx_flags.z > 0.5 && u_camera.m_fall[0].w <= 0.0)
-        col = applyDOF(col, frag_px);
+        col = applyDOF(col, focus_px);
 
     // ---- Motion blur (reprojection-based, motion_blur.frag) ----
     float boost_amount = u_camera.m_motion_blur.x;

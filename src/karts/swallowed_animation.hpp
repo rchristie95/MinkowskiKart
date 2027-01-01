@@ -118,6 +118,13 @@ private:
     btVector3   m_last_eye;
     btVector3   m_forward;
 
+    /** Only for graphics: another kart makes the fall longer. By how much its
+     *  progress jumped back then, and when, see getProgress. */
+    float       m_progress_jump;
+    float       m_jump_time;
+
+    void  setEndTicks(int end_ticks);
+    float getProgress(float time, float left) const;
     void  restoreData(BareNetworkString* b);
     void  findRelease(const btVector3& up, const btVector3& forward);
     bool  findRoad(const btVector3& place, const btVector3& middle,
@@ -139,6 +146,7 @@ public:
     static btVector3 findReleaseDirection(const AbstractKart* first,
                                           const btVector3& up);
     static float  getTimeScale();
+    void extend(int end_ticks);
     static double getOutsideTime(const AbstractKart* kart, double time);
     // ------------------------------------------------------------------------
     virtual void update(int ticks) OVERRIDE;

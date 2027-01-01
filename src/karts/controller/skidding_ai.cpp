@@ -2903,6 +2903,10 @@ void SkiddingAI::determineTrackDirection()
     {
         Vec3 track_direction = -dg->getNode(m_track_node)->getCenter()
             + dg->getNode(next)->getCenter();
+        // The road goes on straight through a wormhole of the track, but the next
+        // node is far above or below
+        if (fabsf(track_direction.getY()) > 200.0f)
+            track_direction.setY(0.0f);
         angle_to_track =
             track_direction.angle(m_kart->getVelocity().normalized());
     }

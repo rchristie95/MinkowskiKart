@@ -21,7 +21,7 @@ A PC or virtual machine with Windows 10 or 11, 64-bit, that never had developer 
 - [ ] First start: window or full screen has the right size, the questions make sense, the name of the player is not the name of the Windows account.
 - [ ] The tutorial, then one race on each of the tracks. Look into `stdout.log` for `[error` and missing files.
 - [ ] Each item once: warp bubble, asteroid, black hole, rocket boost, photon, superposition, anti-karticle, wormhole, time dilation, Maxwell-Boltzmann.
-- [ ] A cup from start to end, time trial, follow the leader, battle, soccer, lap trial, ghost race.
+- [ ] A cup from start to end, time trial, follow the leader, battle, lap trial, ghost race.
 - [ ] Split screen with 2, 3 and 4 players.
 - [ ] Two PCs in the local network: create, join, race to the end, one leaves in between.
 - [ ] Vulkan and OpenGL. A computer without Vulkan switches to OpenGL by itself.

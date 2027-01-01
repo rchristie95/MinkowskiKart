@@ -74,6 +74,8 @@ ObserverVisualState buildObserverVisualState(
 // Prune per-kart visual-motion filter state. Call when a kart is destroyed
 // (pass its world kart ID), and clearAllVisualMotionFilters() on race teardown.
 void clearVisualMotionFilterForKart(unsigned int kart_id);
+void shiftVisualMotionFilterForKart(unsigned int kart_id, const btVector3& before,
+                                    const btVector3& shift);
 void clearAllVisualMotionFilters();
 
 void observerSnapshotUnitTesting();

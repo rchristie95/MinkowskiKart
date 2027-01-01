@@ -1,11 +1,12 @@
 uniform sampler2D tex;
-uniform int width;
-uniform int height;
+
+// Not computed with gl_FragCoord: that is wrong by one row in split screen if the height
+// of the window is odd
+in vec2 view_uv;
 
 out vec4 FragColor;
 
 void main()
 {
-    vec2 uv = gl_FragCoord.xy / vec2(width, height);
-    FragColor = texture(tex, uv);
+    FragColor = texture(tex, view_uv);
 }

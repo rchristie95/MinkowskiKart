@@ -53,6 +53,16 @@ public:
         float position[3] = { model_mat[12], model_mat[13], model_mat[14] };
         core::quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
         core::vector3df scale = model_mat.getScale();
+        // A mirrored node (negative scale) has no rotation without this, and its
+        // direction would be random
+        if (scale.X > 0.0f && scale.Y > 0.0f && scale.Z > 0.0f)
+        {
+            const irr::core::vector3df x(model_mat[0], model_mat[1], model_mat[2]);
+            const irr::core::vector3df y(model_mat[4], model_mat[5], model_mat[6]);
+            const irr::core::vector3df z(model_mat[8], model_mat[9], model_mat[10]);
+            if (x.crossProduct(y).dotProduct(z) < 0.0f)
+                scale.Y = -scale.Y;
+        }
         if (scale.X != 0.0f && scale.Y != 0.0f && scale.Z != 0.0f)
         {
             core::matrix4 local_mat = model_mat;

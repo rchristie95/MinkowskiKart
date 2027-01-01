@@ -148,6 +148,10 @@ void getBlackHoleSpins(float* out);
 bool hasBlackHoleInside();
 // ----------------------------------------------------------------------------
 void getBlackHoleFall(float* out);
+void getTrackMouths(float* out);
+void setTrackMouths(const float* mouths);
+void shiftKartHistory(const irr::scene::ISceneNode* root, const btVector3& before,
+                      const btVector3& shift);
 // ----------------------------------------------------------------------------
 void addGravWave(const AbstractKart* owner, const btVector3& origin,
                  const std::array<float, 12>& calm_zone);
@@ -185,6 +189,9 @@ bool getOwnKartSeenFrom(const AbstractKart* kart, const btVector3& eye,
                         const btVector3& offset, btVector3* position);
 // ----------------------------------------------------------------------------
 irr::core::vector3df getApparentKartPosition(const Camera* camera);
+// ----------------------------------------------------------------------------
+irr::core::vector3df getApparentPosition(Camera* camera,
+                                         const irr::core::vector3df& position);
 // ----------------------------------------------------------------------------
 bool getOwnView(const AbstractKart* kart,
                 Relativity::ObserverVisualState* state);

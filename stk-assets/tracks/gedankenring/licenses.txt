@@ -1,0 +1,17 @@
+Format: https://debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Gedankenring track for Minkowski Kart
+
+Files: *
+Copyright: 2026 Robson Christie; shape of the road (c) OpenStreetMap contributors
+License: data of the road: ODbL 1.0; own work: to be stated by the owner
+Comment: Made with BlenderConversionScripts/generate_gedankenring.py. Map data: https://www.openstreetmap.org/copyright . Heights: SRTM (NASA/USGS, public domain) through https://www.opentopodata.org/
+
+Files: wormhole_worlds_m_* gedankenring_crowd.png
+Copyright: Robson Christie; created with Meshy (https://www.meshy.ai)
+License: CC-BY 4.0, unless the Meshy plan of the owner includes the rights (plan to be stated by the owner)
+Comment: The same models as on the track Wormhole
+
+Files: screenshot.jpg
+Copyright: 2026 Robson Christie
+License: to be stated by the owner
+Comment: Picture taken in the game

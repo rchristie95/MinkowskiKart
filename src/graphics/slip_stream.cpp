@@ -36,6 +36,7 @@
 #include "modes/world.hpp"
 #include "network/rewind_info.hpp"
 #include "network/rewind_manager.hpp"
+#include "relativity/relativity_math.hpp"
 #include "tracks/quad.hpp"
 #include "utils/constants.hpp"
 #include "mini_glm.hpp"
@@ -1187,8 +1188,20 @@ void SlipStream::updateSpeedIncrease()
         float speed_increase = kp->getSlipstreamMaxSpeedIncrease();
         float add_power = kp->getSlipstreamAddPower();
         int fade_out = stk_config->time2Ticks(kp->getSlipstreamFadeOutTime());
+        float speed_boost = speed_increase;
+        if (Relativity::isEnabled())
+        {
+            // Speeds are not simply added: the closer the kart is to the speed of
+            // light, the less it gets. The same for the force of the slipstream.
+            const float c_light = Relativity::getPhysicsCLightForKart(m_kart);
+            const float speed = m_kart->getSpeed();
+            speed_boost =
+                Relativity::getSpeedGain(speed, speed_increase, c_light);
+            add_power = Relativity::scaleLongitudinalForce(add_power,
+                std::max(speed, 0.01f), c_light);
+        }
         m_kart->instantSpeedIncrease(
             MaxSpeed::MS_INCREASE_SLIPSTREAM, speed_increase,
-            speed_increase, add_power, m_speed_increase_duration, fade_out);
+            speed_boost, add_power, m_speed_increase_duration, fade_out);
     }
 }   // updateSpeedIncrease

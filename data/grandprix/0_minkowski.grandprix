@@ -3,7 +3,7 @@
 
     <track id="mobius_track"                laps="2" reverse="false" />
     <track id="spontaneous_breakdown_race"  laps="7" reverse="false" />
-    <track id="nurburgring_gp"              laps="1" reverse="false" />
+    <track id="gedankenring"                laps="1" reverse="false" />
     <track id="karticle_kollider"           laps="1" reverse="false" />
     <track id="double_slit"                 laps="2" reverse="false" />
     <track id="wormhole_worlds"             laps="1" reverse="false" />

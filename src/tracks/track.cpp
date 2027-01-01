@@ -47,6 +47,8 @@
 #include "graphics/shader_based_renderer.hpp"
 #include "graphics/shader_files_manager.hpp"
 #include "graphics/stk_tex_manager.hpp"
+#include "graphics/thought_experiments.hpp"
+#include "graphics/track_wormhole.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "graphics/sp/sp_mesh.hpp"
 #include "graphics/sp/sp_mesh_buffer.hpp"
@@ -421,6 +423,9 @@ void Track::cleanup()
     }
     m_animated_textures.clear();
 
+    m_passages.clear();
+    m_wormholes.clear();
+    m_thought_experiments.reset();
     if (m_zipper_belts)
         m_zipper_belts->removeGraphics();
     m_zipper_belts.reset();
@@ -1535,9 +1540,10 @@ bool Track::loadMainTrack(const XMLNode &root)
         scene::ISceneNode* scene_node;
         model_name="";
         n->get("model", &model_name);
-        // The photon has to be the only reason why the player can overtake
-        if (TutorialWorld::isRelativityLesson() && TutorialWorld::getDemo() ==
-            PowerupManager::POWERUP_PHOTON &&
+        // The power-up has to be the only reason why one kart gets away or passes
+        if (TutorialWorld::isRelativityLesson() && (TutorialWorld::getDemo() ==
+            PowerupManager::POWERUP_PHOTON || TutorialWorld::getDemo() ==
+            PowerupManager::POWERUP_TIME_DILATION) &&
             model_name.find("zippers") != std::string::npos)
             continue;
         full_path = m_root+model_name;
@@ -1856,6 +1862,16 @@ void Track::updateGraphics(float dt)
     }
     if (m_zipper_belts)
         m_zipper_belts->updateGraphics();
+#ifndef SERVER_ONLY
+    if (!GUIEngine::isNoGraphics())
+    {
+        TrackWormhole::updateTestCamera();
+        for (auto& wormhole : m_wormholes)
+            wormhole->updateGraphics(m_wormholes);
+        if (m_thought_experiments)
+            m_thought_experiments->updateGraphics();
+    }
+#endif
     m_item_manager->updateGraphics(dt);
 
 }   // updateGraphics
@@ -1878,6 +1894,14 @@ void Track::update(int ticks)
             Track* child_track = clone();
             m_current_track[PT_CHILD] = child_track;
         }
+    }
+    for (unsigned int i = 0; hasPassages() && i < World::getWorld()->getNumKarts(); i++)
+    {
+        AbstractKart* kart = World::getWorld()->getKart(i);
+        Vec3 shift;
+        if (!kart->isGhostKart() && !kart->isEliminated() &&
+            !kart->getKartAnimation() && getPassageShift(kart->getXYZ(), &shift))
+            kart->moveThroughPassage(shift);
     }
     float dt = stk_config->ticks2Time(ticks);
     m_check_manager->update(dt);
@@ -2230,6 +2254,30 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
     root->getNodes("light-region", light_regions);
     for (const XMLNode* node : light_regions)
         m_light_regions.emplace_back(*node);
+    std::vector<XMLNode*> wormholes;
+    root->getNodes("wormhole", wormholes);
+    for (const XMLNode* node : wormholes)
+        m_passages.emplace_back(*node);
+#ifndef SERVER_ONLY
+    for (const XMLNode* node : wormholes)
+    {
+        if (!GUIEngine::isNoGraphics())
+            m_wormholes.push_back(std::make_shared<TrackWormhole>(*node));
+    }
+    std::vector<XMLNode*> experiments;
+    root->getNodes("thought-experiment", experiments);
+    if (!experiments.empty() && !GUIEngine::isNoGraphics())
+    {
+        m_thought_experiments =
+            std::make_shared<ThoughtExperiments>(experiments, m_root);
+        for (scene::IMesh* mesh : m_thought_experiments->getMeshes())
+        {
+            mesh->grab();
+            irr_driver->grabAllTextures(mesh);
+            m_all_cached_meshes.push_back(mesh);
+        }
+    }
+#endif
     main_loop->renderGUI(3500);
 
 #ifndef SERVER_ONLY
@@ -2671,7 +2719,8 @@ void Track::loadObjects(const XMLNode* root, const std::string& path,
                     ParticleKindManager::get()->getParticles(weather_particles);
             }
         }
-        else if (name == "sun" || name == "light-region")
+        else if (name == "sun" || name == "light-region" ||
+                 name == "wormhole" || name == "thought-experiment")
         {
             // handled above
         }
@@ -3082,6 +3131,40 @@ bool Track::isRaining(const Vec3& position) const
     return m_rain && (m_light_regions.empty() ||
         getLight(position.toIrrVector()).m_rain > 0.02f);
 }   // isRaining
+
+// ----------------------------------------------------------------------------
+/** If something at this position has to be moved by a wormhole of the track, see
+ *  WormholePassage. */
+bool Track::getPassageShift(const Vec3& position, Vec3* shift) const
+{
+    for (const WormholePassage& passage : m_passages)
+    {
+        if (passage.getShift(position, shift))
+            return true;
+    }
+    return false;
+}   // getPassageShift
+
+// ----------------------------------------------------------------------------
+/** Wormholes and thought experiments look different for each camera. Called before each one is drawn. */
+void Track::selectSceneryCamera(unsigned int camera_id)
+{
+#ifndef SERVER_ONLY
+    for (auto& wormhole : m_wormholes)
+        wormhole->selectCamera(camera_id);
+    if (camera_id < Camera::getNumCameras())
+    {
+        std::vector<TrackWormhole::Mouth> mouths;
+        const Vec3 eye(Camera::getCamera(camera_id)->getCameraSceneNode()
+            ->getPosition());
+        for (auto& wormhole : m_wormholes)
+            wormhole->addMouths(eye, &mouths);
+        TrackWormhole::showMouths(mouths);
+    }
+    if (m_thought_experiments)
+        m_thought_experiments->selectCamera(camera_id);
+#endif
+}   // selectSceneryCamera
 
 // ----------------------------------------------------------------------------
 /** Sets the light for the next picture. Called before each camera is drawn, and

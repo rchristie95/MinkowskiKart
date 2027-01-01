@@ -44,16 +44,22 @@
 static const int   MAX_LANDING_STEPS = 4;
 static const float LANDING_STEP      = 2.0f;
 
+/** A kart that was hit by another kart recovers faster than from an explosion: this
+ *  is the part of its explosion duration for each ExplosionAnimation::Impact. */
+static const float IMPACT_DURATION[] = { 1.0f, 0.5f, 0.8f };
+
 /** A static create function that does only create an explosion if
  *  the explosion happens to be close enough to affect the kart.
  *  Otherwise, NULL is returned.
  *  \param kart The kart that is exploded.
  *  \param pos The position where the explosion happened.
  *  \param direct_hit If the kart was hit directly.
+ *  \param impact If it was hit by another kart, how heavy that is.
  */
 ExplosionAnimation *ExplosionAnimation::create(AbstractKart *kart,
                                                const Vec3 &pos,
-                                               bool direct_hit)
+                                               bool direct_hit,
+                                               Impact impact)
 {
     // When goal phase is happening karts is made stationary, so no animation
     // will be created
@@ -80,7 +86,7 @@ ExplosionAnimation *ExplosionAnimation::create(AbstractKart *kart,
             ftl_world->leaderHit();
     }
 
-    return new ExplosionAnimation(kart, direct_hit);
+    return new ExplosionAnimation(kart, direct_hit, impact);
 }   // create
 
 // ----------------------------------------------------------------------------
@@ -100,9 +106,11 @@ ExplosionAnimation *ExplosionAnimation::create(AbstractKart *kart)
 }   // create
 
 // ----------------------------------------------------------------------------
-ExplosionAnimation::ExplosionAnimation(AbstractKart* kart, bool direct_hit)
+ExplosionAnimation::ExplosionAnimation(AbstractKart* kart, bool direct_hit,
+                                       Impact impact)
                   : AbstractKartAnimation(kart, "ExplosionAnimation")
 {
+    m_impact = impact;
     memset(m_reset_trans_compressed, 0, 16);
     Vec3 normal = m_created_transform.getBasis().getColumn(1).normalized();
     // Put the kart back to its own flag base like rescue if direct hit in CTF
@@ -147,6 +155,7 @@ void ExplosionAnimation::restoreData(BareNetworkString* b)
 {
     const uint8_t flags = b->getUInt8();
     const bool direct_hit = (flags & 1) != 0;
+    m_impact = (Impact)std::min((flags >> 5) & 3, (int)IMPACT_HEAVY);
     Vec3 normal = m_created_transform.getBasis().getColumn(1).normalized();
     btTransform reset_transform =
         btTransform(btQuaternion(0.0f, 0.0f, 0.0f, 1.0f));
@@ -299,7 +308,11 @@ void ExplosionAnimation::init(bool direct_hit, const Vec3& normal,
     m_normal = normal;
 
     // Non-direct hits will be only affected half as much.
-    if (!direct_hit)
+    if (m_impact != IMPACT_NONE)
+    {
+        timer *= IMPACT_DURATION[m_impact];
+    }
+    else if (!direct_hit)
     {
         timer *= 0.5f;
     }
@@ -338,7 +351,7 @@ void ExplosionAnimation::init(bool direct_hit, const Vec3& normal,
     m_curr_rotation.setPitch(pitch);
     m_curr_rotation.setRoll(roll);
 
-    const int max_rotation = direct_hit ? 2 : 1;
+    const int max_rotation = direct_hit && m_impact != IMPACT_LIGHT ? 2 : 1;
     // To get rotations in both directions for each axis we determine a
     // number calculated by world created ticks between
     // -(max_rotation-1) and +(max_rotation-1)
@@ -433,7 +446,7 @@ void ExplosionAnimation::saveState(BareNetworkString* buffer)
 {
     AbstractKartAnimation::saveState(buffer);
     buffer->addUInt8((m_direct_hit ? 1 : 0) | (m_thrown_back ? 2 : 0) |
-        (m_landing_steps << 2));
+        (m_landing_steps << 2) | ((int)m_impact << 5));
     if (RaceManager::get()->getMinorMode() ==
         RaceManager::MINOR_MODE_CAPTURE_THE_FLAG && m_direct_hit)
     {

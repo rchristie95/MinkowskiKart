@@ -293,7 +293,15 @@ float Ipo::IpoData::adjustTime(float time)
         switch(m_extend)
         {
         case IpoData::ET_CYCLIC:
-            time = m_start_time + fmodf(time, m_end_time-m_start_time); break;
+        {
+            // Before the start of a race the time is negative
+            const float period = m_end_time - m_start_time;
+            if (period <= 0.0f)
+                return m_start_time;
+            time = fmodf(time - m_start_time, period);
+            time = m_start_time + (time < 0.0f ? time + period : time);
+            break;
+        }
         case ET_CONST:
             time = m_start_time; break;
         default:
@@ -307,7 +315,11 @@ float Ipo::IpoData::adjustTime(float time)
         switch(m_extend)
         {
         case ET_CYCLIC:
-            time = m_start_time + fmodf(time, m_end_time-m_start_time); break;
+            if (m_end_time <= m_start_time)
+                return m_start_time;
+            time = m_start_time +
+                fmodf(time - m_start_time, m_end_time - m_start_time);
+            break;
         case ET_CONST:
             time = m_end_time; break;
         default:

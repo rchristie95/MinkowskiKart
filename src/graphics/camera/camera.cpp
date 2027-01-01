@@ -404,6 +404,24 @@ void Camera::update(float dt)
 /** Sets viewport etc. for this camera. Called from irr_driver just before
  *  rendering the view for this kart.
  */
+/** Moves it and all that it remembers. */
+void Camera::shift(const Vec3& before, const Vec3& shift)
+{
+    const core::vector3df position = m_camera->getPosition();
+    // After a rewind it can already be there
+    if (Vec3(position).distance(before) > 60.0f)
+        return;
+    const core::vector3df s = shift.toIrrVector();
+    m_camera->setPosition(position + s);
+    m_camera->setTarget(m_camera->getTarget() + s);
+    // The last picture was made from there, too: no motion blur
+    core::matrix4 back;
+    back.setTranslation(s * -1.0f);
+    m_previous_pv_matrix = m_previous_pv_matrix * back;
+    m_moved_since_picture += s;
+}   // shift
+
+// ----------------------------------------------------------------------------
 void Camera::activate(bool alsoActivateInIrrlicht)
 {
     s_active_camera = this;

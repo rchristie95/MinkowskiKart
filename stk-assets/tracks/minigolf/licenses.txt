@@ -1,9 +1,0 @@
-Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: Minigolf for SuperTuxKart
-Upstream-Contact: SuperTuxKart team
-Source: https://supertuxkart.net
-
-Files: *
-Copyright: Mac_DMH; improvements by rubberduck
-License: CC-BY-SA 3.0
-Comment: From license.txt: "Original track". Single textures of others are named there.

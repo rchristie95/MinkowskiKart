@@ -40,7 +40,8 @@ using namespace irr;
 
 // ----------------------------------------------------------------------------
 GlowMesh::GlowMesh(unsigned int max_vertices)
-        : m_max_vertices(max_vertices), m_num_vertices(0), m_node(NULL)
+        : m_max_vertices(max_vertices), m_num_vertices(0), m_is_used(false),
+          m_node(NULL)
 {
 #ifndef SERVER_ONLY
     if (GUIEngine::isNoGraphics())
@@ -135,6 +136,18 @@ void GlowMesh::hide()
 }   // hide
 
 // ----------------------------------------------------------------------------
+/** For a mesh that only one camera sees. After end(), before each camera. */
+void GlowMesh::show(bool is_shown)
+{
+#ifndef SERVER_ONLY
+    if (m_draw_call)
+        m_draw_call->setVisible(is_shown && m_is_used);
+    if (m_node)
+        m_node->setVisible(is_shown && m_is_used);
+#endif
+}   // show
+
+// ----------------------------------------------------------------------------
 /** Mixes two colors, f is between 0 (only a) and 1 (only b). */
 video::SColorf GlowMesh::mix(const video::SColorf& a, const video::SColorf& b,
                              float f)
@@ -154,6 +167,14 @@ void GlowMesh::begin()
     if (camera && camera->getCameraSceneNode())
         m_eye = camera->getCameraSceneNode()->getAbsolutePosition();
 #endif
+}   // begin
+
+// ----------------------------------------------------------------------------
+/** For a mesh that is only seen by a camera at eye. */
+void GlowMesh::begin(const core::vector3df& eye)
+{
+    m_num_vertices = 0;
+    m_eye = eye;
 }   // begin
 
 // ----------------------------------------------------------------------------
@@ -266,6 +287,7 @@ void GlowMesh::end()
 {
 #ifndef SERVER_ONLY
     const bool visible = m_num_vertices > 0;
+    m_is_used = visible;
     core::aabbox3df box;
     // Shrink the part that is not used to a point
     core::vector3df last;

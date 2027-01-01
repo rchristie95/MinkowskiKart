@@ -3053,8 +3053,8 @@ msgstr "Meanbh-ghoilf"
 msgid "Möbius Trip|01 mobius trip"
 msgstr ""
 
-#. I18N: ./stk-assets/tracks/nurburgring_gp/track.xml
-msgid "Nürburgring GP|03 nurburgring gp"
+#. I18N: ./stk-assets/tracks/gedankenring/track.xml
+msgid "Gedankenring|03 gedankenring"
 msgstr ""
 
 #. I18N: ./stk-assets/tracks/oasis/track.xml

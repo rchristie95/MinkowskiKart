@@ -31,6 +31,13 @@
 #include <assert.h>
 #include <cstdlib>
 
+namespace
+{
+    /** How much slipstream raises the highest speed near the speed of light,
+     *  compared to a zipper. */
+    const float SLIPSTREAM_BOOST = 0.25f;
+}   // namespace
+
 /** This class handles maximum speed for karts. Several factors can influence
  *  the maximum speed a kart can drive, some will decrease the maximum speed,
  *  some will increase the maximum speed.
@@ -473,8 +480,12 @@ void MaxSpeed::update(int ticks)
         for (unsigned int i = MS_INCREASE_MIN; i < MS_INCREASE_MAX; i++)
         {
             // A warp bubble changes the speed of light instead
-            if (i != MS_INCREASE_NITRO && i != MS_INCREASE_WARP_BUBBLE)
-                boost = std::max(boost, m_speed_increase[i].getStrength());
+            if (i == MS_INCREASE_NITRO || i == MS_INCREASE_WARP_BUBBLE)
+                continue;
+            // Slipstream is only a small help, not as strong as a zipper
+            const float part =
+                i == MS_INCREASE_SLIPSTREAM ? SLIPSTREAM_BOOST : 1.0f;
+            boost = std::max(boost, part * m_speed_increase[i].getStrength());
         }
         // The lapse follows below
         const float limit = Relativity::getPhysicsCLightForKart(m_kart) /

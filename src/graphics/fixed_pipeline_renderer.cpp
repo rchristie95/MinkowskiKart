@@ -122,6 +122,7 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
                                  0x00, 0x00);
         camera->activate();
         rg->preRenderCallback(camera);   // adjusts start referee
+        Track::getCurrentTrack()->selectSceneryCamera(i);
         Track::getCurrentTrack()->applyLight(
             camera->getCameraSceneNode()->getPosition());
 
@@ -191,7 +192,7 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
                             ubo->m_previous_pv_matrix[m]);
                     }
                 }
-                cam_node->updatePreviousPVMatrix();
+                cam_node->updatePreviousPVMatrix(camera->takeMovement());
                 cam_node->setRelativityData(relativity_tail.data());
                 std::array<float, GE::MAX_WARP_BUBBLES * 4> warp_bubbles;
                 SP::getWarpBubbleLenses(warp_bubbles.data(),
@@ -206,6 +207,9 @@ void FixedPipelineRenderer::render(float dt, bool is_loading)
                 std::array<float, 8> fall;
                 SP::getBlackHoleFall(fall.data());
                 cam_node->setBlackHoleFall(fall.data());
+                std::array<float, 12> mouths;
+                SP::getTrackMouths(mouths.data());
+                cam_node->setTrackMouths(mouths.data());
                 std::array<float, GE::GRAV_WAVE_DELAYS> wave_delay;
                 static_assert(GE::GRAV_WAVE_DELAYS ==
                     TimeDilationWaveProjectile::Delay::SECTORS *

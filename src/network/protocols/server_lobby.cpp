@@ -159,20 +159,11 @@ ServerLobby::ServerLobby() : LobbyProtocol()
     m_client_server_host_id.store(0);
     m_lobby_players.store(0);
     m_current_ai_count.store(0);
-    std::vector<int> all_t =
-        track_manager->getTracksInGroup("standard");
-    std::vector<int> all_arenas =
-        track_manager->getArenasInGroup("standard", false);
-    std::vector<int> all_soccers =
-        track_manager->getArenasInGroup("standard", true);
-    all_t.insert(all_t.end(), all_arenas.begin(), all_arenas.end());
-    all_t.insert(all_t.end(), all_soccers.begin(), all_soccers.end());
-
     m_official_kts.first = OfficialKarts::getOfficialKarts();
-    for (int track : all_t)
+    for (unsigned i = 0; i < track_manager->getNumberOfTracks(); i++)
     {
-        Track* t = track_manager->getTrack(track);
-        if (!t->isAddon())
+        const Track* t = track_manager->getTrack(i);
+        if (!t->isAddon() && !t->isInternal())
             m_official_kts.second.insert(t->getIdent());
     }
     updateAddons();
@@ -461,6 +452,11 @@ bool ServerLobby::notifyEvent(Event* event)
 void ServerLobby::handleChat(Event* event)
 {
     if (!checkDataSize(event, 1) || !ServerConfig::m_chat) return;
+    if (event->getPeer()->getPlayerProfiles().empty())
+    {
+        Log::warn("ServerLobby", "Ignoring chat from peer without a profile.");
+        return;
+    }
 
     // Update so that the peer is not kicked
     event->getPeer()->updateLastActivity();
@@ -1269,7 +1265,13 @@ void ServerLobby::liveJoinRequest(Event* event)
     if (!spectator)
     {
         auto spectators_by_limit = getSpectatorsByLimit();
-        setPlayerKarts(data, peer);
+        if (!setPlayerKarts(data, peer))
+        {
+            // The kart list is part of the live-join request. Do not continue
+            // with uninitialised kart data after rejecting a malformed list.
+            rejectLiveJoin(peer, BLR_NONE);
+            return;
+        }
 
         std::vector<int> used_id;
         for (unsigned i = 0; i < peer->getPlayerProfiles().size(); i++)
@@ -2850,6 +2852,12 @@ void ServerLobby::handleUnencryptedConnection(std::shared_ptr<STKPeer> peer,
     // if this is a pending connection
     unsigned total_players = 0;
     unsigned player_count = data.getUInt8();
+    if (player_count == 0)
+    {
+        Log::warn("ServerLobby", "Rejecting connection without a player profile.");
+        peer->reset();
+        return;
+    }
 
     if (is_pending_connection)
     {
@@ -4230,9 +4238,15 @@ void ServerLobby::addLiveJoinPlaceholder(
 }   // addLiveJoinPlaceholder
 
 //-----------------------------------------------------------------------------
-void ServerLobby::setPlayerKarts(const NetworkString& ns, STKPeer* peer) const
+bool ServerLobby::setPlayerKarts(const NetworkString& ns, STKPeer* peer) const
 {
     unsigned player_count = ns.getUInt8();
+    if (player_count > peer->getPlayerProfiles().size())
+    {
+        Log::warn("ServerLobby", "Too many kart entries from %s.",
+            peer->getAddress().toString().c_str());
+        return false;
+    }
     for (unsigned i = 0; i < player_count; i++)
     {
         std::string kart;
@@ -4255,7 +4269,7 @@ void ServerLobby::setPlayerKarts(const NetworkString& ns, STKPeer* peer) const
     }
     if (peer->getClientCapabilities().find("real_addon_karts") ==
         peer->getClientCapabilities().end() || ns.size() == 0)
-        return;
+        return true;
     for (unsigned i = 0; i < player_count; i++)
     {
         KartData kart_data(ns);
@@ -4282,6 +4296,7 @@ void ServerLobby::setPlayerKarts(const NetworkString& ns, STKPeer* peer) const
             player->setKartData(kart_data);
         }
     }
+    return true;
 }   // setPlayerKarts
 
 //-----------------------------------------------------------------------------

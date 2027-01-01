@@ -26,6 +26,7 @@
 #include "network/protocols/lobby_protocol.hpp"
 #include "network/stk_host.hpp"
 #include "states_screens/state_manager.hpp"
+#include "tracks/track_manager.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
 
@@ -43,6 +44,9 @@ void ServerConfigurationDialog::beforeAddingWidgets()
     assert(m_options_widget != NULL);
     m_game_mode_widget = getWidget<RibbonWidget>("gamemode");
     assert(m_game_mode_widget != NULL);
+    // It is the last mode, so the others keep their index
+    if (!track_manager->hasSoccerFields())
+        m_game_mode_widget->removeChildNamed("soccer");
     m_difficulty_widget = getWidget<RibbonWidget>("difficulty");
     assert(m_difficulty_widget != NULL);
     m_ok_widget = getWidget<IconButtonWidget>("ok");

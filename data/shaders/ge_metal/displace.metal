@@ -251,10 +251,19 @@ inline float3 relativisticSunWorldPos(constant CameraBuffer& u_camera)
         float4(u_camera.m_godrays_pos.xyz, 1.0)).xyz;
 }
 
+// Like in displace_color.frag: blurs must not get the colours of the opposite edge, or of
+// the other player in split screen
+inline float2 keepInView(constant CameraBuffer& u_camera, float2 px)
+{
+    return clamp(px, u_camera.m_viewport.xy + 0.5,
+        u_camera.m_viewport.xy + u_camera.m_viewport.zw - 0.5);
+}
+
 inline float3 sampleScene(constant CameraBuffer& u_camera,
                           texture2d<float> u_displace_color, sampler samp, float2 px)
 {
-    return u_displace_color.sample(samp, px / u_camera.m_screensize).rgb;
+    return u_displace_color.sample(samp,
+        keepInView(u_camera, px) / u_camera.m_screensize).rgb;
 }
 
 inline float sceneLuma(float3 c)
@@ -570,9 +579,9 @@ inline float3 glowOutline(constant CameraBuffer& u_camera,
     for (int i = 0; i < 8; i++)
     {
         blur += u_glow.sample(glow_s,
-            (px + DIRS[i] * (4.0 * s)) / u_camera.m_screensize) * 0.125;
+            keepInView(u_camera, px + DIRS[i] * (4.0 * s)) / u_camera.m_screensize) * 0.125;
         blur += u_glow.sample(glow_s,
-            (px + DIRS[i] * (9.0 * s)) / u_camera.m_screensize) * 0.0625;
+            keepInView(u_camera, px + DIRS[i] * (9.0 * s)) / u_camera.m_screensize) * 0.0625;
         weight += 0.1875;
     }
     blur /= weight;

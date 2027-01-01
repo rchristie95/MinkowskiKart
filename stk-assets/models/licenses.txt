@@ -251,6 +251,15 @@ License: CC-BY 4.0, unless the Meshy plan of the owner gives him the rights (pla
 Comment: Generated with Meshy AI, added on 23 April 2026; textures reduced to 1024 pixels.
 
 Files:
+ dinosaur-tyrannosaurus.spm
+ dinosaur-triceratops.spm
+ dinosaur-sauropod.spm
+ dinosaur.png
+Copyright: 2026 Robson Christie
+License: to be stated by the owner
+Comment: Computed by BlenderConversionScripts/generate_dinosaurs.py, which Claude, an AI model, wrote.
+
+Files:
  calabi-yau.spm
  calabi-yau-low.spm
  calabi-yau.png

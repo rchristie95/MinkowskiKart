@@ -181,10 +181,10 @@ jobs:
           fi
           mkdir -p "$data/replay"
           # The package must be playable as shipped: require the custom track
-          # and kart plus a track of SuperTuxKart.
+          # and kart plus the battle arena.
           test -f "$package/share/supertuxkart/stk-assets/tracks/mobius_track/track.xml"
           test -f "$package/share/supertuxkart/stk-assets/karts/minkowski/kart.xml"
-          test -f "$package/share/supertuxkart/stk-assets/tracks/lighthouse/track.xml"
+          test -f "$package/share/supertuxkart/stk-assets/tracks/spontaneous_breakdown/track.xml"
           tar -czf "$package.tar.gz" "$package"
           extract_dir=$(mktemp -d)
           trap 'rm -rf -- "$extract_dir"' EXIT

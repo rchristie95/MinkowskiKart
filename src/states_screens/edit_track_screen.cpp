@@ -39,7 +39,7 @@ const char* EditTrackScreen::ALL_TRACKS_GROUP_ID = "all";
 
 // -----------------------------------------------------------------------------
 EditTrackScreen::EditTrackScreen()
-    : Screen("edit_track.stkgui"), m_track_group("standard"),
+    : Screen("edit_track.stkgui"), m_track_group("minkowski"),
     m_track(NULL), m_laps(0), m_reverse(false), m_result(false)
 {
 

@@ -531,23 +531,23 @@ void MainMenuScreen::eventCallback(Widget* widget, const std::string& name,
         if (selection == "test_unlocked")
         {
             scene->addUnlockedKart(kart_properties_manager->getKart("minkowski"));
-            scene->addUnlockedTrack(track_manager->getTrack("lighthouse"));
+            scene->addUnlockedTrack(track_manager->getTrack("mobius_track"));
             scene->push();
         }
         else if (selection == "test_unlocked2")
         {
             std::vector<video::ITexture*> textures;
             textures.push_back(irr_driver->getTexture(
-                track_manager->getTrack("lighthouse")
+                track_manager->getTrack("mobius_track")
                              ->getScreenshotFile().c_str()));
             textures.push_back(irr_driver->getTexture(
-                track_manager->getTrack("snowtuxpeak")
+                track_manager->getTrack("gedankenring")
                              ->getScreenshotFile().c_str()));
             textures.push_back(irr_driver->getTexture(
-                track_manager->getTrack("sandtrack")
+                track_manager->getTrack("double_slit")
                              ->getScreenshotFile().c_str()));
             textures.push_back(irr_driver->getTexture(
-                track_manager->getTrack("snowmountain")
+                track_manager->getTrack("penrose_descent")
                              ->getScreenshotFile().c_str()));
 
             scene->addUnlockedPictures(textures, 4.0, 3.0, L"You unlocked <actual text would go here...>");

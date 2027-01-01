@@ -89,6 +89,10 @@ const float VIEW_HEIGHT     = 8.0f;
 // For the driver, the clock of the track gets faster by this exponent per second. It
 // shows about an hour more at the end.
 const float OUTSIDE_GROWTH  = 1.8f;
+// If other karts make the fall longer, the clock keeps its rate after this time
+const float GROWTH_TIME     = 4.0f;
+// How long the view needs to change to a longer fall
+const float EXTEND_TIME     = 0.8f;
 
 // ----------------------------------------------------------------------------
 float smoothStep(float x)
@@ -140,6 +144,8 @@ SwallowedAnimation::SwallowedAnimation(AbstractKart* kart, const Vec3& centre,
     m_slot      = 0;
     m_owner_id  = (uint8_t)owner->getWorldKartId();
     m_has_view  = false;
+    m_progress_jump = 0.0f;
+    m_jump_time = 0.0f;
     m_end_ticks = end_ticks;
     const World* world = World::getWorld();
     for (unsigned int i = 0; i < world->getNumKarts(); i++)
@@ -168,6 +174,8 @@ SwallowedAnimation::SwallowedAnimation(AbstractKart* kart, BareNetworkString* b)
                   : AbstractKartAnimation(kart, "SwallowedAnimation")
 {
     m_has_view = false;
+    m_progress_jump = 0.0f;
+    m_jump_time = 0.0f;
     restoreBasicState(b);
     restoreData(b);
     m_kart->getBody()->setLinearVelocity(btVector3(0.0f, 0.0f, 0.0f));
@@ -212,7 +220,7 @@ void SwallowedAnimation::saveState(BareNetworkString* buffer)
 // ----------------------------------------------------------------------------
 void SwallowedAnimation::restoreData(BareNetworkString* b)
 {
-    m_end_ticks = b->getUInt32();
+    setEndTicks(b->getUInt32());
     const float x = b->getFloat();
     const float y = b->getFloat();
     const float z = b->getFloat();
@@ -400,6 +408,42 @@ float SwallowedAnimation::getTimeLeft() const
 }   // getTimeLeft
 
 // ----------------------------------------------------------------------------
+/** Another kart fell into the same black hole, which now evaporates later. */
+void SwallowedAnimation::extend(int end_ticks)
+{
+    if (end_ticks <= m_end_ticks)
+        return;
+    setEndTicks(end_ticks);
+    m_kart->setInvulnerableTicks(stk_config->time2Ticks(
+        getTimeLeft() / getTimeScale() + SAFE_TIME));
+}   // extend
+
+// ----------------------------------------------------------------------------
+void SwallowedAnimation::setEndTicks(int end_ticks)
+{
+    if (!m_has_view || end_ticks == m_end_ticks)
+    {
+        m_end_ticks = end_ticks;
+        return;
+    }
+    const float time = getTime();
+    const float before = getProgress(time, getTimeLeft());
+    m_end_ticks = end_ticks;
+    m_progress_jump = 0.0f;
+    m_progress_jump = before - getProgress(time, getTimeLeft());
+    m_jump_time = time;
+}   // setEndTicks
+
+// ----------------------------------------------------------------------------
+/** The part of the fall that is over, from 0 to 1. It doesn't jump if the fall gets
+ *  longer. */
+float SwallowedAnimation::getProgress(float time, float left) const
+{
+    return time / std::max(0.1f, time + left) + m_progress_jump *
+        (1.0f - smoothStep((time - m_jump_time) / EXTEND_TIME));
+}   // getProgress
+
+// ----------------------------------------------------------------------------
 /** The same as getTime, but only for the picture: offline there are fewer steps of
  *  the simulation than pictures, so this also counts the time since the last
  *  step. */
@@ -484,8 +528,11 @@ double SwallowedAnimation::getOutsideTime(const AbstractKart* kart, double time)
     if (!swallowed)
         return time;
     // The caller converts it to shown seconds
-    return time + 3.0 / getTimeScale() * (std::exp((double)OUTSIDE_GROWTH *
-        swallowed->getDrawnTime()) - 1.0);
+    const double fall = swallowed->getDrawnTime();
+    const double growing = std::min(fall, (double)GROWTH_TIME);
+    const double factor = std::exp(OUTSIDE_GROWTH * growing);
+    return time + 3.0 / getTimeScale() *
+        (factor * (1.0 + OUTSIDE_GROWTH * (fall - growing)) - 1.0);
 }   // getOutsideTime
 
 // ----------------------------------------------------------------------------
@@ -658,8 +705,8 @@ void SwallowedAnimation::getInsideImage(const SwallowedAnimation* observer,
     const btVector3 up = observer->getUp();
     const btVector3 right = up.cross(forward);
     const float time = observer->getDrawnTime();
-    const float total = std::max(0.1f, time + observer->getDrawnTimeLeft());
-    const float progress = time / total;
+    const float progress =
+        observer->getProgress(time, observer->getDrawnTimeLeft());
     const float later = getTimeScale() * stk_config->ticks2Time(
         m_created_ticks - observer->m_created_ticks);
     const FrozenKart frozen = getFrozenKart();
@@ -777,7 +824,7 @@ SwallowedAnimation::FallView SwallowedAnimation::getFallView() const
     const float distance = std::max(0.1f, (float)to_hole.length());
     const float time = getDrawnTime();
     const float left = getDrawnTimeLeft();
-    const float progress = time / std::max(0.1f, time + left);
+    const float progress = getProgress(time, left);
     const float part = smoothStep(time / FALL_TIME);
     view.m_direction = normalizedOr((to_hole / distance).lerp(-up, part), -up);
     const float first = std::asin(std::min(0.95f, m_radius / distance));

@@ -137,6 +137,8 @@ public:
     // ------------------------------------------------------------------------
     virtual void update(float dt) OVERRIDE;
     // ------------------------------------------------------------------------
+    virtual void shift(const Vec3& before, const Vec3& shift) OVERRIDE;
+    // ------------------------------------------------------------------------
     /** Sets the ambient light for this camera. */
     void setAmbientLight(const video::SColor &color) { m_ambient_light=color; }
     // ------------------------------------------------------------------------

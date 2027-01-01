@@ -2,16 +2,15 @@
 <materials>
   <material name="wormhole_worlds_road_a.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_a_g.png"/>
   <material name="wormhole_worlds_road_c.jpg" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_c_g.png"/>
-  <material name="wormhole_worlds_road_t.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_t_g.png"/>
   <material name="wormhole_worlds_road_b.png" shader="solid" ignore="Y" gloss-map="wormhole_worlds_road_b_g.png"/>
   <material name="wormhole_worlds_spill.png" shader="additive" ignore="Y"/>
   <material name="wormhole_worlds_kerb.png" shader="solid" ignore="Y"/>
   <material name="wormhole_worlds_dark.png" shader="solid" ignore="Y"/>
   <material name="wormhole_worlds_barrier.png" shader="solid" ignore="Y"/>
-  <material name="wormhole_worlds_throat.jpg" shader="unlit" ignore="Y"/>
-  <material name="wormhole_worlds_ripples.png" shader="additive" ignore="Y"/>
-  <material name="wormhole_worlds_halo_a.png" shader="unlit" ignore="Y"/>
-  <material name="wormhole_worlds_halo_b.png" shader="unlit" ignore="Y"/>
+  <material name="wormhole_worlds_view_a1.jpg" shader="alphablend" ignore="Y"/>
+  <material name="wormhole_worlds_view_a2.jpg" shader="alphablend" ignore="Y"/>
+  <material name="wormhole_worlds_view_b1.jpg" shader="alphablend" ignore="Y"/>
+  <material name="wormhole_worlds_view_b2.jpg" shader="alphablend" ignore="Y"/>
   <material name="wormhole_worlds_pink.png" shader="unlit" ignore="Y"/>
   <material name="wormhole_worlds_cyan.png" shader="unlit" ignore="Y"/>
   <material name="wormhole_worlds_sky_a0.jpg" shader="unlit" ignore="Y" clampU="Y" clampV="Y"/>

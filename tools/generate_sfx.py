@@ -651,28 +651,6 @@ def button(rng):
     return fade(room(rng, x, 0.5, 0.18), 0.01, 0.3)
 
 
-@sound(-31.0, folder="stk-assets/tracks/hole_drop", loop=True, quality=4)
-def rain(rng):
-    """Steady rain: a hiss from far away and single drops nearby."""
-    n = len(times(20.0))
-    far = shape(rng.standard_normal(n), lambda f: high(f, 500, 1) * low(f, 6500, 1) *
-                (1.0 + 0.8 * bell(f, 1500, 0.9)))
-    far = level(far) * (1.0 + 0.07 * wander(rng, n, 0.6))
-
-    def drop(r):
-        s = np.arange(int(0.022 * RATE)) / RATE
-        hz = np.exp(r.uniform(np.log(700), np.log(5200)))
-        ring = np.sin(TAU * hz * s * (1.0 + 9.0 * s)) * \
-            np.exp(-s / r.uniform(0.0012, 0.0055))
-        splash = r.standard_normal(len(s)) * np.exp(-s / 0.0011)
-        return 0.9 * r.uniform(0.2, 1.0) ** 3 * (ring + 0.55 * splash) * \
-            np.clip(s / 0.0003, 0, 1)
-    near = grains(rng, n, rng.random(5200) * 20.0, drop, loop=True)
-    gutter = shape(rng.standard_normal(n), lambda f: bell(f, 380, 0.6))
-    x = 0.42 * far + 1.9 * near + 0.05 * level(gutter)
-    return room(rng, 0.2 * x, 0.5, 0.15, loop=True)
-
-
 # ----------------------------------------------------------------------------
 # Engines: changed copies of engine_small.ogg and engine_large.ogg
 # ----------------------------------------------------------------------------

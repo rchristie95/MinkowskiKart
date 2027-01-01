@@ -30,6 +30,7 @@ struct EffectCamera
     vec4 m_black_hole_lasers[4];
     vec4 m_black_hole_spins[4];
     vec4 m_fall[2];
+    vec4 m_mouths[3];
     vec4 m_warp_bubbles[6];
     vec4 m_grav_wave;
     vec4 m_grav_wave_light;
@@ -64,6 +65,8 @@ void initEffectCamera()
         u_camera.m_black_hole_spins[i] = vec4(0.0);
     }
     u_camera.m_fall[0] = u_camera.m_fall[1] = vec4(0.0);
+    for (int i = 0; i < 3; i++)
+        u_camera.m_mouths[i] = vec4(0.0);
     for (int i = 0; i < 6; i++)
         u_camera.m_warp_bubbles[i] = vec4(0.0);
     u_camera.m_compactification = vec4(0.0);
@@ -74,6 +77,7 @@ void initEffectCamera()
     u_camera.m_black_hole_lasers = u_black_hole_lasers;
     u_camera.m_black_hole_spins = u_black_hole_spins;
     u_camera.m_fall = u_fall;
+    u_camera.m_mouths = u_mouths;
     u_camera.m_warp_bubbles = u_warp_bubbles;
     u_camera.m_compactification = vec4(0.0, u_kart_position.xyz);
     u_camera.m_postfx_flags2 = vec4(0.0, 0.0, u_effect_params.x,
@@ -158,6 +162,9 @@ void main()
         fringe = bubble_fringe;
         fringe_direction = bubble_direction;
     }
+    // ---- Wormholes of the track ----
+    float mouth_shade;
+    src_px = lensTrackMouths(src_px, fringe, fringe_direction, mouth_shade);
 
     vec2 uv = src_px / u_screen;
     vec4 col = texture(tex, uv);
@@ -319,6 +326,7 @@ void main()
     // -----------------------------------------------------------------
 
     vec3 result = shiftScene(gradeColor(filmicToneMap(col.rgb)), uv);
+    result *= mouth_shade;
     result *= fall_tint;
     result += kerrAccretion(frag_px);
     result = addBlackHoleLasers(result, frag_px);

@@ -21,7 +21,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\",
 ITEMS = ["nothing", "warp-bubble", "asteroid", "black-hole", "zipper", "photon", "super_position",
          "anti-karticle", "wormhole", "time-dilation", "maxwell-boltzmann"]
 LEVELS = ["novice", "intermediate", "expert", "hardest"]
-TRACKS = ["hacienda", "cornfield_crossing", "mobius_track", "zengarden", "sandtrack"]
+TRACKS = ["mobius_track", "gedankenring", "double_slit", "penrose_descent", "karticle_kollider"]
 AFTER = 10      # seconds after the use of an item
 EARLY = 15.0    # no-explosive-items-timeout in data/stk_config.xml
 

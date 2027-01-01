@@ -726,6 +726,9 @@ vec3 addBlackHoleLasers(vec3 result, vec2 px)
         vec3 end = (u_camera.m_view_matrix * applyRelativisticVisualPosition(
             vec4(u_camera.m_black_holes[i].xyz, 1.0), vec3(0.0), 1.0)).xyz;
         float len = length(end - start);
+        // A fast camera sees all of this smaller, also the shadow
+        radius *= len / max(
+            distance(source, u_camera.m_black_holes[i].xyz), 0.001);
         if (len <= radius)
             continue;
         // Only the part in front of the camera
@@ -1074,4 +1077,113 @@ vec3 shadeGravWave(vec3 col, vec2 frag_px)
         }
     }
     return col;
+}
+
+// ---- Mouths of the wormholes of the track ----
+// How much of the light at px is bent by a mouth whose centre has this distance: all
+// behind it, and nothing of what is in front of it
+float getBehindMouth(vec2 px, float centre, float radius)
+{
+    return smoothstep(centre - radius, centre + radius * 0.4, length(viewPosAt(px)));
+}
+
+// The pixel in which light from a direction in the world is seen. False if it is behind
+// the camera.
+bool getPixelOfDirection(vec3 world_direction, out vec2 px)
+{
+    vec3 seen = mat3(u_camera.m_view_matrix) *
+        worldDirectionToObserverDirection(world_direction);
+    px = u_camera.m_viewport.xy + (seen.xy / max(seen.z, 0.01) *
+        vec2(u_camera.m_projection_matrix[0][0],
+             u_camera.m_projection_matrix[1][1]) * 0.5 + 0.5) * u_camera.m_viewport.zw;
+    return seen.z > 0.01;
+}
+
+// The world around a large mouth of a wormhole is bent at its rim. The world behind it is
+// already in the picture, see src/graphics/track_wormhole.cpp, and stays as it is. Tides
+// are weaker near a large hole, and so are the coloured fringes. A camera in front of it
+// sees karts and the road drive into it, so only what is behind is bent. It ends gradually
+// by bending less, not by mixing two pictures. All of this is computed with the directions
+// for somebody at rest, because a fast camera sees everything ahead smaller.
+// px: from where the light would come without it, returns from where it comes
+// shade: changes of the brightness at the rim
+// fringe, direction: the ones of the strongest lens so far, in pixels
+vec2 lensTrackMouths(vec2 px, inout float fringe, inout vec2 direction,
+                     out float shade)
+{
+    vec2 vp_xy = u_camera.m_viewport.xy;
+    vec2 vp_wh = u_camera.m_viewport.zw;
+    shade = 1.0;
+    // The nearest one is the first one
+    for (int i = 0; i < 2; i++)
+    {
+        vec4 mouth = u_camera.m_mouths[i];
+        float power = i == 0 ? u_camera.m_mouths[2].x : u_camera.m_mouths[2].y;
+        vec3 centre = mouth.xyz - u_relativity_observer_pos.xyz;
+        float beside = dot(centre, centre) - mouth.w * mouth.w;
+        if (mouth.w < 0.01 || power <= 0.0 || beside < 0.01)
+            continue;
+        vec3 ray = vec3(((px - vp_xy) / vp_wh * 2.0 - 1.0) /
+            vec2(u_camera.m_projection_matrix[0][0],
+                 u_camera.m_projection_matrix[1][1]), 1.0);
+        ray = transformObserverRayToWorldDirection(
+            transpose(mat3(u_camera.m_view_matrix)) * ray);
+        float distance = length(centre);
+        vec3 axis = centre / distance;
+        float along = dot(ray, axis);
+        vec3 aside = ray - axis * along;
+        float sine = length(aside);
+        if (along < 0.01 || sine < 0.0001)
+            continue;
+        // Distance from the axis, 1 at the rim of the sphere
+        float rim = mouth.w / sqrt(beside);
+        float x = sine / along / rim;
+        vec2 middle;
+        if (x > 4.0 || !getPixelOfDirection(axis, middle))
+            continue;
+        power *= getBehindMouth(px, distance, mouth.w);
+        if (power <= 0.0)
+            continue;
+        vec2 dir = normalize(px - middle + 0.0001);
+        float ring = x - 1.0;
+        float own_fringe;
+        float dark = 1.0;
+        if (x < 1.0)
+        {
+            own_fringe = 0.012 * x * x * length(px - middle);
+            dark = mix(1.0, 0.65, smoothstep(0.55, 1.0, x) * power);
+        }
+        else
+        {
+            // What is just behind the rim is stretched around it, and never hides
+            float source = 1.01 + ring * ring / (ring + 0.45);
+            own_fringe = 2.0 / (ring + 0.15);
+            power *= 1.0 - smoothstep(1.0, 4.0, x);
+            vec2 bent;
+            if (!getPixelOfDirection(normalize(axis + aside / sine * rim *
+                mix(x, source, power)), bent))
+                continue;
+            bent = clamp(reduceLens(bent, px), vp_xy + 0.5, vp_xy + vp_wh - 0.5);
+            // A kart in front of it must not be seen twice
+            if (getBehindMouth(bent, distance, mouth.w) < 0.5)
+                continue;
+            px = bent;
+        }
+        own_fringe *= u_camera.m_mouths[2].z * power * LENS_STRENGTH;
+        // No light of one world in the fringes of the other one
+        own_fringe = min(own_fringe, abs(ring) * length(px - middle));
+        // Less isn't seen, and only makes edges less smooth
+        if (own_fringe > max(fringe, 0.3))
+        {
+            fringe = own_fringe;
+            direction = dir;
+        }
+        float glow = exp(-pow(ring / 0.12, 2.0));
+        shade *= mix(1.0, dark * (1.0 + 0.16 * power * glow *
+            (0.85 + 0.15 * cos(2.0 * atan(dir.y, dir.x)))), getLensShare());
+        // Nothing behind the nearest mouth is seen through it
+        if (x < 1.0)
+            break;
+    }
+    return px;
 }

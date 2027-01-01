@@ -32,6 +32,7 @@
 #include "states_screens/soccer_setup_screen.hpp"
 #include "states_screens/state_manager.hpp"
 #include "states_screens/tracks_and_gp_screen.hpp"
+#include "tracks/track_manager.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
 
@@ -115,14 +116,19 @@ void RaceSetupScreen::init()
     name4 += _("Hit others with weapons until they lose all their lives.");
     w2->addItem( name4, IDENT_STRIKES, RaceManager::getIconOf(RaceManager::MINOR_MODE_FREE_FOR_ALL));
 
-    irr::core::stringw name5 = irr::core::stringw(
-        RaceManager::getNameOf(RaceManager::MINOR_MODE_SOCCER)) + L"\n";
-    name5 += _("Push the ball into the opposite cage to score goals.");
-    w2->addItem( name5, IDENT_SOCCER, RaceManager::getIconOf(RaceManager::MINOR_MODE_SOCCER));
+    // Only add-ons have soccer fields and eggs
+    if (track_manager->hasSoccerFields())
+    {
+        irr::core::stringw name5 = irr::core::stringw(
+            RaceManager::getNameOf(RaceManager::MINOR_MODE_SOCCER)) + L"\n";
+        name5 += _("Push the ball into the opposite cage to score goals.");
+        w2->addItem( name5, IDENT_SOCCER, RaceManager::getIconOf(RaceManager::MINOR_MODE_SOCCER));
+    }
 
 #define ENABLE_EASTER_EGG_MODE
 #ifdef ENABLE_EASTER_EGG_MODE
-    if(RaceManager::get()->getNumLocalPlayers() == 1)
+    if (RaceManager::get()->getNumLocalPlayers() == 1 &&
+        track_manager->hasTracksWithEggs())
     {
         irr::core::stringw name1 = irr::core::stringw(
             RaceManager::getNameOf(RaceManager::MINOR_MODE_EASTER_EGG)) + L"\n";

@@ -388,11 +388,11 @@ std::vector<int16_t> ArenaGraph::getPathFromTo(int from, int to,
  *  Instead of using hand-tuned test cases we use the tested, verified and
  *  easier to understand Floyd-Warshall algorithm to compute the distances,
  *  and check if the (significanty faster) Dijkstra algorithm gives the same
- *  results. For now we use the cave mesh as test case.
+ *  results. For now we use the mesh of Spontaneous Breakdown as test case.
  */
 void ArenaGraph::unitTesting()
 {
-    Track *track = track_manager->getTrack("cave");
+    Track *track = track_manager->getTrack("spontaneous_breakdown");
     std::string navmesh_file_name=track->getTrackFile("navmesh.xml");
 
     double s = StkTime::getRealTime();

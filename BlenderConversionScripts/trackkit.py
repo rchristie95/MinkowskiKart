@@ -20,6 +20,8 @@ import io
 import json
 import math
 import os
+import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -1415,14 +1417,30 @@ open(out + ".done", "w").close()
 '''
 
 
+def find_blender():
+    """$BLENDER, or Blender from the Microsoft Store, on the PATH, or the newest
+    one in Program Files."""
+    if os.environ.get("BLENDER"):
+        return os.environ["BLENDER"]
+    store = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft/WindowsApps/blender-launcher.exe"
+    if os.path.lexists(store):
+        return str(store)
+    if shutil.which("blender"):
+        return shutil.which("blender")
+    folder = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Blender Foundation"
+    installed = list(folder.glob("Blender */blender.exe"))
+    if installed:
+        # By number: 5.10 is newer than 5.9
+        return str(max(installed, key=lambda p: [int(n) for n in re.findall(r"\d+", p.parent.name)]))
+    raise RuntimeError("Blender not found: set BLENDER to the path of its program")
+
+
 def run_blender(script, arguments, done, timeout=300):
     """Runs a script in a second Blender without a window or the user's settings.
     done: a file that the script writes at its end. Blender from the Microsoft
     Store can only be started with its launcher, which doesn't wait."""
-    store = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft/WindowsApps/blender-launcher.exe"
-    program = os.environ.get("BLENDER") or (str(store) if os.path.lexists(store) else "blender")
     Path(done).unlink(missing_ok=True)
-    subprocess.Popen([program, "--background", "--factory-startup", "--python", str(script),
+    subprocess.Popen([find_blender(),"--background", "--factory-startup", "--python", str(script),
                       "--", *map(str, arguments)], stdout=subprocess.DEVNULL,
                      stderr=subprocess.DEVNULL)
     end = time.time() + timeout
@@ -2268,6 +2286,8 @@ def validate(folder, quiet=False):
     if i != 0:
         errors.append(f"the first successors lead from quad 0 to quad {i}, not back to 0")
     step = np.linalg.norm(begin[[first[i] for i in range(n)]] - begin, axis=1)
+    if scene.find("wormhole") is not None:       # the way through one is only its road
+        step = np.where(step > 100, np.linalg.norm(end - begin, axis=1), step)
     lap = step[way].sum()
     before = [[] for _ in range(n)]
     for a, x in enumerate(after):
@@ -2299,7 +2319,7 @@ def validate(folder, quiet=False):
     ends = []
     for i in order:
         for b in after[i]:
-            d = np.linalg.norm(begin[b] - begin[i])
+            d = np.linalg.norm(begin[b] - begin[i]) if b != first[i] else step[i]
             if b == 0:
                 ends.append((shortest[i] + d, longest[i] + d))
             else:
@@ -2318,7 +2338,9 @@ def validate(folder, quiet=False):
             gap = np.linalg.norm(end[i] - begin[b])
             edge = max(np.linalg.norm(quads[i, 3] - quads[b, 0]), np.linalg.norm(quads[i, 2] - quads[b, 1]))
             fork = len(x) > 1 or len(before[b]) > 1
-            if gap > (6.0 if fork else 0.5) or not fork and edge > 1.0:
+            if gap > 100 and scene.find("wormhole") is not None:
+                facts.append(f"through a wormhole at {fmt(end[i], 0)}")
+            elif gap > (6.0 if fork else 0.5) or not fork and edge > 1.0:
                 errors.append(f"gap of {max(gap, edge):.1f} m between quads {i} and {b} at {fmt(end[i], 0)}")
     ahead = unit(end - begin)
     slope = np.abs(ahead[:, 1]) / np.maximum(np.hypot(ahead[:, 0], ahead[:, 2]), 1e-6)
@@ -2327,7 +2349,7 @@ def validate(folder, quiet=False):
     for i in range(n):
         j, s = i, 0.0
         while s < 12.0:
-            s += np.linalg.norm(begin[first[j]] - begin[j]) or 1.0
+            s += step[j] or 1.0
             j = first[j]
         a, b = (unit(v - normal[i] * dot(v, normal[i])) for v in (ahead[i], ahead[j]))
         angle[i] = math.acos(max(-1.0, min(1.0, float(dot(a, b))))) / s

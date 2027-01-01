@@ -2348,7 +2348,7 @@ void IrrDriver::update(float dt, bool is_loading)
             RaceManager::get()->setMajorMode(RaceManager::MAJOR_MODE_SINGLE);
             RaceManager::get()->setMinorMode(RaceManager::MINOR_MODE_NORMAL_RACE);
             RaceManager::get()->setDifficulty(RaceManager::DIFFICULTY_HARD);
-            RaceManager::get()->setTrack("sandtrack");
+            RaceManager::get()->setTrack("mobius_track");
             RaceManager::get()->setNumLaps(1);
             RaceManager::get()->setNumKarts(4);
             RaceManager::get()->setupPlayerKartInfo();

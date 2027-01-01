@@ -203,6 +203,31 @@ void WorldStatus::update(int ticks)
 }   // update
 
 //-----------------------------------------------------------------------------
+/** The time for scenery that only has to be seen, e.g. birds. It also passes
+ *  before the start, when it is negative, and it is 0 at the start of the race
+ *  clock. So it fits to moving obstacles, which wait for the race. */
+int WorldStatus::getSceneryTicks() const
+{
+    const int countdown = 2 * stk_config->getPhysicsFPS();
+    switch (m_phase.load())
+    {
+    case SETUP_PHASE:
+        return -countdown - stk_config->time2Ticks(3.0f);
+    case TRACK_INTRO_PHASE:
+        return std::min(0, m_auxiliary_ticks - stk_config->time2Ticks(3.0f)) -
+            countdown;
+    case WAIT_FOR_SERVER_PHASE:
+    case SERVER_READY_PHASE:
+        return m_live_join_world ? m_count_up_ticks : -countdown;
+    case READY_PHASE:
+    case SET_PHASE:
+        return std::min(0, m_auxiliary_ticks - countdown);
+    default:
+        return m_count_up_ticks;
+    }
+}   // getSceneryTicks
+
+//-----------------------------------------------------------------------------
 /** Updates the world time and clock (which might be running backwards), and
  *  all status information, called once per frame at the end of the main
  *  loop.

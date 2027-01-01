@@ -84,6 +84,7 @@
 #include "relativity/relativity_math.hpp"
 #include "relativity/spacetime_field.hpp"
 #include "tracks/terrain_info.hpp"
+#include "tracks/check_manager.hpp"
 #include "tracks/drive_graph.hpp"
 #include "tracks/graph.hpp"
 #include "tracks/drive_node.hpp"
@@ -1942,8 +1943,18 @@ void Kart::update(int ticks)
     // Some tracks have a plane far below the road, e.g. as a ground that is only
     // seen from above. Nobody gets back from there.
     const float LOST_DEPTH = 25.0f;
+    float lowest = Graph::get() ? Graph::get()->getLowestHeight() : 0.0f;
+    // Its parts can be far above each other
+    if (DriveGraph::get() && Track::getCurrentTrack()->hasPassages())
+    {
+        LinearWorld* linear = dynamic_cast<LinearWorld*>(World::getWorld());
+        const int sector = linear ? linear->getSectorForKart(this) :
+            Graph::UNKNOWN_SECTOR;
+        if (sector != Graph::UNKNOWN_SECTOR)
+            lowest = DriveGraph::get()->getQuad(sector)->getMinHeight() - 10.0f;
+    }
     if (Graph::get() && !m_flying && !has_animation_before &&
-        Graph::get()->getLowestHeight() - getXYZ().getY() > LOST_DEPTH)
+        lowest - getXYZ().getY() > LOST_DEPTH)
     {
         RescueAnimation::create(this);
         m_last_factor_engine_sound = 0.0f;
@@ -4049,6 +4060,57 @@ void Kart::resetPositionHistoryAfterTeleport()
     m_previous_physics_transform = getTrans();
     Relativity::clearVisualMotionFilterForKart(getWorldKartId());
 }
+
+// ----------------------------------------------------------------------------
+/** Everything goes on as before, only somewhere else. So also what is remembered of
+ *  the places before is moved, and neither the camera nor the image of the kart
+ *  notices anything. */
+void Kart::moveThroughPassage(const Vec3& shift)
+{
+    const Vec3 before = getXYZ();
+    btTransform t = m_body->getWorldTransform();
+    t.setOrigin(t.getOrigin() + shift);
+    const btVector3 linear = m_body->getLinearVelocity();
+    const btVector3 angular = m_body->getAngularVelocity();
+    m_body->setCenterOfMassTransform(t);
+    m_body->proceedToTransform(t);
+    m_body->setLinearVelocity(linear);
+    m_body->setAngularVelocity(angular);
+    t = getTrans();
+    t.setOrigin(t.getOrigin() + shift);
+    setTrans(t);
+    m_vehicle->updateAllWheelPositions();
+    for (Vec3& xyz : m_previous_xyz)
+        xyz += shift;
+    m_previous_physics_transform.setOrigin(
+        m_previous_physics_transform.getOrigin() + shift);
+    // The check lines and the place on the road follow the front of the kart
+    m_xyz_front += shift;
+    ProjectileManager::get()->resetTimeDilationWaveKartPosition(this);
+    Track::getCurrentTrack()->getCheckManager()->resetAfterKartMove(this);
+    // Otherwise it would seem to be far below its road, and be rescued
+    if (LinearWorld* world = dynamic_cast<LinearWorld*>(World::getWorld()))
+        world->getTrackSector(getWorldKartId())->update(getFrontXYZ());
+
+#ifndef SERVER_ONLY
+    if (GUIEngine::isNoGraphics() || STKProcess::getType() != PT_MAIN)
+        return;
+    t = getSmoothedTrans();
+    // After a rewind the graphics can already be there
+    if (t.getOrigin().distance(before) < 30.0f)
+    {
+        t.setOrigin(t.getOrigin() + shift);
+        setSmoothedTransform(t);
+    }
+    Relativity::shiftVisualMotionFilterForKart(getWorldKartId(), before, shift);
+    SP::shiftKartHistory(getNode(), before, shift);
+    for (unsigned int i = 0; i < Camera::getNumCameras(); i++)
+    {
+        if (Camera::getCamera(i)->getKart() == this)
+            Camera::getCamera(i)->shift(before, shift);
+    }
+#endif
+}   // moveThroughPassage
 
 // ------------------------------------------------------------------------
 void Kart::playSound(SFXBuffer* buffer)

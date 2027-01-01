@@ -218,6 +218,13 @@ void SkidMarks::addWheelState(WheelState& state)
         // this linear distance does not account for the kart turning, it's true,
         // but it produces good enough results
         float distance = (newPoint - start).length();
+        // No streak to the place where it was before it was moved
+        const Vec3 last = m_left.back()->getLastPoint();
+        if ((newPoint - last).length() > 20.0f)
+        {
+            m_skid_marking = false;
+            return;
+        }
 
         const Vec3 up_offset = (state.m_normal * 0.05f);
         m_left.back()->add(raycast_left - delta + up_offset,
@@ -275,6 +282,7 @@ SkidMarks::SkidMarkQuads::SkidMarkQuads(const Vec3 &left,
                         : m_node(NULL)
 {
     m_center_start = (left + right)/2;
+    m_last_point = m_center_start;
     m_z_offset = z_offset;
     m_fade_out = 0.0f;
     if (CVS->isGLSL())
@@ -476,6 +484,7 @@ void SkidMarks::SkidMarkQuads::add(const Vec3 &left,
                                    const Vec3 &normal,
                                    float distance)
 {
+    m_last_point = (left + right) * 0.5f;
     if (CVS->isGLSL())
         addSP(left, right, normal, distance);
     else

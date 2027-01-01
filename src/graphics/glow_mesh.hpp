@@ -46,6 +46,8 @@ private:
     const unsigned int   m_max_vertices;
     /** Vertices used in this frame. */
     unsigned int         m_num_vertices;
+    /** If there was anything to draw in the last frame. */
+    bool                 m_is_used;
     /** Position of the camera, which ribbons and flares face. */
     irr::core::vector3df m_eye;
 
@@ -56,6 +58,7 @@ public:
          GlowMesh(unsigned int max_vertices);
         ~GlowMesh();
     void begin();
+    void begin(const irr::core::vector3df& eye);
     void addVertex(const irr::core::vector3df& position,
                    const irr::video::SColorf& color, float brightness);
     void addRibbon(const std::vector<Point>& ribbon, float brightness);
@@ -64,6 +67,7 @@ public:
                   float angle);
     void end();
     void hide();
+    void show(bool is_shown);
     const irr::core::vector3df& getEye() const                { return m_eye; }
     static irr::video::SColorf mix(const irr::video::SColorf& a,
                                    const irr::video::SColorf& b, float f);

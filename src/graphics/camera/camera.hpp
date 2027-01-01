@@ -91,6 +91,9 @@ private:
     /** The project-view matrix of the previous frame, used for the blur shader. */
     core::matrix4 m_previous_pv_matrix;
 
+    /** How far shift has moved it since the last picture. */
+    core::vector3df m_moved_since_picture;
+
     /** Camera's mode. */
     Mode            m_mode;
     Mode            m_last_non_spectating_mode;
@@ -231,6 +234,19 @@ public:
     // ------------------------------------------------------------------------
     /** Returns the project-view matrix of the previous frame. */
     void setPreviousPVMatrix(core::matrix4 mat) { m_previous_pv_matrix = mat; }
+
+    // ------------------------------------------------------------------------
+    /** Goes on with the kart somewhere else, see Kart::moveThroughPassage. */
+    virtual void shift(const Vec3& before, const Vec3& shift);
+
+    // ------------------------------------------------------------------------
+    /** How far shift has moved it since the last call. */
+    core::vector3df takeMovement()
+    {
+        const core::vector3df moved = m_moved_since_picture;
+        m_moved_since_picture = core::vector3df(0.0f, 0.0f, 0.0f);
+        return moved;
+    }
 
     // ------------------------------------------------------------------------
     /** Returns the kart to which this camera is attached. */

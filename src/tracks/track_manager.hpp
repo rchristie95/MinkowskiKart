@@ -72,6 +72,7 @@ private:
     std::vector<std::string>                 m_soccer_arena_group_names;
 
     /** Same as above but without user-defined groups. */
+    // TODO: check if we really need this extra layer of complication
     Group2Indices                            m_track_groups_no_custom;
     Group2Indices                            m_arena_groups_no_custom;
     Group2Indices                            m_soccer_arena_groups_no_custom;
@@ -137,6 +138,10 @@ public:
     // ------------------------------------------------------------------------
     /** Returns the number of tracks. */
     size_t getNumberOfTracks() const { return m_tracks.size(); }
+    // ------------------------------------------------------------------------
+    bool hasSoccerFields() const;
+    // ------------------------------------------------------------------------
+    bool hasTracksWithEggs() const;
     // ------------------------------------------------------------------------
     /** Returns the track with a given index number.
      *  \param index The index number of the track. */

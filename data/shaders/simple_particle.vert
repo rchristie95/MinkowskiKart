@@ -28,6 +28,8 @@ in float anglespeed;
 out vec2 tc;
 out vec4 pc;
 
+#stk_include "utils/relativity_visual.vert"
+
 vec4 getQuat(float half_sin, float half_cos)
 {
     return normalize(vec4(vec3(0.0, 1.0, 0.0) * half_sin, half_cos));
@@ -75,5 +77,8 @@ void main(void)
         viewpos = u_view_matrix * vec4(Position, 1.0);
         viewpos += vec4(particle_size * quadcorner, 0.0, 0.0);
     }
+    // Like everything else, each corner is where a fast camera sees it
+    viewpos = u_view_matrix *
+        applyRelativisticVisualPosition(u_inverse_view_matrix * viewpos);
     gl_Position = u_projection_matrix * viewpos;
 }

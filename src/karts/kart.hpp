@@ -579,6 +579,7 @@ public:
     /** Returns a more recent different previous position */
     virtual const Vec3& getRecentPreviousXYZ() const OVERRIDE;
     virtual void resetPositionHistoryAfterTeleport() OVERRIDE;
+    virtual void moveThroughPassage(const Vec3& shift) OVERRIDE;
     // ----------------------------------------------------------------------------------------
     virtual const btTransform& getPreviousPhysicsTransform() const OVERRIDE
             { return m_previous_physics_transform; }

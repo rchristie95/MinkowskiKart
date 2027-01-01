@@ -528,7 +528,7 @@ def write_track_xml():
     (TRACK_DIR / "track.xml").write_text("""<?xml version="1.0"?>
 <track  name           = "Spontaneous Breakdown"
         version        = "7"
-        groups         = "standard minkowski"
+        groups         = "minkowski"
         designer       = "Robson Christie"
         music          = "grid_burn.music"
         arena          = "Y"

@@ -39,11 +39,11 @@ If you want to use a file elsewhere, look there first. For some files of SuperTu
 
 ### Map data
 
-The shapes of the circuit "Nürburgring GP" and of the two large tunnels on "Karticle Kollider" are from OpenStreetMap: © OpenStreetMap contributors, available under the Open Database License, https://www.openstreetmap.org/copyright. The heights of the Nürburgring are from NASA/USGS SRTM data, read through [OpenTopoData](https://www.opentopodata.org).
+The shapes of the circuit "Gedankenring" and of the two large tunnels on "Karticle Kollider" are from OpenStreetMap: © OpenStreetMap contributors, available under the Open Database License, https://www.openstreetmap.org/copyright. The heights of the Gedankenring are from NASA/USGS SRTM data, read through [OpenTopoData](https://www.opentopodata.org).
 
 ### Made for Minkowski Kart
 
-The tracks Möbius Trip, Nürburgring GP, Spontaneous Breakdown, Karticle Kollider, Double Slit, Wormhole and Penrose Descent, the black hole ring and the rocket boosters were computed by scripts of the project. The licence of the project's own pictures, models, music and sounds is still to be stated by the owner. Until then, the licence files say so.
+The tracks Möbius Trip, Gedankenring, Spontaneous Breakdown, Karticle Kollider, Double Slit, Wormhole and Penrose Descent, the black hole ring and the rocket boosters were computed by scripts of the project. The licence of the project's own pictures, models, music and sounds is still to be stated by the owner. Until then, the licence files say so.
 
 Some of them were made with AI tools:
 

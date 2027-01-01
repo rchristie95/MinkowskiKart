@@ -105,6 +105,8 @@ void HighScoreSelection::loadedFromFile()
     m_high_scores_list_widget->setColumnListener(this);
 
     m_mode_tabs = getWidget<GUIEngine::RibbonWidget>("race_mode");
+    if (!track_manager->hasTracksWithEggs())
+        m_mode_tabs->removeChildNamed("tab_egg_hunt");
     m_active_mode = RaceManager::MINOR_MODE_NORMAL_RACE;
     m_major_mode = RaceManager::MAJOR_MODE_SINGLE;
     m_active_mode_is_linear = true;

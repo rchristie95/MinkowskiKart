@@ -86,7 +86,7 @@ public:
                                  const FrameBuffer &linear_depth) const;
 
     /** Render tex. Used for blit/texture resize */
-    void renderPassThrough(unsigned tex, unsigned width, unsigned height) const;
+    void renderPassThrough(unsigned tex) const;
     void renderTextureLayer(unsigned tex, unsigned layer) const;
     
     void renderDoF(const FrameBuffer &framebuffer, GLuint color_texture, GLuint depth_stencil_texture);

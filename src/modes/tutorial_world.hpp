@@ -130,29 +130,19 @@ private:
     /** Where the kart of the player waits. */
     btTransform m_demo_player;
 
-    /** When the other kart was last moved, if it was seen twice, and if it has
-     *  used time dilation. */
-    int         m_flyby_ticks;
+    /** If the other kart was already seen twice. */
     bool        m_flyby_heard;
-    bool        m_flyby_wave;
-
-    /** Real time at which the pass started, or the wave arrived. */
-    double      m_flyby_time;
 
     /** If nothing happens at the moment, so that time can run faster. */
     bool        m_flyby_boring;
 
-    /** Where the other kart is on its way, where it is seen, and its speed. */
+    /** Where the other kart is on its way, and where it is seen. */
     float       m_flyby_distance;
     float       m_flyby_seen;
-    float       m_flyby_speed;
 
     /** Where the other kart passes the player, and where the player is. */
     Vec3        m_flyby_centre;
     btTransform m_flyby_player;
-
-    /** Height of the centre of the other kart above the road. */
-    float       m_flyby_height;
 
     /** Where the other kart waits until it is needed. */
     btTransform m_flyby_parked;
@@ -167,7 +157,8 @@ private:
     void placeDemoKarts();
     void startDemo();
     void updateDemo();
-    float updatePhotonDrive();
+    float updateChase();
+    float getSteering(const AbstractKart* kart, float wanted) const;
     void startTry();
     void placeOtherKart();
     void updateTry();

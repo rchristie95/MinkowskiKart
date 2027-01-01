@@ -3248,9 +3248,9 @@ msgid "Möbius Trip|01 mobius trip"
 msgstr "Möbius Trip|01 mobius trip"
 
 # Translated by AI (Claude) in December 2026, please check
-#. I18N: ./stk-assets/tracks/nurburgring_gp/track.xml
-msgid "Nürburgring GP|03 nurburgring gp"
-msgstr "Nürburgring GP|03 nurburgring gp"
+#. I18N: ./stk-assets/tracks/gedankenring/track.xml
+msgid "Gedankenring|03 gedankenring"
+msgstr "Gedankenring|03 gedankenring"
 
 #. I18N: ./stk-assets/tracks/oasis/track.xml
 msgid "Oasis"

@@ -103,9 +103,9 @@ namespace
 const size_t SP_MATRIX_UBO_BASE_FLOATS = 16 * 9 + 2;
 // Previous projection view matrix, kart position and time, parameters,
 // 6 warp bubbles, 4 lasers, delay of the gravitational wave, 4 spins, view from the
-// inside of a black hole
+// inside of a black hole, mouths of the wormholes of the track
 const size_t SP_EFFECT_UBO_FLOAT_COUNT = 16 + 4 + 4 + 24 + 16 + 640 +
-                                        16 + 8;
+                                        16 + 8 + 12;
 const size_t SP_MATRIX_UBO_FLOATS = 220 + SP_EFFECT_UBO_FLOAT_COUNT;
 const size_t SP_RELATIVITY_UBO_FLOAT_OFFSET = 146;
 const size_t SP_RELATIVITY_UBO_FLOAT_COUNT = 74; // +16 black_holes[4], +4 wormhole, +36 grav_wave
@@ -159,6 +159,9 @@ struct DopplerMotionState
 };   // struct DopplerMotionState
 std::unordered_map<const scene::ISceneNode*, DopplerMotionState>
     g_doppler_motion_states;
+
+// The mouths of the wormholes of the track, where they really are
+std::array<float, 12> g_track_mouths = {{ 0.0f }};
 
 // Where and how a kart was drawn in the world frame at some time
 struct KartSample
@@ -556,6 +559,23 @@ btVector3 g_kart_image_eye(0.0f, 0.0f, 0.0f);
 
 // Position and radius of all images of warp bubbles that the current camera sees
 std::vector<std::pair<btVector3, float> > g_warp_bubble_lenses;
+
+/** The radius with which a sphere is seen whose centre is moved with
+ *  Relativity::applyVisualPosition. A fast camera sees everything ahead smaller and
+ *  everything behind larger. Needed for all effects that are not made of vertices,
+ *  which are moved one by one. */
+float getSeenRadius(const btVector3& centre, float radius,
+                    const Relativity::ObserverVisualState& state)
+{
+    const btVector3 way = centre - btVector3(state.m_observer_position);
+    if (way.length2() < 0.01f)
+        return radius;
+    const btVector3 zero(0.0f, 0.0f, 0.0f);
+    btVector3 side, other_side;
+    btPlaneSpace1(way.normalized(), side, other_side);
+    return (Relativity::applyVisualPosition(centre + side * radius, state, zero) -
+        Relativity::applyVisualPosition(centre, state, zero)).length();
+}   // getSeenRadius
 
 // What was last seen of a kart. In split screen the camera that sees the most
 // recent light counts.
@@ -1951,15 +1971,24 @@ std::array<float, SP_RELATIVITY_UBO_FLOAT_COUNT> buildRelativityUBOTail(
     // tonemap post-process uses this radius to project the mouth
     // silhouette into screen space for proper Interstellar-style lensing.
     // The shader doesn't know about aberration, so it gets the position where
-    // the road below the mouth is seen.
-    const btVector3 mouth = Relativity::applyVisualPosition(
-        btVector3(sp_wormhole_world_pos.X, sp_wormhole_world_pos.Y,
-                  sp_wormhole_world_pos.Z), visual_state,
-        btVector3(0.0f, 0.0f, 0.0f));
+    // the road below the mouth is seen. The radius changes, too: a fast camera
+    // sees everything ahead smaller, also the glowing ring around the mouth.
+    const btVector3 zero(0.0f, 0.0f, 0.0f);
+    const btVector3 real_mouth(sp_wormhole_world_pos.X,
+        sp_wormhole_world_pos.Y, sp_wormhole_world_pos.Z);
+    const btVector3 mouth =
+        Relativity::applyVisualPosition(real_mouth, visual_state, zero);
+    float mouth_radius = sp_wormhole_active ? sp_wormhole_radius : 0.0f;
+    // Large enough for the shader, which skips a radius below 0.01
+    if (mouth_radius > 0.0f)
+    {
+        mouth_radius = std::max(std::min(mouth_radius, 0.02f),
+            getSeenRadius(real_mouth, mouth_radius, visual_state));
+    }
     tail[34] = mouth.x();
     tail[35] = mouth.y();
     tail[36] = mouth.z();
-    tail[37] = sp_wormhole_active ? sp_wormhole_radius : 0.0f;
+    tail[37] = mouth_radius;
     // u_grav_wave: time-dilation expanding ripple, world-space origin (xyz) +
     // speed (w), how old the light is + age (w), and its calm zone. A speed of 0
     // marks it inactive.
@@ -2104,6 +2133,20 @@ void getBlackHoleFall(float* out)
 {
     std::copy(g_black_hole_fall.begin(), g_black_hole_fall.end(), out);
 }   // getBlackHoleFall
+
+// ----------------------------------------------------------------------------
+/** The mouths of the wormholes of the track that this camera sees, see m_mouths in
+ *  camera.glsl. */
+void setTrackMouths(const float* mouths)
+{
+    std::copy(mouths, mouths + 12, g_track_mouths.begin());
+}   // setTrackMouths
+
+// ----------------------------------------------------------------------------
+void getTrackMouths(float* out)
+{
+    std::copy(g_track_mouths.begin(), g_track_mouths.end(), out);
+}   // getTrackMouths
 
 // ----------------------------------------------------------------------------
 /** Adds the gravitational wave of time dilation, which is drawn by
@@ -2381,6 +2424,31 @@ void clearKartHistories()
     g_light_path = LightPath();
     g_throats.clear();
 }   // clearKartHistories
+
+// ----------------------------------------------------------------------------
+/** A kart was moved to a place that looks the same, see WormholePassage. Its light
+ *  comes from there as if it had always been there.
+ *  \param before Where it was. */
+void shiftKartHistory(const scene::ISceneNode* root, const btVector3& before,
+                      const btVector3& shift)
+{
+    const float MAX_JUMP = 30.0f;
+    auto it = g_kart_histories.find(root);
+    // After a rewind this can already be done
+    if (it != g_kart_histories.end() && !it->second.empty() &&
+        it->second.back().m_position.distance(before) < MAX_JUMP)
+    {
+        for (KartSample& sample : it->second)
+            sample.m_position += shift;
+    }
+    for (auto& state : g_relativity_motion_states)
+    {
+        const core::vector3df& p = state.second.m_last_position;
+        if (btVector3(p.X, p.Y, p.Z).distance(before) < 5.0f)
+            state.second.m_last_position +=
+                core::vector3df(shift.x(), shift.y(), shift.z());
+    }
+}   // shiftKartHistory
 
 // ----------------------------------------------------------------------------
 /** Adds where a kart was in the past, so that its light can arrive now. Has to be
@@ -2935,7 +3003,9 @@ void updateRelativityKartVelocities(unsigned player_index)
                         Relativity::applyVisualPosition(
                         seen_samples[j].m_position, state,
                         btVector3(0.0f, 0.0f, 0.0f)),
-                        std::max(1.0f, kart->getHighestPoint() * 1.1f)));
+                        getSeenRadius(seen_samples[j].m_position,
+                            std::max(1.0f, kart->getHighestPoint() * 1.1f),
+                            state)));
                 }
 
                 core::matrix4 seen_transform = m;
@@ -3135,6 +3205,24 @@ core::vector3df getApparentKartPosition(const Camera* camera)
 }   // getApparentKartPosition
 
 // ----------------------------------------------------------------------------
+/** Returns where a camera sees something that doesn't move. */
+core::vector3df getApparentPosition(Camera* camera,
+                                    const core::vector3df& position)
+{
+    if (!camera || !camera->getKart() || !Relativity::isEnabled())
+        return position;
+    const core::vector3df& eye =
+        camera->getCameraSceneNode()->getPosition();
+    const Relativity::ObserverVisualState state =
+        getCameraVisualState(camera, btVector3(eye.X, eye.Y, eye.Z));
+    if (!state.m_valid || !state.m_item_active)
+        return position;
+    return Vec3(Relativity::applyVisualPosition(
+        btVector3(position.X, position.Y, position.Z), state,
+        btVector3(0.0f, 0.0f, 0.0f))).toIrrVector();
+}   // getApparentPosition
+
+// ----------------------------------------------------------------------------
 /** Registers/refreshes a node's true physical velocity so the relativistic
  *  warp uses it (like a kart's) instead of the noisy graphics-delta estimator.
  *  Call each frame with the current world-space velocity. */
@@ -3325,9 +3413,7 @@ void displaceShaderInit(SPShader* shader)
             g_stk_sbr->getRTTs()->getFBO(FBO_COLORS).bind();
             glStencilFunc(GL_EQUAL, 1, 0xFF);
             g_stk_sbr->getPostProcessing()->renderPassThrough
-                (g_stk_sbr->getRTTs()->getFBO(FBO_TMP1_WITH_DS).getRTT()[0],
-                g_stk_sbr->getRTTs()->getFBO(FBO_COLORS).getWidth(),
-                g_stk_sbr->getRTTs()->getFBO(FBO_COLORS).getHeight());
+                (g_stk_sbr->getRTTs()->getFBO(FBO_TMP1_WITH_DS).getRTT()[0]);
             glDisable(GL_STENCIL_TEST);
         }, RP_RESERVED);
     static_cast<SPPerObjectUniform*>(shader)
@@ -4392,6 +4478,7 @@ static std::array<float, SP_EFFECT_UBO_FLOAT_COUNT> buildEffectUBOTail(
     getGravWaveDelay(&tail[64]);
     getBlackHoleSpins(&tail[704]);
     getBlackHoleFall(&tail[720]);
+    getTrackMouths(&tail[728]);
     return tail;
 }   // buildEffectUBOTail
 

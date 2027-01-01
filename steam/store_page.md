@@ -42,9 +42,9 @@ On these tracks, light is only a little faster than your kart. Step on the gas, 
 
 [h2]Tracks and modes[/h2]
 [list]
-[*]24 race tracks, from the endless one-sided road of Möbius Trip to the spaceship STK Enterprise, the Nürburgring, volcanoes, forests and snow
+[*]Seven race tracks made for this game, from the endless one-sided road of Möbius Trip to Einstein's Bern, a particle collider and a road through a wormhole
 [*]Nine karts in three weight classes, each with its own driver
-[*]Races, cups, time trials, ghost races, follow the leader, battles and soccer
+[*]Races, cups, time trials, ghost races, follow the leader and battles
 [*]Four levels of difficulty, from Novice to Savant
 [*]Cockpit, standard and drone camera, and a photo finish in slow motion
 [/list]
@@ -53,7 +53,7 @@ On these tracks, light is only a little faster than your kart. Step on the gas, 
 Share one screen, or connect several PCs in your local network. There are no public servers, so play against strangers on the internet isn't possible.
 
 [h2]Free and open source[/h2]
-No price, no purchases, no advertising, no account. Minkowski Kart is free software under the GNU General Public License. It is based on SuperTuxKart, and owes its engine, most of its tracks and much of its music to the people who made that game. They are named in the credits and in the licence files of the game.
+No price, no purchases, no advertising, no account. Minkowski Kart is free software under the GNU General Public License. It is based on SuperTuxKart, and owes its engine, many of its sounds and much of its music to the people who made that game. They are named in the credits and in the licence files of the game.
 
 [h2]Is this real physics?[/h2]
 The bending of the view, the clocks, the shorter road and the colour shifts follow the equations of special relativity, for a speed of light that you choose in the options. Driving is arcade racing, and black holes and wormholes are inspired by real theories, but simplified for fun. It is a game, not a simulation.
@@ -128,6 +128,6 @@ The store uses the names of `data/powerup.xml`. The help in the game explains th
 | `time-dilation` | Time Dilation | Variable Speed of Light |
 | `maxwell-boltzmann` | Maxwell-Boltzmann | Maxwell-Boltzmann |
 
-Tracks: Möbius Trip (`mobius_track`), Nürburgring GP (`nurburgring_gp`), STK Enterprise (`stk_enterprise`).
+Tracks: Möbius Trip (`mobius_track`), Gedankenring (`gedankenring`), Wormhole (`wormhole_worlds`).
 
 If a name, the number of tracks or a mode changes in the game, change it here too.

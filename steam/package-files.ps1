@@ -311,7 +311,7 @@ function Get-PackageProblems([string]$Folder, [string]$Version, [string[]]$Dlls)
         "stk-assets/music/licenses.txt", "stk-assets/sfx/licenses.txt",
         "stk-assets/textures/licenses.txt",
         "stk-assets/tracks/mobius_track/track.xml", "stk-assets/tracks/tutorial/track.xml",
-        "stk-assets/tracks/lighthouse/track.xml"
+        "stk-assets/tracks/gedankenring/track.xml"
     )
     foreach ($file in $required)
     {

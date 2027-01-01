@@ -161,6 +161,10 @@
 #  include <unistd.h>
 #endif
 
+#ifndef SERVER_ONLY
+#include <SDL_keyboard.h>
+#endif
+
 #ifdef ANDROID
 #include <SDL_system.h>
 #include <jni.h>
@@ -1188,6 +1192,10 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
         RewindManager::setEnable(true);
     if(CommandLine::has("--soccer-ai-stats"))
     {
+        // There are only soccer fields in add-ons
+        std::string track;
+        if (!CommandLine::has("--track", &track))
+            Log::fatal("main", "--soccer-ai-stats needs --track=SOCCER_FIELD.");
         UserConfigParams::m_arena_ai_stats=true;
         RaceManager::get()->setMinorMode(RaceManager::MINOR_MODE_SOCCER);
         std::vector<std::string> l;
@@ -1196,7 +1204,7 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
         RaceManager::get()->setDefaultAIKartList(l);
         RaceManager::get()->setNumKarts(9);
         RaceManager::get()->setMaxGoal(30);
-        RaceManager::get()->setTrack("soccer_field");
+        RaceManager::get()->setTrack(track);
         RaceManager::get()->setDifficulty(RaceManager::Difficulty(3));
         UserConfigParams::m_no_start_screen = true;
         UserConfigParams::m_race_now = true;
@@ -1207,7 +1215,7 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
     {
         std::string track;
         if (!CommandLine::has("--track", &track))
-            track = "temple";
+            track = "spontaneous_breakdown";
         UserConfigParams::m_arena_ai_stats=true;
         RaceManager::get()->setMinorMode(RaceManager::MINOR_MODE_3_STRIKES);
         std::vector<std::string> l;
@@ -2214,6 +2222,12 @@ void initRest()
 
     Log::info("main", "Setting track in RaceManager");
     RaceManager::get()->setTrack(UserConfigParams::m_last_track);
+
+#ifndef SERVER_ONLY
+    // SDL2 starts with text input on. Input methods (e.g. for Korean) would then
+    // take the keys for driving. Text fields turn it on when they need it.
+    SDL_StopTextInput();
+#endif
     Log::info("main", "initRest finished");
 
 }   // initRest

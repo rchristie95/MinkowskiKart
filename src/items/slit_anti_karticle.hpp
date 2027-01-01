@@ -11,7 +11,10 @@
 
 #include "items/anti_karticle.hpp"
 
+#include <memory>
+
 class CheckSlit;
+class GlowMesh;
 
 /**
  * The mirror image of a kart that drives through a double slit, see CheckSlit.
@@ -40,6 +43,21 @@ private:
     /** The flash and the sound of its creation are only shown once. */
     bool m_has_flashed;
 
+#ifndef SERVER_ONLY
+    /** Waves from both slits, and the wave between the kart and this antikart
+     *  as long as both are one superposition. */
+    std::unique_ptr<GlowMesh> m_waves;
+
+    /** Middles of the waves on the road, and which way is up there. */
+    Vec3  m_slits[2];
+    Vec3  m_up;
+
+    /** Seconds since both were created. */
+    float m_wave_time;
+
+    void updateWaves(float dt);
+#endif
+
     const CheckSlit* getSlit() const;
 
 protected:
@@ -48,6 +66,7 @@ protected:
 
 public:
     SlitAntiKarticle(AbstractKart* kart, int slit, const btTransform& start);
+    virtual ~SlitAntiKarticle();
     virtual void onFireFlyable() OVERRIDE;
     virtual bool updateAndDelete(int ticks) OVERRIDE;
     virtual void updateGraphics(float dt) OVERRIDE;

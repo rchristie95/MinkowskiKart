@@ -1,6 +1,6 @@
 #!/bin/bash
 
-for track in abyss candela_city cocoa_temple cornfield_crossing fortmagma gran_paradiso_island greenvalley hacienda lighthouse mansion mines minigolf olivermath sandtrack scotland snowmountain snowtuxpeak stk_enterprise volcano_island xr591 zengarden; do
+for track in double_slit gedankenring karticle_kollider mobius_track penrose_descent spontaneous_breakdown_race wormhole_worlds; do
  echo "Testing $track"
    $1 --log=0 -R     \
        --aiNP=nolok,nolok,nolok,nolok,nolok,nolok,nolok,nolok,nolok,nolok,nolok,nolok,nolok,nolok,nolok \

@@ -22,6 +22,8 @@ FLOOR, BAY, SHOP = 3.0, 3.2, 4.2    # height and width of a window with its wall
 STREET = -45.0                  # z of the canal street
 CORRIDOR = (102.4, 121.6)       # x of the ramp home, which stays free
 EDGE = (277.5, -114.5)          # x and z where the ground ends
+MOUTH_END = 74.0                # x of the front of these mouths, and a bit more
+WEST = 16.0                     # x of the houses at which the street ends, behind the wormholes
 
 
 # --------------------------------------------------------------------------- #
@@ -567,9 +569,21 @@ def one_cell(mesh, k):
 
 class City:
     def __init__(self, t, road):
-        self.t, self.road, self.add = t, road, t.add
+        self.t, self.road = t, road
         self.rng = np.random.default_rng(21)
-        self.p = road.p[road.p[:, 0] > 55]
+        self.p = road.p[road.p[:, 0] > WEST + 2]
+
+    def add(self, *meshes, **options):
+        """Leaves out what reaches into the wormholes, e.g. awnings: a camera in one of
+        them would see it in front of the other world."""
+        kept = []
+        for mesh in meshes:
+            p, n, uv, tri, c = mesh.data
+            inside = (p[:, 0] < MOUTH_END) & (p[:, 1] > 1.0) & (np.hypot(p[:, 1] - 3, np.abs(p[:, 2]) - 45) < 9.0)
+            if inside.any():
+                mesh = tk.Mesh(mesh.material).add(p, n, uv, tri[~inside[tri].any(1)], c)
+            kept.append(mesh)
+        self.t.add(*kept, **options)
 
     def far(self, *meshes):
         """Things of the skyline are put together in larger pieces: fewer objects."""
@@ -765,9 +779,9 @@ def build(t, road, m, model):
                 u, v = x / tile % 1, -z / tile % 1
                 q.quad((x, y, z + dv * tile), (x + du * tile, y, z + dv * tile), (x + du * tile, y, z), (x, y, z), ((u, v - dv), (u + du, v - dv), (u + du, v), (u, v)))
         return q
-    for area_ in ((60, 222.4, quay, 330), (60, EDGE[0], EDGE[1], far), (233, EDGE[0], far, north), (222.4, EDGE[0], north, 330)):
+    for area_ in ((-160, 222.4, quay, 330), (-160, EDGE[0], EDGE[1], far), (233, EDGE[0], far, north), (222.4, EDGE[0], north, 330)):
         add(slab(*area_, -0.12, "pave"))
-    for area_ in ((60, 233, far, quay), (222.4, 233, quay, north)):
+    for area_ in ((WEST - 14, 233, far, quay), (222.4, 233, quay, north)):
         t.moving_picture(slab(*area_, WATER, "canal", 14, 9), dx=0.012, dy=0.006)
 
     def upright(a, b, y0, y1, tile=6.0):
@@ -779,12 +793,12 @@ def build(t, road, m, model):
             p, r = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
             q.quad((p[0], y1, p[1]), (r[0], y1, r[1]), (r[0], y0, r[1]), (p[0], y0, p[1]), ((0, 0), (u, 0), (u, v), (0, v)), (1, max(1, round((y1 - y0) / 20))))
         add(q)
-    upright((60, quay), (222.4, quay), -2, -0.12)
+    upright((WEST - 14, quay), (222.4, quay), -2, -0.12)
     upright((222.4, quay), (222.4, north), -2, -0.12)
     upright((222.4, north), (233, north), -2, 3)
     upright((EDGE[0], EDGE[1]), (EDGE[0], 330), DEEP, -0.12, 16)       # above the deep city
-    upright((60, EDGE[1]), (EDGE[0], EDGE[1]), DEEP, -0.12, 16)
-    c.far(slab(EDGE[0], 530, -360, 330, DEEP, "streets", 110, 42), slab(60, EDGE[0], -360, EDGE[1], DEEP, "streets", 110, 42))
+    upright((-160, EDGE[1]), (EDGE[0], EDGE[1]), DEEP, -0.12, 16)
+    c.far(slab(EDGE[0], 530, -360, 330, DEEP, "streets", 110, 42), slab(-160, EDGE[0], -360, EDGE[1], DEEP, "streets", 110, 42))
 
     # ---- canal street, left: shops with flats above, open where the ramp crosses ----
     def row(a, b, least=3, most=6):
@@ -838,6 +852,26 @@ def build(t, road, m, model):
         c.block(a, b, 53.8, 66, 0, int(rng.integers(6, 11)), "s", shop="s", near="s" if b < 100 else "", signs="s" if b < 100 else "", low=2.4)
     c.block(66, 98.6, 24.0, 34.8, 0, 6, "nes", shop="n", near="ne", signs="n", low=2.4)
     c.block(84, CORRIDOR[0], -19.6, 24, 0, 5, "ew", near="e")
+
+    # ---- west: the street goes on behind the wormholes, up to the houses of the next one ----
+    rng_, c.rng = c.rng, np.random.default_rng(77)      # the rest stays as it is
+    def parts(a, b, n):
+        q = np.linspace(a, b, n + 1)
+        return zip(q[:-1], q[1:])
+    for a, b in parts(WEST + 6, 66, 3):
+        c.block(a, b, face, face + 13, 0, int(c.rng.integers(5, 10)), "sn" + ("w" if a < WEST + 7 else ""), shop="s", near="s", signs="s")
+        c.block(a, b, 53.8, 66, 0, int(c.rng.integers(6, 11)), "sn" + ("w" if a < WEST + 7 else ""), shop="s", near="s", signs="s", low=2.4)
+        c.block(a, b, 23, 34.8, 0, int(c.rng.integers(5, 9)), "sn" + ("w" if a < WEST + 7 else ""), shop="n", near="n", signs="n", low=2.4)
+    for a, b in parts(WEST, 64, 3):
+        c.block(a, b, far - 14, far, WATER - 0.5, int(c.rng.integers(6, 12)), "ns", near="n", signs="n", first=3.2, low=1.8)
+        c.block(a, b, -96, -78.4, 0, int(c.rng.integers(1, 3)), "sew", near="s", first=3.4)
+    for a, b in (*parts(EDGE[1] + 4, far, 3), *parts(quay, 140, 13)):
+        close = min(abs(a + b - 90), abs(a + b + 90)) < 70
+        c.block(WEST - 13, WEST, a, b, 0, int(c.rng.integers(6, 13)), "ew" + ("n" if abs(b - far) < 0.1 or b > 139 else "") + ("s" if abs(a - quay) < 0.1 else ""),
+                shop="e" if close else "", near="e" if close else "", signs="e" if close else "", low=1.8)
+    c.rng = rng_
+    for z in (-45, 45):
+        add(tk.box((0.5, 1.0, 14.4), (WEST + 4, -0.1, z), "barrier", 4, "lrfbt"))
 
     # ---- market on the pavement of the street ----
     spots = [(x + rng.uniform(-0.5, 0.5), face - 1.9, 180) for x in np.concatenate([np.arange(72, 101, 6.3), np.arange(125, 197, 6.6)])]
@@ -899,13 +933,13 @@ def build(t, road, m, model):
 
     # ---- the canal: tram-boats go through dark gates at both ends, small boats lie still ----
     barge, tram = t.model("hull", *hull()), model("tram")
-    a, b, period = 250.0, 50.0, 46.0
+    a, b, period = 250.0, 6.0, 56.0
     for share in (0.0, 0.5):
         x, first = a + (b - a) * share, period * (1 - share)
         curve = [(0, x), (first, b)] + ([(first + 0.04, a), (period, x)] if share else [])
         for file, y in ((tram, WATER - 0.85), (barge, WATER)):
             t.animate(file, (x, y, -57.9), (0, -90, 0), curves={"LocX": curve, "LocY": [(0, y), (1.7, y + 0.08), (3.4, y)]})
-    for x, facing in ((233.35, "l"), (61.6, "r")):
+    for x, facing in ((233.35, "l"), (WEST - 0.6, "r")):
         add(bar((0.3, 8.5, 10.8), (x, WATER - 0.3, -57.9), facing))
     for x, z, turn in ((93, -54.3, 84), (157, -54.2, 95), (199, -54.4, 90), (224.0, -30, 4), (224.1, 34, -5), (224.0, 60, 3)):
         t.place(model("sampan"), (x, WATER - 0.15, z), (0, turn, 0))
@@ -914,14 +948,14 @@ def build(t, road, m, model):
 
     # ---- a railway above the canal ----
     rail = 19.0
-    for x in np.arange(75, 262, 23.0):
+    for x in np.arange(29, 262, 23.0):
         if not CORRIDOR[0] - 4 < x < CORRIDOR[1] + 4:
             add(tk.box((1.4, rail, 1.4), (x, WATER - 1, -62.2), "beton", 6, "lrfb", max_edge=6), tk.box((1.6, 1.3, 5), (x, rail - 2, -60.2), "beton", 6, "lrfbd"))
-    for x in np.arange(62, 520, 12.0):
+    for x in np.arange(-154, 520, 12.0):
         add(tk.box((12.0, 1.4, 2.4), (x + 6, rail - 0.6, -58.4), "beton", 6, "fbtd"))
     train = [tk.box((14.0, 3.0, 2.9), (k * 14.8, 0, 0), "train", faces="lrfb", uv=((0, 0), (2, 0), (2, 1), (0, 1))) for k in range(4)]
     train += [tk.box((58, 0.4, 2.9), (22.2, 3.0, 0), "dark", 4, "tlrfb"), tk.box((58, 0.2, 3.0), (22.2, 0.2, 0), "lamp", faces="fb").tinted(CYAN)]
-    t.animate(t.model("train", *train), (560, rail + 1.2, -58.4), curves={"LocX": [(0, 560), (24, -20), (24.05, 560), (33, 560)]})
+    t.animate(t.model("train", *train), (560, rail + 1.2, -58.4), curves={"LocX": [(0, 560), (30, -165), (30.05, 560), (36, 560)]})
 
     # ---- roofs and holograms in the middle, seen from the skyway ----
     c.block(CORRIDOR[1] + 0.4, x1 - 13, face + 13, 6.4, 0, 1, "nw", near="n", first=SHOP - 0.4, roof=False)
@@ -986,11 +1020,6 @@ def build(t, road, m, model):
         # The canal street is also crossed by the ramp, but nowhere near a bend
         c.chevrons(road.s[int(np.argmin(d))], right)
 
-    # ---- houses above the portals, which also hide the flat side of the sky ----
-    for z in (-45, 45):
-        c.block(60.2, 63.6, z - 19.2, z + 19.2, 13.2, 7, "e", near="e", signs="e", first=0.6, low=1.0)
-        for s in (-1, 1):
-            add(tk.box((3.4, 14, 6.4), (61.9, -0.6, z + s * 16.0), "beton", 6, "lrfb", max_edge=5))
     # ---- the deep city around, and towers behind the houses ----
     for x, z, s in ((318, 58, 1.25), (322, -42, 1.05), (225, -200, 1.3), (118, -190, 1.12), (392, -28, 1.5), (302, -178, 0.95)):
         turn = 45 * (x % 3)
@@ -1004,13 +1033,13 @@ def build(t, road, m, model):
     keep = ((352, 15, 32), (268, -166, 22), (165, -172, 50), (330, -92, 16), (352, -150, 26), (84, -112, 22),
             (318, 58, 18), (322, -42, 16), (225, -200, 20), (118, -190, 17), (392, -28, 22), (302, -178, 15))
     count = 0
-    for gx in np.arange(66, 520, 23.0):
+    for gx in np.arange(-141, 520, 23.0):
         for gz in np.arange(-330, 320, 23.0):
             x, z = gx + rng.uniform(-5, 5), gz + rng.uniform(-5, 5)
             d = np.hypot(c.p[:, 0] - x, c.p[:, 2] - z).min()
             deep = x > EDGE[0] + 9 or z < EDGE[1] - 9
-            behind = z > (160 if x < 240 else 140) and x < EDGE[0] - 9
-            if math.hypot(x - 185, z + 8) > 322 or x < 72 or d < 22 or not (deep or behind) or any(math.hypot(x - a, z - b) < r + 8 for a, b, r in keep):
+            behind = z > (160 if x < 240 else 140) and x < EDGE[0] - 9 or x < WEST - 26 and z > EDGE[1] + 9 and abs(z + 58.4) > 13
+            if math.hypot(x - 185, z + 8) > 322 or d < 22 or not (deep or behind) or any(math.hypot(x - a, z - b) < r + 8 for a, b, r in keep):
                 continue
             w, l = rng.uniform(11, 17, 2)
             top = rng.uniform(38, 88) if behind else rng.uniform(-24, 2) if d < 48 else rng.uniform(-18, 26) if d < 95 else rng.uniform(-5, 62)
@@ -1021,8 +1050,8 @@ def build(t, road, m, model):
             if deep and d < 95 and rng.random() < 0.5:
                 c.roof(x - w / 2, x + w / 2, z - l / 2, z + l / 2, top, 2)
     # Streams of traffic: on roads in the deep city, and through the air
-    for a, b, y, wide in (((300, -340), (300, 300), -30, 9), ((372, -330), (372, 300), -14, 9), ((60, -140), (500, -140), -34, 9), ((60, -204), (510, -204), -10, 9),
-                          ((300, 34), (520, 34), 8, 6), ((60, -232), (440, -232), 26, 6), ((332, 300), (332, -300), 44, 6), ((64, 118), (500, 118), 52, 6)):
+    for a, b, y, wide in (((300, -340), (300, 300), -30, 9), ((372, -330), (372, 300), -14, 9), ((-150, -140), (500, -140), -34, 9), ((-150, -204), (510, -204), -10, 9),
+                          ((300, 34), (520, 34), 8, 6), ((-150, -232), (440, -232), 26, 6), ((332, 300), (332, -300), 44, 6), ((-150, 118), (500, 118), 52, 6)):
         a, b = np.array(a, float), np.array(b, float)
         n = int(np.linalg.norm(b - a) // 40)
         s = tk.unit(np.array([(b - a)[1], 0, -(b - a)[0]])) * wide / 2

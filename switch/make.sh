@@ -40,7 +40,7 @@ cp -a "$source_dir/../stk-assets/." "$data_dir/"
 cp -a "$source_dir/stk-assets/." "$data_dir/"
 test -f "$data_dir/tracks/mobius_track/track.xml"
 test -f "$data_dir/karts/minkowski/kart.xml"
-test -f "$data_dir/tracks/lighthouse/track.xml"
+test -f "$data_dir/tracks/spontaneous_breakdown/track.xml"
 
 "$source_dir/switch/package.sh" "$package_dir/install/bin/MinkowskiKart.elf" "$package_dir/sdcard/switch/stk.nro" "$version"
 test -s "$package_dir/sdcard/switch/stk.nro"

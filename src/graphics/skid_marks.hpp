@@ -108,6 +108,9 @@ private:
         /** Vector marking the start of the skidmarks (located between left and right wheel) */
         Vec3 m_center_start;
 
+        /** The last place that was added. */
+        Vec3 m_last_point;
+
         std::shared_ptr<SP::SPDynamicDrawCall> m_dy_dc;
 
         irr::scene::IMeshSceneNode* m_node;
@@ -134,6 +137,7 @@ private:
                            float distance);
         bool fade         (float f);
         const Vec3& getCenterStart() const { return m_center_start; }
+        const Vec3& getLastPoint() const { return m_last_point; }
     };  // SkidMarkQuads
 
     // ------------------------------------------------------------------------

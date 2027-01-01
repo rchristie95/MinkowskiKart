@@ -35,6 +35,7 @@
 #include "online/online_profile.hpp"
 #include "states_screens/state_manager.hpp"
 #include "states_screens/online/networking_lobby.hpp"
+#include "tracks/track_manager.hpp"
 #include "utils/stk_process.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
@@ -84,6 +85,9 @@ void CreateServerScreen::loadedFromFile()
     assert(m_options_widget != NULL);
     m_game_mode_widget = getWidget<RibbonWidget>("gamemode");
     assert(m_game_mode_widget != NULL);
+    // It is the last mode, so the others keep their index
+    if (!track_manager->hasSoccerFields())
+        m_game_mode_widget->removeChildNamed("soccer");
     m_create_widget = getWidget<IconButtonWidget>("create");
     assert(m_create_widget != NULL);
     m_cancel_widget = getWidget<IconButtonWidget>("cancel");

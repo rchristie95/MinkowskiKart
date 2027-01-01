@@ -85,7 +85,9 @@ void ThreeDAnimation::updateWithWorldTicks(bool has_physics)
 
     if (!m_is_paused)
     {
-        int cur_ticks = World::getWorld()->getTicksSinceStart();
+        const int cur_ticks = has_physics ?
+            World::getWorld()->getTicksSinceStart() :
+            World::getWorld()->getSceneryTicks();
         m_current_time = stk_config->ticks2Time(cur_ticks);
     }
 

@@ -43,8 +43,8 @@ Nine pictures are ready in `screenshots/`, taken from races of the computer driv
 - [ ] An asteroid that hits a kart ahead
 - [ ] A warp bubble, seen from behind
 - [ ] Split screen with two or more players
-- [ ] STK Enterprise
-- [ ] A track from SuperTuxKart in the countryside, such as Around the Lighthouse
+- [ ] Karticle Kollider
+- [ ] The mountains of Wormhole
 - [ ] View from the cockpit
 - [ ] The photo finish, or the results
 

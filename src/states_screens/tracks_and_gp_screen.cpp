@@ -47,22 +47,8 @@ using namespace irr::core;
 using namespace irr::video;
 
 static const char ALL_TRACK_GROUPS_ID[] = "all";
-/** The tracks made for this game. All others are from SuperTuxKart or add-ons. */
+/** The tracks made for this game. All others are add-ons. */
 static const char OWN_TRACKS_ID[] = "minkowski";
-static const char STK_TRACKS_ID[] = "standard";
-
-// -----------------------------------------------------------------------------
-/** True if a Grand Prix only has tracks made for this game. */
-static bool isOwnGrandPrix(const std::vector<std::string>& tracks)
-{
-    for (const std::string& name : tracks)
-    {
-        Track* track = track_manager->getTrack(name);
-        if (!track || !track->isInGroup(OWN_TRACKS_ID))
-            return false;
-    }
-    return true;
-}   // isOwnGrandPrix
 
 // -----------------------------------------------------------------------------
 
@@ -160,8 +146,9 @@ void TracksAndGPScreen::eventCallback(Widget* widget, const std::string& name,
     else if (name == "rand-gp")
     {
         // Random GP, of the tracks that are shown
+        RibbonWidget* tabs = getWidget<RibbonWidget>("trackgroups");
         GPInfoScreen::getInstance()->setRandomGPGroup(
-            m_show_stk ? STK_TRACKS_ID : OWN_TRACKS_ID);
+            tabs->getSelectionIDString(PLAYER_ID_GAME_MASTER));
         GPInfoScreen::getInstance()->setGP(GrandPrixData::getRandomGPID());
         GPInfoScreen::getInstance()->push();
     }
@@ -170,11 +157,6 @@ void TracksAndGPScreen::eventCallback(Widget* widget, const std::string& name,
         RibbonWidget* tabs = this->getWidget<RibbonWidget>("trackgroups");
         UserConfigParams::m_last_used_track_group = tabs->getSelectionIDString(0);
         buildTrackList();
-    }
-    else if (name == "other_tracks")
-    {
-        m_show_stk = !m_show_stk;
-        GUIEngine::reshowCurrentScreen();
     }
     else if (name == "back")
     {
@@ -199,21 +181,10 @@ void TracksAndGPScreen::beforeAddingWidget()
     assert( favorite_cb != NULL );
     favorite_cb->setState(false);
 
-    getWidget<ButtonWidget>("other_tracks")->setText(m_show_stk ?
-        //I18N: button in the track selection, shows the tracks of this game
-        _("Minkowski tracks") :
-        //I18N: button in the track selection, shows the tracks of SuperTuxKart
-        _("SuperTuxKart tracks"));
-
-    if (!m_show_stk)
-    {
-        tabs->addTextChild(L"Minkowski Kart", OWN_TRACKS_ID);
-        return;
-    }
-
     const std::vector<std::string>& groups = track_manager->getAllTrackGroups();
     const int group_amount = (int)groups.size();
 
+    tabs->addTextChild(L"Minkowski Kart", OWN_TRACKS_ID);
     if (group_amount > 1)
     {
         //I18N: name of the tab that will show tracks from all groups
@@ -234,11 +205,8 @@ void TracksAndGPScreen::beforeAddingWidget()
     for (int n=0; n<group_amount; n++)
     {
         if (groups[n] == OWN_TRACKS_ID) continue;
-        if (groups[n] == STK_TRACKS_ID)
-            //I18N: name of the tab with tracks or karts from SuperTuxKart
-            tabs->addTextChild( _("Classic") , groups[n]);
-        else // Try to translate group names
-            tabs->addTextChild( _(groups[n].c_str()) , groups[n]);
+        // Try to translate group names
+        tabs->addTextChild( _(groups[n].c_str()) , groups[n]);
     } // for n<group_amount
 
     // Don't give a hint as to how many tracks should be displayed and trust the ribbon logic
@@ -274,10 +242,6 @@ void TracksAndGPScreen::init()
         if (gp->getNumberOfTracks()==0)
             continue;
 
-        // Each of the two views has its own Grand Prix
-        if (isOwnGrandPrix(tracks) == m_show_stk)
-            continue;
-
         std::vector<std::string> screenshots;
         for (unsigned int t=0; t<tracks.size(); t++)
         {
@@ -306,14 +270,9 @@ void TracksAndGPScreen::init()
     gps_widget->updateItemDisplay();
 
     RibbonWidget* tabs = getWidget<RibbonWidget>("trackgroups");
-    if (m_show_stk)
-    {
-        // If the last group has no tab here, the classic tracks are shown
-        tabs->select(STK_TRACKS_ID, PLAYER_ID_GAME_MASTER);
-        tabs->select(UserConfigParams::m_last_used_track_group, PLAYER_ID_GAME_MASTER);
-    }
-    else
-        tabs->select(OWN_TRACKS_ID, PLAYER_ID_GAME_MASTER);
+    // If the last group has no tab here, our tracks are shown
+    tabs->select(OWN_TRACKS_ID, PLAYER_ID_GAME_MASTER);
+    tabs->select(UserConfigParams::m_last_used_track_group, PLAYER_ID_GAME_MASTER);
 
     buildTrackList();
 
@@ -358,9 +317,6 @@ void TracksAndGPScreen::buildTrackList()
     else
         group_tracks = track_manager->getTracksInGroup(curr_group_name);
 
-    // Our own tracks have their own view. Only the favorites can have both.
-    const bool hide_own = curr_group_name == ALL_TRACK_GROUPS_ID ||
-                          curr_group_name == STK_TRACKS_ID;
     core::stringw search_text = m_search_box->getText();
     search_text.make_lower();
 
@@ -369,7 +325,6 @@ void TracksAndGPScreen::buildTrackList()
     {
         Track* curr = track_manager->getTrack(index);
         if (curr->isArena() || curr->isSoccer() || curr->isInternal()) continue;
-        if (hide_own && curr->isInGroup(OWN_TRACKS_ID)) continue;
         if (RaceManager::get()->getMinorMode() == RaceManager::MINOR_MODE_EASTER_EGG
             && !curr->hasEasterEggs())
             continue;

@@ -336,7 +336,6 @@ Comment: Same pictures as the icons in stk-assets/karts, with the same changes (
 
 Files:
  black-hole-icon.png
- asteroid-icon.png
  anti-karticle-icon.png
  time-dilation-icon.png
  warp-bubble-icon.png
@@ -362,6 +361,11 @@ Copyright: Robson Christie; tool not recorded
 License: to be stated by the owner
 Comment: Added for Minkowski Kart since April 2026. Made with an AI tool or by hand; the way was not recorded for each picture.
 
+Files: asteroid-icon.png
+Copyright: Robson Christie; tool of the asteroid not recorded
+License: to be stated by the owner
+Comment: The asteroid was added in April 2026, made with an AI tool or by hand. Change in January 2027: the wormhole behind it, drawn by BlenderConversionScripts/draw_asteroid_icon.py, which Claude, an AI model, wrote.
+
 Files: logo_mk.png
 Copyright: Robson Christie; the source of the portrait is not recorded
 License: to be stated by the owner
@@ -380,13 +384,17 @@ License: to be stated by the owner
 Comment: Title cut out of the menu background, which was made with OpenAI
  gpt-image. See background.jpg in data/skins/common/licenses.txt
 
+Files: tutorial.png
+Copyright: to be stated by the owner
+License: to be stated by the owner
+Comment: Shows the books "The Feynman Lectures on Physics" with their title and authors
+
 Files: options_accessibility.png
 Copyright: Copyright 2026 Robson Christie
 License: to be stated by the owner
 Comment: Drawn in December 2026 for the page "Accessibility"
 
 Files:
- tutorial.png
  photon-icon.png
  super-position-icon.png
  mode_ghost.png

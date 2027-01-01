@@ -1174,6 +1174,16 @@ btVector3 clampVelocityToC(const btVector3& velocity,
 }   // clampVelocityToC
 
 // ----------------------------------------------------------------------------
+float getSpeedGain(float speed, float boost, float c_light)
+{
+    if (c_light <= 0.0f || speed <= 0.0f || boost <= 0.0f)
+        return boost;
+    const double c = c_light;
+    const double v = std::min((double)speed, c);
+    const double w = std::min((double)boost, 0.99 * c);
+    return (float)std::max(0.0, (v + w) / (1.0 + v * w / (c * c)) - v);
+}   // getSpeedGain
+
 float scaleLongitudinalForce(float force, float signed_speed,
                              float c_light)
 {
@@ -1419,6 +1429,10 @@ void unitTesting()
     const double gamma_06c = gammaForSpeed(0.6 * c_light, c_light);
     (void)gamma_06c;
     MK_CHECK(std::fabs(gammaForSpeed(0.0, c_light) - 1.0) < 0.000001);
+    // Half and half of the speed of light is 0.8, not 1
+    MK_CHECK(std::fabs(getSpeedGain(10.0f, 10.0f, 20.0f) - 6.0f) < 0.0001f);
+    MK_CHECK(std::fabs(getSpeedGain(20.0f, 3.0f, 20.0f)) < 0.0001f);
+    MK_CHECK(std::fabs(getSpeedGain(1.0f, 1.0f, 1000.0f) - 1.0f) < 0.0001f);
     MK_CHECK(std::fabs(gamma_06c - 1.25) < 0.000001);
     MK_CHECK(std::fabs(properDt(1.0, 2.0) - 0.5) < 0.000001);
 

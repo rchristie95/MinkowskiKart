@@ -56,4 +56,7 @@ layout(std140, set = 1, binding = 0) uniform CameraBuffer
     // If the camera is in a black hole: [direction to the centre of the shadow in the
     // world, its angle], [strength, swirl, flash, distance of what is in it, too]
     vec4 m_fall[2];
+    // Mouths of the wormholes of the track: 2 times [wx, wy, wz, radius] (radius=0 =
+    // inactive), [strength of both, strength of the fringes, 0]
+    vec4 m_mouths[3];
 } u_camera;
